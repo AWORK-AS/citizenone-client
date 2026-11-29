@@ -1562,6 +1562,9 @@
         }
     },
     "appTrial": {
+        "noCardNote": "Den här provperioden är kostnadsfri och kräver inget kort. När den slutar upphör åtkomsten om ni inte köper appen.",
+        "endedTitle": "Er kostnadsfria provperiod har tagit slut",
+        "endedBody": "Köp appen för att fortsätta använda den.",
         "tryFree": "Prova gratis i {days} dagar",
         "quoting": "Hämtar pris...",
         "quoteFailed": "Vi kunde inte hämta priset. Försök igen.",
@@ -14799,6 +14802,21 @@
             "companies": "Företag",
             "company": "Företag",
             "companyApps": {
+                "trial": {
+                    "badge": "Prov: {count} dag kvar | Prov: {count} dagar kvar",
+                    "endsOn": "Slutar {date}",
+                    "ended": "Provperioden har tagit slut",
+                    "extend": "Ändra provperiod",
+                    "restart": "Starta om provperioden",
+                    "end": "Avsluta provperioden",
+                    "endConfirm": "Avsluta den kostnadsfria provperioden för {name} nu? Företaget förlorar åtkomsten direkt.",
+                    "modalTitle": "Kostnadsfri provperiod: {name}",
+                    "daysFromToday": "Dagar från i dag",
+                    "daysHint": "Provperioden slutar så många dagar från i dag. På en avslutad provperiod ger det tillbaka appen.",
+                    "updated": "Provperioden uppdaterad",
+                    "updatedBody": "{name} körs nu {days} dagar till.",
+                    "endedAlert": "Provperioden avslutad"
+                },
                 "alert": {
                     "appSuccessfullyActivated": "App aktiverad",
                     "appSuccessfullyDeactivated": "App inaktiverad"
@@ -16224,6 +16242,15 @@
             "deleteConfirm": "Ta bort licenstyp '{name}'?"
         },
         "grantLicense": {
+            "trialToggle": "Ge som kostnadsfri provperiod",
+            "trialToggleHint": "Inget kort och ingen faktura. Åtkomsten upphör när dagarna har gått, och kunden kan fortsätta genom att köpa appen.",
+            "trialDays": "Provperiodens längd (dagar)",
+            "trialDaysHint": "Mellan 1 och 365 dagar. Administratörerna får en påminnelse 3 dagar innan den slutar.",
+            "trialDaysHintPerUser": "Mellan 1 och 365 dagar. Alla aktiva medarbetare i företaget får en plats under provperioden. Administratörerna får en påminnelse 3 dagar innan den slutar.",
+            "errorTrialDays": "Ange ett helt antal dagar mellan 1 och 365.",
+            "trialSubmit": "Starta kostnadsfri provperiod",
+            "trialSuccessTitle": "Kostnadsfri provperiod startad",
+            "trialSuccessBody": "Appen är kostnadsfri i {days} dagar. Inget har fakturerats eller debiterats.",
             "title": "Tilldela app-licens",
             "grantButton": "Tilldela licens",
             "companyLabel": "Företag",
