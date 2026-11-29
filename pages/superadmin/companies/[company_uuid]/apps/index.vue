@@ -33,7 +33,7 @@
                                 class="border-b border-surface-canvas hover:bg-surface-subtle transition-colors">
                                 <td class="co-td text-[13px] text-ink">{{ companyApp?.name }}</td>
                                 <td class="co-td text-[13px] text-ink">
-                                    <div v-if="canManageLicenses && companyApp?.is_quantifiable" class="flex items-center gap-2">
+                                    <div v-if="canManageLicenses && companyApp?.is_quantifiable && !onTrial(companyApp)" class="flex items-center gap-2">
                                         <button class="co-action-btn" :disabled="state.isAdjusting"
                                             :title="$t('superadmin.companies.companyApps.table.decrease')"
                                             @click="confirmDecrement(companyApp)">
@@ -49,8 +49,13 @@
                                     <span v-else>{{ companyApp?.quantity }}</span>
                                 </td>
                                 <td class="co-td">
-                                    <div class="flex items-center gap-3">
-                                        <span v-if="companyApp?.active_quantity > 0" class="co-badge co-badge-green">
+                                    <div class="flex items-center gap-3 flex-wrap">
+                                        <span v-if="onTrial(companyApp)" class="co-badge co-badge-blue"
+                                            :title="trialEndsLabel(companyApp)">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-info"></span>
+                                            {{ $t('superadmin.companies.companyApps.trial.badge', { count: companyApp.trial.days_left }, companyApp.trial.days_left) }}
+                                        </span>
+                                        <span v-else-if="companyApp?.active_quantity > 0" class="co-badge co-badge-green">
                                             <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
                                             {{ $t('superadmin.companies.companyApps.table.active') }}
                                         </span>
@@ -58,7 +63,22 @@
                                             <span class="w-1.5 h-1.5 rounded-full bg-danger"></span>
                                             {{ $t('superadmin.companies.companyApps.table.inactive') }}
                                         </span>
-                                        <button v-if="canManageLicenses" class="co-action-btn"
+                                        <span v-if="trialEnded(companyApp)" class="co-badge co-badge-gray">
+                                            {{ $t('superadmin.companies.companyApps.trial.ended') }}
+                                        </span>
+                                        <template v-if="canManageLicenses && (onTrial(companyApp) || trialEnded(companyApp))">
+                                            <button class="co-action-btn" :disabled="state.isAdjusting"
+                                                @click="openTrialModal(companyApp)">
+                                                {{ onTrial(companyApp)
+                                                    ? $t('superadmin.companies.companyApps.trial.extend')
+                                                    : $t('superadmin.companies.companyApps.trial.restart') }}
+                                            </button>
+                                            <button v-if="onTrial(companyApp)" class="co-action-btn"
+                                                :disabled="state.isAdjusting" @click="confirmEndTrial(companyApp)">
+                                                {{ $t('superadmin.companies.companyApps.trial.end') }}
+                                            </button>
+                                        </template>
+                                        <button v-if="canManageLicenses && !onTrial(companyApp)" class="co-action-btn"
                                             :disabled="state.isAdjusting" @click="confirmToggleStatus(companyApp)">
                                             {{ companyApp?.active_quantity > 0
                                                 ? $t('superadmin.companies.companyApps.table.actions.deactivate')
@@ -106,6 +126,37 @@
                     ? $t('superadmin.companies.companyApps.confirmation.deactivateAppConfirmation')
                     : $t('superadmin.companies.companyApps.confirmation.activateAppConfirmation')"
                 @close="state.toggleConfirmOpen = false" @confirm="toggleStatus" />
+
+            <DialogConfirmation :isModalOpen="state.endTrialOpen"
+                :message="$t('superadmin.companies.companyApps.trial.endConfirm', { name: state.appToEndTrial?.name })"
+                @close="state.endTrialOpen = false" @confirm="endTrial" />
+
+            <Modal size="sm" :title="$t('superadmin.companies.companyApps.trial.modalTitle', { name: state.trial.target?.name })"
+                :show="state.trial.isOpen" @close="state.trial.isOpen = false">
+                <template #modal-body>
+                    <div class="space-y-4">
+                        <div class="space-y-1">
+                            <FormLabel for="app_trial_days"
+                                :label="$t('superadmin.companies.companyApps.trial.daysFromToday')" />
+                            <input id="app_trial_days" type="number" min="1" max="365" v-model.number="state.trial.days"
+                                class="appearance-none block w-full px-4 h-11 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-primary-700 focus:border-primary-700 sm:text-sm" />
+                            <p class="text-xs text-gray-500">
+                                {{ $t('superadmin.companies.companyApps.trial.daysHint') }}
+                            </p>
+                        </div>
+                        <div class="flex justify-end gap-3 pt-2">
+                            <FormButton buttonStyle="secondary" @click="state.trial.isOpen = false">
+                                {{ $t('cancel') }}
+                            </FormButton>
+                            <FormButton buttonStyle="primary"
+                                :disabled="state.trial.isSaving || !trialDaysValid"
+                                @click="submitTrial">
+                                {{ $t('save') }}
+                            </FormButton>
+                        </div>
+                    </div>
+                </template>
+            </Modal>
 
             <Modal size="sm" :title="$t('superadmin.companies.licenseOverview.editTerm.title')"
                 :show="state.editTerm.isOpen" @close="state.editTerm.isOpen = false">
@@ -211,6 +262,16 @@ const state = reactive({
         sortField: 'id',
         sortOrder: 'descend',
     },
+    // A free trial a superadmin gave with the grant: set it to N days from
+    // today (also after it ended) or end it now.
+    trial: {
+        isOpen: false,
+        isSaving: false,
+        target: null as any,
+        days: 14 as number,
+    },
+    endTrialOpen: false,
+    appToEndTrial: null as any,
     // Bulk-edits every active seat this company has for one Application at
     // once - see the identical action on the license table for individual
     // AddOnDeal seats and the Deal subscription card.
@@ -226,6 +287,63 @@ const state = reactive({
 const editTermDeltaYears = computed(() =>
     Number(state.editTerm.termYears || 0) - Number(state.editTerm.target?.term_years ?? 1)
 )
+
+// A trial only a superadmin can change: given with the grant (source superadmin).
+function onTrial(companyApp: any) {
+    return companyApp?.trial?.can_edit === true && companyApp.trial.status === 'active'
+}
+// Ended with no paid seats behind it: access is gone until it is restarted or the app is bought.
+function trialEnded(companyApp: any) {
+    return companyApp?.trial?.can_edit === true && companyApp.trial.status !== 'active' && !(companyApp.active_quantity > 0)
+}
+function trialEndsLabel(companyApp: any) {
+    const endsAt = companyApp?.trial?.ends_at
+    return endsAt ? t('superadmin.companies.companyApps.trial.endsOn', { date: new Date(endsAt).toLocaleDateString() }) : ''
+}
+
+const trialDaysValid = computed(() => {
+    const days = Number(state.trial.days)
+    return Number.isInteger(days) && days >= 1 && days <= 365
+})
+
+function openTrialModal(companyApp: any) {
+    state.trial.target = companyApp
+    state.trial.days = Math.max(1, Number(companyApp?.trial?.days) || 14)
+    state.trial.isOpen = true
+}
+
+async function submitTrial() {
+    const target = state.trial.target
+    if (!target?.application_uuid || !trialDaysValid.value) return
+    state.trial.isSaving = true
+    try {
+        await licenseService.extendApplicationTrial(companyUuid as string, target.application_uuid, Number(state.trial.days))
+        state.trial.isOpen = false
+        successAlert(t('superadmin.companies.companyApps.trial.updated'), t('superadmin.companies.companyApps.trial.updatedBody', { name: target.name, days: Number(state.trial.days) }))
+        fetchCompanyApps()
+    } catch (error: any) {
+        state.error = error
+    }
+    state.trial.isSaving = false
+}
+
+function confirmEndTrial(companyApp: any) {
+    state.appToEndTrial = companyApp
+    state.endTrialOpen = true
+}
+
+async function endTrial() {
+    if (!state.appToEndTrial) return
+    state.isAdjusting = true
+    try {
+        await licenseService.endApplicationTrial(companyUuid as string, state.appToEndTrial.application_uuid)
+        successAlert(t('superadmin.companies.companyApps.trial.endedAlert'), state.appToEndTrial.name)
+        fetchCompanyApps()
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isAdjusting = false
+}
 
 onMounted(() => {
     loadBillingMethod()

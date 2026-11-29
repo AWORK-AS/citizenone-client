@@ -1562,6 +1562,9 @@
         }
     },
     "appTrial": {
+        "noCardNote": "This trial is free and needs no card. When it ends, access stops unless you buy the app.",
+        "endedTitle": "Your free trial has ended",
+        "endedBody": "Buy the app to continue using it.",
         "tryFree": "Try free for {days} days",
         "quoting": "Fetching price...",
         "quoteFailed": "We could not fetch the price. Please try again.",
@@ -14807,6 +14810,21 @@
             "companies": "Companies",
             "company": "Company",
             "companyApps": {
+                "trial": {
+                    "badge": "Trial: {count} day left | Trial: {count} days left",
+                    "endsOn": "Ends on {date}",
+                    "ended": "Trial ended",
+                    "extend": "Change trial",
+                    "restart": "Restart trial",
+                    "end": "End trial",
+                    "endConfirm": "End the free trial of {name} now? The company loses access immediately.",
+                    "modalTitle": "Free trial: {name}",
+                    "daysFromToday": "Days from today",
+                    "daysHint": "The trial will end this many days from today. On an ended trial this gives the app back.",
+                    "updated": "Trial updated",
+                    "updatedBody": "{name} now runs {days} more days.",
+                    "endedAlert": "Trial ended"
+                },
                 "alert": {
                     "appSuccessfullyActivated": "App successfully activated",
                     "appSuccessfullyDeactivated": "App successfully deactivated"
@@ -16309,6 +16327,15 @@
             "deleteConfirm": "Delete license type '{name}'?"
         },
         "grantLicense": {
+            "trialToggle": "Give as a free trial",
+            "trialToggleHint": "No card and no invoice. Access stops when the days run out, and the customer can carry on by buying the app.",
+            "trialDays": "Trial length (days)",
+            "trialDaysHint": "Between 1 and 365 days. A reminder goes to the admins 3 days before it ends.",
+            "trialDaysHintPerUser": "Between 1 and 365 days. Every active member of the company gets a seat during the trial. A reminder goes to the admins 3 days before it ends.",
+            "errorTrialDays": "Enter a whole number of days between 1 and 365.",
+            "trialSubmit": "Start free trial",
+            "trialSuccessTitle": "Free trial started",
+            "trialSuccessBody": "The app is free for {days} days. Nothing has been invoiced or charged.",
             "title": "Grant app license",
             "grantButton": "Grant license",
             "companyLabel": "Company",
