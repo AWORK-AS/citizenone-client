@@ -140,6 +140,44 @@
                         </p>
                     </div>
 
+                    <!-- Free trial: no card, no invoice. Access stops when the days run out and
+                         the customer carries on by buying the app. -->
+                    <div v-if="trialSupported" class="border border-line rounded-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[13px] font-medium text-ink">
+                                    {{ $t('superadmin.grantLicense.trialToggle') }}
+                                </p>
+                                <p class="text-[11px] text-ink-muted mt-0.5">
+                                    {{ $t('superadmin.grantLicense.trialToggleHint') }}
+                                </p>
+                            </div>
+                            <button type="button" @click="toggleTrial"
+                                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ml-4"
+                                :class="state.form.trialEnabled ? 'bg-accent' : 'bg-line-strong'">
+                                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                                    :class="state.form.trialEnabled ? 'translate-x-6' : 'translate-x-1'"></span>
+                            </button>
+                        </div>
+
+                        <div v-if="state.form.trialEnabled" class="mt-3">
+                            <label for="grant_app_trial_days" class="co-label">
+                                {{ $t('superadmin.grantLicense.trialDays') }}
+                            </label>
+                            <input id="grant_app_trial_days" v-model.number="state.form.trialDays" type="number"
+                                min="1" max="365" class="co-input" />
+                            <p class="text-[11px] text-ink-muted mt-1">
+                                {{ selectedApp?.trial_per_user
+                                    ? $t('superadmin.grantLicense.trialDaysHintPerUser')
+                                    : $t('superadmin.grantLicense.trialDaysHint') }}
+                            </p>
+                            <p v-if="state.errors.trial" class="co-error">
+                                {{ state.errors.trial }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <template v-if="!trialActive">
                     <!-- Billing frequency (only for paid, recurring apps) -->
                     <div v-if="needsFrequencyPicker">
                         <label class="co-label">
@@ -223,6 +261,8 @@
                         </p>
                     </div>
 
+                    </template>
+
                     <!-- Assign directly to a user (only for apps sold as multiple seats -
                          a single-toggle app like Mail/OneDrive is a company-wide grant,
                          not a per-user seat, so there's nothing to assign) -->
@@ -296,7 +336,7 @@
                             {{ $t('superadmin.grantLicense.saving') }}
                         </span>
                         <span v-else>
-                            {{ $t('superadmin.grantLicense.submit') }}
+                            {{ trialActive ? $t('superadmin.grantLicense.trialSubmit') : $t('superadmin.grantLicense.submit') }}
                         </span>
                     </button>
                 </div>
@@ -364,7 +404,7 @@ const state = reactive({
     companyResults: [] as any[],
     companySearch: '',
     error: {} as Error,
-    errors: { application: '', quantity: '', user: '', frequency: '' },
+    errors: { application: '', quantity: '', user: '', frequency: '', trial: '' },
     form: {
         application_uuid: '',
         quantity: 1 as number,
@@ -372,6 +412,8 @@ const state = reactive({
         billingMethod: 'manual_invoice' as 'manual_invoice' | 'payment_card' | 'assigned_payment_card',
         isIncludedInAgreement: false,
         termYears: 1 as number,
+        trialEnabled: false,
+        trialDays: 14 as number,
     },
     isSaving: false,
     seatCounts: null as null | { total: number; used: number; available: number },
@@ -477,6 +519,28 @@ const needsTermYears = computed(() => {
     return isYearly
 })
 
+// A free trial is for an app we can hand out for a while (not third-party, one-off, free
+// or a pooled unit app: the API says which with trial_supported), that the company does
+// not already have, and that is not being given as part of an agreement.
+const trialSupported = computed(() =>
+    !!effectiveCompanyUuid.value
+    && !!selectedApp.value?.trial_supported
+    && !isAlreadyActivated(selectedApp.value)
+    && !state.form.isIncludedInAgreement
+)
+const trialActive = computed(() => trialSupported.value && state.form.trialEnabled)
+
+watch(trialSupported, (supported) => {
+    if (!supported) state.form.trialEnabled = false
+})
+
+function toggleTrial() {
+    state.form.trialEnabled = !state.form.trialEnabled
+    if (state.form.trialEnabled) {
+        state.form.trialDays = Number(selectedApp.value?.trial_days) || 14
+    }
+}
+
 function selectApp(app: any) {
     if (!isAppPickable(app)) return
     state.form.application_uuid = app.uuid ?? app.id
@@ -491,11 +555,11 @@ function selectApp(app: any) {
 
 watch(() => props.open, (open: boolean) => {
     if (open) {
-        state.form = { application_uuid: props.preselectedApplicationUuid ?? '', quantity: 1, frequency: 'monthly', billingMethod: 'manual_invoice', isIncludedInAgreement: false, termYears: 1 }
+        state.form = { application_uuid: props.preselectedApplicationUuid ?? '', quantity: 1, frequency: 'monthly', billingMethod: 'manual_invoice', isIncludedInAgreement: false, termYears: 1, trialEnabled: false, trialDays: 14 }
         applyDefaultMethod()
         state.appSearch = ''
         state.assignEnabled = false
-        state.errors = { application: '', quantity: '', user: '', frequency: '' }
+        state.errors = { application: '', quantity: '', user: '', frequency: '', trial: '' }
         state.error = {}
         state.selectedUser = null
         state.userSearch = ''
@@ -617,7 +681,7 @@ function close() {
 }
 
 function validate() {
-    state.errors = { application: '', quantity: '', user: '', frequency: '' }
+    state.errors = { application: '', quantity: '', user: '', frequency: '', trial: '' }
     let valid = true
     if (!effectiveCompanyUuid.value) valid = false
     if (!state.form.application_uuid) {
@@ -636,11 +700,18 @@ function validate() {
         state.errors.user = t('superadmin.grantLicense.errorSelectUser')
         valid = false
     }
-    if (needsFrequencyPicker.value && !state.form.frequency) {
+    if (trialActive.value) {
+        const days = Number(state.form.trialDays)
+        if (!Number.isInteger(days) || days < 1 || days > 365) {
+            state.errors.trial = t('superadmin.grantLicense.errorTrialDays')
+            valid = false
+        }
+    }
+    if (!trialActive.value && needsFrequencyPicker.value && !state.form.frequency) {
         state.errors.frequency = t('superadmin.grantLicense.errorSelectFrequency')
         valid = false
     }
-    if (needsTermYears.value && (!state.form.termYears || state.form.termYears < 1)) {
+    if (!trialActive.value && needsTermYears.value && (!state.form.termYears || state.form.termYears < 1)) {
         valid = false
     }
     return valid
@@ -651,6 +722,24 @@ async function submit() {
     state.isSaving = true
     state.error = {}
     try {
+        if (trialActive.value) {
+            // No card, no invoice: only what the trial needs.
+            await licenseService.grantApplicationLicense(effectiveCompanyUuid.value as string, {
+                application_uuid: state.form.application_uuid,
+                quantity: state.form.quantity,
+                assign_to_user_uuid: state.selectedUser?.uuid ?? null,
+                trial_days: Number(state.form.trialDays),
+            })
+            successAlert(
+                t('superadmin.grantLicense.trialSuccessTitle'),
+                t('superadmin.grantLicense.trialSuccessBody', { days: Number(state.form.trialDays) }),
+            )
+            emit('granted')
+            close()
+            state.isSaving = false
+            return
+        }
+
         await licenseService.grantApplicationLicense(effectiveCompanyUuid.value as string, {
             application_uuid: state.form.application_uuid,
             quantity: state.form.quantity,
