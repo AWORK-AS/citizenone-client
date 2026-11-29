@@ -113,7 +113,7 @@
 
                             <!-- Free trial. The card is saved through the same checkout a purchase
                                  uses; nothing is charged until the trial ends. -->
-                            <div v-if="app.trial_enabled && trial" id="app-trial-offer"
+                            <div v-if="(app.trial_enabled || trial?.source === 'superadmin') && trial" id="app-trial-offer"
                                 class="space-y-2 border-t border-gray-100 pt-3 transition-shadow duration-700"
                                 :class="highlightTrial ? 'rounded-lg ring-2 ring-tertiary ring-offset-4' : ''">
                                 <template v-if="trial.available && isAdmin">
@@ -156,10 +156,20 @@
                                     <p v-if="trial.first_charge_at" class="text-gray-600">
                                         {{ $t('appTrial.firstCharge', { date: fmtDate(trial.first_charge_at), amount: formatPrice(trial.amount_gross) }) }}
                                     </p>
+                                    <!-- Given by CitizenOne: no card, nothing is charged, access just ends. -->
+                                    <p v-if="trial.source === 'superadmin'" class="text-gray-600">
+                                        {{ $t('appTrial.noCardNote') }}
+                                    </p>
                                     <FormButton v-if="trial.can_cancel" type="button" buttonStyle="cancel"
                                         class="mt-2 w-full justify-center" @click="confirmCancelOpen = true">
                                         {{ $t('appTrial.cancel') }}
                                     </FormButton>
+                                </div>
+
+                                <div v-else-if="trial.status === 'expired' && trial.source === 'superadmin'" role="status"
+                                    class="space-y-1 rounded-lg border border-gray-200 bg-white p-3 text-sm">
+                                    <p class="font-semibold text-gray-800">{{ $t('appTrial.endedTitle') }}</p>
+                                    <p class="text-gray-600">{{ $t('appTrial.endedBody') }}</p>
                                 </div>
 
                                 <div v-else-if="trial.status === 'cancelled'" role="status"
