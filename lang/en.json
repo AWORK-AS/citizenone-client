@@ -405,7 +405,17 @@
         "presetThisMonth": "This month",
         "presetLastMonth": "Last month",
         "presetThisYear": "This year",
-        "revenueHint": "Revenue follows the contracts: fixed price per billing period, hourly price times registered hours, and one-off amounts in the period the contract starts. Without a contract, the citizen's hourly rate is used."
+        "revenueHint": "Revenue follows the contracts: fixed price per billing period, hourly price times registered hours, and one-off amounts in the period the contract starts. Without a contract, the citizen's hourly rate is used.",
+        "department": "Department",
+        "allDepartments": "All departments",
+        "coordinator": "Coordinator",
+        "total": "Total",
+        "primaryCases": "Interventions as primary",
+        "secondaryCases": "Interventions as secondary",
+        "unassigned": "No coordinator",
+        "noDepartment": "No department",
+        "departmentSplit": "Revenue per department",
+        "departmentHint": "An intervention in several departments counts in each, with its revenue shared evenly between them. Click a department to see its coordinators."
     },
     "citizenRelations": {
         "addFirst": "Add first relation",
@@ -4011,6 +4021,7 @@
             "deliveredViaPlannedDelivery": "Delivered via planned delivery",
             "createdOn": "Created",
             "nextAdministrationDate": "Next dose",
+            "nextAdministrationCountedFrom": "counted from {date}",
             "pouring": {
                 "activeIngredient": "Active ingredient",
                 "amount": "Amount poured",
@@ -6036,7 +6047,12 @@
             "allSkipped": "The employee already has the same shifts this week.",
             "sourceEmpty": "There are no shifts in the week you copied.",
             "dayAllSkipped": "The employee already has the same shifts that day.",
-            "daySourceEmpty": "There are no shifts on the day you copied."
+            "daySourceEmpty": "There are no shifts on the day you copied.",
+            "skippedMany": "{count} shift skipped because the employee already has the same shift. | {count} shifts skipped because the employees already have the same shifts.",
+            "manyAllSkippedDay": "The employees already have the same shifts that day.",
+            "manyAllSkippedWeek": "The employees already have the same shifts this week.",
+            "manyAllSkippedMonth": "The employees already have the same shifts this month.",
+            "monthSourceEmpty": "There are no shifts in the month you copied."
         },
         "custom": "Custom",
         "date": "Shift Date",
@@ -9961,7 +9977,13 @@
         "scoreToggle": "Show \"Current level\" in the journal form",
         "scoreDescription": "When switched off, the \"Current level\" field is hidden in the journal create and edit forms. The field starts empty, so a level is only there if someone chose it.",
         "wellbeingRulerToggle": "Show the wellbeing ruler in @:terms.journalNotes{''}",
-        "wellbeingRulerDescription": "When switched on, a wellbeing score from 0 to 10 can be given in @:terms.journalNotes{''}, one for each child on the case. The score is optional and is part of the wellbeing development and the status report's wellbeing ruler."
+        "wellbeingRulerDescription": "When switched on, a wellbeing score from 0 to 10 can be given in @:terms.journalNotes{''}, one for each child on the case. The score is optional and is part of the wellbeing development and the status report's wellbeing ruler.",
+        "notifyColleaguesToggle": "Show \"Notify colleagues\" in the journal form",
+        "notifyColleaguesDescription": "When switched off, the \"Notify colleagues\" field is not shown in the journal create and edit forms.",
+        "visitDateToggle": "Show \"Visit date\" in the journal form",
+        "visitDateDescription": "When switched off, the visit date and its time from/to are not shown in the journal create and edit forms. Visits already saved on notes are kept.",
+        "careHoursToggle": "Show \"Intervention hours\" in the journal form",
+        "careHoursDescription": "When switched off, \"Register intervention hours\" is not shown on new notes and \"Intervention hours on the note\" is not shown on existing notes. Hours already registered are kept."
     },
     "journalNotes": {
         "removeFilter": "Remove filter: {name}",
@@ -10687,7 +10709,22 @@
         "sending": "Sending...",
         "employeeGroups": "Employee group",
         "selectEmployeeGroups": "Select employee groups",
-        "employeeGroupsHint": "The group members are added as recipients, and you can adjust the list afterwards."
+        "employeeGroupsHint": "The group members are added as recipients, and you can adjust the list afterwards.",
+        "linkedChat": {
+            "linkTo": "Link to",
+            "none": "Nothing",
+            "department": "Department",
+            "employeeGroup": "Employee group",
+            "chooseDepartment": "Choose department",
+            "chooseGroup": "Choose employee group",
+            "createHint": "Everyone in it becomes a member, and the members follow it: new employees join, and someone who leaves is removed. Nobody can be added or leave by hand.",
+            "nameOptional": "Chat name (optional)",
+            "create": "Create chat",
+            "createdNotMember": "The chat was created with {count} members. You are not in the department or group, so it is not in your list.",
+            "groupLabel": "Group: {name}",
+            "membersManagedBy": "Members are managed by {name}.",
+            "archived": "This chat is archived because its department or employee group was deleted. You can read it, but not write."
+        }
     },
     "map": {
         "layers": {
@@ -12739,6 +12776,9 @@
                 "missingNoteDeadlineHours": "{hours} hours",
                 "certificateReminderAllRecipients": "Certificate reminders to all admins and the employee",
                 "calendarDoneCreatesCareHours": "Completed bookings add intervention hours (Kontakttimer (ATA))",
+                "workTimeHourType": "Staff meetings and supervision are registered as",
+                "workTimeHourTypeHint": "When a staff meeting or supervision is marked as completed, every employee on it gets hours of this hour type, so the hours are included in the payroll extract. None chosen: no hours are registered.",
+                "workTimeHourTypeNone": "Not registered",
                 "careHourPayrollLock": "Close months for payroll",
                 "careHourPayrollLockHint": "An administrator closes a month under Time Logs → Intervention Hours → Payroll months. Intervention hours in a closed month are shown as paid out and can't be added, changed or deleted until the month is reopened",
                 "hideCitizenRatesFromStaff": "Hide hourly rate and contribution margin from employees",
@@ -12766,6 +12806,8 @@
                 "hideMedicineQrCodeHint": "The button with the citizen's QR code and medicine help links is hidden on the medicine card",
                 "medicineFieldsOptional": "Only the medicine and dose times are required",
                 "medicineFieldsOptionalHint": "Strength, dosage form, max daily dose, ingredients and other information become optional when a medicine is created or edited",
+                "medicineRemindersCitizenShiftsOnly": "Medicine reminders only to staff on duty with @:terms.citizenDefinite{''}",
+                "medicineRemindersCitizenShiftsOnlyHint": "Dose reminders and missed-dose alerts go to employees whose shift is linked to @:terms.citizenDefinite{''}. If nobody with a linked shift is on duty, they go to staff on duty in the departments of @:terms.citizenDefinite{''}. Contact persons who subscribe to medicine deviations always get them",
                 "groupApp": "The app",
                 "groupAppHint": "Hide the parts of the staff app you do not use. It only changes what the app shows – nobody loses access and no form changes",
                 "hideAppRiskBadge": "Hide risk assessment",
@@ -19081,7 +19123,38 @@
         },
         "completedDate": "Completed on",
         "completedDateHint": "Choose an earlier date if the survey was completed before today, e.g. on paper.",
-        "changeCompletedDate": "Change completed date"
+        "changeCompletedDate": "Change completed date",
+        "resultsTabs": {
+            "answers": "Answers",
+            "score": "Score over time",
+            "perQuestion": "Results per question"
+        },
+        "perQuestion": {
+            "title": "Results per question",
+            "period": "Period",
+            "from": "From",
+            "to": "To",
+            "presets": {
+                "12m": "Last 12 months",
+                "3m": "Last 3 months",
+                "year": "This year",
+                "custom": "Choose period"
+            },
+            "citizen": "Citizen",
+            "allCitizens": "All citizens",
+            "respondents": "{count} responses in the period",
+            "answered": "{count} answers",
+            "shownTo": "{answered} answers of {shown} who got the question",
+            "average": "Average",
+            "noAnswers": "No answers in the period",
+            "noGraphDate": "Dates are not shown as a graph.",
+            "textShown": "Showing the latest {shown} of {total} answers",
+            "earlier": "Earlier questions",
+            "earlierHelp": "Questions removed from the questionnaire, with the answers they got.",
+            "empty": "No finished responses in the period.",
+            "overTime": "Development over time",
+            "loadFailed": "The results could not be loaded."
+        }
     },
     "welcomeTour": {
         "name": "Milo",
@@ -23658,7 +23731,19 @@
             "confirmHideTitle": "Stop showing to all {citizens}?",
             "confirmHide": "\"{name}\" will no longer be shown to all {citizens}. Nothing is deleted.",
             "shown": "Now shown to all {citizens}",
-            "hidden": "No longer shown to all {citizens}"
+            "hidden": "No longer shown to all {citizens}",
+            "manage": "Who can see it",
+            "audienceTitle": "Show to {citizens}",
+            "audienceAll": "All {citizens}",
+            "audienceAllHint": "Number of {citizens} who will see it: {count}.",
+            "audienceSelected": "Chosen {citizens}",
+            "audienceSelectedHint": "Only the chosen {citizens} can see it.",
+            "audienceNote": "It is read-only in the portal and the app. A folder shows every file inside it, including files added later.",
+            "pickRequired": "Choose at least one.",
+            "save": "Save",
+            "stop": "Stop showing",
+            "shownSelected": "Now shown to the chosen {citizens}",
+            "badgeSelected": "{count} chosen"
         }
     },
     "treatmentPhotosSettings": {

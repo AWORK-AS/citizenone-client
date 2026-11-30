@@ -200,8 +200,8 @@
                                 </div>
 
                                 <div class="px-4 py-3 space-y-2">
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <button v-for="type in typeOptions" :key="type.value" type="button"
+                                    <div :class="['grid gap-2', typeGridClass(typeOptionsFor(slot.status).length)]">
+                                        <button v-for="type in typeOptionsFor(slot.status)" :key="type.value" type="button"
                                             @click="setSlotType(slot, type.value)" :class="[
                                                 'py-2 rounded-lg text-xs font-medium border transition-all',
                                                 slot.selectedType === type.value ? type.activeClass : type.inactiveClass
@@ -258,8 +258,8 @@
                             <p class="text-xs text-gray-500 font-medium">
                                 {{ $t('citizens.medicineJournals.giveMedicineModal.registerForAllDays') }}
                             </p>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button v-for="type in typeOptions" :key="type.value" type="button"
+                            <div :class="['grid gap-2', typeGridClass(typeOptionsFor().length)]">
+                                <button v-for="type in typeOptionsFor()" :key="type.value" type="button"
                                     @click="state.multiType = type.value"
                                     :class="['py-2 rounded-lg text-xs font-medium border transition-all', state.multiType === type.value ? type.activeClass : type.inactiveClass]">
                                     {{ type.label }}
@@ -356,11 +356,12 @@
 <script setup lang="ts">
 import moment from 'moment'
 import { medicineHistoryService } from '@/components/api/user/MedicineHistoryService'
+import { medicineCalendarDays } from '@/composables/medicineCalendarDays'
 import { doseRegistrationBlocked } from '@/composables/medicineGiveGuard'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
 import { useCustomPagesStore } from '@/store/custom-pages'
-import { formFieldConfigService } from '@/components/api/user/FormFieldConfigService'
+import { useMedicineStatusTypes } from '@/composables/useMedicineStatusTypes'
 import { medicineSelfAdministration } from '@/composables/medicineSelfAdministration'
 import { saveDatesSettled, remainingDates } from '@/composables/multiDateSave'
 
@@ -393,6 +394,8 @@ const state = reactive({
     multiComment: '' as string,
     multiStep: 1 as number, // 1=select dates, 2=confirm
     monthDosageStatusByDate: {} as Record<string, any[]>,
+    // The medicine as the month's request returned it (occurs_dates etc.).
+    monthMedicine: null as any,
     isLoadingMonthStatus: false,
     isPouringEmptyOpen: false,
     pouringEmptyMessage: '',
@@ -408,7 +411,7 @@ function retryHistory() {
     else buildSlots(state.selectedDate)
 }
 
-const typeOptions = computed(() => [
+const allTypeOptions = computed(() => [
     {
         value: 'given',
         label: customPagesStore.getCustomPagesName?.giveMedicine ?? t('citizens.medicineJournals.giveMedicineModal.given'),
@@ -431,17 +434,26 @@ const typeOptions = computed(() => [
 
 const { defaultDoseType } = medicineSelfAdministration()
 const isSelfAdministered = computed(() => !!props.selectedMedicine?.is_self_administered)
-// The company's status settings (citizen_medicine_history / status_types); null
-// until loaded, which counts as "everything allowed".
-const statusTypeFields = ref<Record<string, boolean> | null>(null)
+// The company's status settings (citizen_medicine_history / status_types). Only
+// Given is offered until they have loaded; a failed load counts as "everything
+// allowed" (Roadmap #317).
+// typeOptionsFor(ownType): the buttons to show, switched-on types plus a logged slot's own type.
+const { statusTypeFields, loadStatusTypeFields, isStatusTypeEnabled, typeOptionsFor } =
+    useMedicineStatusTypes(() => allTypeOptions.value)
 
-async function loadStatusTypeFields() {
-    try {
-        const response = await formFieldConfigService.getFormConfigs({ entity_type: 'citizen_medicine_history' })
-        statusTypeFields.value = response?.data?.find((c: any) => c.form_type === 'status_types')?.form_fields ?? null
-    } catch {
-        statusTypeFields.value = null
-    }
+// Once the settings are in, a choice for a new dose must not stay on a type that is off.
+function clearSwitchedOffChoices() {
+    state.slots.forEach((slot: any) => {
+        if (!slot.status && slot.selectedType && !isStatusTypeEnabled(slot.selectedType)) {
+            slot.selectedType = ''
+            slot.customDosage = ''
+        }
+    })
+    if (state.multiType && !isStatusTypeEnabled(state.multiType)) state.multiType = ''
+}
+
+function typeGridClass(count: number) {
+    return count >= 3 ? 'grid-cols-3' : count === 2 ? 'grid-cols-2' : 'grid-cols-1'
 }
 
 /** "delivered" for a self-administered medicine (where allowed), otherwise "given". */
@@ -501,46 +513,46 @@ const totalDosage = computed(() => {
     }, 0)
 })
 
+const { isDueOnDate, dayMarker } = medicineCalendarDays()
+
 const calendarDays = computed(() => {
     const start = state.calendarMonth.clone().startOf('isoWeek')
     const end = state.calendarMonth.clone().endOf('month').endOf('isoWeek')
     const days = []
     let cur = start.clone()
     const dosages = props.selectedMedicine?.max_dosage_per_time ?? []
+    const today = moment().format('YYYY-MM-DD')
+    const nowTime = moment().format('HH:mm')
+    // The month's own copy carries occurs_dates for exactly this month. Until
+    // it has loaded (or if it failed) the prop is used without its
+    // occurs_dates, which cover whatever range the opening page fetched.
+    const dueMedicine = state.monthMedicine && state.monthMedicine.uuid === props.selectedMedicine?.uuid
+        ? state.monthMedicine
+        : { ...props.selectedMedicine, occurs_dates: null }
 
     while (cur.isSameOrBefore(end, 'day')) {
         const ds = cur.format('YYYY-MM-DD')
         const isCurrentMonth = cur.month() === state.calendarMonth.month()
         const isToday = cur.isSame(moment(), 'day')
-        const isPast = cur.isBefore(moment(), 'day')
         const dots: string[] = []
         let hasOverdue = false
 
         if (isCurrentMonth && dosages.length > 0 && state.isLoadingMonthStatus) {
             dots.push('bg-gray-300 animate-pulse')
         } else if (isCurrentMonth && dosages.length > 0) {
-            const dayEntries: any[] = state.monthDosageStatusByDate[ds] ?? []
-            const anyGiven = dayEntries.some((e: any) => e.status === 'given' || e.status === 'delivered')
-            const anyDeviated = dayEntries.some((e: any) => e.status === 'deviated')
-
-            if (anyGiven) {
-                dots.push('bg-green-500')
-            } else if (isToday) {
-                const now = new Date()
-                const anyOverdue = dosages.some((d: any) => {
-                    const [h, m] = (d.time ?? '').split(':').map(Number)
-                    const sched = new Date(); sched.setHours(h, m, 0, 0)
-                    return now > sched
-                })
-                if (anyOverdue || anyDeviated) { dots.push('bg-red-500'); hasOverdue = true }
-                else dots.push('bg-amber-400')
-            } else if (isPast) {
-                // Past date with no logged 'given'/'delivered' dose - genuinely missed
-                dots.push('bg-red-500')
-                hasOverdue = true
-            } else {
-                dots.push('bg-amber-400')
-            }
+            // Roadmap #317: red only on days the medicine was due and not fully
+            // logged; off days (every other day, weekly ...) get no marker.
+            const marker = dayMarker({
+                dateStr: ds,
+                today,
+                nowTime,
+                due: isDueOnDate(dueMedicine, ds),
+                entries: state.monthDosageStatusByDate[ds],
+                doseTimes: dosages.map((d: any) => d?.time),
+            })
+            if (marker === 'given') dots.push('bg-green-500')
+            else if (marker === 'overdue') { dots.push('bg-red-500'); hasOverdue = true }
+            else if (marker === 'scheduled') dots.push('bg-amber-400')
         }
 
         days.push({ dateStr: ds, dayNum: cur.date(), isCurrentMonth, isToday, hasOverdue, dots })
@@ -552,6 +564,7 @@ const calendarDays = computed(() => {
 async function fetchMonthDosageStatus() {
     if (!props.citizenUuid || !props.selectedMedicine?.uuid) {
         state.monthDosageStatusByDate = {}
+        state.monthMedicine = null
         return
     }
     state.isLoadingMonthStatus = true
@@ -566,8 +579,12 @@ async function fetchMonthDosageStatus() {
         })
         const medicine = response?.data?.find((m: any) => m.uuid === props.selectedMedicine?.uuid)
         state.monthDosageStatusByDate = medicine?.dosage_status_by_date ?? {}
+        // Roadmap #317: the calendar reads occurs_dates (the days the medicine
+        // is due) from this response; null or missing counts every day.
+        state.monthMedicine = medicine ?? null
     } catch (e) {
         state.monthDosageStatusByDate = {}
+        state.monthMedicine = null
         state.monthStatusFailed = true
     } finally {
         state.isLoadingMonthStatus = false
@@ -811,11 +828,12 @@ watch(() => props.isModalOpen, async (val) => {
         // If a specific time was preselected, auto-select that slot - handed out
         // for a self-administered medicine, given otherwise (task #115).
         if (props.preselectedTime) {
-            if (isSelfAdministered.value) await loadStatusTypeFields()
+            await loadStatusTypeFields()
+            clearSwitchedOffChoices()
             const slot = state.slots.find(s => s.time === props.preselectedTime && !s.status)
             if (slot) slot.selectedType = defaultType.value
-        } else if (isSelfAdministered.value) {
-            loadStatusTypeFields()
+        } else {
+            loadStatusTypeFields().then(clearSwitchedOffChoices)
         }
     }
 })

@@ -405,7 +405,17 @@
         "presetThisMonth": "Denna månad",
         "presetLastMonth": "Förra månaden",
         "presetThisYear": "I år",
-        "revenueHint": "Omsättningen följer avtalen: fast pris per faktureringsperiod, timpris gånger registrerade timmar och engångsbelopp i den period avtalet startar. Utan avtal används brukarens timpris."
+        "revenueHint": "Omsättningen följer avtalen: fast pris per faktureringsperiod, timpris gånger registrerade timmar och engångsbelopp i den period avtalet startar. Utan avtal används brukarens timpris.",
+        "department": "Avdelning",
+        "allDepartments": "Alla avdelningar",
+        "coordinator": "Koordinator",
+        "total": "Totalt",
+        "primaryCases": "Insatser som primär",
+        "secondaryCases": "Insatser som sekundär",
+        "unassigned": "Utan koordinator",
+        "noDepartment": "Utan avdelning",
+        "departmentSplit": "Intäkt per avdelning",
+        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer."
     },
     "citizenRelations": {
         "addFirst": "Lägg till första relation",
@@ -4011,6 +4021,7 @@
             "deliveredViaPlannedDelivery": "Levererat via planerad leverans",
             "createdOn": "Skapad",
             "nextAdministrationDate": "Nästa dosering",
+            "nextAdministrationCountedFrom": "räknat från {date}",
             "pouring": {
                 "activeIngredient": "Aktiv substans",
                 "amount": "Mängd uppmätt",
@@ -4126,16 +4137,16 @@
             },
             "scheduleFrequencies": {
                 "annually": "Årligen",
-                "bimonthly": "Varje annan månad",
-                "biweekly": "Varje annan vecka",
-                "every2Days": "Varje annan dag",
-                "every3Days": "Varje tredje dag",
-                "every4Days": "Varje fjerde dag",
-                "every5Days": "Varje femte dag",
-                "every6Days": "Varje sjette dag",
+                "bimonthly": "Varannan månad",
+                "biweekly": "Varannan vecka",
+                "every2Days": "Varannan dag",
+                "every3Days": "Var tredje dag",
+                "every4Days": "Var fjärde dag",
+                "every5Days": "Var femte dag",
+                "every6Days": "Var sjätte dag",
                 "everyday": "Varje dag",
                 "monthly": "Månadsvis",
-                "quarterly": "Kvartalsvist",
+                "quarterly": "Kvartalsvis",
                 "weekly": "Veckovis"
             },
             "synchronizeWithFMK": "Synkronisera med FMK",
@@ -5981,7 +5992,12 @@
             "allSkipped": "Medarbetaren har redan samma pass den här veckan.",
             "sourceEmpty": "Det finns inga pass i veckan du kopierade.",
             "dayAllSkipped": "Medarbetaren har redan samma pass den dagen.",
-            "daySourceEmpty": "Det finns inga pass på dagen du kopierade."
+            "daySourceEmpty": "Det finns inga pass på dagen du kopierade.",
+            "skippedMany": "{count} pass hoppades över eftersom medarbetaren redan har samma pass. | {count} pass hoppades över eftersom medarbetarna redan har samma pass.",
+            "manyAllSkippedDay": "Medarbetarna har redan samma pass den dagen.",
+            "manyAllSkippedWeek": "Medarbetarna har redan samma pass den veckan.",
+            "manyAllSkippedMonth": "Medarbetarna har redan samma pass den månaden.",
+            "monthSourceEmpty": "Det finns inga pass i månaden du kopierade."
         },
         "custom": "Brugerdefineret",
         "date": "Pass datum",
@@ -9961,7 +9977,13 @@
         "scoreToggle": "Visa \"Nuvarande nivå\" i journalformuläret",
         "scoreDescription": "När den är avstängd visas inte fältet \"Nuvarande nivå\" i journalens skapa- och redigeringsformulär. Fältet är tomt från början, så en nivå står där bara om någon har valt den.",
         "wellbeingRulerToggle": "Visa välmåendelinjal i @:terms.journalNotes{''}",
-        "wellbeingRulerDescription": "När den är påslagen kan ett välmåendevärde från 0 till 10 ges i @:terms.journalNotes{''}, ett för varje barn i ärendet. Värdet är frivilligt och ingår i välmåendeutvecklingen och i statusrapportens välmåendelinjal."
+        "wellbeingRulerDescription": "När den är påslagen kan ett välmåendevärde från 0 till 10 ges i @:terms.journalNotes{''}, ett för varje barn i ärendet. Värdet är frivilligt och ingår i välmåendeutvecklingen och i statusrapportens välmåendelinjal.",
+        "notifyColleaguesToggle": "Visa \"Meddela kollegor\" i journalformuläret",
+        "notifyColleaguesDescription": "När den är avstängd visas inte fältet \"Meddela kollegor\" i journalens formulär för att skapa och redigera.",
+        "visitDateToggle": "Visa \"Besöksdatum\" i journalformuläret",
+        "visitDateDescription": "När den är avstängd visas inte besöksdatum och tid från/till i journalens formulär för att skapa och redigera. Besök som redan är sparade på anteckningar behålls.",
+        "careHoursToggle": "Visa \"Insatstimmar\" i journalformuläret",
+        "careHoursDescription": "När den är avstängd visas inte \"Registrera insatstimmar\" på nya anteckningar och \"Insatstimmar på anteckningen\" på befintliga anteckningar. Timmar som redan är registrerade behålls."
     },
     "journalNotes": {
         "removeFilter": "Ta bort filter: {name}",
@@ -10687,7 +10709,22 @@
         "sending": "Skickar...",
         "employeeGroups": "Medarbetargrupp",
         "selectEmployeeGroups": "Välj medarbetargrupper",
-        "employeeGroupsHint": "Gruppens medlemmar läggs till som mottagare, och du kan ändra listan efteråt."
+        "employeeGroupsHint": "Gruppens medlemmar läggs till som mottagare, och du kan ändra listan efteråt.",
+        "linkedChat": {
+            "linkTo": "Koppla till",
+            "none": "Inget",
+            "department": "Avdelning",
+            "employeeGroup": "Medarbetargrupp",
+            "chooseDepartment": "Välj avdelning",
+            "chooseGroup": "Välj medarbetargrupp",
+            "createHint": "Alla i den blir medlemmar, och medlemmarna följer den: nya medarbetare kommer med, och den som lämnar den tas bort. Ingen kan läggas till eller lämna chatten manuellt.",
+            "nameOptional": "Namn på chatt (valfritt)",
+            "create": "Skapa chatt",
+            "createdNotMember": "Chatten har skapats med {count} medlemmar. Du är inte själv med i avdelningen eller gruppen, så den finns inte i din lista.",
+            "groupLabel": "Grupp: {name}",
+            "membersManagedBy": "Medlemmar styrs av {name}.",
+            "archived": "Den här chatten är arkiverad eftersom avdelningen eller medarbetargruppen har tagits bort. Du kan läsa den, men inte skriva."
+        }
     },
     "map": {
         "layers": {
@@ -11911,7 +11948,7 @@
     "recurring": {
         "addThisSessions": "Lägg till denna session",
         "applyChangesToAllRecurringShifts": "Använd också ändring för fremtidige pass",
-        "custom": "Brugerdefineret",
+        "custom": "Anpassad",
         "days": {
             "friday": "Fredag",
             "monday": "Måndag",
@@ -12734,6 +12771,9 @@
                 "missingNoteDeadlineHours": "{hours} timmar",
                 "certificateReminderAllRecipients": "Påminnelser om intyg till alla administratörer och medarbetaren",
                 "calendarDoneCreatesCareHours": "Slutförda bokningar ger indsatstimer (Kontakttimer (ATA))",
+                "workTimeHourType": "Personalmöten och handledning registreras som",
+                "workTimeHourTypeHint": "När ett personalmöte eller en handledning markeras som slutförd får alla medarbetare på bokningen timmar av denna timtyp, så att timmarna kommer med i löneuttaget. Ingen vald: inga timmar registreras.",
+                "workTimeHourTypeNone": "Registreras inte",
                 "careHourPayrollLock": "Stäng månader för lön",
                 "careHourPayrollLockHint": "En administratör stänger en månad under Tidsloggar → Indsatstimer → Lönemånader. Insatstimmar i en stängd månad visas som utbetalda och kan inte läggas till, ändras eller tas bort förrän månaden öppnas igen",
                 "hideCitizenRatesFromStaff": "Dölj timpris och täckningsgrad för medarbetare",
@@ -12761,6 +12801,8 @@
                 "hideMedicineQrCodeHint": "Knappen med medborgarens QR-kod och hjälplänkar för läkemedel döljs på läkemedelskortet",
                 "medicineFieldsOptional": "Endast läkemedel och doseringstider är obligatoriska",
                 "medicineFieldsOptionalHint": "Styrka, beredningsform, maximal dygnsdos, innehållsämnen och övrig information blir valfria när ett läkemedel skapas eller redigeras",
+                "medicineRemindersCitizenShiftsOnly": "Läkemedelspåminnelser endast till personal i tjänst hos @:terms.citizenDefinite{''}",
+                "medicineRemindersCitizenShiftsOnlyHint": "Påminnelser om doser och varningar om missade doser går till medarbetare vars pass är kopplat till @:terms.citizenDefinite{''}. Om ingen med ett kopplat pass är i tjänst går de till personal i tjänst på avdelningarna för @:terms.citizenDefinite{''}. Kontaktpersoner som prenumererar på läkemedelsavvikelser får dem alltid",
                 "groupApp": "Appen",
                 "groupAppHint": "Dölj de delar av medarbetarappen som ni inte använder. Det ändrar bara vad som visas i appen – ingen förlorar åtkomst och inga formulär ändras",
                 "hideAppRiskBadge": "Dölj riskbedömning",
@@ -18996,7 +19038,38 @@
         },
         "completedDate": "Ifylld den",
         "completedDateHint": "Välj ett tidigare datum om enkäten fylldes i före idag, t.ex. på papper.",
-        "changeCompletedDate": "Ändra ifyllt datum"
+        "changeCompletedDate": "Ändra ifyllt datum",
+        "resultsTabs": {
+            "answers": "Svar",
+            "score": "Poäng över tid",
+            "perQuestion": "Resultat per fråga"
+        },
+        "perQuestion": {
+            "title": "Resultat per fråga",
+            "period": "Period",
+            "from": "Från",
+            "to": "Till",
+            "presets": {
+                "12m": "Senaste 12 månaderna",
+                "3m": "Senaste 3 månaderna",
+                "year": "I år",
+                "custom": "Välj period"
+            },
+            "citizen": "Brukare",
+            "allCitizens": "Alla brukare",
+            "respondents": "{count} svar under perioden",
+            "answered": "{count} svar",
+            "shownTo": "{answered} svar av {shown} som fick frågan",
+            "average": "Medelvärde",
+            "noAnswers": "Inga svar under perioden",
+            "noGraphDate": "Datum visas inte som diagram.",
+            "textShown": "Visar de senaste {shown} av {total} svar",
+            "earlier": "Tidigare frågor",
+            "earlierHelp": "Frågor som har tagits bort från formuläret, med svaren de fick.",
+            "empty": "Inga färdiga svar under perioden.",
+            "overTime": "Utveckling över tid",
+            "loadFailed": "Resultaten kunde inte hämtas."
+        }
     },
     "welcomeTour": {
         "name": "Milo",
@@ -23573,7 +23646,19 @@
             "confirmHideTitle": "Sluta visa för alla {citizens}?",
             "confirmHide": "\"{name}\" visas inte längre för alla {citizens}. Ingenting raderas.",
             "shown": "Visas nu för alla {citizens}",
-            "hidden": "Visas inte längre för alla {citizens}"
+            "hidden": "Visas inte längre för alla {citizens}",
+            "manage": "Vem kan se det",
+            "audienceTitle": "Visa för {citizens}",
+            "audienceAll": "Alla {citizens}",
+            "audienceAllHint": "Antal {citizens} som kommer att kunna se det: {count}.",
+            "audienceSelected": "Utvalda {citizens}",
+            "audienceSelectedHint": "Bara de valda {citizens} kan se det.",
+            "audienceNote": "Det är skrivskyddat i portalen och appen. En mapp visar alla filer i den, även filer som läggs till senare.",
+            "pickRequired": "Välj minst en.",
+            "save": "Spara",
+            "stop": "Sluta visa",
+            "shownSelected": "Visas nu för de valda {citizens}",
+            "badgeSelected": "{count} valda"
         }
     },
     "treatmentPhotosSettings": {

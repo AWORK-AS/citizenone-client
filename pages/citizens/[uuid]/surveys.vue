@@ -35,10 +35,24 @@
                 </div>
 
                 <LoadingSpinner :isActive="state.isPageLoading">
+                    <!-- Roadmap #192: answers, the score over time and this citizen's results per question. -->
+                    <TabsLocal v-if="state.assignments.length > 0" v-model="state.tab" :tabs="resultTabs" class="mb-5"
+                        data-testid="survey-result-tabs" />
+
                     <div class="px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg mb-5"
-                        v-if="completedWithScore.length > 0">
+                        v-if="state.tab === 'score' && completedWithScore.length > 0">
                         <h3 class="text-md font-semibold mb-3">{{ $t('surveys.scoreOverTime') }}</h3>
                         <VChart :option="chartOption" style="height: 400px; width: 100%;" />
+                    </div>
+
+                    <div v-if="state.tab === 'perQuestion' && state.assignments.length > 0" class="space-y-4 mb-5">
+                        <div class="px-4 py-4 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg max-w-xl">
+                            <FormLabel :label="$t('surveys.table.survey')" />
+                            <FormSelect id="survey_results_survey" data-testid="survey-results-survey"
+                                v-model="state.resultsSurveyUuid" :options="answeredSurveyOptions" :canClear="false" />
+                        </div>
+                        <ModulesUserSurveyResultsPerQuestion v-if="state.resultsSurveyUuid"
+                            :surveyUuid="state.resultsSurveyUuid" :citizenUuid="citizenUuid" />
                     </div>
 
                     <div v-if="!state.isTableLoading && state.assignments.length === 0"
@@ -58,7 +72,7 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive" v-else>
+                    <div class="table-responsive" v-else-if="state.tab === 'answers'">
                         <Table :columnHeaders="state.columnHeaders" :data="{ data: state.assignments }"
                             :isLoading="state.isTableLoading" :sortData="state.sortData">
                             <template #body v-if="!(state.isTableLoading || state.assignments.length === 0)">
@@ -250,7 +264,29 @@ const state = reactive({
         goals: [] as any[],
         subgoals: [] as any[],
     },
+    tab: 'answers' as 'answers' | 'score' | 'perQuestion',
+    resultsSurveyUuid: '' as string,
 })
+
+// The questionnaires this citizen has answered, newest answer first.
+const answeredSurveyOptions = computed(() => {
+    const seen = new Map<string, string>()
+    state.assignments
+        .filter((a: any) => a?.status === 'completed' && a?.survey?.uuid)
+        .sort((a: any, b: any) => String(b.completed_at ?? '').localeCompare(String(a.completed_at ?? '')))
+        .forEach((a: any) => { if (!seen.has(a.survey.uuid)) seen.set(a.survey.uuid, a.survey.title ?? '-') })
+    return [...seen].map(([value, label]) => ({ value, label }))
+})
+
+watch(answeredSurveyOptions, (options) => {
+    if (!options.some(o => o.value === state.resultsSurveyUuid)) state.resultsSurveyUuid = options[0]?.value ?? ''
+}, { immediate: true })
+
+const resultTabs = computed(() => [
+    { key: 'answers', label: t('surveys.resultsTabs.answers'), icon: 'ph:list-bullets' },
+    ...(completedWithScore.value.length > 0 ? [{ key: 'score', label: t('surveys.resultsTabs.score'), icon: 'ph:chart-line-up' }] : []),
+    ...(answeredSurveyOptions.value.length > 0 ? [{ key: 'perQuestion', label: t('surveys.resultsTabs.perQuestion'), icon: 'ph:chart-bar' }] : []),
+])
 
 const completedWithScore = computed(() =>
     state.assignments.filter((a: any) => a.status === 'completed' && a.score !== null && a.completed_at))

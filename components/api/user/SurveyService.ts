@@ -45,6 +45,11 @@ class SurveyService extends BaseAPIService {
         return await this.request(`/user/surveys/${surveyUuid}/assignments/${assignmentUuid}`, 'DELETE')
     }
 
+    // Roadmap #192: results per question; params from, to (YYYY-MM-DD) and citizen_uuid.
+    async getResults(surveyUuid: any, params: object = {}): Promise<any> {
+        return await this.request(`/user/surveys/${surveyUuid}/results`, 'GET', params)
+    }
+
     async getCitizenAssignments(citizenUuid: any): Promise<any> {
         return await this.request(`/user/citizens/${citizenUuid}/survey-assignments`, 'GET')
     }
