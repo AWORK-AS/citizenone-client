@@ -434,10 +434,23 @@ const allTypeOptions = computed(() => [
 
 const { defaultDoseType } = medicineSelfAdministration()
 const isSelfAdministered = computed(() => !!props.selectedMedicine?.is_self_administered)
-// The company's status settings (citizen_medicine_history / status_types); null
-// until loaded, which counts as "everything allowed" (Roadmap #317).
+// The company's status settings (citizen_medicine_history / status_types). Only
+// Given is offered until they have loaded; a failed load counts as "everything
+// allowed" (Roadmap #317).
 // typeOptionsFor(ownType): the buttons to show, switched-on types plus a logged slot's own type.
-const { statusTypeFields, loadStatusTypeFields, typeOptionsFor } = useMedicineStatusTypes(() => allTypeOptions.value)
+const { statusTypeFields, loadStatusTypeFields, isStatusTypeEnabled, typeOptionsFor } =
+    useMedicineStatusTypes(() => allTypeOptions.value)
+
+// Once the settings are in, a choice for a new dose must not stay on a type that is off.
+function clearSwitchedOffChoices() {
+    state.slots.forEach((slot: any) => {
+        if (!slot.status && slot.selectedType && !isStatusTypeEnabled(slot.selectedType)) {
+            slot.selectedType = ''
+            slot.customDosage = ''
+        }
+    })
+    if (state.multiType && !isStatusTypeEnabled(state.multiType)) state.multiType = ''
+}
 
 function typeGridClass(count: number) {
     return count >= 3 ? 'grid-cols-3' : count === 2 ? 'grid-cols-2' : 'grid-cols-1'
@@ -816,10 +829,11 @@ watch(() => props.isModalOpen, async (val) => {
         // for a self-administered medicine, given otherwise (task #115).
         if (props.preselectedTime) {
             await loadStatusTypeFields()
+            clearSwitchedOffChoices()
             const slot = state.slots.find(s => s.time === props.preselectedTime && !s.status)
             if (slot) slot.selectedType = defaultType.value
         } else {
-            loadStatusTypeFields()
+            loadStatusTypeFields().then(clearSwitchedOffChoices)
         }
     }
 })

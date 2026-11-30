@@ -6,7 +6,11 @@
 // App\Support\Medicine\MedicineStatusTypes and mirrored by the app:
 //
 // - Given is always offered (the settings page can't switch it off).
-// - Settings not loaded (null), or a type missing from them, count as on.
+// - Settings that failed to load (null), or a type missing from them, count
+//   as on, so a failed request never blocks logging a dose.
+// - While the settings are still loading, only Given (plus an entry's own
+//   type) is offered, so a switched-off type never flashes up in a dialog
+//   (see effectiveStatusTypeFields).
 // - A new dose only offers the types that are on.
 // - An existing entry also offers its own type, even if it has since been
 //   switched off, so a care worker can correct an old Deviated entry.
@@ -23,6 +27,20 @@ export type MedicineStatusType = 'given' | 'delivered' | 'deviated'
 export type StatusTypeFields = Record<string, boolean> | null | undefined
 
 export const MEDICINE_STATUS_TYPES: readonly MedicineStatusType[] = ['given', 'delivered', 'deviated']
+
+/** The settings a dialog uses while the real ones are still loading: only Given is on. */
+export const PENDING_STATUS_TYPE_FIELDS: Readonly<Record<string, boolean>> = Object.freeze({
+    delivered: false,
+    deviated: false,
+})
+
+/**
+ * The settings to apply: the pending ones (only Given) until the request has
+ * finished, then what it returned (null after a failed request = every type on).
+ */
+export function effectiveStatusTypeFields(loaded: boolean, fields: StatusTypeFields): StatusTypeFields {
+    return loaded ? fields : PENDING_STATUS_TYPE_FIELDS
+}
 
 /** Whether a new dose may use this type. */
 export function isStatusTypeEnabled(fields: StatusTypeFields, type: string): boolean {

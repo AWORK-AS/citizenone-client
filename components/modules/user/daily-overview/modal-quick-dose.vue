@@ -59,7 +59,8 @@ const emit = defineEmits(['close', 'saved', 'openForm'])
 
 const { successAlert } = useAlert()
 const { t } = useI18n()
-// Roadmap #317: Deviated is only offered while the company has it switched on.
+// Roadmap #317: Deviated is only offered while the company has it switched on,
+// and only once the settings have loaded.
 const { loadStatusTypeFields, isStatusTypeEnabled } = useMedicineStatusTypes()
 
 const state = reactive({

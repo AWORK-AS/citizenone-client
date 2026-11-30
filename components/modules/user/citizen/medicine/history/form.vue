@@ -352,7 +352,7 @@ const state = reactive({
 
 onMounted(() => {
     fetchAllUsers()
-    loadStatusTypeFields().then(applySelfAdministeredDefault)
+    loadStatusTypeFields().then(afterStatusTypesLoaded)
     fetchMedicineHistoryPerMedicine(moment(props.selectedMedicineHistory?.date).format('YYYY-MM-DD'))
     state.formMedicineHistory = {
         uuid: props.selectedMedicineHistory.uuid,
@@ -638,11 +638,32 @@ const doseConfirmationMessage = computed(() => {
 // entry: an existing one keeps what was recorded.
 const { defaultDoseType } = medicineSelfAdministration()
 // Roadmap #317: only switched-on types, plus an existing entry's own type.
-const { statusTypeFields, loadStatusTypeFields, typeOptionsFor } = useMedicineStatusTypes(() => state.options.types)
+// Until the settings load only Given is offered.
+const { statusTypeFields, statusTypesLoaded, loadStatusTypeFields, isStatusTypeEnabled, typeOptionsFor } =
+    useMedicineStatusTypes(() => state.options.types)
 
 function newEntryType(): string {
     if (props.formType !== 'create' || !props.selectedMedicine?.is_self_administered) return ''
+    // Wait for the settings: whether Delivered is on decides the default.
+    if (!statusTypesLoaded.value) return ''
     return defaultDoseType(props.selectedMedicine, statusTypeFields.value)
+}
+
+function afterStatusTypesLoaded() {
+    clearSwitchedOffChoices()
+    applySelfAdministeredDefault()
+}
+
+// Once the settings are in, no choice may stay on a type that is off, unless
+// it is the entry's (or the logged row's) own type.
+function clearSwitchedOffChoices() {
+    const isOff = (type: string, ownType: string | null | undefined) =>
+        !!type && type !== ownType && !isStatusTypeEnabled(type)
+    const form = state.formMedicineHistory
+    if (isOff(form.type, props.selectedMedicineHistory?.type)) form.type = ''
+    form.dosages.forEach((dosage: any, index: number) => {
+        if (isOff(dosage.type, state.loggedTypes[index])) dosage.type = ''
+    })
 }
 
 function applySelfAdministeredDefault() {
