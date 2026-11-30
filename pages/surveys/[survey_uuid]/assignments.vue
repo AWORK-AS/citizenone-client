@@ -35,11 +35,18 @@
                         </div>
                     </div>
 
+                    <!-- Roadmap #192: answers, the score over time (scored questionnaires) and results per question. -->
+                    <TabsLocal v-if="state.assignments.length > 0" v-model="state.tab" :tabs="resultTabs"
+                        data-testid="survey-result-tabs" />
+
                     <div class="px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg"
-                        v-if="completedWithScore.length > 0">
+                        v-if="state.tab === 'score' && completedWithScore.length > 0">
                         <h3 class="text-md font-semibold mb-3">{{ $t('surveys.scoreOverTime') }}</h3>
                         <VChart :option="chartOption" style="height: 400px; width: 100%;" />
                     </div>
+
+                    <ModulesUserSurveyResultsPerQuestion v-if="state.tab === 'perQuestion' && state.assignments.length > 0"
+                        :surveyUuid="String(surveyUuid)" :citizenOptions="resultCitizenOptions" />
 
                     <div v-if="!state.isTableLoading && state.assignments.length === 0"
                         class="px-6 py-14 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg text-center">
@@ -60,7 +67,7 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive" v-else>
+                    <div class="table-responsive" v-else-if="state.tab === 'answers'">
                         <Table :columnHeaders="state.columnHeaders" :data="{ data: state.assignments }"
                             :isLoading="state.isTableLoading" :sortData="state.sortData">
                             <template #body v-if="!(state.isTableLoading || state.assignments.length === 0)">
@@ -212,6 +219,24 @@ const state = reactive({
     modal: { isDeleteOpen: false },
     selectedAssignment: {} as any,
     sortData: { sortField: 'created_at', sortOrder: 'ascend' },
+    tab: 'answers' as 'answers' | 'score' | 'perQuestion',
+})
+
+const resultTabs = computed(() => [
+    { key: 'answers', label: t('surveys.resultsTabs.answers'), icon: 'ph:list-bullets' },
+    ...(completedWithScore.value.length > 0 ? [{ key: 'score', label: t('surveys.resultsTabs.score'), icon: 'ph:chart-line-up' }] : []),
+    { key: 'perQuestion', label: t('surveys.resultsTabs.perQuestion'), icon: 'ph:chart-bar' },
+])
+
+// The citizens who have answered, for the results' citizen filter.
+const resultCitizenOptions = computed(() => {
+    const seen = new Map<string, string>()
+    state.assignments.forEach((a: any) => {
+        if (a?.status === 'completed' && a?.citizen?.uuid && !seen.has(a.citizen.uuid)) {
+            seen.set(a.citizen.uuid, `${a.citizen.firstname ?? ''} ${a.citizen.lastname ?? ''}`.trim())
+        }
+    })
+    return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
 })
 
 const completedWithScore = computed(() =>

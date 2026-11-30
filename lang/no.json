@@ -18996,7 +18996,38 @@
         },
         "completedDate": "Utfylt den",
         "completedDateHint": "Velg en tidligere dato hvis spørreskjemaet ble fylt ut før i dag, f.eks. på papir.",
-        "changeCompletedDate": "Endre utfylt dato"
+        "changeCompletedDate": "Endre utfylt dato",
+        "resultsTabs": {
+            "answers": "Svar",
+            "score": "Poengsum over tid",
+            "perQuestion": "Resultater per spørsmål"
+        },
+        "perQuestion": {
+            "title": "Resultater per spørsmål",
+            "period": "Periode",
+            "from": "Fra",
+            "to": "Til",
+            "presets": {
+                "12m": "Siste 12 måneder",
+                "3m": "Siste 3 måneder",
+                "year": "I år",
+                "custom": "Velg periode"
+            },
+            "citizen": "Borger",
+            "allCitizens": "Alle borgere",
+            "respondents": "{count} besvarelser i perioden",
+            "answered": "{count} svar",
+            "shownTo": "{answered} svar av {shown} som fikk spørsmålet",
+            "average": "Gjennomsnitt",
+            "noAnswers": "Ingen svar i perioden",
+            "noGraphDate": "Datoer vises ikke som graf.",
+            "textShown": "Viser de siste {shown} av {total} svar",
+            "earlier": "Tidligere spørsmål",
+            "earlierHelp": "Spørsmål som er fjernet fra spørreskjemaet, med svarene de fikk.",
+            "empty": "Ingen ferdige besvarelser i perioden.",
+            "overTime": "Utvikling over tid",
+            "loadFailed": "Resultatene kunne ikke hentes."
+        }
     },
     "welcomeTour": {
         "name": "Milo",

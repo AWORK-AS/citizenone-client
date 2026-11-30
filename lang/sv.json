@@ -18996,7 +18996,38 @@
         },
         "completedDate": "Ifylld den",
         "completedDateHint": "Välj ett tidigare datum om enkäten fylldes i före idag, t.ex. på papper.",
-        "changeCompletedDate": "Ändra ifyllt datum"
+        "changeCompletedDate": "Ändra ifyllt datum",
+        "resultsTabs": {
+            "answers": "Svar",
+            "score": "Poäng över tid",
+            "perQuestion": "Resultat per fråga"
+        },
+        "perQuestion": {
+            "title": "Resultat per fråga",
+            "period": "Period",
+            "from": "Från",
+            "to": "Till",
+            "presets": {
+                "12m": "Senaste 12 månaderna",
+                "3m": "Senaste 3 månaderna",
+                "year": "I år",
+                "custom": "Välj period"
+            },
+            "citizen": "Brukare",
+            "allCitizens": "Alla brukare",
+            "respondents": "{count} svar under perioden",
+            "answered": "{count} svar",
+            "shownTo": "{answered} svar av {shown} som fick frågan",
+            "average": "Medelvärde",
+            "noAnswers": "Inga svar under perioden",
+            "noGraphDate": "Datum visas inte som diagram.",
+            "textShown": "Visar de senaste {shown} av {total} svar",
+            "earlier": "Tidigare frågor",
+            "earlierHelp": "Frågor som har tagits bort från formuläret, med svaren de fick.",
+            "empty": "Inga färdiga svar under perioden.",
+            "overTime": "Utveckling över tid",
+            "loadFailed": "Resultaten kunde inte hämtas."
+        }
     },
     "welcomeTour": {
         "name": "Milo",
