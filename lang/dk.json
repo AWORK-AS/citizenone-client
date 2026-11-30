@@ -405,7 +405,17 @@
         "presetThisMonth": "Denne måned",
         "presetLastMonth": "Sidste måned",
         "presetThisYear": "I år",
-        "revenueHint": "Omsætningen følger kontrakterne: fast pris pr. faktureringsperiode, timepris gange registrerede timer og engangsbeløb i den periode, kontrakten starter. Uden kontrakt bruges borgerens timepris."
+        "revenueHint": "Omsætningen følger kontrakterne: fast pris pr. faktureringsperiode, timepris gange registrerede timer og engangsbeløb i den periode, kontrakten starter. Uden kontrakt bruges borgerens timepris.",
+        "department": "Afdeling",
+        "allDepartments": "Alle afdelinger",
+        "coordinator": "Koordinator",
+        "total": "I alt",
+        "primaryCases": "Indsatser som primær",
+        "secondaryCases": "Indsatser som sekundær",
+        "unassigned": "Uden koordinator",
+        "noDepartment": "Uden afdeling",
+        "departmentSplit": "Omsætning pr. afdeling",
+        "departmentHint": "En indsats i flere afdelinger tæller med i hver, og omsætningen deles ligeligt mellem dem. Klik på en afdeling for at se dens koordinatorer."
     },
     "citizenRelations": {
         "addFirst": "Tilføj første relation",
@@ -6036,7 +6046,12 @@
             "allSkipped": "Medarbejderen har allerede de samme vagter i ugen.",
             "sourceEmpty": "Der er ingen vagter i den uge, du kopierede.",
             "dayAllSkipped": "Medarbejderen har allerede de samme vagter den dag.",
-            "daySourceEmpty": "Der er ingen vagter på den dag, du kopierede."
+            "daySourceEmpty": "Der er ingen vagter på den dag, du kopierede.",
+            "skippedMany": "{count} vagt sprunget over, fordi medarbejderen allerede har den samme vagt. | {count} vagter sprunget over, fordi medarbejderne allerede har de samme vagter.",
+            "manyAllSkippedDay": "Medarbejderne har allerede de samme vagter den dag.",
+            "manyAllSkippedWeek": "Medarbejderne har allerede de samme vagter i ugen.",
+            "manyAllSkippedMonth": "Medarbejderne har allerede de samme vagter i måneden.",
+            "monthSourceEmpty": "Der er ingen vagter i den måned, du kopierede."
         },
         "custom": "Brugerdefineret",
         "date": "Vagt dato",
@@ -9961,7 +9976,13 @@
         "scoreToggle": "Vis \"Nuværende niveau\" i journalformularen",
         "scoreDescription": "Når den er slået fra, vises feltet \"Nuværende niveau\" ikke i journalens opret- og redigeringsformularer. Feltet er tomt fra start, så et niveau kun står der, hvis nogen har valgt det.",
         "wellbeingRulerToggle": "Vis trivselslineal i @:terms.journalNotes{''}",
-        "wellbeingRulerDescription": "Når den er slået til, kan der gives en trivselsscore fra 0 til 10 i @:terms.journalNotes{''}, en for hvert barn på sagen. Scoren er valgfri og indgår i trivselsudviklingen og i statusrapportens trivselslineal."
+        "wellbeingRulerDescription": "Når den er slået til, kan der gives en trivselsscore fra 0 til 10 i @:terms.journalNotes{''}, en for hvert barn på sagen. Scoren er valgfri og indgår i trivselsudviklingen og i statusrapportens trivselslineal.",
+        "notifyColleaguesToggle": "Vis \"Underret kolleger\" i journalformularen",
+        "notifyColleaguesDescription": "Når den er slået fra, vises feltet \"Underret kolleger\" ikke i journalens opret- og redigeringsformularer.",
+        "visitDateToggle": "Vis \"Besøgsdato\" i journalformularen",
+        "visitDateDescription": "Når den er slået fra, vises besøgsdato og tidspunkt fra/til ikke i journalens opret- og redigeringsformularer. Besøg, der allerede er gemt på notater, bevares.",
+        "careHoursToggle": "Vis \"Indsatstimer\" i journalformularen",
+        "careHoursDescription": "Når den er slået fra, vises \"Registrér indsatstimer\" ikke på nye notater og \"Indsatstimer på notatet\" ikke på eksisterende notater. Timer, der allerede er registreret, bevares."
     },
     "journalNotes": {
         "removeFilter": "Fjern filter: {name}",
@@ -10687,7 +10708,22 @@
         "sending": "Sender...",
         "employeeGroups": "Medarbejdergruppe",
         "selectEmployeeGroups": "Vælg medarbejdergrupper",
-        "employeeGroupsHint": "Gruppens medlemmer lægges ind som modtagere, og du kan rette listen bagefter."
+        "employeeGroupsHint": "Gruppens medlemmer lægges ind som modtagere, og du kan rette listen bagefter.",
+        "linkedChat": {
+            "linkTo": "Knyt til",
+            "none": "Intet",
+            "department": "Afdeling",
+            "employeeGroup": "Medarbejdergruppe",
+            "chooseDepartment": "Vælg afdeling",
+            "chooseGroup": "Vælg medarbejdergruppe",
+            "createHint": "Alle i den bliver medlemmer, og medlemmerne følger den: nye medarbejdere kommer med, og den der forlader den, fjernes. Ingen kan tilføjes eller forlade chatten manuelt.",
+            "nameOptional": "Navn på chat (valgfrit)",
+            "create": "Opret chat",
+            "createdNotMember": "Chatten er oprettet med {count} medlemmer. Du er ikke selv i afdelingen eller gruppen, så den står ikke på din liste.",
+            "groupLabel": "Gruppe: {name}",
+            "membersManagedBy": "Medlemmer styres af {name}.",
+            "archived": "Denne chat er arkiveret, fordi afdelingen eller medarbejdergruppen er slettet. Du kan læse den, men ikke skrive."
+        }
     },
     "map": {
         "layers": {
@@ -12739,6 +12775,9 @@
                 "missingNoteDeadlineHours": "{hours} timer",
                 "certificateReminderAllRecipients": "Påmindelser om attester til alle administratorer og medarbejderen",
                 "calendarDoneCreatesCareHours": "Gennemførte aftaler giver indsatstimer (Kontakttimer (ATA))",
+                "workTimeHourType": "Personalemøder og supervision registreres som",
+                "workTimeHourTypeHint": "Når et personalemøde eller en supervision markeres som gennemført, får alle medarbejdere på aftalen timer af denne timetype, så timerne kommer med i lønudtrækket. Ingen valgt: der registreres ingen timer.",
+                "workTimeHourTypeNone": "Registreres ikke",
                 "careHourPayrollLock": "Luk måneder for løn",
                 "careHourPayrollLockHint": "En administrator lukker en måned under Tidslogge → Indsatstimer → Lønmåneder. Indsatstimer i en lukket måned vises som udbetalt og kan ikke tilføjes, ændres eller slettes, før måneden genåbnes",
                 "hideCitizenRatesFromStaff": "Skjul timepris og dækningsgrad for medarbejdere",
@@ -23689,7 +23728,19 @@
             "confirmHideTitle": "Stop visning for alle {citizens}?",
             "confirmHide": "\"{name}\" vises ikke længere for alle {citizens}. Der bliver ikke slettet noget.",
             "shown": "Vises nu for alle {citizens}",
-            "hidden": "Vises ikke længere for alle {citizens}"
+            "hidden": "Vises ikke længere for alle {citizens}",
+            "manage": "Hvem kan se det",
+            "audienceTitle": "Vis for {citizens}",
+            "audienceAll": "Alle {citizens}",
+            "audienceAllHint": "Antal {citizens}, der vil kunne se det: {count}.",
+            "audienceSelected": "Udvalgte {citizens}",
+            "audienceSelectedHint": "Kun de valgte {citizens} kan se det.",
+            "audienceNote": "Det er skrivebeskyttet i portalen og appen. En mappe viser alle filer i den, også filer, der tilføjes senere.",
+            "pickRequired": "Vælg mindst én.",
+            "save": "Gem",
+            "stop": "Stop visning",
+            "shownSelected": "Vises nu for de valgte {citizens}",
+            "badgeSelected": "{count} valgte"
         }
     },
     "treatmentPhotosSettings": {

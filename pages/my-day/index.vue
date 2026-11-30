@@ -82,6 +82,11 @@
                     </NuxtLink>
                 </section>
 
+                <!-- Hours per citizen matter most on a quiet day, when the visits
+                     get planned: shown on an empty day too (inside the grid below
+                     otherwise). Renders nothing unless the company uses it. -->
+                <ModulesUserDailyOverviewCitizenHours v-if="dayIsEmpty" />
+
                 <!-- Stat row -->
                 <div v-if="!dayIsEmpty" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <button v-for="stat in stats" :key="stat.key" type="button" @click="scrollTo(stat.key)"
