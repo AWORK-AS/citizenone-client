@@ -24,7 +24,7 @@ import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
 
 const { successAlert } = useAlert()
-const { editEvaluationFrequencyPayload } = medicinePnHistoryRules()
+const { editEvaluationFrequencyPayload, editEvaluatorPayload } = medicinePnHistoryRules()
 const { t } = useI18n()
 
 const props = defineProps({
@@ -76,7 +76,8 @@ async function updateMedicineHistory(medicineHistoryDetails: any) {
                 date: medicineHistoryDetails.date,
                 dosage: medicineHistoryDetails.dosage,
                 type: medicineHistoryDetails.type,
-                evaluator_uuid: medicineHistoryDetails.evaluator,
+                // Empty goes out as null so the backend keeps the stored evaluator.
+                evaluator_uuid: editEvaluatorPayload(medicineHistoryDetails.evaluator),
                 // Empty goes out as null so the backend keeps what's stored.
                 evaluation_frequency: editEvaluationFrequencyPayload(medicineHistoryDetails.evaluation_frequency),
                 comment: medicineHistoryDetails.comment,

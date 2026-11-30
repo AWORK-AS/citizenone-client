@@ -16,7 +16,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { medicinePnHistoryRules } from '../../composables/medicinePnHistoryRules.ts'
 
-const { hasValue, isPnFieldRequired, editEvaluationFrequencyPayload } = medicinePnHistoryRules()
+const { hasValue, isPnFieldRequired, editEvaluationFrequencyPayload, editEvaluatorPayload } = medicinePnHistoryRules()
 
 describe('create keeps today\'s rule', () => {
     test('evaluator and evaluation time are required on create', () => {
@@ -38,9 +38,21 @@ describe('edit', () => {
         assert.equal(isPnFieldRequired('evaluation_frequency', 'update', { evaluation_frequency: ['10:00'] }), true)
     })
 
-    test('the evaluator stays required (the backend PN update needs evaluator_uuid)', () => {
-        assert.equal(isPnFieldRequired('evaluator', 'update', { evaluator: null }), true)
+    test('an entry without an evaluator can be saved without one (backend keeps the stored evaluator)', () => {
+        assert.equal(isPnFieldRequired('evaluator', 'update', { evaluator: null }), false)
+        assert.equal(isPnFieldRequired('evaluator', 'update', {}), false)
+        assert.equal(isPnFieldRequired('evaluator', 'update', undefined), false)
+    })
+
+    test('an entry with an evaluator keeps it required', () => {
         assert.equal(isPnFieldRequired('evaluator', 'update', { evaluator: { uuid: 'x' } }), true)
+    })
+
+    test('an empty evaluator goes out as null, never an empty string', () => {
+        assert.equal(editEvaluatorPayload(''), null)
+        assert.equal(editEvaluatorPayload(undefined), null)
+        assert.equal(editEvaluatorPayload(null), null)
+        assert.equal(editEvaluatorPayload('u-1'), 'u-1')
     })
 })
 
