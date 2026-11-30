@@ -21306,7 +21306,9 @@
         "distance": {
             "unknown": "Distance unknown",
             "km": "{km} km",
-            "approx": "approx. {km} km"
+            "approx": "approx. {km} km",
+            "noAddress": "No address",
+            "noAddressHint": "No address, or the address could not be placed on the map, so no distance can be measured."
         },
         "secondaryLanguageMet": "Also speaks {language}",
         "prefilled": "Filled in from the inquiry: {fields}. Change or clear before searching."

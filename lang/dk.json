@@ -21306,7 +21306,9 @@
         "distance": {
             "unknown": "Afstand ukendt",
             "km": "{km} km",
-            "approx": "ca. {km} km"
+            "approx": "ca. {km} km",
+            "noAddress": "Ingen adresse",
+            "noAddressHint": "Ingen adresse, eller adressen kunne ikke placeres på kortet, så afstanden kan ikke måles."
         },
         "secondaryLanguageMet": "Taler også {language}",
         "prefilled": "Udfyldt fra henvendelsen: {fields}. Ret eller ryd før du søger."

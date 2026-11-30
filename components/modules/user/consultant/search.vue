@@ -247,9 +247,19 @@
                                     :class="result.capacity.free_weekly_hours > 0 ? 'bg-[#e6f6ee] text-[#177a53]' : 'bg-surface-100 text-slate-600'">
                                     {{ $t('consultantMatch.freeCapacity', { hours: hours(result.capacity.free_weekly_hours) }) }}
                                 </span>
+                                <!-- No address, or one that could not be placed on the
+                                     map: says why there is no distance, also on
+                                     Konsulentsøgning where no distance is measured.
+                                     An older response without the flag shows nothing new. -->
+                                <span v-if="result.no_usable_address === true"
+                                    :title="$t('consultantMatch.distance.noAddressHint')"
+                                    class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2.5 py-[3px] text-[11.5px] font-bold text-slate-500">
+                                    <Icon name="ph:map-pin" class="size-3" />
+                                    {{ $t('consultantMatch.distance.noAddress') }}
+                                </span>
                                 <!-- Distance from the case to their home; approximate
                                      when their home is only known by postal code. -->
-                                <span v-if="state.locationGeocoded"
+                                <span v-else-if="state.locationGeocoded"
                                     class="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11.5px] font-bold"
                                     :class="distanceClass(result)">
                                     <Icon name="ph:map-pin" class="size-3" />

@@ -21221,7 +21221,9 @@
         "distance": {
             "unknown": "Avstånd okänt",
             "km": "{km} km",
-            "approx": "ca {km} km"
+            "approx": "ca {km} km",
+            "noAddress": "Ingen adress",
+            "noAddressHint": "Ingen adress, eller så kunde adressen inte placeras på kartan, så avståndet kan inte mätas."
         },
         "secondaryLanguageMet": "Talar även {language}",
         "prefilled": "Ifyllt från ärendet: {fields}. Ändra eller rensa innan du söker."

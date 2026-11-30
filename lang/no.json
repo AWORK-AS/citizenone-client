@@ -21221,7 +21221,9 @@
         "distance": {
             "unknown": "Avstand ukjent",
             "km": "{km} km",
-            "approx": "ca. {km} km"
+            "approx": "ca. {km} km",
+            "noAddress": "Ingen adresse",
+            "noAddressHint": "Ingen adresse, eller adressen kunne ikke plasseres på kartet, så avstanden kan ikke måles."
         },
         "secondaryLanguageMet": "Snakker også {language}",
         "prefilled": "Fylt ut fra henvendelsen: {fields}. Endre eller fjern før du søker."
