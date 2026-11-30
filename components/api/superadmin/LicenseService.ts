@@ -16,9 +16,19 @@ class LicenseService extends BaseAPIService {
     // assigning one seat directly to a named user in the same action.
     async grantApplicationLicense(
         companyUuid: string,
-        params: { application_uuid: string; quantity: number; assign_to_user_uuid?: string | null },
+        params: { application_uuid: string; quantity: number; assign_to_user_uuid?: string | null; trial_days?: number },
     ): Promise<any> {
         return await this.request(`/superadmin/companies/${companyUuid}/apps/grant`, 'POST', params)
+    }
+
+    // A free trial a superadmin gave with the grant (no card, no invoice):
+    // set it to run N days from today, also after it ended (gives the app back),
+    // or end it now. Only trials with source 'superadmin' can be changed.
+    async extendApplicationTrial(companyUuid: string, applicationUuid: string, days: number): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/apps/${applicationUuid}/trial`, 'PATCH', { days })
+    }
+    async endApplicationTrial(companyUuid: string, applicationUuid: string): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/apps/${applicationUuid}/trial`, 'DELETE')
     }
     async getAppSeatCounts(companyUuid: string, applicationUuid: string): Promise<any> {
         return await this.request(`/superadmin/companies/${companyUuid}/apps/${applicationUuid}/seats`, 'GET')
