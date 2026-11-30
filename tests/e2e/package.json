@@ -52,7 +52,8 @@
     "test:roadmap-wish-badge": "node roadmap-wish-badge.mjs",
     "test:records-export": "node records-export.mjs",
     "test:journal-list": "node journal-list.mjs",
-    "test:linked-chat": "node linked-chat.mjs"
+    "test:linked-chat": "node linked-chat.mjs",
+    "test:survey-results": "node survey-results.mjs"
   },
   "dependencies": {
     "playwright-core": "1.60.0"

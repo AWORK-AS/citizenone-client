@@ -19120,7 +19120,38 @@
         },
         "completedDate": "Completed on",
         "completedDateHint": "Choose an earlier date if the survey was completed before today, e.g. on paper.",
-        "changeCompletedDate": "Change completed date"
+        "changeCompletedDate": "Change completed date",
+        "resultsTabs": {
+            "answers": "Answers",
+            "score": "Score over time",
+            "perQuestion": "Results per question"
+        },
+        "perQuestion": {
+            "title": "Results per question",
+            "period": "Period",
+            "from": "From",
+            "to": "To",
+            "presets": {
+                "12m": "Last 12 months",
+                "3m": "Last 3 months",
+                "year": "This year",
+                "custom": "Choose period"
+            },
+            "citizen": "Citizen",
+            "allCitizens": "All citizens",
+            "respondents": "{count} responses in the period",
+            "answered": "{count} answers",
+            "shownTo": "{answered} answers of {shown} who got the question",
+            "average": "Average",
+            "noAnswers": "No answers in the period",
+            "noGraphDate": "Dates are not shown as a graph.",
+            "textShown": "Showing the latest {shown} of {total} answers",
+            "earlier": "Earlier questions",
+            "earlierHelp": "Questions removed from the questionnaire, with the answers they got.",
+            "empty": "No finished responses in the period.",
+            "overTime": "Development over time",
+            "loadFailed": "The results could not be loaded."
+        }
     },
     "welcomeTour": {
         "name": "Milo",
