@@ -757,7 +757,7 @@ async function loginWithMitId() {
 	state.isPageLoading = true
 	state.isMitIdRedirecting = true
 	try {
-		const response = await authService.mitidStart(useIsDesktopApp() ? 'desktop' : undefined)
+		const response = await authService.mitidStart(useIsDesktopApp() ? 'desktop' : undefined, language.locale.value || undefined)
 		if (response?.data?.url) {
 			window.location.href = response.data.url
 			return

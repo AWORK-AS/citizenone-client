@@ -18,8 +18,9 @@ class AuthService extends BaseAPIService {
         return await this.request(`/auth/mitid/status`, 'GET')
     }
 
-    async mitidStart(client?: 'desktop'): Promise<any> {
-        return await this.request(`/auth/mitid`, 'GET', client ? { client } : {})
+    // lang: the login page's language, so a refusal comes back in it.
+    async mitidStart(client?: 'desktop', lang?: string): Promise<any> {
+        return await this.request(`/auth/mitid`, 'GET', { ...(client ? { client } : {}), ...(lang ? { lang } : {}) })
     }
 
     async mitidExchange(code: string): Promise<any> {
