@@ -405,7 +405,17 @@
         "presetThisMonth": "Denne måned",
         "presetLastMonth": "Sidste måned",
         "presetThisYear": "I år",
-        "revenueHint": "Omsætningen følger kontrakterne: fast pris pr. faktureringsperiode, timepris gange registrerede timer og engangsbeløb i den periode, kontrakten starter. Uden kontrakt bruges borgerens timepris."
+        "revenueHint": "Omsætningen følger kontrakterne: fast pris pr. faktureringsperiode, timepris gange registrerede timer og engangsbeløb i den periode, kontrakten starter. Uden kontrakt bruges borgerens timepris.",
+        "department": "Afdeling",
+        "allDepartments": "Alle afdelinger",
+        "coordinator": "Koordinator",
+        "total": "I alt",
+        "primaryCases": "Indsatser som primær",
+        "secondaryCases": "Indsatser som sekundær",
+        "unassigned": "Uden koordinator",
+        "noDepartment": "Uden afdeling",
+        "departmentSplit": "Omsætning pr. afdeling",
+        "departmentHint": "En indsats i flere afdelinger tæller med i hver, og omsætningen deles ligeligt mellem dem. Klik på en afdeling for at se dens koordinatorer."
     },
     "citizenRelations": {
         "addFirst": "Tilføj første relation",

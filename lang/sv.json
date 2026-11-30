@@ -405,7 +405,17 @@
         "presetThisMonth": "Denna månad",
         "presetLastMonth": "Förra månaden",
         "presetThisYear": "I år",
-        "revenueHint": "Omsättningen följer avtalen: fast pris per faktureringsperiod, timpris gånger registrerade timmar och engångsbelopp i den period avtalet startar. Utan avtal används brukarens timpris."
+        "revenueHint": "Omsättningen följer avtalen: fast pris per faktureringsperiod, timpris gånger registrerade timmar och engångsbelopp i den period avtalet startar. Utan avtal används brukarens timpris.",
+        "department": "Avdelning",
+        "allDepartments": "Alla avdelningar",
+        "coordinator": "Koordinator",
+        "total": "Totalt",
+        "primaryCases": "Insatser som primär",
+        "secondaryCases": "Insatser som sekundär",
+        "unassigned": "Utan koordinator",
+        "noDepartment": "Utan avdelning",
+        "departmentSplit": "Intäkt per avdelning",
+        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer."
     },
     "citizenRelations": {
         "addFirst": "Lägg till första relation",
