@@ -280,6 +280,7 @@ import { medicineDosage } from "@/composables/medicineDosage"
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { RadioGroup, RadioGroupOption } from '@headlessui/vue'
 import { medicineSelfAdministration } from '@/composables/medicineSelfAdministration'
+import { medicinePnHistoryRules } from '@/composables/medicinePnHistoryRules'
 
 const props = defineProps({
     error: {
@@ -306,6 +307,7 @@ const language = useI18n()
 const customPagesStore = useCustomPagesStore() as any
 const { validateEuropeanDecimal } = euDecimalValidation()
 const { parseDosage, isValidDosage, exceededDoseLimit } = medicineDosage()
+const { isPnFieldRequired } = medicinePnHistoryRules()
 const calendarDayHeaders = computed(() =>
     language.locale.value === 'dk'
         ? ['M', 'T', 'O', 'T', 'F', 'L', 'S']
@@ -406,12 +408,15 @@ const rules = computed(() => {
                 type: {
                     required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
                 },
-                evaluator: {
-                    required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
-                },
-                evaluation_frequency: {
-                    required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
-                },
+                // Create requires both; an edit only requires what the entry
+                // already has, so old entries without an evaluation time can
+                // be saved (see composables/medicinePnHistoryRules.ts).
+                evaluator: isPnFieldRequired('evaluator', props.formType, props.selectedMedicineHistory)
+                    ? { required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required) }
+                    : {},
+                evaluation_frequency: isPnFieldRequired('evaluation_frequency', props.formType, props.selectedMedicineHistory)
+                    ? { required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required) }
+                    : {},
             },
         }
     } else {
