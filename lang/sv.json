@@ -414,8 +414,8 @@
         "secondaryCases": "Insatser som sekundär",
         "unassigned": "Utan koordinator",
         "noDepartment": "Utan avdelning",
-        "departmentSplit": "Omsättning per avdelning",
-        "departmentHint": "En insats i flera avdelningar räknas i var och en, och omsättningen delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer."
+        "departmentSplit": "Intäkt per avdelning",
+        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer."
     },
     "citizenRelations": {
         "addFirst": "Lägg till första relation",

@@ -259,7 +259,8 @@ const economyChartOption = computed(() => {
     return {
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
         legend: { bottom: 0, icon: 'roundRect' },
-        grid: { left: 70, right: 20, top: 20, bottom: 50 },
+        // Rotated names need room, or they run into the legend.
+        grid: { left: 70, right: 20, top: 20, bottom: names.length > 4 ? 90 : 50 },
         xAxis: { type: 'category', data: names, axisLabel: { interval: 0, rotate: names.length > 4 ? 25 : 0 } },
         yAxis: { type: 'value' },
         series: [
