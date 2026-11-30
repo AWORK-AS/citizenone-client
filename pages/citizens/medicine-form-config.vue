@@ -43,7 +43,7 @@
                     <div class="flex gap-x-6">
                         <!-- Toggle Sidebar -->
                         <div class="w-72 shrink-0">
-                            <div class="sticky top-6 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg px-4 py-6">
+                            <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg px-4 py-6">
                                 <h3 class="text-sm font-semibold text-gray-900 mb-4">
                                     {{ $t('formFieldConfig.fieldVisibility') }}
                                 </h3>
