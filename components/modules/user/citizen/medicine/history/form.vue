@@ -271,6 +271,7 @@ import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/vue'
 import { userService } from '@/components/api/user/UserService'
 import { medicineHistoryService } from '@/components/api/user/MedicineHistoryService'
 import { useMedicineStatusTypes } from '@/composables/useMedicineStatusTypes'
+import { settledDoseType } from '@/composables/medicineStatusTypes'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from "vue-i18n"
@@ -352,7 +353,7 @@ const state = reactive({
 
 onMounted(() => {
     fetchAllUsers()
-    loadStatusTypeFields().then(afterStatusTypesLoaded)
+    loadStatusTypeFields().then(settleTypeChoices)
     fetchMedicineHistoryPerMedicine(moment(props.selectedMedicineHistory?.date).format('YYYY-MM-DD'))
     state.formMedicineHistory = {
         uuid: props.selectedMedicineHistory.uuid,
@@ -639,7 +640,7 @@ const doseConfirmationMessage = computed(() => {
 const { defaultDoseType } = medicineSelfAdministration()
 // Roadmap #317: only switched-on types, plus an existing entry's own type.
 // Until the settings load only Given is offered.
-const { statusTypeFields, statusTypesLoaded, loadStatusTypeFields, isStatusTypeEnabled, typeOptionsFor } =
+const { statusTypeFields, statusTypesLoaded, loadStatusTypeFields, typeOptionsFor } =
     useMedicineStatusTypes(() => state.options.types)
 
 function newEntryType(): string {
@@ -649,29 +650,22 @@ function newEntryType(): string {
     return defaultDoseType(props.selectedMedicine, statusTypeFields.value)
 }
 
-function afterStatusTypesLoaded() {
-    clearSwitchedOffChoices()
-    applySelfAdministeredDefault()
-}
-
-// Once the settings are in, no choice may stay on a type that is off, unless
-// it is the entry's (or the logged row's) own type.
-function clearSwitchedOffChoices() {
-    const isOff = (type: string, ownType: string | null | undefined) =>
-        !!type && type !== ownType && !isStatusTypeEnabled(type)
+// Runs after the settings load AND after each day's history arrives (mount
+// and every date change), because the two requests race: the history replaces
+// the rows, so rows it brings back after the settings must be settled too
+// (ticket 13). Per choice (settledDoseType): a switched-off type is cleared
+// unless it is the entry's (or the logged row's) own type, then an empty type
+// gets the self-administered default. A type already picked is never
+// overwritten. Before the settings load the default is '' and the replaced
+// rows hold their own logged types, so running it early changes nothing.
+function settleTypeChoices() {
+    const fields = statusTypeFields.value
+    const defaultType = newEntryType()
     const form = state.formMedicineHistory
-    if (isOff(form.type, props.selectedMedicineHistory?.type)) form.type = ''
-    form.dosages.forEach((dosage: any, index: number) => {
-        if (isOff(dosage.type, state.loggedTypes[index])) dosage.type = ''
-    })
-}
-
-function applySelfAdministeredDefault() {
-    const type = newEntryType()
-    if (!type) return
-    if (!state.formMedicineHistory.type) state.formMedicineHistory.type = type
-    state.formMedicineHistory.dosages.forEach((dosage: any) => {
-        if (!dosage.type) dosage.type = type
+    form.type = settledDoseType(form.type, props.selectedMedicineHistory?.type, fields, defaultType)
+    const rows: any[] = form.dosages ?? []
+    rows.forEach((dosage: any, index: number) => {
+        dosage.type = settledDoseType(dosage.type, state.loggedTypes[index], fields, defaultType)
     })
 }
 
@@ -698,6 +692,7 @@ async function fetchMedicineHistoryPerMedicine(date: any) {
         if (response) {
             state.formMedicineHistory.dosages = response.data
             state.loggedTypes = (response.data ?? []).map((row: any) => row?.type ?? null)
+            settleTypeChoices()
         }
     } catch (error: any) {
         emit('error', error)

@@ -72,3 +72,25 @@ export function statusTypeOptions<T extends { value: string }>(
     const offered: string[] = offeredStatusTypes(fields, currentType)
     return options.filter((option) => offered.includes(option.value))
 }
+
+/**
+ * The type a choice should hold once the settings and/or the day's history
+ * are in (history form, Roadmap #317 tickets 12-13). Safe to run after each
+ * arrival, in either order:
+ * - a type that is switched off is cleared, unless it is the entry's (or the
+ *   logged row's) own type;
+ * - an empty type gets the default for a new dose (pass '' for none, for
+ *   example while the settings are still loading or when editing).
+ * Anything else is returned unchanged (a type the user picked, or a null that
+ * marks a row as not logged yet).
+ */
+export function settledDoseType<V extends string | null | undefined>(
+    type: V,
+    ownType: string | null | undefined,
+    fields: StatusTypeFields,
+    defaultType: string,
+): V | string {
+    const switchedOff = !!type && type !== ownType && !isStatusTypeEnabled(fields, type as string)
+    const current = switchedOff ? '' : type
+    return !current && defaultType ? defaultType : current
+}
