@@ -405,7 +405,17 @@
         "presetThisMonth": "Denne måneden",
         "presetLastMonth": "Forrige måned",
         "presetThisYear": "I år",
-        "revenueHint": "Omsetningen følger kontraktene: fast pris per faktureringsperiode, timepris ganger registrerte timer og engangsbeløp i perioden kontrakten starter. Uten kontrakt brukes borgerens timepris."
+        "revenueHint": "Omsetningen følger kontraktene: fast pris per faktureringsperiode, timepris ganger registrerte timer og engangsbeløp i perioden kontrakten starter. Uten kontrakt brukes borgerens timepris.",
+        "department": "Avdeling",
+        "allDepartments": "Alle avdelinger",
+        "coordinator": "Koordinator",
+        "total": "Totalt",
+        "primaryCases": "Innsatser som primær",
+        "secondaryCases": "Innsatser som sekundær",
+        "unassigned": "Uten koordinator",
+        "noDepartment": "Uten avdeling",
+        "departmentSplit": "Omsetning per avdeling",
+        "departmentHint": "En innsats i flere avdelinger teller med i hver, og omsetningen deles likt mellom dem. Klikk på en avdeling for å se koordinatorene."
     },
     "citizenRelations": {
         "addFirst": "Legg til første relasjon",
@@ -4011,6 +4021,7 @@
             "deliveredViaPlannedDelivery": "Utlevert via planlagt utlevering",
             "createdOn": "Opprettet",
             "nextAdministrationDate": "Neste dosering",
+            "nextAdministrationCountedFrom": "regnet fra {date}",
             "pouring": {
                 "activeIngredient": "Virkestoff",
                 "amount": "Mengde helt opp",
@@ -4125,7 +4136,7 @@
                 "dpsdLabel": "DPSD - Norsk Patientsikkerhedsdatabase (officiel UTH-portal):"
             },
             "scheduleFrequencies": {
-                "annually": "Årligt",
+                "annually": "Årlig",
                 "bimonthly": "Hver annen måned",
                 "biweekly": "Hver annen uke",
                 "every2Days": "Hver annen dag",
@@ -4134,9 +4145,9 @@
                 "every5Days": "Hver femte dag",
                 "every6Days": "Hver sjette dag",
                 "everyday": "Hver dag",
-                "monthly": "Månedligt",
-                "quarterly": "Kvartalsvist",
-                "weekly": "Ugentligt"
+                "monthly": "Månedlig",
+                "quarterly": "Kvartalsvis",
+                "weekly": "Ukentlig"
             },
             "synchronizeWithFMK": "Synkroniser med FMK",
             "openFmkOnline": "Åpne FMK-online",
@@ -5981,7 +5992,12 @@
             "allSkipped": "Den ansatte har allerede de samme vaktene denne uken.",
             "sourceEmpty": "Det er ingen vakter i uken du kopierte.",
             "dayAllSkipped": "Den ansatte har allerede de samme vaktene den dagen.",
-            "daySourceEmpty": "Det er ingen vakter på dagen du kopierte."
+            "daySourceEmpty": "Det er ingen vakter på dagen du kopierte.",
+            "skippedMany": "{count} vakt hoppet over fordi den ansatte allerede har den samme vakten. | {count} vakter hoppet over fordi de ansatte allerede har de samme vaktene.",
+            "manyAllSkippedDay": "De ansatte har allerede de samme vaktene den dagen.",
+            "manyAllSkippedWeek": "De ansatte har allerede de samme vaktene i uken.",
+            "manyAllSkippedMonth": "De ansatte har allerede de samme vaktene i måneden.",
+            "monthSourceEmpty": "Det er ingen vakter i måneden du kopierte."
         },
         "custom": "Brugerdefineret",
         "date": "Vakt dato",
@@ -9961,7 +9977,13 @@
         "scoreToggle": "Vis \"Nåværende nivå\" i journalskjemaet",
         "scoreDescription": "Når den er slått av, vises ikke feltet \"Nåværende nivå\" i journalens opprett- og redigeringsskjema. Feltet er tomt fra start, så et nivå står der bare hvis noen har valgt det.",
         "wellbeingRulerToggle": "Vis trivselslinjal i @:terms.journalNotes{''}",
-        "wellbeingRulerDescription": "Når den er slått på, kan det gis en trivselsscore fra 0 til 10 i @:terms.journalNotes{''}, en for hvert barn i saken. Scoren er valgfri og inngår i trivselsutviklingen og i statusrapportens trivselslinjal."
+        "wellbeingRulerDescription": "Når den er slått på, kan det gis en trivselsscore fra 0 til 10 i @:terms.journalNotes{''}, en for hvert barn i saken. Scoren er valgfri og inngår i trivselsutviklingen og i statusrapportens trivselslinjal.",
+        "notifyColleaguesToggle": "Vis \"Varsle kolleger\" i journalskjemaet",
+        "notifyColleaguesDescription": "Når den er slått av, vises ikke feltet \"Varsle kolleger\" i journalens opprettings- og redigeringsskjemaer.",
+        "visitDateToggle": "Vis \"Besøksdato\" i journalskjemaet",
+        "visitDateDescription": "Når den er slått av, vises ikke besøksdato og tidspunkt fra/til i journalens opprettings- og redigeringsskjemaer. Besøk som allerede er lagret på notater, beholdes.",
+        "careHoursToggle": "Vis \"Innsatstimer\" i journalskjemaet",
+        "careHoursDescription": "Når den er slått av, vises ikke \"Registrer innsatstimer\" på nye notater og \"Innsatstimer på notatet\" på eksisterende notater. Timer som allerede er registrert, beholdes."
     },
     "journalNotes": {
         "removeFilter": "Fjern filter: {name}",
@@ -10687,7 +10709,22 @@
         "sending": "Sender...",
         "employeeGroups": "Medarbeidergruppe",
         "selectEmployeeGroups": "Velg medarbeidergrupper",
-        "employeeGroupsHint": "Gruppens medlemmer legges inn som mottakere, og du kan endre listen etterpå."
+        "employeeGroupsHint": "Gruppens medlemmer legges inn som mottakere, og du kan endre listen etterpå.",
+        "linkedChat": {
+            "linkTo": "Knytt til",
+            "none": "Ingenting",
+            "department": "Avdeling",
+            "employeeGroup": "Medarbeidergruppe",
+            "chooseDepartment": "Velg avdeling",
+            "chooseGroup": "Velg medarbeidergruppe",
+            "createHint": "Alle i den blir medlemmer, og medlemmene følger den: nye medarbeidere kommer med, og den som forlater den, fjernes. Ingen kan legges til eller forlate chatten manuelt.",
+            "nameOptional": "Navn på chat (valgfritt)",
+            "create": "Opprett chat",
+            "createdNotMember": "Chatten er opprettet med {count} medlemmer. Du er ikke selv i avdelingen eller gruppen, så den står ikke på listen din.",
+            "groupLabel": "Gruppe: {name}",
+            "membersManagedBy": "Medlemmer styres av {name}.",
+            "archived": "Denne chatten er arkivert fordi avdelingen eller medarbeidergruppen er slettet. Du kan lese den, men ikke skrive."
+        }
     },
     "map": {
         "layers": {
@@ -11911,7 +11948,7 @@
     "recurring": {
         "addThisSessions": "Legg til denne session",
         "applyChangesToAllRecurringShifts": "Bruk også endring for fremtidige vakter",
-        "custom": "Brugerdefineret",
+        "custom": "Egendefinert",
         "days": {
             "friday": "Fredag",
             "monday": "Mandag",
@@ -12734,6 +12771,9 @@
                 "missingNoteDeadlineHours": "{hours} timer",
                 "certificateReminderAllRecipients": "Påminnelser om attester til alle administratorer og den ansatte",
                 "calendarDoneCreatesCareHours": "Fullførte avtaler gir innsatstimer (Kontakttimer (ATA))",
+                "workTimeHourType": "Personalmøter og veiledning registreres som",
+                "workTimeHourTypeHint": "Når et personalmøte eller en veiledning markeres som fullført, får alle ansatte på avtalen timer av denne timetypen, slik at timene kommer med i lønnsuttrekket. Ingen valgt: det registreres ingen timer.",
+                "workTimeHourTypeNone": "Registreres ikke",
                 "careHourPayrollLock": "Steng måneder for lønn",
                 "careHourPayrollLockHint": "En administrator stenger en måned under Tidslogge → Innsatstimer → Lønnsmåneder. Innsatstimer i en stengt måned vises som utbetalt og kan ikke legges til, endres eller slettes før måneden åpnes igjen",
                 "hideCitizenRatesFromStaff": "Skjul timepris og dekningsgrad for ansatte",
@@ -12761,6 +12801,8 @@
                 "hideMedicineQrCodeHint": "Knappen med borgerens QR-kode og hjelpelenker for medisin skjules på medisinkortet",
                 "medicineFieldsOptional": "Bare medisin og doseringstider er påkrevd",
                 "medicineFieldsOptionalHint": "Styrke, doseringsform, maksimal døgndose, innholdsstoffer og andre opplysninger blir valgfrie når medisin opprettes eller redigeres",
+                "medicineRemindersCitizenShiftsOnly": "Medisinpåminnelser bare til ansatte på vakt hos @:terms.citizenDefinite{''}",
+                "medicineRemindersCitizenShiftsOnlyHint": "Påminnelser om doser og varsler om glemte doser går til ansatte som har en vakt knyttet til @:terms.citizenDefinite{''}. Er ingen med en tilknyttet vakt på jobb, går de til ansatte på vakt i avdelingene til @:terms.citizenDefinite{''}. Kontaktpersoner som abonnerer på medisinavvik, får dem alltid",
                 "groupApp": "Appen",
                 "groupAppHint": "Skjul deler av medarbeider-appen som dere ikke bruker. Det endrer bare hva som vises i appen – ingen mister tilgang, og ingen skjemaer endres",
                 "hideAppRiskBadge": "Skjul risikovurdering",
@@ -18996,7 +19038,38 @@
         },
         "completedDate": "Utfylt den",
         "completedDateHint": "Velg en tidligere dato hvis spørreskjemaet ble fylt ut før i dag, f.eks. på papir.",
-        "changeCompletedDate": "Endre utfylt dato"
+        "changeCompletedDate": "Endre utfylt dato",
+        "resultsTabs": {
+            "answers": "Svar",
+            "score": "Poengsum over tid",
+            "perQuestion": "Resultater per spørsmål"
+        },
+        "perQuestion": {
+            "title": "Resultater per spørsmål",
+            "period": "Periode",
+            "from": "Fra",
+            "to": "Til",
+            "presets": {
+                "12m": "Siste 12 måneder",
+                "3m": "Siste 3 måneder",
+                "year": "I år",
+                "custom": "Velg periode"
+            },
+            "citizen": "Borger",
+            "allCitizens": "Alle borgere",
+            "respondents": "{count} besvarelser i perioden",
+            "answered": "{count} svar",
+            "shownTo": "{answered} svar av {shown} som fikk spørsmålet",
+            "average": "Gjennomsnitt",
+            "noAnswers": "Ingen svar i perioden",
+            "noGraphDate": "Datoer vises ikke som graf.",
+            "textShown": "Viser de siste {shown} av {total} svar",
+            "earlier": "Tidligere spørsmål",
+            "earlierHelp": "Spørsmål som er fjernet fra spørreskjemaet, med svarene de fikk.",
+            "empty": "Ingen ferdige besvarelser i perioden.",
+            "overTime": "Utvikling over tid",
+            "loadFailed": "Resultatene kunne ikke hentes."
+        }
     },
     "welcomeTour": {
         "name": "Milo",
@@ -23573,7 +23646,19 @@
             "confirmHideTitle": "Slutt å vise for alle {citizens}?",
             "confirmHide": "\"{name}\" vises ikke lenger for alle {citizens}. Ingenting blir slettet.",
             "shown": "Vises nå for alle {citizens}",
-            "hidden": "Vises ikke lenger for alle {citizens}"
+            "hidden": "Vises ikke lenger for alle {citizens}",
+            "manage": "Hvem kan se det",
+            "audienceTitle": "Vis for {citizens}",
+            "audienceAll": "Alle {citizens}",
+            "audienceAllHint": "Antall {citizens} som vil kunne se det: {count}.",
+            "audienceSelected": "Utvalgte {citizens}",
+            "audienceSelectedHint": "Bare de valgte {citizens} kan se det.",
+            "audienceNote": "Det er skrivebeskyttet i portalen og appen. En mappe viser alle filene i den, også filer som legges til senere.",
+            "pickRequired": "Velg minst én.",
+            "save": "Lagre",
+            "stop": "Slutt å vise",
+            "shownSelected": "Vises nå for de valgte {citizens}",
+            "badgeSelected": "{count} valgt"
         }
     },
     "treatmentPhotosSettings": {

@@ -509,7 +509,7 @@
                             </span>
                             <span class="font-semibold text-gray-800 text-sm">{{ $t('settings.company.form.groupMedicine') }}</span>
                             <span class="ml-auto flex items-center gap-3">
-                                <span class="text-xs font-medium text-gray-400 tabular-nums">{{ medicineCount }} / 4</span>
+                                <span class="text-xs font-medium text-gray-400 tabular-nums">{{ medicineCount }} / {{ medicineSwitches.length }}</span>
                                 <Icon name="ph:caret-down" class="w-4 h-4 text-gray-400 transition-transform" :class="{ '-rotate-90': !openSections.medicine }" />
                             </span>
                         </button>
@@ -555,6 +555,16 @@
                                     </p>
                                 </div>
                                 <p class="text-xs text-gray-500">{{ $t('settings.company.form.medicineFieldsOptionalHint') }}.</p>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-x-2">
+                                    <FormSwitch :value="state.formCompany.medicine_reminders_citizen_shifts_only"
+                                        @toggleSwitch="state.formCompany.medicine_reminders_citizen_shifts_only = !state.formCompany.medicine_reminders_citizen_shifts_only" :label="$t('settings.company.form.medicineRemindersCitizenShiftsOnly')" />
+                                    <p>
+                                        {{ $t('settings.company.form.medicineRemindersCitizenShiftsOnly') }}
+                                    </p>
+                                </div>
+                                <p class="text-xs text-gray-500">{{ $t('settings.company.form.medicineRemindersCitizenShiftsOnlyHint') }}.</p>
                             </div>
                         </div>
                         </div>
@@ -946,6 +956,19 @@
                                     {{ $t('settings.company.form.calendarDoneCreatesCareHours') }}
                                 </p>
                             </div>
+                            <!-- AW-2026-11013: staff meetings and supervision paid as salary. Only where the company has hour types. -->
+                            <div v-if="workTimeHourTypeOptions.length > 0" class="space-y-1" data-testid="work-time-hour-type">
+                                <FormLabel for="work_time_hour_type_uuid"
+                                    :label="$t('settings.company.form.workTimeHourType')" />
+                                <div class="max-w-md">
+                                    <FormSelect id="work_time_hour_type_uuid" :options="workTimeHourTypeOptions"
+                                        :searchable="false" :canClear="true" :canDeselect="true"
+                                        :placeholder="$t('settings.company.form.workTimeHourTypeNone')"
+                                        v-model="state.formCompany.work_time_hour_type_uuid" />
+                                </div>
+                                <p class="text-xs text-gray-500">{{ $t('settings.company.form.workTimeHourTypeHint') }}</p>
+                                <FormError :error="state?.error?.errors?.work_time_hour_type_uuid?.[0]" />
+                            </div>
                             <div class="space-y-1">
                                 <div class="flex items-center gap-x-2">
                                     <FormSwitch :value="state.formCompany.care_hour_payroll_lock_enabled"
@@ -1236,6 +1259,7 @@ import { municipalityService } from '@/components/api/user/MunicipalityService'
 import { citizenDisplayService } from '@/components/api/user/CitizenDisplayService'
 import { roleService } from '@/components/api/user/RoleService'
 import { surveyService } from '@/components/api/user/SurveyService'
+import { socialWelfareService } from '@/components/api/user/SocialWelfareService'
 import { usePermissions } from '@/composables/usePermissions'
 import { useTerminology } from '@/composables/useTerminology'
 import { useUserStore } from '@/store/user'
@@ -1449,7 +1473,8 @@ const birthdayNotificationOptions = computed(() => ['all', 'staff', 'citizens', 
 })))
 
 const communicationCount = computed(() => [state.formCompany.group_chat_enabled, state.formCompany.checkin_enabled, state.formCompany.intervention_checkin_enabled, state.formCompany.relative_chat_enabled, state.formCompany.chat_cpr_warning_enabled].filter(Boolean).length)
-const medicineCount = computed(() => [state.formCompany.medicine_stats_hidden, state.formCompany.medicine_alarm_banners_hidden, state.formCompany.medicine_qr_code_hidden, state.formCompany.medicine_fields_optional].filter(Boolean).length)
+const medicineSwitches = computed(() => [state.formCompany.medicine_stats_hidden, state.formCompany.medicine_alarm_banners_hidden, state.formCompany.medicine_qr_code_hidden, state.formCompany.medicine_fields_optional, state.formCompany.medicine_reminders_citizen_shifts_only])
+const medicineCount = computed(() => medicineSwitches.value.filter(Boolean).length)
 const plansCount = computed(() => [
     state.formCompany.plans_enabled,
     state.formCompany.goals_enabled,
@@ -1547,6 +1572,7 @@ const state = reactive({
         medicine_alarm_banners_hidden: false,
         medicine_qr_code_hidden: false,
         medicine_fields_optional: false,
+        medicine_reminders_citizen_shifts_only: false,
         care_hour_types_enabled: false,
         contact_weekly_hours_enabled: false,
         registration_mileage_requires_transport_enabled: false,
@@ -1559,6 +1585,7 @@ const state = reactive({
         portal_email_login_enabled: false,
         portal_visibility: {} as any,
         new_prescription_survey_uuid: null as string | null,
+        work_time_hour_type_uuid: null as string | null,
         checkin_enabled: false,
         inquiry_pipeline_enabled: false,
         intervention_checkin_enabled: false,
@@ -1664,6 +1691,29 @@ async function fetchNewPrescriptionSurveyOptions() {
     }
 }
 
+// The hour types a done staff meeting or supervision can be registered as (AW-2026-11013).
+// Active ones, plus the one picked today if it has since been turned off, so it isn't lost on save.
+const workTimeHourTypes = ref<{ uuid: string, name: string, is_active?: boolean }[]>([])
+const workTimeHourTypeOptions = computed(() => workTimeHourTypes.value
+    .filter(type => type.is_active !== false || type.uuid === state.formCompany.work_time_hour_type_uuid)
+    .map(type => ({ value: type.uuid, label: type.name })))
+
+let workTimeHourTypesLoaded = false
+watch(() => userStore.getUser, () => fetchWorkTimeHourTypes(), { immediate: true })
+
+async function fetchWorkTimeHourTypes() {
+    if (import.meta.server || workTimeHourTypesLoaded || !userStore.getUser) return
+    // Hour types are a social welfare catalogue; elsewhere the endpoint refuses.
+    if ((userStore.getUser as any)?.company?.industry?.system_name !== 'social_welfare') return
+    workTimeHourTypesLoaded = true
+    try {
+        const response = await socialWelfareService.getContractHourTypes()
+        workTimeHourTypes.value = response?.data ?? []
+    } catch {
+        workTimeHourTypes.value = []
+    }
+}
+
 async function fetchPublicHolidays() {
     try {
         const response = await userService.getPublicHolidays()
@@ -1751,6 +1801,7 @@ watch(() => userStore.getUser, (newValue: any) => {
             medicine_alarm_banners_hidden: newValue?.company?.medicine_alarm_banners_hidden === true,
             medicine_qr_code_hidden: newValue?.company?.medicine_qr_code_hidden === true,
             medicine_fields_optional: newValue?.company?.medicine_fields_optional === true,
+            medicine_reminders_citizen_shifts_only: newValue?.company?.medicine_reminders_citizen_shifts_only === true,
             care_hour_types_enabled: newValue?.company?.care_hour_types_enabled === true,
             contact_weekly_hours_enabled: newValue?.company?.contact_weekly_hours_enabled === true,
             registration_mileage_requires_transport_enabled: newValue?.company?.registration_mileage_requires_transport_enabled === true,
@@ -1763,6 +1814,7 @@ watch(() => userStore.getUser, (newValue: any) => {
             portal_email_login_enabled: newValue?.company?.portal_email_login_enabled === true,
             portal_visibility: newValue?.company?.portal_visibility ?? {},
             new_prescription_survey_uuid: newValue?.company?.new_prescription_survey_uuid ?? null,
+            work_time_hour_type_uuid: newValue?.company?.work_time_hour_type_uuid ?? null,
             checkin_enabled: newValue?.company?.checkin_enabled ? true : false,
             inquiry_pipeline_enabled: newValue?.company?.inquiry_pipeline_enabled ? true : false,
             intervention_checkin_enabled: newValue?.company?.intervention_checkin_enabled ? true : false,
@@ -2055,6 +2107,7 @@ async function submitForm() {
                 medicine_alarm_banners_hidden: state.formCompany.medicine_alarm_banners_hidden,
                 medicine_qr_code_hidden: state.formCompany.medicine_qr_code_hidden,
                 medicine_fields_optional: state.formCompany.medicine_fields_optional,
+                medicine_reminders_citizen_shifts_only: state.formCompany.medicine_reminders_citizen_shifts_only,
                 care_hour_types_enabled: state.formCompany.care_hour_types_enabled,
                 contact_weekly_hours_enabled: state.formCompany.contact_weekly_hours_enabled,
                 registration_mileage_requires_transport_enabled: state.formCompany.registration_mileage_requires_transport_enabled,
@@ -2067,6 +2120,7 @@ async function submitForm() {
                 portal_email_login_enabled: state.formCompany.portal_email_login_enabled,
                 portal_visibility: state.formCompany.portal_visibility,
                 new_prescription_survey_uuid: state.formCompany.new_prescription_survey_uuid || null,
+                work_time_hour_type_uuid: state.formCompany.work_time_hour_type_uuid || null,
                 checkin_enabled: state.formCompany.checkin_enabled,
                 inquiry_pipeline_enabled: state.formCompany.inquiry_pipeline_enabled,
                 intervention_checkin_enabled: state.formCompany.intervention_checkin_enabled,
