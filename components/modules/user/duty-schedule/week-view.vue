@@ -1202,7 +1202,7 @@
                                                             @mouseenter="isHoveringShiftAction = true" @mouseleave="isHoveringShiftAction = false">
                                                         <div class="flex flex-col lg:flex-row lg:items-center lg:flex-wrap text-white cursor-pointer px-1.5 sm:px-2 pt-1 sm:pt-1.5 pb-0.5">
                                                             <!-- Start time -->
-                                                            <div v-if="shift?.date_time_start && shift?.date_time_end" class="flex items-center gap-0.5">
+                                                            <div v-if="shift?.date_time_start && shift?.date_time_end && !shift?.is_all_day" class="flex items-center gap-0.5">
                                                                 <div v-if="shift?.is_from_lastweek"
                                                                     class="bg-white/20 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center flex-shrink-0">
                                                                     <Icon name="ph:arrow-left"
@@ -1231,11 +1231,11 @@
                                                             </div>
                                                             <!-- A dash, not an arrow icon: the arrow pushed "08:00 → 17:00"
                                                                  past a 97px column, so the times stacked on three lines. -->
-                                                            <span v-if="shift?.date_time_start && shift?.date_time_end"
+                                                            <span v-if="shift?.date_time_start && shift?.date_time_end && !shift?.is_all_day"
                                                                 class="hidden lg:inline text-xs 2xl:text-sm font-bold text-white/70 leading-none mx-0.5"
                                                                 aria-hidden="true">–</span>
                                                             <!-- End time -->
-                                                            <div v-if="shift?.date_time_start && shift?.date_time_end" class="flex items-center gap-0.5 mt-0.5 sm:mt-0">
+                                                            <div v-if="shift?.date_time_start && shift?.date_time_end && !shift?.is_all_day" class="flex items-center gap-0.5 mt-0.5 sm:mt-0">
                                                                 <Tooltip v-if="!isQuickEditingField(employeeIndex, weekIndex, shiftIndex, 'end')"
                                                                     :text="$t('dutySchedules.quickEditTime.tooltip')"
                                                                     :disabled="!canQuickEditTime(shift, 'end')"
@@ -3300,6 +3300,8 @@ async function editSchedule(employee: any, employeeIndex: number, weekIndex: any
         departments: shift?.departments,
         note: shift?.note,
         do_not_count_sick_leave: shift?.do_not_count_sick_leave,
+        // Roadmap #268: a vacation day with own times opens with them.
+        is_override_vacation_hours: shift?.is_override_vacation_hours ?? false,
         use_compensatory_time: shift?.use_compensatory_time,
         registers_care_hours: shift?.registers_care_hours,
         shift_span_position: shift?.shift_span_position,
@@ -3403,6 +3405,8 @@ function buildScheduleUpdateParams(shift: any, userUuid: string, dateTimeStart: 
         department_uuid: departmentUuid,
         note: shift?.note,
         do_not_count_sick_leave: shift?.do_not_count_sick_leave,
+        // Roadmap #268: a vacation day with own times opens with them.
+        is_override_vacation_hours: shift?.is_override_vacation_hours ?? false,
         use_compensatory_time: shift?.use_compensatory_time,
         registers_care_hours: shift?.registers_care_hours,
     }

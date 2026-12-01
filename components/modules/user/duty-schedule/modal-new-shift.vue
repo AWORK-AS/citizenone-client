@@ -126,7 +126,8 @@ const state = reactive({
     formShift: {
         shift_type: '',
         is_sleeping_sick_leave: false,
-        do_not_count_weekends: false,
+        // Roadmap #268: a new vacation leaves out weekends and public holidays unless unticked.
+        do_not_count_weekends: true,
         date_time_start: moment().startOf('day').add(8, 'hours').format('YYYY-MM-DD H:mm'),
         date_time_end: moment().startOf('day').add(17, 'hours').format('YYYY-MM-DD H:mm'),
         recurring: {

@@ -1934,6 +1934,8 @@ async function editSchedule(employee: any, employeeIndex: number, weekIndex: any
         departments: shift?.departments,
         note: shift?.note,
         do_not_count_sick_leave: shift?.do_not_count_sick_leave,
+        // Roadmap #268: a vacation day with own times opens with them.
+        is_override_vacation_hours: shift?.is_override_vacation_hours ?? false,
         registers_care_hours: shift?.registers_care_hours,
         shift_span_position: shift?.shift_span_position,
         employeeIndex: employeeIndex,

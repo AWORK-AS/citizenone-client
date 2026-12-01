@@ -6379,7 +6379,7 @@
             "departments": "Department",
             "description": "Description",
             "doNotCountSickLeaveAsWorkingHours": "Do not count sick leave as working hours",
-            "doNotCountWeekends": "Do not count weekends",
+            "doNotCountWeekends": "Do not count weekends and public holidays",
             "estimatedPayrollCost": "Estimated payroll cost",
             "forSleepingNightShift": "For sleeping night shift",
             "hours": "Hours",
@@ -8082,7 +8082,8 @@
         "salaryDk_leaveType_DenmarkVacationFund": "Vacation Fund",
         "salaryDk_leaveType_DenmarkSickDayPaid": "Sick Day (Paid)",
         "salaryDk_leaveType_DenmarkOvertime": "Overtime",
-        "salaryDk_leaveType_DenmarkExtraVacationAccrual": "Extra Vacation (Accrual)"
+        "salaryDk_leaveType_DenmarkExtraVacationAccrual": "Extra Vacation (Accrual)",
+        "allDayHours": "{hours} h"
     },
     "dutyShiftRuleNotifications": {
         "empty": "You don't have any duty shift rule notifications",
