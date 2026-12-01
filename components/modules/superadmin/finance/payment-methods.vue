@@ -73,9 +73,13 @@
  * Click a tile to see the customers in it.
  */
 import { financeService } from '@/components/api/superadmin/FinanceService'
-import { useAmountFormatter } from '@/composables/amountFormatter'
 
-const { formatAmount } = useAmountFormatter()
+// MRR is kept in DKK. The shared formatter labels English as EUR (#153), which
+// would put a wrong currency on these amounts, so they are formatted as DKK
+// here like the rest of the finance page.
+function formatAmount(value: number) {
+    return new Intl.NumberFormat('da-DK', { style: 'currency', currency: 'DKK', maximumFractionDigits: 0 }).format(value || 0)
+}
 
 const ICONS: Record<string, string> = {
     card: 'ph:credit-card',
