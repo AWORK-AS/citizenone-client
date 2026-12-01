@@ -48,6 +48,8 @@ export interface EmployeeHrDetails {
     bank_reg_no?: string | null
     bank_account_no?: string | null
     cvr?: string | null
+    // CPR number, sent with the bank fields; ten digits without the dash
+    social_security_number?: string | null
 }
 
 // A subset of the fields, written as the backend names them. A key left out is
