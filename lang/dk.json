@@ -6704,6 +6704,11 @@
                 "removeScheduleConfirmation": "Er du sikker på, at du vil fjerne denne vagt?"
             },
             "removeSchedule": "Fjern tidsplan",
+            "recurring": {
+                "question": "Denne vagt er en del af en gentagende serie. Hvad vil du slette?",
+                "onlyThis": "Kun denne vagt",
+                "thisAndFuture": "Denne og alle fremtidige gentagende vagter"
+            },
             "reason": {
                 "title": "Fjern vagt",
                 "question": "Er medarbejderen syg eller på ferie, skal vagten overdrages til en anden medarbejder, eller skal vagten slettes helt?",

@@ -6704,6 +6704,11 @@
                 "removeScheduleConfirmation": "Are you sure you want to remove this schedule"
             },
             "removeSchedule": "Remove schedule",
+            "recurring": {
+                "question": "This shift is part of a recurring series. What do you want to delete?",
+                "onlyThis": "Only this shift",
+                "thisAndFuture": "This and all future recurring shifts"
+            },
             "reason": {
                 "title": "Remove shift",
                 "question": "Is the employee sick or on vacation, should this shift be reassigned to another employee, or should the shift be deleted entirely?",

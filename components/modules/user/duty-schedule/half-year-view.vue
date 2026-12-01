@@ -826,11 +826,13 @@
             @updateShift="updateSelectedSchedule" />
         <ModulesUserDutyScheduleModalRemoveShiftReason :isModalOpen="state.modal.isRemoveShiftReasonOpen"
             :availableEmployees="filteredEmployeesForModal" :currentEmployeeUuid="state.removeShift.selectedEmployee?.uuid"
+            :isRecurring="!!state.removeShift.selectedShift?.is_recurring"
             @close="state.modal.isRemoveShiftReasonOpen = false" @markAbsence="markShiftAbsence"
             @deleteShift="removeShift"
             @reassign="reassignShift" />
         <ModulesUserDutyScheduleModalRemoveShiftSpanConfirmation
             :isModalOpen="state.modal.isRemoveShiftSpanConfirmationOpen"
+            :isRecurring="!!state.removeShift.selectedShift?.is_recurring"
             @close="state.modal.isRemoveShiftSpanConfirmationOpen = false"
             @confirm-single="state.modal.isRemoveShiftReasonOpen = true" @confirm-entire="removeEntireShiftSpan" />
         <ModulesUserDutyScheduleModalViewShift :isModalOpen="state.modal.isViewShiftOpen"
@@ -1667,13 +1669,15 @@ async function reassignShift(employeeUuid: string) {
     }
 }
 
-async function removeShift() {
+// thisAndFuture is true only when the planner chose "this and all future recurring
+// shifts"; anything else (including a click event) deletes just this shift.
+async function removeShift(thisAndFuture: boolean = false) {
     const scheduleUuid = state.removeShift.selectedShift.schedule_uuid
     try {
         state.progress.totalRequests++
         state.progress.pendingRequests++
         identifyTheProgressPercentage()
-        const response = await dutyScheduleService.deleteDutySchedule(scheduleUuid)
+        const response = await dutyScheduleService.deleteDutySchedule(scheduleUuid, thisAndFuture === true ? { delete_this_and_following: true } : undefined)
         if (response) {
             state.progress.totalRequests--
             state.progress.pendingRequests--
@@ -1688,13 +1692,13 @@ async function removeShift() {
     }
 }
 
-async function removeEntireShiftSpan() {
+async function removeEntireShiftSpan(thisAndFuture: boolean = false) {
     const scheduleUuid = state.removeShift.selectedShift.schedule_uuid
     try {
         state.progress.totalRequests++
         state.progress.pendingRequests++
         identifyTheProgressPercentage()
-        const params = { delete_entire_shift: true }
+        const params = { delete_entire_shift: true, ...(thisAndFuture === true ? { delete_this_and_following: true } : {}) }
         const response = await dutyScheduleService.deleteDutySchedule(scheduleUuid, params)
         if (response) {
             state.progress.totalRequests--
