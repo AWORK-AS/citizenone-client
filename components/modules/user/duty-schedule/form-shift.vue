@@ -799,7 +799,14 @@ function crossesMidnight(option: any) {
     // is_leave_shift_type checkbox OR a known leave system_name.
     if (option.is_leave_shift_type === true) return false
     if (['vacation-leave', 'sick-leave'].includes(option.system_name)) return false
-    return !!(option.time_in && option.time_out && option.time_out < option.time_in)
+    if (!option.time_in || !option.time_out) return false
+    // "Default end time (day offset)" on the shift type: when the type says the
+    // shift ends 1+ days after it starts, honour it even if the clock times do
+    // not cross midnight. A 24h shift 08:00 -> 08:00 has time_out === time_in, so
+    // the comparison below is false and the offset used to be ignored (shift
+    // ended the same day).
+    if (Number(option.end_time_day_offset) > 0) return true
+    return option.time_out < option.time_in
 }
 
 const isMidnightCrossingShift = computed(() => crossesMidnight(selectedShiftOption.value))
