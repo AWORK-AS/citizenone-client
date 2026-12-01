@@ -438,6 +438,10 @@
                                 :title="$t('settings.company.form.portalAccessConfirmTitle')"
                                 :message="portalConfirmMessage" @close="portalConfirm.isOpen = false"
                                 @confirm="confirmOpenSection" />
+                            <DialogConfirmation :isModalOpen="careHoursConfirm.isOpen"
+                                :title="$t('settings.company.form.scheduleRegistersCareHoursConfirmTitle')"
+                                :message="$t('settings.company.form.scheduleRegistersCareHoursConfirmMessage')"
+                                @close="careHoursConfirm.isOpen = false" @confirm="confirmCareHoursRemoval" />
                         </div>
                         </div>
 
@@ -1393,6 +1397,17 @@ const NO_CONFIRMATION_SECTIONS = ['booking_home_shortcut']
 // takes an explicit confirmation. Closing one needs none.
 const portalConfirm = reactive({ isOpen: false, audience: '', section: '' })
 
+// Turning "Borger på en vagt giver indsatstimer" off also deletes the hours the
+// duty schedule already made, so the planner confirms before it is saved.
+const careHoursConfirm = reactive({ isOpen: false, confirmed: false })
+const careHoursSwitchWasOn = computed(() => (userStore.getUser as any)?.company?.schedule_registers_care_hours_enabled !== false)
+
+function confirmCareHoursRemoval() {
+    careHoursConfirm.isOpen = false
+    careHoursConfirm.confirmed = true
+    submitForm()
+}
+
 const portalPreview = reactive({ isOpen: false, audience: '', label: '', visibility: {} as any })
 
 function openPortalPreview(audienceKey: string) {
@@ -2040,6 +2055,11 @@ function removeLogo() {
 async function submitForm() {
     v$.value.$validate()
     if (!v$.value.$error) {
+        if (careHoursSwitchWasOn.value && !state.formCompany.schedule_registers_care_hours_enabled && !careHoursConfirm.confirmed) {
+            careHoursConfirm.isOpen = true
+            return
+        }
+        careHoursConfirm.confirmed = false
         state.error = {}
         state.isPageLoading = true
         try {
@@ -2177,6 +2197,12 @@ async function submitForm() {
                 // After the company is stored, so its fresh roles are the ones kept.
                 await saveDisplayRoles()
                 successAlert(`${t('alert.success')}!`, `${t('settings.company.form.alert.successfullyUpdated')}.`)
+                if (response.care_hours_removal) {
+                    successAlert(`${t('alert.success')}!`, t('settings.company.form.scheduleRegistersCareHoursRemoved', {
+                        removed: response.care_hours_removal.removed,
+                        kept: response.care_hours_removal.kept,
+                    }))
+                }
                 isDirty.value = false
             }
         } catch (error: any) {
