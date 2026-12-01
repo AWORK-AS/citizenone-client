@@ -13193,7 +13193,8 @@
             "contractFields": "Contract fields",
             "infoScreen": "Info screen",
             "publicApi": "CitizenOne API",
-            "fmk": "FMK"
+            "fmk": "FMK",
+            "webreq": "WebReq"
         },
         "catalog": {
             "noSettingsMatch": "No settings match \"{search}\"."
@@ -13882,6 +13883,20 @@
             "phonePlaceholder": "e.g. 70 20 30 40",
             "emailPlaceholder": "e.g. medicine{'@'}your-provider.dk",
             "idMissing": "A CVR number, SOR code or yder number is missing. FMK cannot be used without it."
+        },
+        "webreq": {
+            "title": "WebReq",
+            "subtitle": "Order lab tests in WebReq from the citizen in CitizenOne, and keep track of the results you are waiting for.",
+            "notPurchased": "Your company does not have the WebReq app yet. Contact CitizenOne and we will switch it on.",
+            "urlTitle": "WebReq address",
+            "urlHint": "The address staff open. Leave it empty to use the standard WebReq address, or paste the link you got from the region.",
+            "url": "Address",
+            "numbersTitle": "Clinic numbers",
+            "numbersHint": "Provider number and location number from the region. They are used when WebReq is integrated, so patient and clinic are sent automatically.",
+            "providerNumber": "Provider number (ydernummer)",
+            "locationNumber": "Location number (EAN)",
+            "save": "Save",
+            "saved": "The settings are saved."
         }
     },
     "supportAccess": {
@@ -24287,5 +24302,46 @@
         "confirmedBy": "Forced TLS confirmed by {name} on {date}",
         "empty": "No trusted domains yet. Secure mail always asks for a password.",
         "loading": "Loading…"
+    },
+    "webreq": {
+        "tab": "Lab tests",
+        "title": "Lab tests in WebReq",
+        "intro": "Order the test in WebReq, then register the order here. It goes in the journal, and you can see which results you are still waiting for. Results are shown in WebReq or the lab results portal.",
+        "open": "Open WebReq",
+        "registerButton": "Register order",
+        "afterOpen": "Register the order",
+        "copied": "The CPR number is copied:",
+        "copiedHint": "Log in to WebReq with MitID Erhverv and paste it under Search patient. Register the order here when you are done.",
+        "orderedBy": "Ordered {date} by {name}",
+        "sampleOn": "Sample {date}",
+        "answeredBy": "result registered {date} by {name}",
+        "cancel": "Cancel",
+        "waiting": {
+            "title": "Waiting for results",
+            "empty": "No orders are waiting for results."
+        },
+        "answered": {
+            "title": "Results received"
+        },
+        "register": {
+            "title": "Register order from WebReq",
+            "hint": "Write what you ordered in WebReq. It goes in the journal, and the order shows as \"Waiting for results\" until someone registers the result.",
+            "analyses": "Tests",
+            "analysesPlaceholder": "E.g. haemoglobin, HbA1c, kidney function",
+            "sampleOn": "Sample date (optional)",
+            "note": "Note (optional)",
+            "notePlaceholder": "E.g. fasting, taken at GP",
+            "save": "Register",
+            "saved": "The order is registered and written in the journal."
+        },
+        "answer": {
+            "button": "Result received",
+            "title": "Register that the result is received",
+            "hint": "Review the result in WebReq or the lab results portal. A note here goes in the journal.",
+            "note": "Note (optional)",
+            "notePlaceholder": "E.g. normal values, doctor informed",
+            "save": "Result received",
+            "saved": "The result is registered and written in the journal."
+        }
     }
 }

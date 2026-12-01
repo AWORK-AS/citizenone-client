@@ -13188,7 +13188,8 @@
             "contractFields": "Avtalsfält",
             "infoScreen": "Infoskärm",
             "publicApi": "CitizenOne API",
-            "fmk": "FMK"
+            "fmk": "FMK",
+            "webreq": "WebReq"
         },
         "catalog": {
             "noSettingsMatch": "Inga inställningar matchar \"{search}\"."
@@ -13877,6 +13878,20 @@
             "phonePlaceholder": "t.ex. 70 20 30 40",
             "emailPlaceholder": "t.ex. lakemedel{'@'}verksamheten.dk",
             "idMissing": "Det saknas ett CVR-nummer, en SOR-kod eller ett ydernummer. Utan det kan FMK inte användas."
+        },
+        "webreq": {
+            "title": "WebReq",
+            "subtitle": "Beställ laboratorieprover i WebReq från medborgaren i CitizenOne och håll koll på svaren ni väntar på.",
+            "notPurchased": "Ert företag har inte WebReq-appen än. Kontakta CitizenOne så slår vi på den.",
+            "urlTitle": "WebReq-adress",
+            "urlHint": "Adressen som personalen öppnar. Lämna fältet tomt för att använda den vanliga WebReq-adressen, eller klistra in länken ni fått från regionen.",
+            "url": "Adress",
+            "numbersTitle": "Klinikens nummer",
+            "numbersHint": "Ydernummer och lokationsnummer från regionen. De används när WebReq integreras, så att patient och klinik skickas med automatiskt.",
+            "providerNumber": "Ydernummer",
+            "locationNumber": "Lokationsnummer (EAN)",
+            "save": "Spara",
+            "saved": "Inställningarna är sparade."
         }
     },
     "supportAccess": {
@@ -24202,5 +24217,46 @@
         "confirmedBy": "Tvingad TLS bekräftad av {name} den {date}",
         "empty": "Inga betrodda domäner ännu. Säker post ber alltid om ett lösenord.",
         "loading": "Laddar…"
+    },
+    "webreq": {
+        "tab": "Laboratorieprover",
+        "title": "Laboratorieprover i WebReq",
+        "intro": "Beställ provet i WebReq och registrera beställningen här efteråt. Då hamnar den i journalen, och ni ser vilka svar ni fortfarande väntar på. Svaren visas i WebReq eller i laboratoriesvarsportalen.",
+        "open": "Öppna WebReq",
+        "registerButton": "Registrera beställning",
+        "afterOpen": "Registrera beställningen",
+        "copied": "CPR-numret är kopierat:",
+        "copiedHint": "Logga in i WebReq med MitID Erhverv och klistra in det under Sök patient. Registrera beställningen här när du är klar.",
+        "orderedBy": "Beställt {date} av {name}",
+        "sampleOn": "Provtagning {date}",
+        "answeredBy": "svar registrerat {date} av {name}",
+        "cancel": "Avbryt",
+        "waiting": {
+            "title": "Väntar på svar",
+            "empty": "Inga beställningar väntar på svar."
+        },
+        "answered": {
+            "title": "Svar mottaget"
+        },
+        "register": {
+            "title": "Registrera beställning från WebReq",
+            "hint": "Skriv vad du beställde i WebReq. Det hamnar i journalen, och beställningen står som \"Väntar på svar\" tills någon registrerar svaret.",
+            "analyses": "Analyser",
+            "analysesPlaceholder": "T.ex. hemoglobin, HbA1c, njurvärden",
+            "sampleOn": "Datum för provtagning (valfritt)",
+            "note": "Anteckning (valfritt)",
+            "notePlaceholder": "T.ex. fastande, tas hos egen läkare",
+            "save": "Registrera",
+            "saved": "Beställningen är registrerad och skriven i journalen."
+        },
+        "answer": {
+            "button": "Svar mottaget",
+            "title": "Registrera att svaret är mottaget",
+            "hint": "Gå igenom svaret i WebReq eller laboratoriesvarsportalen. En anteckning här hamnar i journalen.",
+            "note": "Anteckning (valfritt)",
+            "notePlaceholder": "T.ex. normala värden, läkaren informerad",
+            "save": "Svar mottaget",
+            "saved": "Svaret är registrerat och skrivet i journalen."
+        }
     }
 }
