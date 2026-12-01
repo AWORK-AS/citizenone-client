@@ -8617,7 +8617,10 @@
             "statusPassive": "Passive",
             "statusPassiveHint": "Stays in the system and can be found in consultant matching, but cannot log in and uses no licence.",
             "title": "Edit {count} employees"
-        }
+        },
+        "exportOverview": "Employee overview",
+        "exportOverviewHint": "Every employee, archived too, with what is missing on the profile and why someone is not in the consultant search.",
+        "exportOverviewFileName": "Employee overview"
     },
     "entriesPerPage": "Entries per page",
     "error": {
@@ -20991,7 +20994,10 @@
             "hasCar": "Has a car",
             "hasDriversLicense": "Has a driving licence",
             "drivingWillingness": "Willingness to drive",
-            "drivingWillingnessPlaceholder": "E.g. happy to, only locally"
+            "drivingWillingnessPlaceholder": "E.g. happy to, only locally",
+            "profileText": "Consultant profile text",
+            "profileTextPlaceholder": "A short description of the consultant: experience, competences, languages...",
+            "profileTextHint": "Shown in the consultant search and with the invited consultants, and put in the offer when the consultant is chosen."
         },
         "statuses": {
             "available": "Available",
@@ -21309,7 +21315,12 @@
             "approx": "approx. {km} km"
         },
         "secondaryLanguageMet": "Also speaks {language}",
-        "prefilled": "Filled in from the inquiry: {fields}. Change or clear before searching."
+        "prefilled": "Filled in from the inquiry: {fields}. Change or clear before searching.",
+        "required": {
+            "label": "Must be met",
+            "hint": "Consultants who do not meet this are left out of the results."
+        },
+        "hourlyRate": "Hourly rate DKK {amount}"
     },
     "inquiryNotes": {
         "title": "Notes",

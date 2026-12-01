@@ -8617,7 +8617,10 @@
             "statusPassive": "Passiv",
             "statusPassiveHint": "Blir i systemet og kan finnes i konsulentmatch, men kan ikke logge inn og bruker ingen lisens.",
             "title": "Rediger {count} ansatte"
-        }
+        },
+        "exportOverview": "Medarbeideroversikt",
+        "exportOverviewHint": "Alle medarbeidere, også arkiverte, med hva som mangler på profilen, og hvorfor noen ikke er med i konsulentsøket.",
+        "exportOverviewFileName": "Medarbeideroversikt"
     },
     "entriesPerPage": "Indlæg pr. side",
     "error": {
@@ -20906,7 +20909,10 @@
             "hasCar": "Har bil",
             "hasDriversLicense": "Har førerkort",
             "drivingWillingness": "Villighet til å kjøre",
-            "drivingWillingnessPlaceholder": "F.eks. gjerne, bare i nærområdet"
+            "drivingWillingnessPlaceholder": "F.eks. gjerne, bare i nærområdet",
+            "profileText": "Konsulentprofiltekst",
+            "profileTextPlaceholder": "Kort beskrivelse av konsulenten: erfaring, kompetanser, språk...",
+            "profileTextHint": "Vises i konsulentsøket og hos de forespurte konsulentene, og settes inn i tilbudet når konsulenten velges."
         },
         "statuses": {
             "available": "Ledig",
@@ -21224,7 +21230,12 @@
             "approx": "ca. {km} km"
         },
         "secondaryLanguageMet": "Snakker også {language}",
-        "prefilled": "Fylt ut fra henvendelsen: {fields}. Endre eller fjern før du søker."
+        "prefilled": "Fylt ut fra henvendelsen: {fields}. Endre eller fjern før du søker.",
+        "required": {
+            "label": "Må oppfylles",
+            "hint": "Konsulenter som ikke oppfyller dette, vises ikke i resultatet."
+        },
+        "hourlyRate": "Timelønn {amount} kr."
     },
     "inquiryNotes": {
         "title": "Notater",
