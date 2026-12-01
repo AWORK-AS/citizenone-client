@@ -28,8 +28,11 @@
 
                 <div class="space-y-3.5">
                     <div v-for="type in SKILL_TYPES" :key="type">
-                        <FormLabel :for="`crit-${type}`"
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel :for="`crit-${type}`"
                             :label="skillTypeTitle(type)" />
+                            <RequiredToggle criterion="skill_uuids" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <FormSelectMultiple :id="`crit-${type}`" :modelValue="selectedSkills(type)"
                             :options="skillOptions(type)"
                             @update:modelValue="(value: any) => setSkills(type, value)" />
@@ -38,28 +41,40 @@
                     <!-- One language filter: met when the consultant speaks any
                          of the chosen languages. The other filters combine with AND. -->
                     <div>
-                        <FormLabel for="crit-languages"
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel for="crit-languages"
                             :label="$t('consultantMatch.form.languagesAndDialects')" />
+                            <RequiredToggle criterion="spoken_language_uuids" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <FormSelectMultiple id="crit-languages" v-model="state.form.spoken_language_uuids"
                             :options="languageOptions" />
                         <p class="mt-1 text-[11px] text-slate-400">{{ $t('consultantMatch.form.languagesHint') }}</p>
                     </div>
 
                     <div>
-                        <FormLabel for="crit-municipality"
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel for="crit-municipality"
                             :label="$t('consultantProfile.form.municipality')" />
+                            <RequiredToggle criterion="municipality_uuid" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <FormSelect id="crit-municipality" v-model="state.form.municipality_uuid"
                             :options="municipalityOptions" />
                     </div>
 
                     <div>
-                        <FormLabel for="crit-region" :label="$t('consultantProfile.form.region')" />
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel for="crit-region" :label="$t('consultantProfile.form.region')" />
+                            <RequiredToggle criterion="region_uuid" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <FormSelect id="crit-region" v-model="state.form.region_uuid"
                             :options="regionOptions" />
                     </div>
 
                     <div>
-                        <FormLabel for="crit-status" :label="$t('consultantProfile.form.status')" />
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel for="crit-status" :label="$t('consultantProfile.form.status')" />
+                            <RequiredToggle criterion="consultant_status" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <FormSelectMultiple id="crit-status" v-model="state.form.consultant_status"
                             :options="statusOptions" />
                     </div>
@@ -79,13 +94,19 @@
 
                     <!-- Wished hours a week less what she is already given on indsatser. -->
                     <div>
-                        <FormLabel for="crit-free-hours" :label="$t('consultantMatch.form.minFreeWeeklyHours')" />
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel for="crit-free-hours" :label="$t('consultantMatch.form.minFreeWeeklyHours')" />
+                            <RequiredToggle criterion="min_free_weekly_hours" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <FormTextField id="crit-free-hours" name="crit-free-hours"
                             v-model="state.form.min_free_weekly_hours" placeholder="0" />
                     </div>
 
                     <div>
-                        <FormLabel for="crit-step" :label="$t('consultantMatch.form.minStep')" />
+                        <div class="flex items-center justify-between gap-2">
+                            <FormLabel for="crit-step" :label="$t('consultantMatch.form.minStep')" />
+                            <RequiredToggle criterion="min_step_assessment" :required="state.form.required" @toggle="toggleRequired" />
+                        </div>
                         <div class="flex flex-wrap gap-1.5">
                             <button v-for="step in stepAssessmentMax" :key="step" type="button"
                                 class="size-9 rounded-lg border text-[13px] font-bold transition-colors"
@@ -114,15 +135,21 @@
                         </div>
                     </div>
 
-                    <div class="flex w-fit cursor-pointer items-center gap-2"
-                        @click="state.form.has_car = state.form.has_car ? null : true">
-                        <FormCheckbox :value="!!state.form.has_car" />
-                        <span class="text-sm">{{ $t('consultantMatch.form.needsCar') }}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex w-fit cursor-pointer items-center gap-2"
+                            @click="state.form.has_car = state.form.has_car ? null : true">
+                            <FormCheckbox :value="!!state.form.has_car" />
+                            <span class="text-sm">{{ $t('consultantMatch.form.needsCar') }}</span>
+                        </div>
+                        <RequiredToggle v-if="state.form.has_car" criterion="has_car" :required="state.form.required" @toggle="toggleRequired" />
                     </div>
-                    <div class="flex w-fit cursor-pointer items-center gap-2"
-                        @click="state.form.has_drivers_license = state.form.has_drivers_license ? null : true">
-                        <FormCheckbox :value="!!state.form.has_drivers_license" />
-                        <span class="text-sm">{{ $t('consultantMatch.form.needsDriversLicense') }}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex w-fit cursor-pointer items-center gap-2"
+                            @click="state.form.has_drivers_license = state.form.has_drivers_license ? null : true">
+                            <FormCheckbox :value="!!state.form.has_drivers_license" />
+                            <span class="text-sm">{{ $t('consultantMatch.form.needsDriversLicense') }}</span>
+                        </div>
+                        <RequiredToggle v-if="state.form.has_drivers_license" criterion="has_drivers_license" :required="state.form.required" @toggle="toggleRequired" />
                     </div>
                     <!-- The values come from the consultants' own profiles (free text),
                          so the list fills after the first search. -->
@@ -238,6 +265,11 @@
                                     class="rounded-full bg-[#eef6fb] px-2.5 py-[3px] text-[11.5px] font-bold text-secondary">
                                     {{ $t('consultantMatch.activeCases', { count: result.active_cases }, result.active_cases) }}
                                 </span>
+                                <!-- Pay, for the margin on the case: only sent to those who read HR data. -->
+                                <span v-if="result.profile?.hourly_rate !== null && result.profile?.hourly_rate !== undefined"
+                                    class="rounded-full bg-surface-100 px-2.5 py-[3px] text-[11.5px] font-bold tabular-nums text-slate-600">
+                                    {{ $t('consultantMatch.hourlyRate', { amount: money(result.profile.hourly_rate) }) }}
+                                </span>
                                 <span v-if="result.capacity?.free_weekly_hours !== null && result.capacity?.free_weekly_hours !== undefined"
                                     :title="$t('consultantMatch.freeCapacityHint', {
                                         allocated: hours(result.capacity.allocated_weekly_hours),
@@ -276,6 +308,12 @@
                                 </template>
                             </div>
                                 <p class="mt-1 text-xs text-slate-500">{{ profileLine(result) }}</p>
+                                <!-- Konsulentprofiltekst, so her profile need not be opened. -->
+                                <p v-if="result.profile?.profile_text"
+                                    class="mt-1.5 line-clamp-3 whitespace-pre-line text-[12.5px] text-slate-600"
+                                    :title="result.profile.profile_text">
+                                    {{ result.profile.profile_text }}
+                                </p>
                                 <!-- Still working (on active indsatser) but archived by the
                                      migration without a login: says what to do. -->
                                 <p v-if="result.is_archived && result.active_cases" class="mt-1 text-xs font-semibold text-[#8a6208]">
@@ -340,6 +378,7 @@
  * the chosen consultants; without one it is the general consultant search.
  */
 import { citizenInquiryService } from '@/components/api/user/CitizenInquiryService'
+import RequiredToggle from '@/components/modules/user/consultant/RequiredToggle.vue'
 import { consultantSkillService } from '@/components/api/user/ConsultantSkillService'
 import { inquiryFieldService } from '@/components/api/user/InquiryFieldService'
 import { inquiryConsultantInvitationService } from '@/components/api/user/InquiryConsultantInvitationService'
@@ -402,7 +441,16 @@ function emptyForm() {
         min_free_weekly_hours: '',
         within_travel_range_only: false,
         sort: 'match' as 'match' | 'distance',
+        // Criteria marked "must be met": a consultant missing one is left out.
+        required: [] as string[],
     }
+}
+
+function toggleRequired(criterion: string) {
+    const required = state.form.required
+    state.form.required = required.includes(criterion)
+        ? required.filter((key: string) => key !== criterion)
+        : [...required, criterion]
 }
 
 // The inquiry's own languages (primary and secondary), as the starting point
@@ -472,6 +520,10 @@ function distanceClass(result: any) {
     return result.unmet.includes('within_travel_range')
         ? 'bg-[#fdf3df] text-[#8a6208]'
         : 'bg-[#eef6fb] text-secondary'
+}
+
+function money(value: number | string) {
+    return Number(value).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 function setSort(sort: 'match' | 'distance') {
@@ -796,6 +848,9 @@ async function search() {
         if (state.form.min_step_assessment !== null) payload.min_step_assessment = state.form.min_step_assessment
         if (state.form.min_weekly_hours !== '') payload.min_weekly_hours = Number(state.form.min_weekly_hours)
         if (state.form.min_free_weekly_hours !== '') payload.min_free_weekly_hours = Number(String(state.form.min_free_weekly_hours).replace(',', '.'))
+        // Only a must for a criterion that is asked; the backend ignores the rest too.
+        const required = state.form.required.filter((key: string) => key in payload)
+        if (required.length) payload.required = required
 
         const response = await consultantSkillService.match(payload)
         state.results = response?.data ?? []

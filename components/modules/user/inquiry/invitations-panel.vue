@@ -21,7 +21,18 @@
             class="flex flex-wrap items-center gap-3 border-t border-surface-100 py-2.5 first:border-t-0">
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
-                    <p class="text-[13px] font-semibold text-slate-800">{{ consultantName(invitation) }}</p>
+                    <!-- Straight to her profile, in a new tab so the case stays open. -->
+                    <NuxtLink v-if="invitation.consultant?.uuid" :to="`/employees/${invitation.consultant.uuid}/consultant-profile`"
+                        target="_blank" rel="noopener" :title="$t('consultantMatch.openProfile')"
+                        class="text-[13px] font-semibold text-slate-800 hover:text-secondary hover:underline">
+                        {{ consultantName(invitation) }}
+                    </NuxtLink>
+                    <p v-else class="text-[13px] font-semibold text-slate-800">{{ consultantName(invitation) }}</p>
+                    <!-- Pay, for the margin on the case: only sent to those who read HR data. -->
+                    <span v-if="invitation.consultant?.hourly_rate !== null && invitation.consultant?.hourly_rate !== undefined"
+                        class="rounded-full bg-surface-100 px-2 py-px text-[11px] font-bold tabular-nums text-slate-600">
+                        {{ $t('consultantMatch.hourlyRate', { amount: money(invitation.consultant.hourly_rate) }) }}
+                    </span>
                     <!-- Marked or left since they were asked. Without contact_status (an
                          older backend) only the archived badge shows, as before. -->
                     <span v-if="isDoNotContact(invitation)" :title="$t('inquiryInvitations.cannotBeChosen')"
@@ -52,6 +63,12 @@
                     </span>
                 </div>
                 <p class="mt-0.5 text-[11px] text-slate-400">{{ trail(invitation) }}</p>
+                <!-- Konsulentprofiltekst: her competences without opening the profile. -->
+                <p v-if="invitation.consultant?.profile_text"
+                    class="mt-1 line-clamp-3 whitespace-pre-line text-[12px] text-slate-600"
+                    :title="invitation.consultant.profile_text">
+                    {{ invitation.consultant.profile_text }}
+                </p>
                 <p v-if="invitation.note" class="mt-0.5 text-[12px] text-slate-500">{{ invitation.note }}</p>
             </div>
 
@@ -175,6 +192,10 @@ onMounted(() => {
 })
 
 watch(() => props.inquiryUuid, () => fetchInvitations())
+
+function money(value: number | string) {
+    return Number(value).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
 
 function consultantName(invitation: any) {
     const c = invitation.consultant ?? {}

@@ -8622,7 +8622,10 @@
             "statusPassive": "Passiv",
             "statusPassiveHint": "Stannar i systemet och kan hittas i konsultmatchning, men kan inte logga in och använder ingen licens.",
             "title": "Redigera {count} medarbetare"
-        }
+        },
+        "exportOverview": "Medarbetaröversikt",
+        "exportOverviewHint": "Alla medarbetare, även arkiverade, med vad som saknas på profilen och varför någon inte är med i konsultsökningen.",
+        "exportOverviewFileName": "Medarbetaröversikt"
     },
     "entriesPerPage": "Indläg pr. sida",
     "error": {
@@ -20917,7 +20920,10 @@
             "hasCar": "Har bil",
             "hasDriversLicense": "Har körkort",
             "drivingWillingness": "Villighet att köra",
-            "drivingWillingnessPlaceholder": "T.ex. gärna, bara i närområdet"
+            "drivingWillingnessPlaceholder": "T.ex. gärna, bara i närområdet",
+            "profileText": "Konsultprofiltext",
+            "profileTextPlaceholder": "Kort beskrivning av konsulten: erfarenhet, kompetenser, språk...",
+            "profileTextHint": "Visas i konsultsökningen och hos de tillfrågade konsulterna, och sätts in i offerten när konsulten väljs."
         },
         "statuses": {
             "available": "Ledig",
@@ -21235,7 +21241,12 @@
             "approx": "ca {km} km"
         },
         "secondaryLanguageMet": "Talar även {language}",
-        "prefilled": "Ifyllt från ärendet: {fields}. Ändra eller rensa innan du söker."
+        "prefilled": "Ifyllt från ärendet: {fields}. Ändra eller rensa innan du söker.",
+        "required": {
+            "label": "Måste uppfyllas",
+            "hint": "Konsulter som inte uppfyller detta visas inte i resultatet."
+        },
+        "hourlyRate": "Timlön {amount} kr"
     },
     "inquiryNotes": {
         "title": "Anteckningar",
