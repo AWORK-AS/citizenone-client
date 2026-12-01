@@ -6649,6 +6649,11 @@
                 "removeScheduleConfirmation": "Er du sikker på at du vil fjerne denne vakt?"
             },
             "removeSchedule": "Fjern tidsplan",
+            "recurring": {
+                "question": "Denne vakten er en del av en gjentakende serie. Hva vil du slette?",
+                "onlyThis": "Bare denne vakten",
+                "thisAndFuture": "Denne og alle fremtidige gjentakende vakter"
+            },
             "reason": {
                 "title": "Fjern vakt",
                 "question": "Er den ansatte syk eller på ferie, skal vakten overføres til en annen ansatt, eller skal vakten slettes helt?",

@@ -6649,6 +6649,11 @@
                 "removeScheduleConfirmation": "Är du säker på att du vill ta bort denna pass?"
             },
             "removeSchedule": "Ta bort schema",
+            "recurring": {
+                "question": "Det här passet är en del av en återkommande serie. Vad vill du ta bort?",
+                "onlyThis": "Bara det här passet",
+                "thisAndFuture": "Det här och alla framtida återkommande pass"
+            },
             "reason": {
                 "title": "Ta bort pass",
                 "question": "Är den anställda sjuk eller på semester, ska passet omfördelas till en annan anställd, eller ska passet raderas helt?",
