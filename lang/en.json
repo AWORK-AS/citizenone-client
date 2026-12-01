@@ -6704,6 +6704,11 @@
                 "removeScheduleConfirmation": "Are you sure you want to remove this schedule"
             },
             "removeSchedule": "Remove schedule",
+            "recurring": {
+                "question": "This shift is part of a recurring series. What do you want to delete?",
+                "onlyThis": "Only this shift",
+                "thisAndFuture": "This and all future recurring shifts"
+            },
             "reason": {
                 "title": "Remove shift",
                 "question": "Is the employee sick or on vacation, should this shift be reassigned to another employee, or should the shift be deleted entirely?",
@@ -12796,6 +12801,8 @@
                 "calendarEventsOwnerOnlyHint": "Colleagues still see each other's events, but only the person who created it, its owner and the invitees can edit, delete, cancel or mark it. Managers, Admins and roles with the right \"Manage colleagues' calendar events\" always can",
                 "matchIncludesDoNotContact": "Also show consultants who must not be contacted in the consultant match",
                 "matchIncludesDoNotContactHint": "Only consultants with a termination date are left out. They are shown with their status and cannot be asked",
+                "assignCitizensIncludeArchived": "Also show archived citizens when assigning a citizen to an employee",
+                "assignCitizensIncludeArchivedHint": "When off, archived citizens are left out of the list, so a citizen replaced by a new record does not show up twice. Turn on if you assign archived citizens",
                 "matchRequiredDocuments": "Documents that must be in order before a match",
                 "matchRequiredDocumentsHint": "A document left unticked still shows as missing in the personnel file, but does not stop a match",
                 "hidePatientFormsTab": "Hide the \"Patient forms\" tab",

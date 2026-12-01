@@ -6704,6 +6704,11 @@
                 "removeScheduleConfirmation": "Er du sikker på, at du vil fjerne denne vagt?"
             },
             "removeSchedule": "Fjern tidsplan",
+            "recurring": {
+                "question": "Denne vagt er en del af en gentagende serie. Hvad vil du slette?",
+                "onlyThis": "Kun denne vagt",
+                "thisAndFuture": "Denne og alle fremtidige gentagende vagter"
+            },
             "reason": {
                 "title": "Fjern vagt",
                 "question": "Er medarbejderen syg eller på ferie, skal vagten overdrages til en anden medarbejder, eller skal vagten slettes helt?",
@@ -12796,6 +12801,8 @@
                 "calendarEventsOwnerOnlyHint": "Kolleger kan stadig se hinandens begivenheder, men kun den, der har oprettet den, ejeren og de inviterede kan redigere, slette, aflyse eller markere den. Ledere, administratorer og roller med rettigheden \"Administrer kollegers kalenderbegivenheder\" kan altid",
                 "matchIncludesDoNotContact": "Vis også konsulenter, der ikke må kontaktes, i konsulentmatch",
                 "matchIncludesDoNotContactHint": "Kun konsulenter med en fratrædelsesdato udelades. De vises med deres status og kan ikke spørges",
+                "assignCitizensIncludeArchived": "Vis også arkiverede borgere, når en borger tildeles en medarbejder",
+                "assignCitizensIncludeArchivedHint": "Slået fra udelades arkiverede borgere i listen, så en borger, der er afløst af en ny, ikke vises to gange. Slå til, hvis I tildeler arkiverede borgere",
                 "matchRequiredDocuments": "Dokumenter der skal være i orden før match",
                 "matchRequiredDocumentsHint": "Et dokument uden flueben vises stadig som manglende i personalemappen, men forhindrer ikke et match",
                 "hidePatientFormsTab": "Skjul fanen \"Formularer til patienten\"",

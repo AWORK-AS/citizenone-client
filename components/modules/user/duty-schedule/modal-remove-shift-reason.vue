@@ -15,11 +15,25 @@
                         <FormButton class="w-full" @click="state.step = 'reassign'">
                             {{ $t('dutySchedules.removeSchedule.reason.reassign') }}
                         </FormButton>
-                        <FormButton class="w-full" @click="confirmDelete">
+                        <FormButton class="w-full" @click="askOrDelete">
                             {{ $t('dutySchedules.removeSchedule.reason.delete') }}
                         </FormButton>
                         <FormButton class="w-full" @click="closeModal">
                             {{ $t('cancel') }}
+                        </FormButton>
+                    </div>
+                </div>
+                <div v-else-if="state.step === 'recurring'">
+                    <p>{{ $t('dutySchedules.removeSchedule.recurring.question') }}</p>
+                    <div class="mt-5 flex flex-col gap-y-3">
+                        <FormButton buttonStyle="primary" class="w-full" @click="confirmDelete(false)">
+                            {{ $t('dutySchedules.removeSchedule.recurring.onlyThis') }}
+                        </FormButton>
+                        <FormButton buttonStyle="primary" class="w-full" @click="confirmDelete(true)">
+                            {{ $t('dutySchedules.removeSchedule.recurring.thisAndFuture') }}
+                        </FormButton>
+                        <FormButton class="w-full" @click="state.step = 'choose'">
+                            {{ $t('back') }}
                         </FormButton>
                     </div>
                 </div>
@@ -58,12 +72,18 @@ const props = defineProps({
         type: String,
         default: null,
     },
+    // The shift is one of a recurring series: Delete then asks whether to remove
+    // only this shift or this one and all future recurring shifts.
+    isRecurring: {
+        type: Boolean,
+        default: false,
+    },
 })
 
 const emit = defineEmits(['close', 'markAbsence', 'reassign', 'deleteShift'])
 
 const state = reactive({
-    step: 'choose' as 'choose' | 'reassign',
+    step: 'choose' as 'choose' | 'reassign' | 'recurring',
     selectedEmployeeUuid: null as string | null,
 })
 
@@ -92,8 +112,17 @@ function emitReason(reason: string) {
     emit('close')
 }
 
-function confirmDelete() {
-    emit('deleteShift')
+function askOrDelete() {
+    if (props.isRecurring) {
+        state.step = 'recurring'
+        return
+    }
+    confirmDelete(false)
+}
+
+// thisAndFuture: also delete every later shift of the recurring series.
+function confirmDelete(thisAndFuture: boolean) {
+    emit('deleteShift', thisAndFuture)
     emit('close')
 }
 

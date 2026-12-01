@@ -6649,6 +6649,11 @@
                 "removeScheduleConfirmation": "Er du sikker på at du vil fjerne denne vakt?"
             },
             "removeSchedule": "Fjern tidsplan",
+            "recurring": {
+                "question": "Denne vakten er en del av en gjentakende serie. Hva vil du slette?",
+                "onlyThis": "Bare denne vakten",
+                "thisAndFuture": "Denne og alle fremtidige gjentakende vakter"
+            },
             "reason": {
                 "title": "Fjern vakt",
                 "question": "Er den ansatte syk eller på ferie, skal vakten overføres til en annen ansatt, eller skal vakten slettes helt?",
@@ -12791,6 +12796,8 @@
                 "calendarEventsOwnerOnlyHint": "Kolleger ser fortsatt hverandres arrangementer, men bare den som opprettet det, eieren og de inviterte kan redigere, slette, avlyse eller markere det. Ledere, administratorer og roller med rettigheten \"Administrer kollegers kalenderarrangementer\" kan alltid",
                 "matchIncludesDoNotContact": "Vis også konsulenter som ikke må kontaktes, i konsulentmatch",
                 "matchIncludesDoNotContactHint": "Bare konsulenter med en fratredelsesdato utelates. De vises med status og kan ikke spørres",
+                "assignCitizensIncludeArchived": "Vis også arkiverte borgere når en borger tildeles en medarbeider",
+                "assignCitizensIncludeArchivedHint": "Slått av utelates arkiverte borgere i listen, slik at en borger som er erstattet av en ny ikke vises to ganger. Slå på hvis dere tildeler arkiverte borgere",
                 "matchRequiredDocuments": "Dokumenter som må være i orden før match",
                 "matchRequiredDocumentsHint": "Et dokument uten hake vises fortsatt som manglende i personalmappen, men hindrer ikke en match",
                 "hidePatientFormsTab": "Skjul fanen \"Skjemaer til pasienten\"",
