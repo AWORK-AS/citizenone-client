@@ -20,6 +20,14 @@ const tabs = computed(() => [
         href: '/superadmin/dashboard',
         routeNames: ['superadmin-dashboard'],
     },
+    // Kunder: hvem bruger hvad, hvem er i risiko, og hvordan nye kunder kommer i gang.
+    // Samme rettighed som kundelisten, for det er support og salg der handler på den.
+    ...(can('view_companies') ? [{
+        name: 'superadmin.dashboard.tabs.customers',
+        isTranslateName: true,
+        href: '/superadmin/customer-health',
+        routeNames: ['superadmin-customer-health'],
+    }] : []),
     // Rapporten ligger nu bag samme rettighed som Ledelse. Den viser kundetilgang
     // og -afgang måned for måned og hvor meget af forretningen der er aftalt -
     // forretningens tilstand, ikke drift.

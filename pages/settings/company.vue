@@ -438,6 +438,10 @@
                                 :title="$t('settings.company.form.portalAccessConfirmTitle')"
                                 :message="portalConfirmMessage" @close="portalConfirm.isOpen = false"
                                 @confirm="confirmOpenSection" />
+                            <DialogConfirmation :isModalOpen="careHoursConfirm.isOpen"
+                                :title="$t('settings.company.form.scheduleRegistersCareHoursConfirmTitle')"
+                                :message="$t('settings.company.form.scheduleRegistersCareHoursConfirmMessage')"
+                                @close="careHoursConfirm.isOpen = false" @confirm="confirmCareHoursRemoval" />
                         </div>
                         </div>
 
@@ -1095,6 +1099,16 @@
                                 </div>
                                 <p class="text-xs text-gray-500">{{ $t('settings.company.form.matchIncludesDoNotContactHint') }}.</p>
                             </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-x-2">
+                                    <FormSwitch :value="state.formCompany.assign_citizens_include_archived"
+                                        @toggleSwitch="state.formCompany.assign_citizens_include_archived = !state.formCompany.assign_citizens_include_archived" :label="$t('settings.company.form.assignCitizensIncludeArchived')" />
+                                    <p>
+                                        {{ $t('settings.company.form.assignCitizensIncludeArchived') }}
+                                    </p>
+                                </div>
+                                <p class="text-xs text-gray-500">{{ $t('settings.company.form.assignCitizensIncludeArchivedHint') }}.</p>
+                            </div>
                             <!-- The documents that hold a consultant's match up. One left out still shows as missing. -->
                             <div class="space-y-1">
                                 <p>{{ $t('settings.company.form.matchRequiredDocuments') }}</p>
@@ -1393,6 +1407,17 @@ const NO_CONFIRMATION_SECTIONS = ['booking_home_shortcut']
 // takes an explicit confirmation. Closing one needs none.
 const portalConfirm = reactive({ isOpen: false, audience: '', section: '' })
 
+// Turning "Borger på en vagt giver indsatstimer" off also deletes the hours the
+// duty schedule already made, so the planner confirms before it is saved.
+const careHoursConfirm = reactive({ isOpen: false, confirmed: false })
+const careHoursSwitchWasOn = computed(() => (userStore.getUser as any)?.company?.schedule_registers_care_hours_enabled !== false)
+
+function confirmCareHoursRemoval() {
+    careHoursConfirm.isOpen = false
+    careHoursConfirm.confirmed = true
+    submitForm()
+}
+
 const portalPreview = reactive({ isOpen: false, audience: '', label: '', visibility: {} as any })
 
 function openPortalPreview(audienceKey: string) {
@@ -1494,7 +1519,7 @@ function toggleMatchDocument(type: string) {
     state.formCompany.match_required_documents = chosen.includes(type) ? chosen.filter((t: string) => t !== type) : [...chosen, type]
 }
 
-const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.auto_ai_for_new_employees])
+const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.auto_ai_for_new_employees, state.formCompany.assign_citizens_include_archived])
 const otherCount = computed(() => otherSwitches.value.filter(Boolean).length)
 // Out of every switch counted above plus the two note switches (was a fixed 9).
 const otherTotal = computed(() => otherSwitches.value.length + 2)
@@ -1565,6 +1590,7 @@ const state = reactive({
         schedule_registers_care_hours_enabled: true,
         calendar_events_owner_only: false,
         match_includes_do_not_contact: false,
+        assign_citizens_include_archived: false,
         match_required_documents: [...defaultMatchDocumentTypes] as string[],
         patient_forms_tab_hidden: false,
         ...Object.fromEntries(APP_HIDDEN_SWITCHES.map((item) => [item.key, false])) as Record<(typeof APP_HIDDEN_SWITCHES)[number]['key'], boolean>,
@@ -1794,6 +1820,7 @@ watch(() => userStore.getUser, (newValue: any) => {
             schedule_registers_care_hours_enabled: newValue?.company?.schedule_registers_care_hours_enabled !== false,
             calendar_events_owner_only: newValue?.company?.calendar_events_owner_only === true,
             match_includes_do_not_contact: newValue?.company?.match_includes_do_not_contact === true,
+            assign_citizens_include_archived: newValue?.company?.assign_citizens_include_archived === true,
             match_required_documents: Array.isArray(newValue?.company?.match_required_documents) ? [...newValue.company.match_required_documents] : [...defaultMatchDocumentTypes],
             patient_forms_tab_hidden: newValue?.company?.patient_forms_tab_hidden === true,
             ...Object.fromEntries(APP_HIDDEN_SWITCHES.map((item) => [item.key, newValue?.company?.[item.key] === true])),
@@ -2040,6 +2067,11 @@ function removeLogo() {
 async function submitForm() {
     v$.value.$validate()
     if (!v$.value.$error) {
+        if (careHoursSwitchWasOn.value && !state.formCompany.schedule_registers_care_hours_enabled && !careHoursConfirm.confirmed) {
+            careHoursConfirm.isOpen = true
+            return
+        }
+        careHoursConfirm.confirmed = false
         state.error = {}
         state.isPageLoading = true
         try {
@@ -2100,6 +2132,7 @@ async function submitForm() {
                 schedule_registers_care_hours_enabled: state.formCompany.schedule_registers_care_hours_enabled,
                 calendar_events_owner_only: state.formCompany.calendar_events_owner_only,
                 match_includes_do_not_contact: state.formCompany.match_includes_do_not_contact,
+                assign_citizens_include_archived: state.formCompany.assign_citizens_include_archived,
                 match_required_documents: state.formCompany.match_required_documents,
                 patient_forms_tab_hidden: state.formCompany.patient_forms_tab_hidden,
                 ...Object.fromEntries(APP_HIDDEN_SWITCHES.map((item) => [item.key, state.formCompany[item.key]])),
@@ -2177,6 +2210,12 @@ async function submitForm() {
                 // After the company is stored, so its fresh roles are the ones kept.
                 await saveDisplayRoles()
                 successAlert(`${t('alert.success')}!`, `${t('settings.company.form.alert.successfullyUpdated')}.`)
+                if (response.care_hours_removal) {
+                    successAlert(`${t('alert.success')}!`, t('settings.company.form.scheduleRegistersCareHoursRemoved', {
+                        removed: response.care_hours_removal.removed,
+                        kept: response.care_hours_removal.kept,
+                    }))
+                }
                 isDirty.value = false
             }
         } catch (error: any) {

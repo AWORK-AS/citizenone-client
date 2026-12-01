@@ -31,6 +31,8 @@
     "test:forms-reorder-and-retype": "node forms-reorder-and-retype.mjs",
     "test:our-contact-person-save": "node our-contact-person-save.mjs",
     "test:night-shift-span-display": "node night-shift-span-display.mjs",
+    "test:schedule-care-hours-removal": "node schedule-care-hours-removal.mjs",
+    "test:shift-end-day-offset": "node shift-end-day-offset.mjs",
     "test:schedule-paste-message": "node schedule-paste-message.mjs",
     "test:salary-dk-connect": "node salary-dk-connect.mjs",
     "test:danlon-connect": "node danlon-connect.mjs",
@@ -53,7 +55,8 @@
     "test:records-export": "node records-export.mjs",
     "test:journal-list": "node journal-list.mjs",
     "test:linked-chat": "node linked-chat.mjs",
-    "test:survey-results": "node survey-results.mjs"
+    "test:survey-results": "node survey-results.mjs",
+    "test:vacation-all-day": "node vacation-all-day.mjs"
   },
   "dependencies": {
     "playwright-core": "1.60.0"

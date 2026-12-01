@@ -546,9 +546,22 @@ function payload(): any {
     return body
 }
 
+// A chosen consultant with nothing written for her yet starts from her
+// Konsulentprofiltekst, ready to be edited (Memox AW-2026-11146). A text
+// emptied on purpose ('') stays empty.
+function prefillConsultantNotes() {
+    for (const consultant of state.context?.consultants ?? []) {
+        const note = state.form.consultant_notes[consultant.uuid]
+        if ((note === undefined || note === null) && consultant.profile_text) {
+            state.form.consultant_notes[consultant.uuid] = consultant.profile_text
+        }
+    }
+}
+
 function startNew() {
     // A new version starts from the latest one, so revising is not retyping.
     state.form = latest.value ? formFromInputs(latest.value.inputs) : emptyForm()
+    prefillConsultantNotes()
     state.fromOfferUuid = latest.value?.uuid ?? ''
     state.editingUuid = ''
     state.editing = true
@@ -557,6 +570,7 @@ function startNew() {
 
 function startEdit(offer: any) {
     state.form = formFromInputs(offer.inputs)
+    prefillConsultantNotes()
     state.fromOfferUuid = ''
     state.editingUuid = offer.uuid
     state.editingVersion = offer.version

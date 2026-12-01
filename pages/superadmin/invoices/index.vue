@@ -78,6 +78,9 @@
                         <ModulesSuperadminDataTableSelect :modelValue="list.state.filters.is_paid" :options="paidOptions"
                             :placeholder="$t('superadmin.invoices.filter.allPayments')"
                             @update:modelValue="(value) => list.setFilter('is_paid', value)" />
+                        <ModulesSuperadminDataTableSelect :modelValue="list.state.filters.payment_method" :options="paymentMethodOptions"
+                            :placeholder="$t('superadmin.invoices.filter.allMethods')"
+                            @update:modelValue="(value) => list.setFilter('payment_method', value)" />
                     </template>
 
                     <template #cell-created_at="{ row: invoice }">
@@ -90,6 +93,11 @@
                         </span>
                         <span v-else class="co-badge co-badge-gray">
                             {{ $t('superadmin.invoices.table.new') }}
+                        </span>
+                        <!-- Paid by card through Nexi: "who pays by card" should be readable off the list. -->
+                        <span v-if="invoice?.invoice_type === 'payment_card'" class="co-badge co-badge-navy ml-1.5">
+                            <Icon name="ph:credit-card" class="w-3 h-3" aria-hidden="true" />
+                            {{ $t('superadmin.invoices.method.card') }}
                         </span>
                         <Tooltip v-if="invoice?.invoice_type === 'bank_transfer'"
                             :text="$t('superadmin.agreements.payment.bankTransferHelp')" position="top" wrap>
@@ -241,7 +249,7 @@ const state = reactive({
 // status column, and a rejected card payment is a status of its own -
 // filtering two of the tabs on "not paid" made them the same list.
 const list = useListQuery({
-    filters: { status: '', date_from: '', date_to: '', is_paid: '' },
+    filters: { status: '', date_from: '', date_to: '', is_paid: '', payment_method: '' },
     defaultSort: 'id',
     defaultOrder: 'desc',
     onChange: fetchInvoices,
@@ -271,6 +279,7 @@ function statusLabel(invoice: any) {
 const exportColumns = computed<CsvColumn[]>(() => [
     { label: t('superadmin.invoices.table.date'), value: i => i?.created_at, type: 'datetime' },
     { label: t('superadmin.invoices.table.type'), value: i => (i?.type === 'recurring' ? t('recurring.recurring') : t('superadmin.invoices.table.new')) },
+    { label: t('superadmin.invoices.filter.method'), value: i => (i?.invoice_type === 'payment_card' ? t('superadmin.invoices.method.card') : (i?.invoice_type ? t('superadmin.invoices.method.invoice') : '')) },
     { label: t('superadmin.invoices.table.status'), value: statusLabel },
     { label: t('superadmin.invoices.table.invoiceNumber'), value: i => i?.invoice_number },
     { label: t('superadmin.invoices.table.amount'), value: i => i?.total_amount, type: 'amount' },
@@ -299,12 +308,19 @@ const paidOptions = computed(() => [
     { value: 'false', label: t('superadmin.invoices.filter.unpaid') },
 ])
 
+// What the invoice itself was paid with (invoice_type), not the company's current method.
+const paymentMethodOptions = computed(() => [
+    { value: 'card', label: t('superadmin.invoices.method.card') },
+    { value: 'invoice', label: t('superadmin.invoices.method.invoice') },
+])
+
 const chips = computed(() => {
     const filters = list.state.filters
     const out = []
     if (filters.date_from) out.push({ key: 'date_from', label: `${t('superadmin.invoices.filter.from')} ${filters.date_from}` })
     if (filters.date_to) out.push({ key: 'date_to', label: `${t('superadmin.invoices.filter.to')} ${filters.date_to}` })
     if (filters.is_paid) out.push({ key: 'is_paid', label: paidOptions.value.find(o => o.value === filters.is_paid)?.label ?? filters.is_paid })
+    if (filters.payment_method) out.push({ key: 'payment_method', label: paymentMethodOptions.value.find(o => o.value === filters.payment_method)?.label ?? filters.payment_method })
     return out
 })
 
@@ -317,6 +333,7 @@ function listParams(page: number) {
     if (filters.date_to) params.date_to = filters.date_to
     if (filters.is_paid !== '') params.is_paid = filters.is_paid
     if (filters.status) params.status = filters.status
+    if (filters.payment_method) params.payment_method = filters.payment_method
     return params
 }
 

@@ -164,7 +164,7 @@
                                     <FormLabel :for="field.key" :label="fieldLabel(field.label)" />
                                     <FormTextField v-if="canWriteBank" :id="field.key" :name="field.key"
                                         v-model="state.form[field.key]" placeholder="" />
-                                    <p v-else class="text-sm text-gray-900">{{ display(state.form[field.key]) }}</p>
+                                    <p v-else class="text-sm text-gray-900">{{ field.key === 'social_security_number' ? displayCpr(state.form[field.key]) : display(state.form[field.key]) }}</p>
                                     <FormError :error="fieldError(field.key)" />
                                 </div>
                             </div>
@@ -236,6 +236,8 @@ const bankFields = [
     { key: 'bank_reg_no', label: 'bankRegNo' },
     { key: 'bank_account_no', label: 'bankAccountNo' },
     { key: 'cvr', label: 'cvr' },
+    // Stored encrypted and kept out of the activity log, like the account number.
+    { key: 'social_security_number', label: 'socialSecurityNumber' },
     // Lønsats: the employee's hourly pay, the same value as Timeløn on the employee card.
     { key: 'hourly_rate', label: 'hourlyRate' },
 ]
@@ -252,7 +254,7 @@ function emptyForm(): Record<string, any> {
         pension_start_date: '', lunch_scheme: null, flex_job: null, section_56: null,
         days_per_week: null, termination_reason: '', three_month_interview_at: '',
         other_work: '', working_hours_comment: '', not_work_with: '', sim_card: '', contact_status: '', onboarding_status: '',
-        tax_card_type: null, bank_reg_no: '', bank_account_no: '', cvr: '', hourly_rate: '',
+        tax_card_type: null, bank_reg_no: '', bank_account_no: '', cvr: '', social_security_number: '', hourly_rate: '',
     }
 }
 
@@ -303,6 +305,12 @@ function fieldError(key: string) {
 
 function display(value: any) {
     return value === null || value === undefined || value === '' ? '-' : String(value)
+}
+
+// The backend stores ten digits; shown the usual way, DDMMYY-XXXX.
+function displayCpr(value: any) {
+    const digits = String(value ?? '').replace(/\D/g, '')
+    return digits.length === 10 ? `${digits.slice(0, 6)}-${digits.slice(6)}` : display(value)
 }
 
 function displayDate(value: any) {
@@ -414,6 +422,7 @@ function buildPayload(): EmployeeHrDetailsPayload {
         payload.bank_reg_no = text(f.bank_reg_no)
         payload.bank_account_no = text(f.bank_account_no)
         payload.cvr = text(f.cvr)
+        payload.social_security_number = text(f.social_security_number)
         const rate = String(f.hourly_rate ?? '').trim().replace(',', '.')
         payload.hourly_rate = rate === '' ? null : Number(rate)
     }

@@ -158,6 +158,8 @@ watch(() => props.selectedEmployeeSchedule, (selectedEmployeeSchedule: any) => {
         state.formShift.do_not_count_sick_leave = selectedEmployeeSchedule?.do_not_count_sick_leave
         state.formShift.use_compensatory_time = selectedEmployeeSchedule?.use_compensatory_time
         state.formShift.registers_care_hours = selectedEmployeeSchedule?.registers_care_hours !== false
+        // Roadmap #268: a vacation day with own times opens with them, a whole day as dates.
+        state.formShift.is_override_vacation_hours = selectedEmployeeSchedule?.is_override_vacation_hours ?? false
         state.formShift.recurring.is_recurring = selectedEmployeeSchedule?.recurring.is_recurring
     }
 })

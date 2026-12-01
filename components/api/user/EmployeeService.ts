@@ -94,6 +94,11 @@ class EmployeeService extends BaseAPIService {
         return await this.request(`/user/employees/export/download`, 'GET', params)
     }
 
+    // Every employee, archived ones too, with filled and missing fields (Excel).
+    async exportEmployeeOverview(): Promise<any> {
+        return await this.requestBlob(`/user/employees/export/overview`, 'GET')
+    }
+
     async downloadImportEmployeesTemplate(): Promise<any> {
         return await this.request(`/user/employees/imports/download/template`, 'GET')
     }
