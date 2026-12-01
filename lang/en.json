@@ -15564,7 +15564,9 @@
                 "from": "From",
                 "to": "To",
                 "allPayments": "All payments",
-                "unpaid": "Unpaid"
+                "unpaid": "Unpaid",
+                "allMethods": "All payment methods",
+                "method": "Payment method"
             },
             "noInvoicesFound": "No invoices found",
             "tabs": {
@@ -15573,7 +15575,11 @@
                 "pending": "Pending",
                 "failed": "Failed"
             },
-            "showing": "Showing {from}–{to} of {total}"
+            "showing": "Showing {from}–{to} of {total}",
+            "method": {
+                "card": "Card",
+                "invoice": "Invoice"
+            }
         },
         "orders": {
             "report": {
@@ -16341,7 +16347,60 @@
             "lastMonth": "Last month",
             "mrr": "MRR",
             "registration": "Registration",
-            "tilmelding": "Sign-up"
+            "tilmelding": "Sign-up",
+            "byMethod": {
+                "title": "MRR by payment method",
+                "subtitle": "The actual contract MRR split by how customers pay. Click to see the customers.",
+                "groups": {
+                    "card": "Card",
+                    "invoice": "Invoice",
+                    "leverandorservice": "Leverandørservice",
+                    "economic": "Billed from e-conomic"
+                },
+                "customers": "{n} customers",
+                "none": "No customers pay this way.",
+                "company": "Customer",
+                "collecting": "Payment goes through",
+                "yes": "Yes",
+                "failing": "Failing",
+                "total": "Total MRR: {amount}"
+            },
+            "real": {
+                "subtitle": "Real figures from contracts, invoices and customers.",
+                "from": "From",
+                "to": "To",
+                "clearDates": "Clear dates",
+                "revenueTitle": "Revenue",
+                "sinceStart": "since the start of the period",
+                "noGrowthYet": "Change is measured once there is a figure from the start of the period",
+                "mrrHint": "Contract MRR today",
+                "arrHint": "MRR times 12",
+                "paid": "Paid",
+                "open": "Outstanding",
+                "invoiceCount": "{n} invoices in the period",
+                "historyTitle": "MRR over the last 12 months",
+                "recordedSince": "Measured every night since {date}. Months before that are not measured.",
+                "notRecorded": "MRR is not measured yet. It is measured every night from now on.",
+                "customersTitle": "Customers",
+                "paying": "Paying",
+                "ofActive": "of {n} active companies",
+                "arpuHint": "MRR per paying customer",
+                "new": "New companies",
+                "newHint": "Created in the period",
+                "churned": "Lost companies",
+                "churnedHint": "Closed in the period",
+                "plansTitle": "Plan distribution",
+                "plansHint": "Paying customers per plan",
+                "companies": "{n} customers",
+                "topTitle": "Largest customers",
+                "topHint": "The five largest make up {share} % of MRR",
+                "riskTitle": "Risk",
+                "failed": "Failed payments",
+                "notCollecting": "MRR not coming in",
+                "notCollectingHint": "{n} agreements where payment fails",
+                "problemsLink": "Payment problems",
+                "problemsCta": "See the customers and act"
+            }
         },
         "licenses": {
             "pageTitle": "App Licenses",

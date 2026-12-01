@@ -15564,7 +15564,9 @@
                 "from": "Fra",
                 "to": "Til",
                 "allPayments": "Alle betalinger",
-                "unpaid": "Ubetalt"
+                "unpaid": "Ubetalt",
+                "allMethods": "Alle betalingsmetoder",
+                "method": "Betalingsmetode"
             },
             "noInvoicesFound": "Ingen fakturaer fundet",
             "tabs": {
@@ -15573,7 +15575,11 @@
                 "pending": "Afventer",
                 "failed": "Afvist"
             },
-            "showing": "Viser {from}–{to} af {total}"
+            "showing": "Viser {from}–{to} af {total}",
+            "method": {
+                "card": "Kort",
+                "invoice": "Faktura"
+            }
         },
         "orders": {
             "report": {
@@ -16341,7 +16347,60 @@
             "lastMonth": "Forrige måned",
             "mrr": "MRR",
             "registration": "Registrering",
-            "tilmelding": "Tilmelding"
+            "tilmelding": "Tilmelding",
+            "byMethod": {
+                "title": "MRR pr. betalingsmetode",
+                "subtitle": "Den rigtige kontrakt-MRR fordelt på, hvordan kunderne betaler. Klik for at se kunderne.",
+                "groups": {
+                    "card": "Kort",
+                    "invoice": "Faktura",
+                    "leverandorservice": "Leverandørservice",
+                    "economic": "Faktureret fra e-conomic"
+                },
+                "customers": "{n} kunder",
+                "none": "Ingen kunder betaler på denne måde.",
+                "company": "Kunde",
+                "collecting": "Betaling går igennem",
+                "yes": "Ja",
+                "failing": "Fejler",
+                "total": "Samlet MRR: {amount}"
+            },
+            "real": {
+                "subtitle": "Rigtige tal fra kontrakterne, fakturaerne og kunderne.",
+                "from": "Fra",
+                "to": "Til",
+                "clearDates": "Ryd datoer",
+                "revenueTitle": "Omsætning",
+                "sinceStart": "siden periodens start",
+                "noGrowthYet": "Udvikling måles, når der findes et tal fra periodens start",
+                "mrrHint": "Kontrakt-MRR i dag",
+                "arrHint": "MRR gange 12",
+                "paid": "Betalt",
+                "open": "Udestående",
+                "invoiceCount": "{n} fakturaer i perioden",
+                "historyTitle": "MRR de sidste 12 måneder",
+                "recordedSince": "Målt hver nat siden {date}. Måneder før det er ikke målt.",
+                "notRecorded": "MRR er ikke målt endnu. Den måles hver nat fra nu af.",
+                "customersTitle": "Kunder",
+                "paying": "Betalende",
+                "ofActive": "af {n} aktive virksomheder",
+                "arpuHint": "MRR pr. betalende kunde",
+                "new": "Nye virksomheder",
+                "newHint": "Oprettet i perioden",
+                "churned": "Tabte virksomheder",
+                "churnedHint": "Lukket i perioden",
+                "plansTitle": "Planfordeling",
+                "plansHint": "Betalende kunder pr. plan",
+                "companies": "{n} kunder",
+                "topTitle": "Største kunder",
+                "topHint": "De fem største står for {share} % af MRR",
+                "riskTitle": "Risiko",
+                "failed": "Fejlede betalinger",
+                "notCollecting": "MRR der ikke kommer ind",
+                "notCollectingHint": "{n} aftaler, hvor betalingen fejler",
+                "problemsLink": "Betalingsproblemer",
+                "problemsCta": "Se kunderne og handl"
+            }
         },
         "licenses": {
             "pageTitle": "App Licenser",

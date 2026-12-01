@@ -15556,7 +15556,9 @@
                 "from": "Från",
                 "to": "Till",
                 "allPayments": "Alla betalningar",
-                "unpaid": "Obetald"
+                "unpaid": "Obetald",
+                "allMethods": "Alla betalningssätt",
+                "method": "Betalningssätt"
             },
             "noInvoicesFound": "Inga fakturor hittades",
             "tabs": {
@@ -15565,7 +15567,11 @@
                 "pending": "Väntar",
                 "failed": "Misslyckad"
             },
-            "showing": "Visar {from}–{to} av {total}"
+            "showing": "Visar {from}–{to} av {total}",
+            "method": {
+                "card": "Kort",
+                "invoice": "Faktura"
+            }
         },
         "orders": {
             "report": {
@@ -16256,7 +16262,60 @@
             "lastMonth": "förra månaden",
             "mrr": "MRR",
             "registration": "Registrering",
-            "tilmelding": "Registrering"
+            "tilmelding": "Registrering",
+            "byMethod": {
+                "title": "MRR per betalningssätt",
+                "subtitle": "Den faktiska avtals-MRR fördelad på hur kunderna betalar. Klicka för att se kunderna.",
+                "groups": {
+                    "card": "Kort",
+                    "invoice": "Faktura",
+                    "leverandorservice": "Leverandørservice",
+                    "economic": "Fakturerad från e-conomic"
+                },
+                "customers": "{n} kunder",
+                "none": "Inga kunder betalar på det här sättet.",
+                "company": "Kund",
+                "collecting": "Betalningen går igenom",
+                "yes": "Ja",
+                "failing": "Misslyckas",
+                "total": "Total MRR: {amount}"
+            },
+            "real": {
+                "subtitle": "Verkliga siffror från avtalen, fakturorna och kunderna.",
+                "from": "Från",
+                "to": "Till",
+                "clearDates": "Rensa datum",
+                "revenueTitle": "Intäkter",
+                "sinceStart": "sedan periodens början",
+                "noGrowthYet": "Förändring mäts när det finns en siffra från periodens början",
+                "mrrHint": "Avtals-MRR i dag",
+                "arrHint": "MRR gånger 12",
+                "paid": "Betalt",
+                "open": "Utestående",
+                "invoiceCount": "{n} fakturor i perioden",
+                "historyTitle": "MRR de senaste 12 månaderna",
+                "recordedSince": "Mätt varje natt sedan {date}. Månader före det är inte mätta.",
+                "notRecorded": "MRR är inte mätt än. Den mäts varje natt från och med nu.",
+                "customersTitle": "Kunder",
+                "paying": "Betalande",
+                "ofActive": "av {n} aktiva verksamheter",
+                "arpuHint": "MRR per betalande kund",
+                "new": "Nya verksamheter",
+                "newHint": "Skapade i perioden",
+                "churned": "Förlorade verksamheter",
+                "churnedHint": "Stängda i perioden",
+                "plansTitle": "Planfördelning",
+                "plansHint": "Betalande kunder per plan",
+                "companies": "{n} kunder",
+                "topTitle": "Största kunderna",
+                "topHint": "De fem största står för {share} % av MRR",
+                "riskTitle": "Risk",
+                "failed": "Misslyckade betalningar",
+                "notCollecting": "MRR som inte kommer in",
+                "notCollectingHint": "{n} avtal där betalningen misslyckas",
+                "problemsLink": "Betalningsproblem",
+                "problemsCta": "Se kunderna och agera"
+            }
         },
         "licenses": {
             "pageTitle": "App-licenser",
