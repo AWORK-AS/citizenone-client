@@ -9118,7 +9118,7 @@
         },
         "editFolderStructure": "Rediger mappestruktur",
         "folderStructure": "Mappestruktur",
-        "folderStructureTooltip": "Se og administrer mappemalene som brukes til å opprette dokumenter for nye borgere. Merk: å redigere en mal her endrer kun selve malen — ikke borgere som allerede har fått opprettet mappene sine.",
+        "folderStructureTooltip": "Se og administrer mappemalene som brukes til å opprette dokumenter for nye borgere. Brukes en mal allerede av brukere, kan du bare endre navnet her. Mappeendringer gjøres med en forespørsel om endring av folderstruktur, slik at de også kommer ut til brukerne.",
         "form": {
             "addSubfolder": "Legg til undermappe",
             "alert": {

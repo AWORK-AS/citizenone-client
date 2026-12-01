@@ -9118,7 +9118,7 @@
         },
         "editFolderStructure": "Edit folder structure",
         "folderStructure": "Folder structure",
-        "folderStructureTooltip": "View and manage the folder templates used to set up new citizens' documents. Note: editing a template here only changes the template itself, not citizens who already have their folders created.",
+        "folderStructureTooltip": "View and manage the folder templates used to set up new citizens' documents. If citizens already use a template, you can only change its name here. Folder changes are made with a folder structure request, so they also reach the citizens.",
         "form": {
             "addSubfolder": "Add subfolder",
             "alert": {

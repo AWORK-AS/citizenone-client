@@ -9118,7 +9118,7 @@
         },
         "editFolderStructure": "Rediger mappestruktur",
         "folderStructure": "Mappestruktur",
-        "folderStructureTooltip": "Se og administrer de mappeskabeloner, der bruges til at oprette nye borgeres dokumenter. Bemærk: at redigere en skabelon her ændrer kun selve skabelonen — ikke borgere, der allerede har fået oprettet deres mapper.",
+        "folderStructureTooltip": "Se og administrer de mappeskabeloner, der bruges til at oprette nye borgeres dokumenter. Bruges en skabelon allerede af borgere, kan du kun ændre dens navn her. Mappeændringer laves med en anmodning om ændring af folderstruktur, så de også kommer ud til borgerne.",
         "form": {
             "addSubfolder": "Tilføj undermappe",
             "alert": {

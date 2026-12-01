@@ -9118,7 +9118,7 @@
         },
         "editFolderStructure": "Redigera mappestruktur",
         "folderStructure": "Mappestruktur",
-        "folderStructureTooltip": "Visa och hantera de mappmallar som används för att skapa nya medborgares dokument. Observera: att redigera en mall här ändrar endast själva mallen — inte medborgare som redan har fått sina mappar skapade.",
+        "folderStructureTooltip": "Visa och hantera de mappmallar som används för att skapa nya medborgares dokument. Används en mall redan av klienter kan du bara ändra dess namn här. Ändringar i mapparna görs med en begäran om ändring av folderstruktur, så att de även når klienterna.",
         "form": {
             "addSubfolder": "Lägg till undermappe",
             "alert": {
