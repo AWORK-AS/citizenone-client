@@ -15446,7 +15446,8 @@
                 "funnel": "Vækst",
                 "overview": "Overblik",
                 "report": "Rapport",
-                "management": "Ledelse"
+                "management": "Ledelse",
+                "customers": "Kunder"
             },
             "management": {
                 "subtitle": "Kørselsrate, sikret omsætning og aftaler. Kun for dem der har adgang.",
@@ -17505,7 +17506,8 @@
                 "history": "Historik",
                 "edit": "Redigér",
                 "migration": "Migrering",
-                "meetings": "Møder"
+                "meetings": "Møder",
+                "usage": "Brug"
             },
             "meetingsBadge": "{count} kommende møde | {count} kommende møder"
         },
@@ -17787,6 +17789,127 @@
             "wonAfterDemo": "Vundet efter demo",
             "none": "Ingen demoer i perioden.",
             "back": "Henvendelser"
+        },
+        "customerHealth": {
+            "title": "Kunder",
+            "subtitle": "Hvem bruger hvad, hvem er i risiko, og hvordan nye kunder kommer i gang. Kun antal, aldrig indhold.",
+            "summary": {
+                "payingActive": "Betalende kunder aktive",
+                "payingActiveHint": "Mindst én bruger inde de sidste 7 dage",
+                "payingCustomers": "betalende kunder"
+            },
+            "status": {
+                "green": "Grøn",
+                "yellow": "Gul",
+                "red": "Rød"
+            },
+            "listsLabel": "Vælg liste",
+            "lists": {
+                "at_risk": {
+                    "title": "I risiko",
+                    "hint": "Betalende kunder med mindst ét rødt signal. Ring eller skriv, før de opsiger.",
+                    "detail": "Hvorfor"
+                },
+                "paid_unused": {
+                    "title": "Betaler, men bruger ikke",
+                    "hint": "Apps eller licenser, de betaler for uden at bruge. Tilbyd hjælp, før de opsiger dem.",
+                    "detail": "Ubrugt"
+                },
+                "upsell": {
+                    "title": "Klar til mersalg",
+                    "hint": "Kunder, der bruger systemet, men mangler en del, der passer til dem.",
+                    "detail": "Forslag"
+                },
+                "free_active": {
+                    "title": "Gratis og aktive",
+                    "hint": "Gratis konti med rigtig brug. De bedste kandidater til Basis.",
+                    "detail": "Bruger"
+                },
+                "onboarding": {
+                    "title": "Nye kunder",
+                    "hint": "Virksomheder oprettet de sidste 30 dage, og hvilke første skridt de har taget.",
+                    "detail": "Første skridt"
+                },
+                "companies": {
+                    "title": "Alle betalende",
+                    "hint": "Alle betalende kunder med deres sundhed.",
+                    "detail": "Signaler"
+                }
+            },
+            "empty": "Ingen kunder på denne liste lige nu.",
+            "columns": {
+                "company": "Virksomhed",
+                "health": "Sundhed",
+                "active7": "Aktive brugere, 7 dage",
+                "actions30": "Handlinger, 30 dage",
+                "days": "Dage siden oprettelse"
+            },
+            "steps": {
+                "first_citizen": "Første borger",
+                "first_journal": "Første notat",
+                "second_user": "Kollega inviteret",
+                "first_shift": "Første vagt"
+            },
+            "stalled": "Gået i stå",
+            "dayN": "Dag {n}",
+            "notYet": "Ikke endnu",
+            "unusedApp": "{module}: betalt, ikke brugt i 30 dage",
+            "unusedLicenses": "{n} ubrugte licenser",
+            "suggestions": {
+                "core_unused": "Bruger ikke {module}, som er med i planen",
+                "app_fit": "{module} passer til så mange aktive brugere"
+            },
+            "modules": {
+                "journal": "Journal",
+                "borgere": "Borgere",
+                "vagtplan": "Vagtplan",
+                "medicin": "Medicin",
+                "chat": "Chat",
+                "opgaver": "Opgaver",
+                "fakturering": "Fakturering",
+                "cody": "Cody AI",
+                "sikker_mail": "Sikker Mail",
+                "moeder": "Online møder",
+                "booking": "Booking",
+                "skemaer": "Spørgeskemaer"
+            },
+            "reasons": {
+                "no_activity": "Ingen aktivitet de sidste 30 dage",
+                "low_active_share": "Kun {value} % af brugerne var inde de sidste 7 dage",
+                "usage_drop": "Brugen er faldet {value} % i forhold til måneden før",
+                "single_module": "Bruger kun ét modul",
+                "billing_past_due": "Har en betaling, der er forfalden",
+                "billing_suspended": "Lukket for manglende betaling",
+                "billing_collection": "Sendt til inkasso",
+                "low_nps": "Gav senest NPS {value}"
+            },
+            "footnote": "Brugen tælles hver aften og sammenligner de sidste {days} dage med de {days} dage før.",
+            "freeAccount": "Gratis konto",
+            "privacyNote": "Kun antal og datoer. Hvad der er skrevet, og om hvem, vises aldrig her.",
+            "usage": {
+                "title": "Brug",
+                "noConcerns": "Ingen signaler at bekymre sig om.",
+                "active30": "{n} inde de sidste 30 dage",
+                "vsPrevious": "{change} mod måneden før",
+                "noPrevious": "Intet at sammenligne med endnu",
+                "modulesUsed": "Moduler i brug",
+                "ofModules": "af {n} moduler",
+                "licensesAndNps": "Ubrugte licenser",
+                "unusedLicensesLabel": "betalt, ikke givet til nogen",
+                "dailyTitle": "Handlinger pr. dag, sidste 30 dage",
+                "dailyLabel": "Søjlediagram over handlinger pr. dag, {total} i alt",
+                "module": "Modul",
+                "last30": "Sidste 30 dage",
+                "previous30": "30 dage før",
+                "change": "Ændring",
+                "app": "App",
+                "paidUsed": "Betalt og i brug",
+                "paidUnused": "Betalt, ikke brugt",
+                "notBought": "Ikke købt",
+                "core": "Med i planen",
+                "onboardingTitle": "Første skridt",
+                "signedUp": "Oprettet for {n} dage siden"
+            }
         }
     },
     "support": {

@@ -15438,7 +15438,8 @@
                 "funnel": "Tillväxt",
                 "overview": "Översikt",
                 "report": "Rapport",
-                "management": "Ledning"
+                "management": "Ledning",
+                "customers": "Kunder"
             },
             "management": {
                 "subtitle": "Intäktstakt, säkrad omsättning och avtal. Endast för dem med behörighet.",
@@ -17420,7 +17421,8 @@
                 "history": "Historik",
                 "edit": "Redigera",
                 "migration": "Migrering",
-                "meetings": "Möten"
+                "meetings": "Möten",
+                "usage": "Användning"
             },
             "meetingsBadge": "{count} kommande möte | {count} kommande möten"
         },
@@ -17702,6 +17704,127 @@
             "wonAfterDemo": "Vunna efter demo",
             "none": "Inga demos under perioden.",
             "back": "Förfrågningar"
+        },
+        "customerHealth": {
+            "title": "Kunder",
+            "subtitle": "Vem använder vad, vem är i riskzonen, och hur nya kunder kommer i gång. Bara antal, aldrig innehåll.",
+            "summary": {
+                "payingActive": "Betalande kunder aktiva",
+                "payingActiveHint": "Minst en användare inne de senaste 7 dagarna",
+                "payingCustomers": "betalande kunder"
+            },
+            "status": {
+                "green": "Grön",
+                "yellow": "Gul",
+                "red": "Röd"
+            },
+            "listsLabel": "Välj lista",
+            "lists": {
+                "at_risk": {
+                    "title": "I riskzonen",
+                    "hint": "Betalande kunder med minst en röd signal. Ring eller skriv innan de säger upp.",
+                    "detail": "Varför"
+                },
+                "paid_unused": {
+                    "title": "Betalar, men använder inte",
+                    "hint": "Appar eller licenser de betalar för utan att använda. Erbjud hjälp innan de säger upp dem.",
+                    "detail": "Oanvänt"
+                },
+                "upsell": {
+                    "title": "Redo för merförsäljning",
+                    "hint": "Kunder som använder systemet men saknar en del som passar dem.",
+                    "detail": "Förslag"
+                },
+                "free_active": {
+                    "title": "Gratis och aktiva",
+                    "hint": "Gratiskonton med verklig användning. De bästa kandidaterna till Basis.",
+                    "detail": "Använder"
+                },
+                "onboarding": {
+                    "title": "Nya kunder",
+                    "hint": "Verksamheter skapade de senaste 30 dagarna, och vilka första steg de har tagit.",
+                    "detail": "Första steg"
+                },
+                "companies": {
+                    "title": "Alla betalande",
+                    "hint": "Alla betalande kunder med deras hälsa.",
+                    "detail": "Signaler"
+                }
+            },
+            "empty": "Inga kunder på den här listan just nu.",
+            "columns": {
+                "company": "Verksamhet",
+                "health": "Hälsa",
+                "active7": "Aktiva användare, 7 dagar",
+                "actions30": "Åtgärder, 30 dagar",
+                "days": "Dagar sedan start"
+            },
+            "steps": {
+                "first_citizen": "Första brukare",
+                "first_journal": "Första anteckning",
+                "second_user": "Kollega inbjuden",
+                "first_shift": "Första pass"
+            },
+            "stalled": "Har stannat av",
+            "dayN": "Dag {n}",
+            "notYet": "Inte än",
+            "unusedApp": "{module}: betald, inte använd på 30 dagar",
+            "unusedLicenses": "{n} oanvända licenser",
+            "suggestions": {
+                "core_unused": "Använder inte {module}, som ingår i planen",
+                "app_fit": "{module} passar så många aktiva användare"
+            },
+            "modules": {
+                "journal": "Journal",
+                "borgere": "Brukare",
+                "vagtplan": "Schema",
+                "medicin": "Läkemedel",
+                "chat": "Chatt",
+                "opgaver": "Uppgifter",
+                "fakturering": "Fakturering",
+                "cody": "Cody AI",
+                "sikker_mail": "Säker e-post",
+                "moeder": "Onlinemöten",
+                "booking": "Bokning",
+                "skemaer": "Enkäter"
+            },
+            "reasons": {
+                "no_activity": "Ingen aktivitet de senaste 30 dagarna",
+                "low_active_share": "Bara {value} % av användarna var inne de senaste 7 dagarna",
+                "usage_drop": "Användningen har minskat {value} % jämfört med månaden innan",
+                "single_module": "Använder bara en modul",
+                "billing_past_due": "Har en förfallen betalning",
+                "billing_suspended": "Stängd för utebliven betalning",
+                "billing_collection": "Skickad till inkasso",
+                "low_nps": "Gav senast NPS {value}"
+            },
+            "footnote": "Användningen räknas varje kväll och jämför de senaste {days} dagarna med de {days} dagarna innan.",
+            "freeAccount": "Gratiskonto",
+            "privacyNote": "Bara antal och datum. Vad som skrivits, och om vem, visas aldrig här.",
+            "usage": {
+                "title": "Användning",
+                "noConcerns": "Inga signaler att oroa sig för.",
+                "active30": "{n} inne de senaste 30 dagarna",
+                "vsPrevious": "{change} mot månaden innan",
+                "noPrevious": "Inget att jämföra med än",
+                "modulesUsed": "Moduler i bruk",
+                "ofModules": "av {n} moduler",
+                "licensesAndNps": "Oanvända licenser",
+                "unusedLicensesLabel": "betalda, inte tilldelade",
+                "dailyTitle": "Åtgärder per dag, senaste 30 dagarna",
+                "dailyLabel": "Stapeldiagram över åtgärder per dag, {total} totalt",
+                "module": "Modul",
+                "last30": "Senaste 30 dagarna",
+                "previous30": "30 dagar innan",
+                "change": "Förändring",
+                "app": "App",
+                "paidUsed": "Betald och i bruk",
+                "paidUnused": "Betald, inte använd",
+                "notBought": "Inte köpt",
+                "core": "Ingår i planen",
+                "onboardingTitle": "Första steg",
+                "signedUp": "Skapad för {n} dagar sedan"
+            }
         }
     },
     "support": {
