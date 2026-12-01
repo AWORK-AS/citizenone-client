@@ -15522,7 +15522,9 @@
                 "from": "Från",
                 "to": "Till",
                 "allPayments": "Alla betalningar",
-                "unpaid": "Obetald"
+                "unpaid": "Obetald",
+                "allMethods": "Alla betalningssätt",
+                "method": "Betalningssätt"
             },
             "noInvoicesFound": "Inga fakturor hittades",
             "tabs": {
@@ -15531,7 +15533,11 @@
                 "pending": "Väntar",
                 "failed": "Misslyckad"
             },
-            "showing": "Visar {from}–{to} av {total}"
+            "showing": "Visar {from}–{to} av {total}",
+            "method": {
+                "card": "Kort",
+                "invoice": "Faktura"
+            }
         },
         "orders": {
             "report": {
@@ -16222,7 +16228,24 @@
             "lastMonth": "förra månaden",
             "mrr": "MRR",
             "registration": "Registrering",
-            "tilmelding": "Registrering"
+            "tilmelding": "Registrering",
+            "byMethod": {
+                "title": "MRR per betalningssätt",
+                "subtitle": "Den faktiska avtals-MRR fördelad på hur kunderna betalar. Klicka för att se kunderna.",
+                "groups": {
+                    "card": "Kort",
+                    "invoice": "Faktura",
+                    "leverandorservice": "Leverandørservice",
+                    "economic": "Fakturerad från e-conomic"
+                },
+                "customers": "{n} kunder",
+                "none": "Inga kunder betalar på det här sättet.",
+                "company": "Kund",
+                "collecting": "Betalningen går igenom",
+                "yes": "Ja",
+                "failing": "Misslyckas",
+                "total": "Total MRR: {amount}"
+            }
         },
         "licenses": {
             "pageTitle": "App-licenser",

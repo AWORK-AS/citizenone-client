@@ -59,6 +59,9 @@
 					</template>
 				</ModulesSuperadminPageHeader>
 
+				<!-- Real MRR by payment method: who pays by card, invoice, Leverandørservice, e-conomic -->
+				<ModulesSuperadminFinancePaymentMethods />
+
 				<!-- ═══ SECTION 1: REVENUE ═══ -->
 				<div class="mb-2">
 					<div class="flex items-center gap-2 mb-4">
