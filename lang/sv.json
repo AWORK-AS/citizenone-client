@@ -1339,7 +1339,11 @@
             "sendMessage": "Skicka meddelande",
             "sendUsAMessage": "Skicka oss en meddelande, så vender vi tillbaka hurtigst muligt",
             "assistedSetup": "Installation med hjälp",
-            "assistedSetupHint": "Vi ringer er och sätter upp appen tillsammans med er i ett onlinemöte. Engångsbetalning."
+            "assistedSetupHint": "Vi ringer er och sätter upp appen tillsammans med er i ett onlinemöte. Engångsbetalning.",
+            "setupFee": "Startavgift",
+            "setupFeeHint": "Betalas en gång tillsammans med första betalningen.",
+            "freePlanUpgrade": "Basis kostar {price}/mån. och ger obegränsat antal brukare. Basis kan vara ett bättre val än att köpa appen på det kostnadsfria kontot.",
+            "seePlans": "Se planer"
         },
         "goToPartner": "Gå till partner",
         "iHaveReadAndAcceptThe": "Jag har läst och accepterer",

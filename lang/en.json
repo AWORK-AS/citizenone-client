@@ -1339,7 +1339,11 @@
             "sendMessage": "Send message",
             "sendUsAMessage": "Send us a message and we will get back as soon as possible",
             "assistedSetup": "Assisted setup",
-            "assistedSetupHint": "We call you and set up the app together with you in an online meeting. One-time payment."
+            "assistedSetupHint": "We call you and set up the app together with you in an online meeting. One-time payment.",
+            "setupFee": "Setup fee",
+            "setupFeeHint": "Paid once, with the first payment.",
+            "freePlanUpgrade": "Basis costs {price}/month and gives unlimited citizens. Basis may be a better choice than buying the app on the free account.",
+            "seePlans": "See plans"
         },
         "goToPartner": "Go to partner",
         "iHaveReadAndAcceptThe": "I have read and accept the",
