@@ -20943,6 +20943,7 @@
             "bankRegNo": "Reg. no.",
             "bankAccountNo": "Account no.",
             "cvr": "CVR",
+            "socialSecurityNumber": "CPR number",
             "hourlyRate": "Pay rate"
         },
         "genders": {
