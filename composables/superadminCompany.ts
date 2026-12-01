@@ -93,7 +93,7 @@ export function billingLabel(summary: Pick<CompanySummary, 'billing_method' | 'l
     return 'invoice'
 }
 
-export type CompanyTabKey = 'overview' | 'accounts' | 'licenses' | 'apps' | 'agreements' | 'invoices' | 'history' | 'meetings' | 'edit' | 'migration'
+export type CompanyTabKey = 'overview' | 'usage' | 'accounts' | 'licenses' | 'apps' | 'agreements' | 'invoices' | 'history' | 'meetings' | 'edit' | 'migration'
 
 export type CompanyTab = { key: CompanyTabKey; labelKey: string; href: string; icon: string }
 
@@ -103,6 +103,8 @@ export type CompanyTab = { key: CompanyTabKey; labelKey: string; href: string; i
  */
 const TAB_DEFINITIONS: Array<{ key: CompanyTabKey; path: string; icon: string; permission: string; routes: string[] }> = [
     { key: 'overview', path: 'overview', icon: 'ph:squares-four', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-overview'] },
+    // What the customer uses, module by module, and how healthy that looks (customer health).
+    { key: 'usage', path: 'usage', icon: 'ph:chart-line-up', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-usage'] },
     { key: 'accounts', path: 'accounts', icon: 'ph:users-three', permission: 'view_accounts', routes: ['superadmin-companies-company_uuid-accounts', 'superadmin-companies-company_uuid-accounts-new', 'superadmin-companies-company_uuid-accounts-account_uuid-edit'] },
     { key: 'licenses', path: 'license-overview', icon: 'ph:identification-badge', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-license-overview'] },
     { key: 'apps', path: 'apps', icon: 'ic:baseline-apps', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-apps'] },

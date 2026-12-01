@@ -48,12 +48,12 @@ test('billing label: card, invoice, Leverandørservice, billed from e-conomic', 
 
 test('tabs: in order, filtered by permission, with the company in every link', () => {
     const all = companyTabs('abc', () => true)
-    assert.deepEqual(all.map((t) => t.key), ['overview', 'accounts', 'licenses', 'apps', 'agreements', 'invoices', 'history', 'meetings', 'edit', 'migration'])
+    assert.deepEqual(all.map((t) => t.key), ['overview', 'usage', 'accounts', 'licenses', 'apps', 'agreements', 'invoices', 'history', 'meetings', 'edit', 'migration'])
     assert.equal(all.find((t) => t.key === 'licenses').href, '/superadmin/companies/abc/license-overview')
     assert.equal(all.find((t) => t.key === 'history').labelKey, 'superadmin.companyHeader.tabs.history')
 
     const supporter = companyTabs('abc', (p) => ['view_companies', 'view_accounts', 'manage_imports'].includes(p))
-    assert.deepEqual(supporter.map((t) => t.key), ['overview', 'accounts', 'licenses', 'apps', 'history', 'meetings', 'migration'])
+    assert.deepEqual(supporter.map((t) => t.key), ['overview', 'usage', 'accounts', 'licenses', 'apps', 'history', 'meetings', 'migration'])
 })
 
 test('active tab: sub-pages count as their tab', () => {

@@ -15479,7 +15479,8 @@
                 "funnel": "Growth",
                 "overview": "Overview",
                 "report": "Report",
-                "management": "Management"
+                "management": "Management",
+                "customers": "Customers"
             },
             "management": {
                 "subtitle": "Run rate, secured revenue and agreements. Only for those with access.",
@@ -17538,7 +17539,8 @@
                 "history": "History",
                 "edit": "Edit",
                 "migration": "Migration",
-                "meetings": "Meetings"
+                "meetings": "Meetings",
+                "usage": "Usage"
             },
             "meetingsBadge": "{count} upcoming meeting | {count} upcoming meetings"
         },
@@ -17820,6 +17822,127 @@
             "wonAfterDemo": "Won after demo",
             "none": "No demos in the period.",
             "back": "Inquiries"
+        },
+        "customerHealth": {
+            "title": "Customers",
+            "subtitle": "Who uses what, who is at risk, and how new customers get started. Counts only, never content.",
+            "summary": {
+                "payingActive": "Paying customers active",
+                "payingActiveHint": "At least one user in during the last 7 days",
+                "payingCustomers": "paying customers"
+            },
+            "status": {
+                "green": "Green",
+                "yellow": "Yellow",
+                "red": "Red"
+            },
+            "listsLabel": "Choose list",
+            "lists": {
+                "at_risk": {
+                    "title": "At risk",
+                    "hint": "Paying customers with at least one red signal. Call or write before they cancel.",
+                    "detail": "Why"
+                },
+                "paid_unused": {
+                    "title": "Paying, not using",
+                    "hint": "Apps or licences they pay for without using. Offer help before they cancel them.",
+                    "detail": "Unused"
+                },
+                "upsell": {
+                    "title": "Ready for more",
+                    "hint": "Customers who use the system but miss a part that fits them.",
+                    "detail": "Suggestion"
+                },
+                "free_active": {
+                    "title": "Free and active",
+                    "hint": "Free accounts with real use. The best candidates for Basis.",
+                    "detail": "Uses"
+                },
+                "onboarding": {
+                    "title": "New customers",
+                    "hint": "Companies created in the last 30 days, and which first steps they have taken.",
+                    "detail": "First steps"
+                },
+                "companies": {
+                    "title": "All paying",
+                    "hint": "Every paying customer with their health.",
+                    "detail": "Signals"
+                }
+            },
+            "empty": "No customers on this list right now.",
+            "columns": {
+                "company": "Company",
+                "health": "Health",
+                "active7": "Active users, 7 days",
+                "actions30": "Actions, 30 days",
+                "days": "Days since signup"
+            },
+            "steps": {
+                "first_citizen": "First citizen",
+                "first_journal": "First note",
+                "second_user": "Colleague invited",
+                "first_shift": "First shift"
+            },
+            "stalled": "Stalled",
+            "dayN": "Day {n}",
+            "notYet": "Not yet",
+            "unusedApp": "{module}: paid, not used in 30 days",
+            "unusedLicenses": "{n} unused licences",
+            "suggestions": {
+                "core_unused": "Not using {module}, which is in their plan",
+                "app_fit": "{module} fits this many active users"
+            },
+            "modules": {
+                "journal": "Journal",
+                "borgere": "Citizens",
+                "vagtplan": "Duty schedule",
+                "medicin": "Medicine",
+                "chat": "Chat",
+                "opgaver": "Tasks",
+                "fakturering": "Invoicing",
+                "cody": "Cody AI",
+                "sikker_mail": "Secure Mail",
+                "moeder": "Online meetings",
+                "booking": "Booking",
+                "skemaer": "Questionnaires"
+            },
+            "reasons": {
+                "no_activity": "No activity in the last 30 days",
+                "low_active_share": "Only {value} % of users were in during the last 7 days",
+                "usage_drop": "Use has fallen {value} % against the month before",
+                "single_module": "Uses only one module",
+                "billing_past_due": "Has a payment past due",
+                "billing_suspended": "Closed for non-payment",
+                "billing_collection": "Sent to debt collection",
+                "low_nps": "Last gave NPS {value}"
+            },
+            "footnote": "Use is counted every evening and compares the last {days} days with the {days} days before.",
+            "freeAccount": "Free account",
+            "privacyNote": "Counts and dates only. What was written, and about whom, is never shown here.",
+            "usage": {
+                "title": "Usage",
+                "noConcerns": "No signals to worry about.",
+                "active30": "{n} in during the last 30 days",
+                "vsPrevious": "{change} against the month before",
+                "noPrevious": "Nothing to compare with yet",
+                "modulesUsed": "Modules in use",
+                "ofModules": "of {n} modules",
+                "licensesAndNps": "Unused licences",
+                "unusedLicensesLabel": "paid, not given to anyone",
+                "dailyTitle": "Actions per day, last 30 days",
+                "dailyLabel": "Bar chart of actions per day, {total} in total",
+                "module": "Module",
+                "last30": "Last 30 days",
+                "previous30": "30 days before",
+                "change": "Change",
+                "app": "App",
+                "paidUsed": "Paid and in use",
+                "paidUnused": "Paid, not used",
+                "notBought": "Not bought",
+                "core": "In the plan",
+                "onboardingTitle": "First steps",
+                "signedUp": "Created {n} days ago"
+            }
         }
     },
     "support": {
