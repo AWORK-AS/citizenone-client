@@ -52,6 +52,13 @@
                             <Icon name="ph:file-arrow-down" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('employees.exportEmployees') }}
                         </FormButton>
+                        <!-- Everyone, archived too, with what is missing on each profile
+                             and why someone is not in the consultant search. -->
+                        <FormButton buttonStyle="action" @click="exportEmployeeOverview" v-if="seesHrData()"
+                            :title="$t('employees.exportOverviewHint')">
+                            <Icon name="ph:list-checks" class="h-4 w-4" aria-hidden="true" />
+                            {{ $t('employees.exportOverview') }}
+                        </FormButton>
                         <FormButton buttonStyle="action" @click="navigateTo('/employees/certificates')"
                             v-if="seesHrData()">
                             <Icon name="ph:seal-check" class="h-4 w-4" aria-hidden="true" />
@@ -594,6 +601,18 @@ async function exportEmployees() {
         if (response) {
             saveAs(response, `${t('employees.employees')}`)
         }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isTableLoading = false
+}
+
+async function exportEmployeeOverview() {
+    state.error = {}
+    state.isTableLoading = true
+    try {
+        const file = await employeeService.exportEmployeeOverview()
+        if (file) saveAs(file, `${t('employees.exportOverviewFileName')}.xlsx`)
     } catch (error: any) {
         state.error = error
     }

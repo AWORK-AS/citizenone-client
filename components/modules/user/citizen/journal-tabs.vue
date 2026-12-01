@@ -126,6 +126,15 @@ watch([() => userStore.getUser, locale], ([newValue]: any[]) => {
             routeNames: ['citizens-uuid-medicine-journals', 'citizens-uuid-fmk'],
         })
     }
+    // Lab tests ordered in WebReq: the webreq app, for everyone who sees the citizen.
+    if (newValue?.company?.webreq_enabled) {
+        tabs.push({
+            name: 'webreq.tab', icon: 'ph:test-tube', isTranslateName: true,
+            category: 'care', primary: false,
+            href: `/citizens/${citizenUuid}/webreq`,
+            routeNames: ['citizens-uuid-webreq'],
+        })
+    }
     // Same stale-flag issue as Medicine card above - can('Documents') is
     // already the authoritative, up-to-date check.
     if (can('Documents')) {

@@ -486,7 +486,7 @@ const state = reactive({
         user_uuid: '',
         shift_type: '',
         is_sleeping_sick_leave: false,
-        do_not_count_weekends: false,
+        do_not_count_weekends: true,
         date_time_start: moment().startOf('day').add(8, 'hours').format('YYYY-MM-DD H:mm'),
         date_time_end: moment().startOf('day').add(17, 'hours').format('YYYY-MM-DD H:mm'),
         recurring: {
@@ -799,7 +799,14 @@ function crossesMidnight(option: any) {
     // is_leave_shift_type checkbox OR a known leave system_name.
     if (option.is_leave_shift_type === true) return false
     if (['vacation-leave', 'sick-leave'].includes(option.system_name)) return false
-    return !!(option.time_in && option.time_out && option.time_out < option.time_in)
+    if (!option.time_in || !option.time_out) return false
+    // "Default end time (day offset)" on the shift type: when the type says the
+    // shift ends 1+ days after it starts, honour it even if the clock times do
+    // not cross midnight. A 24h shift 08:00 -> 08:00 has time_out === time_in, so
+    // the comparison below is false and the offset used to be ignored (shift
+    // ended the same day).
+    if (Number(option.end_time_day_offset) > 0) return true
+    return option.time_out < option.time_in
 }
 
 const isMidnightCrossingShift = computed(() => crossesMidnight(selectedShiftOption.value))
@@ -1122,6 +1129,13 @@ const showRegistersCareHours = computed(() =>
 
 const hasTimesChanged = computed(() => {
     if (props.formType !== 'update' || !props.selectedShift) return false
+    // Roadmap #268: a whole vacation day gets its times from the shift type on the
+    // server, so only a changed date is a change the employee needs to hear about.
+    if (isVacationLeave.value && !state.formShift.is_override_vacation_hours) {
+        const sameDay = (a: string, b: string) => moment(a, DATE_TIME_FORMATS).isSame(moment(b, DATE_TIME_FORMATS), 'day')
+        return !sameDay(state.formShift.date_time_start, props.selectedShift.date_time_start)
+            || !sameDay(state.formShift.date_time_end, props.selectedShift.date_time_end)
+    }
     const { date_time_start, date_time_end } = submittedDateTimes()
     return !isSameMinute(date_time_start, props.selectedShift.date_time_start)
         || !isSameMinute(date_time_end, props.selectedShift.date_time_end)

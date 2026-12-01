@@ -88,54 +88,6 @@
                                         </div>
                                     </div>
                                 </nav>
-
-                                <!-- User footer -->
-                                <div class="px-3 mt-auto">
-                                    <div class="co-user-footer">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                                            {{ userInitials }}
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-[13px] font-semibold text-white truncate">
-                                                {{ userStore.getUser?.firstname }} {{ userStore.getUser?.lastname }}
-                                            </p>
-                                            <p class="text-[11px] text-white/50 flex items-center gap-1">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
-                                                {{ roleLabel }}
-                                            </p>
-                                        </div>
-                                        <Menu as="div" class="relative">
-                                            <MenuButton class="text-white/50 hover:text-white transition-colors p-1">
-                                                <Icon name="heroicons:chevron-up-down-20-solid" class="w-4 h-4" />
-                                            </MenuButton>
-                                            <transition enter-active-class="transition ease-out duration-100"
-                                                enter-from-class="opacity-0 scale-95"
-                                                enter-to-class="opacity-100 scale-100"
-                                                leave-active-class="transition ease-in duration-75"
-                                                leave-from-class="opacity-100 scale-100"
-                                                leave-to-class="opacity-0 scale-95">
-                                                <MenuItems
-                                                    class="absolute bottom-full right-0 mb-2 w-48 rounded-xl bg-white shadow-lg ring-1 ring-black/5 py-1 focus:outline-none">
-                                                    <MenuItem>
-                                                        <div class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center gap-2"
-                                                            @click="selectLanguage">
-                                                            <img :src="identifyFlag()" class="w-4 h-4" />
-                                                            {{ $t('navbar.switchLanguage') }}
-                                                        </div>
-                                                    </MenuItem>
-                                                    <MenuItem>
-                                                        <div class="px-3 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer flex items-center gap-2"
-                                                            @click="logout">
-                                                            <Icon name="ph:sign-out" class="w-4 h-4" />
-                                                            {{ $t('navbar.logout') }}
-                                                        </div>
-                                                    </MenuItem>
-                                                </MenuItems>
-                                            </transition>
-                                        </Menu>
-                                    </div>
-                                </div>
                             </div>
                         </DialogPanel>
                     </TransitionChild>
@@ -214,53 +166,6 @@
                         </div>
                     </div>
                 </nav>
-
-                <!-- User footer -->
-                <div class="px-3 mt-auto">
-                    <div class="co-user-footer">
-                        <div
-                            class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                            {{ userInitials }}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-[13px] font-semibold text-white truncate">
-                                {{ userStore.getUser?.firstname }}
-                                {{ userStore.getUser?.lastname }}
-                            </p>
-                            <p class="text-[11px] text-white/50 flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
-                                {{ roleLabel }}
-                            </p>
-                        </div>
-                        <Menu as="div" class="relative">
-                            <MenuButton class="text-white/50 hover:text-white transition-colors p-1">
-                                <Icon name="heroicons:chevron-up-down-20-solid" class="w-4 h-4" />
-                            </MenuButton>
-                            <transition enter-active-class="transition ease-out duration-100"
-                                enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
-                                leave-active-class="transition ease-in duration-75"
-                                leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-                                <MenuItems
-                                    class="absolute bottom-full right-0 mb-2 w-48 rounded-xl bg-white shadow-lg ring-1 ring-black/5 py-1 focus:outline-none">
-                                    <MenuItem>
-                                        <div class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center gap-2"
-                                            @click="selectLanguage">
-                                            <img :src="identifyFlag()" class="w-4 h-4" />
-                                            {{ $t('navbar.switchLanguage') }}
-                                        </div>
-                                    </MenuItem>
-                                    <MenuItem>
-                                        <div class="px-3 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer flex items-center gap-2"
-                                            @click="logout">
-                                            <Icon name="ph:sign-out" class="w-4 h-4" />
-                                            {{ $t('navbar.logout') }}
-                                        </div>
-                                    </MenuItem>
-                                </MenuItems>
-                            </transition>
-                        </Menu>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -306,7 +211,18 @@
                             leave-active-class="transition ease-in duration-75" leave-from-class="opacity-100 scale-100"
                             leave-to-class="opacity-0 scale-95">
                             <MenuItems
-                                class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-xl bg-white shadow-lg ring-1 ring-gray-900/5 py-1 focus:outline-none">
+                                class="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-xl bg-white shadow-lg ring-1 ring-gray-900/5 py-1 focus:outline-none">
+                                <!-- Who is signed in and as what: a supporter has to be able to see
+                                     why a page is not there for them (see roleLabel). -->
+                                <div class="px-3 py-2 border-b border-gray-100">
+                                    <p class="text-sm font-semibold text-gray-900 truncate">
+                                        {{ userStore.getUser?.firstname }} {{ userStore.getUser?.lastname }}
+                                    </p>
+                                    <p class="text-xs text-gray-500 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
+                                        {{ roleLabel }}
+                                    </p>
+                                </div>
                                 <MenuItem>
                                     <div class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center gap-2"
                                         @click="selectLanguage">
@@ -573,14 +489,5 @@ function identifyFlag() {
     color: theme('colors.tertiary.700');
     font-weight: 600;
     border-bottom-color: theme('colors.tertiary.700');
-}
-
-.co-user-footer {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    margin-top: 8px;
 }
 </style>

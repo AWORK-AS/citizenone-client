@@ -279,11 +279,11 @@
                                                                         width: `${calculateShiftWidth(shift, weekIndex.toString())}`,
                                                                         marginTop: `${calculateMarginTop(employee?.weeks, weekIndex.toString(), shiftIndex)}rem`
                                                                     }">
-                                                                    <div v-if="!shift?.date_time_start || !shift?.date_time_end"
-                                                                        class="flex justify-between text-white">
+                                                                    <div v-if="!shift?.date_time_start || !shift?.date_time_end || shift?.is_all_day"
+                                                                        class="flex justify-between text-white" data-testid="duty-all-day">
                                                                         <p
                                                                             class="w-full px-2 py-2 flex items-center justify-center border border-white rounded-md">
-                                                                            {{ $t('dutySchedules.allDay') }}
+                                                                            {{ $t('dutySchedules.allDay') }}<template v-if="shift?.is_all_day && shift?.hours"> · {{ $t('dutySchedules.allDayHours', { hours: formatNumber(language.locale.value, shift.hours) }) }}</template>
                                                                         </p>
                                                                     </div>
                                                                     <div v-else class="flex justify-between text-white">

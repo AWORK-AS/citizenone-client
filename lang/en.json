@@ -1339,7 +1339,11 @@
             "sendMessage": "Send message",
             "sendUsAMessage": "Send us a message and we will get back as soon as possible",
             "assistedSetup": "Assisted setup",
-            "assistedSetupHint": "We call you and set up the app together with you in an online meeting. One-time payment."
+            "assistedSetupHint": "We call you and set up the app together with you in an online meeting. One-time payment.",
+            "setupFee": "Setup fee",
+            "setupFeeHint": "Paid once, with the first payment.",
+            "freePlanUpgrade": "Basis costs {price}/month and gives unlimited citizens. Basis may be a better choice than buying the app on the free account.",
+            "seePlans": "See plans"
         },
         "goToPartner": "Go to partner",
         "iHaveReadAndAcceptThe": "I have read and accept the",
@@ -6379,7 +6383,7 @@
             "departments": "Department",
             "description": "Description",
             "doNotCountSickLeaveAsWorkingHours": "Do not count sick leave as working hours",
-            "doNotCountWeekends": "Do not count weekends",
+            "doNotCountWeekends": "Do not count weekends and public holidays",
             "estimatedPayrollCost": "Estimated payroll cost",
             "forSleepingNightShift": "For sleeping night shift",
             "hours": "Hours",
@@ -6704,6 +6708,11 @@
                 "removeScheduleConfirmation": "Are you sure you want to remove this schedule"
             },
             "removeSchedule": "Remove schedule",
+            "recurring": {
+                "question": "This shift is part of a recurring series. What do you want to delete?",
+                "onlyThis": "Only this shift",
+                "thisAndFuture": "This and all future recurring shifts"
+            },
             "reason": {
                 "title": "Remove shift",
                 "question": "Is the employee sick or on vacation, should this shift be reassigned to another employee, or should the shift be deleted entirely?",
@@ -8077,7 +8086,8 @@
         "salaryDk_leaveType_DenmarkVacationFund": "Vacation Fund",
         "salaryDk_leaveType_DenmarkSickDayPaid": "Sick Day (Paid)",
         "salaryDk_leaveType_DenmarkOvertime": "Overtime",
-        "salaryDk_leaveType_DenmarkExtraVacationAccrual": "Extra Vacation (Accrual)"
+        "salaryDk_leaveType_DenmarkExtraVacationAccrual": "Extra Vacation (Accrual)",
+        "allDayHours": "{hours} h"
     },
     "dutyShiftRuleNotifications": {
         "empty": "You don't have any duty shift rule notifications",
@@ -8617,7 +8627,10 @@
             "statusPassive": "Passive",
             "statusPassiveHint": "Stays in the system and can be found in consultant matching, but cannot log in and uses no licence.",
             "title": "Edit {count} employees"
-        }
+        },
+        "exportOverview": "Employee overview",
+        "exportOverviewHint": "Every employee, archived too, with what is missing on the profile and why someone is not in the consultant search.",
+        "exportOverviewFileName": "Employee overview"
     },
     "entriesPerPage": "Entries per page",
     "error": {
@@ -9113,7 +9126,7 @@
         },
         "editFolderStructure": "Edit folder structure",
         "folderStructure": "Folder structure",
-        "folderStructureTooltip": "View and manage the folder templates used to set up new citizens' documents. Note: editing a template here only changes the template itself, not citizens who already have their folders created.",
+        "folderStructureTooltip": "View and manage the folder templates used to set up new citizens' documents. If citizens already use a template, you can only change its name here. Folder changes are made with a folder structure request, so they also reach the citizens.",
         "form": {
             "addSubfolder": "Add subfolder",
             "alert": {
@@ -12788,11 +12801,16 @@
                 "calendarSubscriptions": "Users can subscribe to their calendar",
                 "calendarSubscriptionsHint": "When off, the calendar can no longer be added to Outlook, Google or iPhone, and existing subscriptions stop",
                 "scheduleRegistersCareHours": "Citizens on a shift give intervention hours",
-                "scheduleRegistersCareHoursHint": "When off, no intervention hours are registered when a @:terms.citizen{''} is put on a shift. Hours already registered are not changed",
+                "scheduleRegistersCareHoursHint": "When off, no intervention hours are registered when a @:terms.citizen{''} is put on a shift. Intervention hours already created from the duty schedule are removed too (except invoiced hours and hours in months closed for payroll)",
+                "scheduleRegistersCareHoursConfirmTitle": "Remove intervention hours from the duty schedule?",
+                "scheduleRegistersCareHoursConfirmMessage": "Turning this off deletes every intervention hour created from the duty schedule, on all dates. Invoiced hours and hours in months closed for payroll are kept. This cannot be undone.",
+                "scheduleRegistersCareHoursRemoved": "Removed {removed} intervention hours from the duty schedule ({kept} kept because they are invoiced or closed for payroll).",
                 "calendarEventsOwnerOnly": "Only the people on an event can change or delete it",
                 "calendarEventsOwnerOnlyHint": "Colleagues still see each other's events, but only the person who created it, its owner and the invitees can edit, delete, cancel or mark it. Managers, Admins and roles with the right \"Manage colleagues' calendar events\" always can",
                 "matchIncludesDoNotContact": "Also show consultants who must not be contacted in the consultant match",
                 "matchIncludesDoNotContactHint": "Only consultants with a termination date are left out. They are shown with their status and cannot be asked",
+                "assignCitizensIncludeArchived": "Also show archived citizens when assigning a citizen to an employee",
+                "assignCitizensIncludeArchivedHint": "When off, archived citizens are left out of the list, so a citizen replaced by a new record does not show up twice. Turn on if you assign archived citizens",
                 "matchRequiredDocuments": "Documents that must be in order before a match",
                 "matchRequiredDocumentsHint": "A document left unticked still shows as missing in the personnel file, but does not stop a match",
                 "hidePatientFormsTab": "Hide the \"Patient forms\" tab",
@@ -13179,7 +13197,8 @@
             "contractFields": "Contract fields",
             "infoScreen": "Info screen",
             "publicApi": "CitizenOne API",
-            "fmk": "FMK"
+            "fmk": "FMK",
+            "webreq": "WebReq"
         },
         "catalog": {
             "noSettingsMatch": "No settings match \"{search}\"."
@@ -13868,6 +13887,20 @@
             "phonePlaceholder": "e.g. 70 20 30 40",
             "emailPlaceholder": "e.g. medicine{'@'}your-provider.dk",
             "idMissing": "A CVR number, SOR code or yder number is missing. FMK cannot be used without it."
+        },
+        "webreq": {
+            "title": "WebReq",
+            "subtitle": "Order lab tests in WebReq from the citizen in CitizenOne, and keep track of the results you are waiting for.",
+            "notPurchased": "Your company does not have the WebReq app yet. Contact CitizenOne and we will switch it on.",
+            "urlTitle": "WebReq address",
+            "urlHint": "The address staff open. Leave it empty to use the standard WebReq address, or paste the link you got from the region.",
+            "url": "Address",
+            "numbersTitle": "Clinic numbers",
+            "numbersHint": "Provider number and location number from the region. They are used when WebReq is integrated, so patient and clinic are sent automatically.",
+            "providerNumber": "Provider number (ydernummer)",
+            "locationNumber": "Location number (EAN)",
+            "save": "Save",
+            "saved": "The settings are saved."
         }
     },
     "supportAccess": {
@@ -15446,7 +15479,8 @@
                 "funnel": "Growth",
                 "overview": "Overview",
                 "report": "Report",
-                "management": "Management"
+                "management": "Management",
+                "customers": "Customers"
             },
             "management": {
                 "subtitle": "Run rate, secured revenue and agreements. Only for those with access.",
@@ -15530,7 +15564,9 @@
                 "from": "From",
                 "to": "To",
                 "allPayments": "All payments",
-                "unpaid": "Unpaid"
+                "unpaid": "Unpaid",
+                "allMethods": "All payment methods",
+                "method": "Payment method"
             },
             "noInvoicesFound": "No invoices found",
             "tabs": {
@@ -15539,7 +15575,11 @@
                 "pending": "Pending",
                 "failed": "Failed"
             },
-            "showing": "Showing {from}–{to} of {total}"
+            "showing": "Showing {from}–{to} of {total}",
+            "method": {
+                "card": "Card",
+                "invoice": "Invoice"
+            }
         },
         "orders": {
             "report": {
@@ -16307,7 +16347,60 @@
             "lastMonth": "Last month",
             "mrr": "MRR",
             "registration": "Registration",
-            "tilmelding": "Sign-up"
+            "tilmelding": "Sign-up",
+            "byMethod": {
+                "title": "MRR by payment method",
+                "subtitle": "The actual contract MRR split by how customers pay. Click to see the customers.",
+                "groups": {
+                    "card": "Card",
+                    "invoice": "Invoice",
+                    "leverandorservice": "Leverandørservice",
+                    "economic": "Billed from e-conomic"
+                },
+                "customers": "{n} customers",
+                "none": "No customers pay this way.",
+                "company": "Customer",
+                "collecting": "Payment goes through",
+                "yes": "Yes",
+                "failing": "Failing",
+                "total": "Total MRR: {amount}"
+            },
+            "real": {
+                "subtitle": "Real figures from contracts, invoices and customers.",
+                "from": "From",
+                "to": "To",
+                "clearDates": "Clear dates",
+                "revenueTitle": "Revenue",
+                "sinceStart": "since the start of the period",
+                "noGrowthYet": "Change is measured once there is a figure from the start of the period",
+                "mrrHint": "Contract MRR today",
+                "arrHint": "MRR times 12",
+                "paid": "Paid",
+                "open": "Outstanding",
+                "invoiceCount": "{n} invoices in the period",
+                "historyTitle": "MRR over the last 12 months",
+                "recordedSince": "Measured every night since {date}. Months before that are not measured.",
+                "notRecorded": "MRR is not measured yet. It is measured every night from now on.",
+                "customersTitle": "Customers",
+                "paying": "Paying",
+                "ofActive": "of {n} active companies",
+                "arpuHint": "MRR per paying customer",
+                "new": "New companies",
+                "newHint": "Created in the period",
+                "churned": "Lost companies",
+                "churnedHint": "Closed in the period",
+                "plansTitle": "Plan distribution",
+                "plansHint": "Paying customers per plan",
+                "companies": "{n} customers",
+                "topTitle": "Largest customers",
+                "topHint": "The five largest make up {share} % of MRR",
+                "riskTitle": "Risk",
+                "failed": "Failed payments",
+                "notCollecting": "MRR not coming in",
+                "notCollectingHint": "{n} agreements where payment fails",
+                "problemsLink": "Payment problems",
+                "problemsCta": "See the customers and act"
+            }
         },
         "licenses": {
             "pageTitle": "App Licenses",
@@ -17505,7 +17598,8 @@
                 "history": "History",
                 "edit": "Edit",
                 "migration": "Migration",
-                "meetings": "Meetings"
+                "meetings": "Meetings",
+                "usage": "Usage"
             },
             "meetingsBadge": "{count} upcoming meeting | {count} upcoming meetings"
         },
@@ -17787,6 +17881,127 @@
             "wonAfterDemo": "Won after demo",
             "none": "No demos in the period.",
             "back": "Inquiries"
+        },
+        "customerHealth": {
+            "title": "Customers",
+            "subtitle": "Who uses what, who is at risk, and how new customers get started. Counts only, never content.",
+            "summary": {
+                "payingActive": "Paying customers active",
+                "payingActiveHint": "At least one user in during the last 7 days",
+                "payingCustomers": "paying customers"
+            },
+            "status": {
+                "green": "Green",
+                "yellow": "Yellow",
+                "red": "Red"
+            },
+            "listsLabel": "Choose list",
+            "lists": {
+                "at_risk": {
+                    "title": "At risk",
+                    "hint": "Paying customers with at least one red signal. Call or write before they cancel.",
+                    "detail": "Why"
+                },
+                "paid_unused": {
+                    "title": "Paying, not using",
+                    "hint": "Apps or licences they pay for without using. Offer help before they cancel them.",
+                    "detail": "Unused"
+                },
+                "upsell": {
+                    "title": "Ready for more",
+                    "hint": "Customers who use the system but miss a part that fits them.",
+                    "detail": "Suggestion"
+                },
+                "free_active": {
+                    "title": "Free and active",
+                    "hint": "Free accounts with real use. The best candidates for Basis.",
+                    "detail": "Uses"
+                },
+                "onboarding": {
+                    "title": "New customers",
+                    "hint": "Companies created in the last 30 days, and which first steps they have taken.",
+                    "detail": "First steps"
+                },
+                "companies": {
+                    "title": "All paying",
+                    "hint": "Every paying customer with their health.",
+                    "detail": "Signals"
+                }
+            },
+            "empty": "No customers on this list right now.",
+            "columns": {
+                "company": "Company",
+                "health": "Health",
+                "active7": "Active users, 7 days",
+                "actions30": "Actions, 30 days",
+                "days": "Days since signup"
+            },
+            "steps": {
+                "first_citizen": "First citizen",
+                "first_journal": "First note",
+                "second_user": "Colleague invited",
+                "first_shift": "First shift"
+            },
+            "stalled": "Stalled",
+            "dayN": "Day {n}",
+            "notYet": "Not yet",
+            "unusedApp": "{module}: paid, not used in 30 days",
+            "unusedLicenses": "{n} unused licences",
+            "suggestions": {
+                "core_unused": "Not using {module}, which is in their plan",
+                "app_fit": "{module} fits this many active users"
+            },
+            "modules": {
+                "journal": "Journal",
+                "borgere": "Citizens",
+                "vagtplan": "Duty schedule",
+                "medicin": "Medicine",
+                "chat": "Chat",
+                "opgaver": "Tasks",
+                "fakturering": "Invoicing",
+                "cody": "Cody AI",
+                "sikker_mail": "Secure Mail",
+                "moeder": "Online meetings",
+                "booking": "Booking",
+                "skemaer": "Questionnaires"
+            },
+            "reasons": {
+                "no_activity": "No activity in the last 30 days",
+                "low_active_share": "Only {value} % of users were in during the last 7 days",
+                "usage_drop": "Use has fallen {value} % against the month before",
+                "single_module": "Uses only one module",
+                "billing_past_due": "Has a payment past due",
+                "billing_suspended": "Closed for non-payment",
+                "billing_collection": "Sent to debt collection",
+                "low_nps": "Last gave NPS {value}"
+            },
+            "footnote": "Use is counted every evening and compares the last {days} days with the {days} days before.",
+            "freeAccount": "Free account",
+            "privacyNote": "Counts and dates only. What was written, and about whom, is never shown here.",
+            "usage": {
+                "title": "Usage",
+                "noConcerns": "No signals to worry about.",
+                "active30": "{n} in during the last 30 days",
+                "vsPrevious": "{change} against the month before",
+                "noPrevious": "Nothing to compare with yet",
+                "modulesUsed": "Modules in use",
+                "ofModules": "of {n} modules",
+                "licensesAndNps": "Unused licences",
+                "unusedLicensesLabel": "paid, not given to anyone",
+                "dailyTitle": "Actions per day, last 30 days",
+                "dailyLabel": "Bar chart of actions per day, {total} in total",
+                "module": "Module",
+                "last30": "Last 30 days",
+                "previous30": "30 days before",
+                "change": "Change",
+                "app": "App",
+                "paidUsed": "Paid and in use",
+                "paidUnused": "Paid, not used",
+                "notBought": "Not bought",
+                "core": "In the plan",
+                "onboardingTitle": "First steps",
+                "signedUp": "Created {n} days ago"
+            }
         }
     },
     "support": {
@@ -20943,6 +21158,7 @@
             "bankRegNo": "Reg. no.",
             "bankAccountNo": "Account no.",
             "cvr": "CVR",
+            "socialSecurityNumber": "CPR number",
             "hourlyRate": "Pay rate"
         },
         "genders": {
@@ -20991,7 +21207,10 @@
             "hasCar": "Has a car",
             "hasDriversLicense": "Has a driving licence",
             "drivingWillingness": "Willingness to drive",
-            "drivingWillingnessPlaceholder": "E.g. happy to, only locally"
+            "drivingWillingnessPlaceholder": "E.g. happy to, only locally",
+            "profileText": "Consultant profile text",
+            "profileTextPlaceholder": "A short description of the consultant: experience, competences, languages...",
+            "profileTextHint": "Shown in the consultant search and with the invited consultants, and put in the offer when the consultant is chosen."
         },
         "statuses": {
             "available": "Available",
@@ -21309,7 +21528,12 @@
             "approx": "approx. {km} km"
         },
         "secondaryLanguageMet": "Also speaks {language}",
-        "prefilled": "Filled in from the inquiry: {fields}. Change or clear before searching."
+        "prefilled": "Filled in from the inquiry: {fields}. Change or clear before searching.",
+        "required": {
+            "label": "Must be met",
+            "hint": "Consultants who do not meet this are left out of the results."
+        },
+        "hourlyRate": "Hourly rate DKK {amount}"
     },
     "inquiryNotes": {
         "title": "Notes",
@@ -24264,5 +24488,46 @@
         "confirmedBy": "Forced TLS confirmed by {name} on {date}",
         "empty": "No trusted domains yet. Secure mail always asks for a password.",
         "loading": "Loading…"
+    },
+    "webreq": {
+        "tab": "Lab tests",
+        "title": "Lab tests in WebReq",
+        "intro": "Order the test in WebReq, then register the order here. It goes in the journal, and you can see which results you are still waiting for. Results are shown in WebReq or the lab results portal.",
+        "open": "Open WebReq",
+        "registerButton": "Register order",
+        "afterOpen": "Register the order",
+        "copied": "The CPR number is copied:",
+        "copiedHint": "Log in to WebReq with MitID Erhverv and paste it under Search patient. Register the order here when you are done.",
+        "orderedBy": "Ordered {date} by {name}",
+        "sampleOn": "Sample {date}",
+        "answeredBy": "result registered {date} by {name}",
+        "cancel": "Cancel",
+        "waiting": {
+            "title": "Waiting for results",
+            "empty": "No orders are waiting for results."
+        },
+        "answered": {
+            "title": "Results received"
+        },
+        "register": {
+            "title": "Register order from WebReq",
+            "hint": "Write what you ordered in WebReq. It goes in the journal, and the order shows as \"Waiting for results\" until someone registers the result.",
+            "analyses": "Tests",
+            "analysesPlaceholder": "E.g. haemoglobin, HbA1c, kidney function",
+            "sampleOn": "Sample date (optional)",
+            "note": "Note (optional)",
+            "notePlaceholder": "E.g. fasting, taken at GP",
+            "save": "Register",
+            "saved": "The order is registered and written in the journal."
+        },
+        "answer": {
+            "button": "Result received",
+            "title": "Register that the result is received",
+            "hint": "Review the result in WebReq or the lab results portal. A note here goes in the journal.",
+            "note": "Note (optional)",
+            "notePlaceholder": "E.g. normal values, doctor informed",
+            "save": "Result received",
+            "saved": "The result is registered and written in the journal."
+        }
     }
 }

@@ -1339,7 +1339,11 @@
             "sendMessage": "Send melding",
             "sendUsAMessage": "Send os en melding, så vender vi tilbake raskst muligt",
             "assistedSetup": "Oppsett med hjelp",
-            "assistedSetupHint": "Vi ringer dere og setter opp appen sammen med dere i et nettmøte. Engangsbetaling."
+            "assistedSetupHint": "Vi ringer dere og setter opp appen sammen med dere i et nettmøte. Engangsbetaling.",
+            "setupFee": "Oppstartsgebyr",
+            "setupFeeHint": "Betales én gang sammen med første betaling.",
+            "freePlanUpgrade": "Basis koster {price}/mnd. og gir ubegrenset antall borgere. Kanskje er Basis et bedre valg enn å kjøpe appen på gratiskontoen.",
+            "seePlans": "Se planer"
         },
         "goToPartner": "Gå til partner",
         "iHaveReadAndAcceptThe": "Jeg har lest og accepterer",
@@ -6324,7 +6328,7 @@
             "departments": "Avdeling",
             "description": "Beskrivelse",
             "doNotCountSickLeaveAsWorkingHours": "Tæl ikke sykefravær som arbeidstimer",
-            "doNotCountWeekends": "Tæl ikke weekender med",
+            "doNotCountWeekends": "Ikke tell med helger og helligdager",
             "estimatedPayrollCost": "Estimert lønnskostnad",
             "forSleepingNightShift": "For sovende nattevagt",
             "hours": "Timer",
@@ -6649,6 +6653,11 @@
                 "removeScheduleConfirmation": "Er du sikker på at du vil fjerne denne vakt?"
             },
             "removeSchedule": "Fjern tidsplan",
+            "recurring": {
+                "question": "Denne vakten er en del av en gjentakende serie. Hva vil du slette?",
+                "onlyThis": "Bare denne vakten",
+                "thisAndFuture": "Denne og alle fremtidige gjentakende vakter"
+            },
             "reason": {
                 "title": "Fjern vakt",
                 "question": "Er den ansatte syk eller på ferie, skal vakten overføres til en annen ansatt, eller skal vakten slettes helt?",
@@ -8077,7 +8086,8 @@
         "danlon_validation_assign_rates": "Tildel typer til alle vakttyper og tillegg",
         "danlon_error_invalid_employee": "Medarbeider ikke funnet i Danløn",
         "danlon_error_invalid_code": "Ugyldig lønns- eller tilleggskode",
-        "danlon_error_duplicate": "Registrering finnes allerede for denne perioden"
+        "danlon_error_duplicate": "Registrering finnes allerede for denne perioden",
+        "allDayHours": "{hours} t"
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har ingen vaktregel varsler",
@@ -8617,7 +8627,10 @@
             "statusPassive": "Passiv",
             "statusPassiveHint": "Blir i systemet og kan finnes i konsulentmatch, men kan ikke logge inn og bruker ingen lisens.",
             "title": "Rediger {count} ansatte"
-        }
+        },
+        "exportOverview": "Medarbeideroversikt",
+        "exportOverviewHint": "Alle medarbeidere, også arkiverte, med hva som mangler på profilen, og hvorfor noen ikke er med i konsulentsøket.",
+        "exportOverviewFileName": "Medarbeideroversikt"
     },
     "entriesPerPage": "Indlæg pr. side",
     "error": {
@@ -9113,7 +9126,7 @@
         },
         "editFolderStructure": "Rediger mappestruktur",
         "folderStructure": "Mappestruktur",
-        "folderStructureTooltip": "Se og administrer mappemalene som brukes til å opprette dokumenter for nye borgere. Merk: å redigere en mal her endrer kun selve malen — ikke borgere som allerede har fått opprettet mappene sine.",
+        "folderStructureTooltip": "Se og administrer mappemalene som brukes til å opprette dokumenter for nye borgere. Brukes en mal allerede av brukere, kan du bare endre navnet her. Mappeendringer gjøres med en forespørsel om endring av folderstruktur, slik at de også kommer ut til brukerne.",
         "form": {
             "addSubfolder": "Legg til undermappe",
             "alert": {
@@ -12783,11 +12796,16 @@
                 "calendarSubscriptions": "Brukerne kan abonnere på kalenderen sin",
                 "calendarSubscriptionsHint": "Slått av kan kalenderen ikke lenger legges til i Outlook, Google eller iPhone, og eksisterende abonnementer stopper",
                 "scheduleRegistersCareHours": "Borger på en vakt gir tiltakstimer",
-                "scheduleRegistersCareHoursHint": "Slått av registreres det ikke tiltakstimer når en @:terms.citizen{''} settes på en vakt. Allerede registrerte timer endres ikke",
+                "scheduleRegistersCareHoursHint": "Slått av registreres det ikke tiltakstimer når en @:terms.citizen{''} settes på en vakt. Tiltakstimer som allerede er opprettet fra vaktplanen fjernes også (unntatt fakturerte timer og timer i måneder som er lukket for lønn)",
+                "scheduleRegistersCareHoursConfirmTitle": "Fjerne tiltakstimer fra vaktplanen?",
+                "scheduleRegistersCareHoursConfirmMessage": "Når du slår dette av, slettes alle tiltakstimer som er opprettet fra vaktplanen, på alle datoer. Fakturerte timer og timer i måneder som er lukket for lønn beholdes. Handlingen kan ikke angres.",
+                "scheduleRegistersCareHoursRemoved": "Fjernet {removed} tiltakstimer fra vaktplanen ({kept} beholdt fordi de er fakturert eller lukket for lønn).",
                 "calendarEventsOwnerOnly": "Bare de som er med på et arrangement, kan endre eller slette det",
                 "calendarEventsOwnerOnlyHint": "Kolleger ser fortsatt hverandres arrangementer, men bare den som opprettet det, eieren og de inviterte kan redigere, slette, avlyse eller markere det. Ledere, administratorer og roller med rettigheten \"Administrer kollegers kalenderarrangementer\" kan alltid",
                 "matchIncludesDoNotContact": "Vis også konsulenter som ikke må kontaktes, i konsulentmatch",
                 "matchIncludesDoNotContactHint": "Bare konsulenter med en fratredelsesdato utelates. De vises med status og kan ikke spørres",
+                "assignCitizensIncludeArchived": "Vis også arkiverte borgere når en borger tildeles en medarbeider",
+                "assignCitizensIncludeArchivedHint": "Slått av utelates arkiverte borgere i listen, slik at en borger som er erstattet av en ny ikke vises to ganger. Slå på hvis dere tildeler arkiverte borgere",
                 "matchRequiredDocuments": "Dokumenter som må være i orden før match",
                 "matchRequiredDocumentsHint": "Et dokument uten hake vises fortsatt som manglende i personalmappen, men hindrer ikke en match",
                 "hidePatientFormsTab": "Skjul fanen \"Skjemaer til pasienten\"",
@@ -13174,7 +13192,8 @@
             "contractFields": "Kontraktfelt",
             "infoScreen": "Infoskjerm",
             "publicApi": "CitizenOne API",
-            "fmk": "FMK"
+            "fmk": "FMK",
+            "webreq": "WebReq"
         },
         "catalog": {
             "noSettingsMatch": "Ingen innstillinger matcher \"{search}\"."
@@ -13863,6 +13882,20 @@
             "phonePlaceholder": "f.eks. 70 20 30 40",
             "emailPlaceholder": "f.eks. medisin{'@'}tilbudet.dk",
             "idMissing": "Det mangler et CVR-nummer, en SOR-kode eller et ydernummer. Uten det kan FMK ikke brukes."
+        },
+        "webreq": {
+            "title": "WebReq",
+            "subtitle": "Bestill laboratorieprøver i WebReq fra innbyggeren i CitizenOne, og hold oversikt over svarene dere venter på.",
+            "notPurchased": "Firmaet deres har ikke WebReq-appen ennå. Kontakt CitizenOne, så slår vi den på.",
+            "urlTitle": "WebReq-adresse",
+            "urlHint": "Adressen de ansatte åpner. La feltet stå tomt for å bruke den vanlige WebReq-adressen, eller lim inn lenken dere har fått fra regionen.",
+            "url": "Adresse",
+            "numbersTitle": "Klinikkens numre",
+            "numbersHint": "Ydernummer og lokasjonsnummer fra regionen. De brukes når WebReq blir integrert, slik at pasient og klinikk sendes med automatisk.",
+            "providerNumber": "Ydernummer",
+            "locationNumber": "Lokasjonsnummer (EAN)",
+            "save": "Lagre",
+            "saved": "Innstillingene er lagret."
         }
     },
     "supportAccess": {
@@ -15438,7 +15471,8 @@
                 "funnel": "Vekst",
                 "overview": "Oversikt",
                 "report": "Rapport",
-                "management": "Ledelse"
+                "management": "Ledelse",
+                "customers": "Kunder"
             },
             "management": {
                 "subtitle": "Kjørselsrate, sikret omsetning og avtaler. Kun for dem som har tilgang.",
@@ -15522,7 +15556,9 @@
                 "from": "Fra",
                 "to": "Til",
                 "allPayments": "Alle betalinger",
-                "unpaid": "Ubetalt"
+                "unpaid": "Ubetalt",
+                "allMethods": "Alle betalingsmåter",
+                "method": "Betalingsmåte"
             },
             "noInvoicesFound": "Ingen fakturaer funnet",
             "tabs": {
@@ -15531,7 +15567,11 @@
                 "pending": "Venter",
                 "failed": "Mislykket"
             },
-            "showing": "Viser {from}–{to} av {total}"
+            "showing": "Viser {from}–{to} av {total}",
+            "method": {
+                "card": "Kort",
+                "invoice": "Faktura"
+            }
         },
         "orders": {
             "report": {
@@ -16222,7 +16262,60 @@
             "lastMonth": "forrige måned",
             "mrr": "MRR",
             "registration": "Registrering",
-            "tilmelding": "Registrering"
+            "tilmelding": "Registrering",
+            "byMethod": {
+                "title": "MRR per betalingsmåte",
+                "subtitle": "Den faktiske kontrakt-MRR fordelt på hvordan kundene betaler. Klikk for å se kundene.",
+                "groups": {
+                    "card": "Kort",
+                    "invoice": "Faktura",
+                    "leverandorservice": "Leverandørservice",
+                    "economic": "Fakturert fra e-conomic"
+                },
+                "customers": "{n} kunder",
+                "none": "Ingen kunder betaler på denne måten.",
+                "company": "Kunde",
+                "collecting": "Betalingen går gjennom",
+                "yes": "Ja",
+                "failing": "Feiler",
+                "total": "Samlet MRR: {amount}"
+            },
+            "real": {
+                "subtitle": "Reelle tall fra kontraktene, fakturaene og kundene.",
+                "from": "Fra",
+                "to": "Til",
+                "clearDates": "Fjern datoer",
+                "revenueTitle": "Omsetning",
+                "sinceStart": "siden periodens start",
+                "noGrowthYet": "Utvikling måles når det finnes et tall fra periodens start",
+                "mrrHint": "Kontrakt-MRR i dag",
+                "arrHint": "MRR ganger 12",
+                "paid": "Betalt",
+                "open": "Utestående",
+                "invoiceCount": "{n} fakturaer i perioden",
+                "historyTitle": "MRR de siste 12 månedene",
+                "recordedSince": "Målt hver natt siden {date}. Måneder før det er ikke målt.",
+                "notRecorded": "MRR er ikke målt ennå. Den måles hver natt fra nå av.",
+                "customersTitle": "Kunder",
+                "paying": "Betalende",
+                "ofActive": "av {n} aktive virksomheter",
+                "arpuHint": "MRR per betalende kunde",
+                "new": "Nye virksomheter",
+                "newHint": "Opprettet i perioden",
+                "churned": "Tapte virksomheter",
+                "churnedHint": "Stengt i perioden",
+                "plansTitle": "Planfordeling",
+                "plansHint": "Betalende kunder per plan",
+                "companies": "{n} kunder",
+                "topTitle": "Største kunder",
+                "topHint": "De fem største står for {share} % av MRR",
+                "riskTitle": "Risiko",
+                "failed": "Feilede betalinger",
+                "notCollecting": "MRR som ikke kommer inn",
+                "notCollectingHint": "{n} avtaler der betalingen feiler",
+                "problemsLink": "Betalingsproblemer",
+                "problemsCta": "Se kundene og handle"
+            }
         },
         "licenses": {
             "pageTitle": "App-lisenser",
@@ -17420,7 +17513,8 @@
                 "history": "Historikk",
                 "edit": "Rediger",
                 "migration": "Migrering",
-                "meetings": "Møter"
+                "meetings": "Møter",
+                "usage": "Bruk"
             },
             "meetingsBadge": "{count} kommende møte | {count} kommende møter"
         },
@@ -17702,6 +17796,127 @@
             "wonAfterDemo": "Vunnet etter demo",
             "none": "Ingen demoer i perioden.",
             "back": "Henvendelser"
+        },
+        "customerHealth": {
+            "title": "Kunder",
+            "subtitle": "Hvem bruker hva, hvem er i faresonen, og hvordan nye kunder kommer i gang. Kun antall, aldri innhold.",
+            "summary": {
+                "payingActive": "Betalende kunder aktive",
+                "payingActiveHint": "Minst én bruker inne de siste 7 dagene",
+                "payingCustomers": "betalende kunder"
+            },
+            "status": {
+                "green": "Grønn",
+                "yellow": "Gul",
+                "red": "Rød"
+            },
+            "listsLabel": "Velg liste",
+            "lists": {
+                "at_risk": {
+                    "title": "I faresonen",
+                    "hint": "Betalende kunder med minst ett rødt signal. Ring eller skriv før de sier opp.",
+                    "detail": "Hvorfor"
+                },
+                "paid_unused": {
+                    "title": "Betaler, men bruker ikke",
+                    "hint": "Apper eller lisenser de betaler for uten å bruke. Tilby hjelp før de sier dem opp.",
+                    "detail": "Ubrukt"
+                },
+                "upsell": {
+                    "title": "Klar for mersalg",
+                    "hint": "Kunder som bruker systemet, men mangler en del som passer for dem.",
+                    "detail": "Forslag"
+                },
+                "free_active": {
+                    "title": "Gratis og aktive",
+                    "hint": "Gratiskontoer med reell bruk. De beste kandidatene til Basis.",
+                    "detail": "Bruker"
+                },
+                "onboarding": {
+                    "title": "Nye kunder",
+                    "hint": "Virksomheter opprettet de siste 30 dagene, og hvilke første steg de har tatt.",
+                    "detail": "Første steg"
+                },
+                "companies": {
+                    "title": "Alle betalende",
+                    "hint": "Alle betalende kunder med deres helse.",
+                    "detail": "Signaler"
+                }
+            },
+            "empty": "Ingen kunder på denne listen akkurat nå.",
+            "columns": {
+                "company": "Virksomhet",
+                "health": "Helse",
+                "active7": "Aktive brukere, 7 dager",
+                "actions30": "Handlinger, 30 dager",
+                "days": "Dager siden opprettelse"
+            },
+            "steps": {
+                "first_citizen": "Første borger",
+                "first_journal": "Første notat",
+                "second_user": "Kollega invitert",
+                "first_shift": "Første vakt"
+            },
+            "stalled": "Stoppet opp",
+            "dayN": "Dag {n}",
+            "notYet": "Ikke ennå",
+            "unusedApp": "{module}: betalt, ikke brukt på 30 dager",
+            "unusedLicenses": "{n} ubrukte lisenser",
+            "suggestions": {
+                "core_unused": "Bruker ikke {module}, som er med i planen",
+                "app_fit": "{module} passer til så mange aktive brukere"
+            },
+            "modules": {
+                "journal": "Journal",
+                "borgere": "Borgere",
+                "vagtplan": "Vaktplan",
+                "medicin": "Medisin",
+                "chat": "Chat",
+                "opgaver": "Oppgaver",
+                "fakturering": "Fakturering",
+                "cody": "Cody AI",
+                "sikker_mail": "Sikker e-post",
+                "moeder": "Nettmøter",
+                "booking": "Booking",
+                "skemaer": "Spørreskjemaer"
+            },
+            "reasons": {
+                "no_activity": "Ingen aktivitet de siste 30 dagene",
+                "low_active_share": "Bare {value} % av brukerne var inne de siste 7 dagene",
+                "usage_drop": "Bruken har falt {value} % sammenlignet med måneden før",
+                "single_module": "Bruker bare én modul",
+                "billing_past_due": "Har en forfalt betaling",
+                "billing_suspended": "Stengt for manglende betaling",
+                "billing_collection": "Sendt til inkasso",
+                "low_nps": "Ga sist NPS {value}"
+            },
+            "footnote": "Bruken telles hver kveld og sammenligner de siste {days} dagene med de {days} dagene før.",
+            "freeAccount": "Gratiskonto",
+            "privacyNote": "Kun antall og datoer. Hva som er skrevet, og om hvem, vises aldri her.",
+            "usage": {
+                "title": "Bruk",
+                "noConcerns": "Ingen signaler å bekymre seg for.",
+                "active30": "{n} inne de siste 30 dagene",
+                "vsPrevious": "{change} mot måneden før",
+                "noPrevious": "Ingenting å sammenligne med ennå",
+                "modulesUsed": "Moduler i bruk",
+                "ofModules": "av {n} moduler",
+                "licensesAndNps": "Ubrukte lisenser",
+                "unusedLicensesLabel": "betalt, ikke gitt til noen",
+                "dailyTitle": "Handlinger per dag, siste 30 dager",
+                "dailyLabel": "Søylediagram over handlinger per dag, {total} totalt",
+                "module": "Modul",
+                "last30": "Siste 30 dager",
+                "previous30": "30 dager før",
+                "change": "Endring",
+                "app": "App",
+                "paidUsed": "Betalt og i bruk",
+                "paidUnused": "Betalt, ikke brukt",
+                "notBought": "Ikke kjøpt",
+                "core": "Med i planen",
+                "onboardingTitle": "Første steg",
+                "signedUp": "Opprettet for {n} dager siden"
+            }
         }
     },
     "support": {
@@ -20858,6 +21073,7 @@
             "bankRegNo": "Reg.nr.",
             "bankAccountNo": "Kontonr.",
             "cvr": "CVR",
+            "socialSecurityNumber": "CPR-nummer",
             "hourlyRate": "Lønnssats"
         },
         "genders": {
@@ -20906,7 +21122,10 @@
             "hasCar": "Har bil",
             "hasDriversLicense": "Har førerkort",
             "drivingWillingness": "Villighet til å kjøre",
-            "drivingWillingnessPlaceholder": "F.eks. gjerne, bare i nærområdet"
+            "drivingWillingnessPlaceholder": "F.eks. gjerne, bare i nærområdet",
+            "profileText": "Konsulentprofiltekst",
+            "profileTextPlaceholder": "Kort beskrivelse av konsulenten: erfaring, kompetanser, språk...",
+            "profileTextHint": "Vises i konsulentsøket og hos de forespurte konsulentene, og settes inn i tilbudet når konsulenten velges."
         },
         "statuses": {
             "available": "Ledig",
@@ -21224,7 +21443,12 @@
             "approx": "ca. {km} km"
         },
         "secondaryLanguageMet": "Snakker også {language}",
-        "prefilled": "Fylt ut fra henvendelsen: {fields}. Endre eller fjern før du søker."
+        "prefilled": "Fylt ut fra henvendelsen: {fields}. Endre eller fjern før du søker.",
+        "required": {
+            "label": "Må oppfylles",
+            "hint": "Konsulenter som ikke oppfyller dette, vises ikke i resultatet."
+        },
+        "hourlyRate": "Timelønn {amount} kr."
     },
     "inquiryNotes": {
         "title": "Notater",
@@ -24179,5 +24403,46 @@
         "confirmedBy": "Tvungen TLS bekreftet av {name} {date}",
         "empty": "Ingen betrodde domener ennå. Sikker post ber alltid om passord.",
         "loading": "Laster…"
+    },
+    "webreq": {
+        "tab": "Laboratorieprøver",
+        "title": "Laboratorieprøver i WebReq",
+        "intro": "Bestill prøven i WebReq, og registrer bestillingen her etterpå. Da står den i journalen, og dere ser hvilke svar dere fortsatt venter på. Svarene vises i WebReq eller i laboratoriesvarportalen.",
+        "open": "Åpne WebReq",
+        "registerButton": "Registrer bestilling",
+        "afterOpen": "Registrer bestillingen",
+        "copied": "CPR-nummeret er kopiert:",
+        "copiedHint": "Logg inn i WebReq med MitID Erhverv, og lim det inn under Søk pasient. Registrer bestillingen her når du er ferdig.",
+        "orderedBy": "Bestilt {date} av {name}",
+        "sampleOn": "Prøvetaking {date}",
+        "answeredBy": "svar registrert {date} av {name}",
+        "cancel": "Avbryt",
+        "waiting": {
+            "title": "Venter på svar",
+            "empty": "Ingen bestillinger venter på svar."
+        },
+        "answered": {
+            "title": "Svar mottatt"
+        },
+        "register": {
+            "title": "Registrer bestilling fra WebReq",
+            "hint": "Skriv hva du bestilte i WebReq. Det kommer i journalen, og bestillingen står som «Venter på svar» til noen registrerer svaret.",
+            "analyses": "Analyser",
+            "analysesPlaceholder": "F.eks. hemoglobin, HbA1c, nyreprøver",
+            "sampleOn": "Dato for prøvetaking (valgfritt)",
+            "note": "Notat (valgfritt)",
+            "notePlaceholder": "F.eks. fastende, tas hos fastlegen",
+            "save": "Registrer",
+            "saved": "Bestillingen er registrert og skrevet i journalen."
+        },
+        "answer": {
+            "button": "Svar mottatt",
+            "title": "Registrer at svaret er mottatt",
+            "hint": "Se gjennom svaret i WebReq eller laboratoriesvarportalen. Et notat her kommer i journalen.",
+            "note": "Notat (valgfritt)",
+            "notePlaceholder": "F.eks. normale verdier, legen er orientert",
+            "save": "Svar mottatt",
+            "saved": "Svaret er registrert og skrevet i journalen."
+        }
     }
 }

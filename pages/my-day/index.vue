@@ -25,6 +25,10 @@
                     <p class="text-sm text-white/80 mt-0.5">{{ todayLabel }}</p>
                 </div>
 
+                <!-- An admin who has not finished getting started: the next step,
+                     right where the day starts. -->
+                <ModulesUserOnboardingNextStepCard v-if="!guideActive" />
+
                 <!-- Cody reads the same brief and says what it means. The list
                      below states the facts; this says how the day looks. -->
                 <ModulesUserDailyOverviewCodyLine v-if="hasAi" :items="brief.items" />

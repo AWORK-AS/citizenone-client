@@ -121,6 +121,16 @@
                         </div>
                     </div>
 
+                    <!-- Konsulentprofiltekst: shown with the match and the invited
+                         consultants, and her text in an offer unless one is written. -->
+                    <div class="mt-4">
+                        <FormLabel for="profile-text" :label="$t('consultantProfile.form.profileText')" />
+                        <FormTextArea id="profile-text" name="profile-text" :rows="5"
+                            :placeholder="$t('consultantProfile.form.profileTextPlaceholder')"
+                            v-model="state.form.consultant_profile_text" />
+                        <p class="mt-1 text-xs text-gray-400">{{ $t('consultantProfile.form.profileTextHint') }}</p>
+                    </div>
+
                     <!-- Whether they may be contacted at all, and why they are inactive.
                          "Må ikke kontaktes" keeps them out of the match, invitations and
                          reactivation. Only shown when the backend reports it. -->
@@ -325,6 +335,7 @@ const state = reactive({
         consultant_status: null as string | null,
         step_assessment: null as number | null,
         desired_weekly_hours: '',
+        consultant_profile_text: '',
         onboarding_status: null as string | null,
         do_not_contact: false,
         status_reason: null as string | null,
@@ -476,6 +487,7 @@ function applyProfile(data: any) {
         consultant_status: profile.consultant_status ?? null,
         step_assessment: profile.step_assessment ?? null,
         desired_weekly_hours: profile.desired_weekly_hours === null || profile.desired_weekly_hours === undefined ? '' : String(profile.desired_weekly_hours),
+        consultant_profile_text: profile.consultant_profile_text ?? '',
         onboarding_status: profile.onboarding_status ?? null,
         do_not_contact: !!profile.do_not_contact,
         status_reason: profile.status_reason ?? null,
@@ -511,6 +523,8 @@ async function saveProfile() {
             consultant_status: state.form.consultant_status,
             step_assessment: state.form.step_assessment,
             desired_weekly_hours: state.form.desired_weekly_hours === '' ? null : Number(state.form.desired_weekly_hours),
+            // Sent empty clears it.
+            consultant_profile_text: state.form.consultant_profile_text?.trim() || null,
             onboarding_status: state.form.onboarding_status,
             // Only to a backend that knows them; an empty reason or note clears it.
             ...(state.hasContactStatus ? {
