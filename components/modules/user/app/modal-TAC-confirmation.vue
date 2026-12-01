@@ -76,6 +76,28 @@
                         </p>
                     </div>
 
+                    <!-- The setup fee is charged on the same checkout as the first
+                         period (NexiRepository::createAppPayment), so the customer
+                         has to see it here, before confirming, not first in Nexi. -->
+                    <div v-if="setupFee" class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-gray-50 px-4 py-3 text-sm">
+                        <span>
+                            <span class="font-semibold text-gray-900">{{ $t('apps.form.setupFee') }}</span>
+                            <span class="block text-xs text-gray-500">{{ $t('apps.form.setupFeeHint') }}</span>
+                        </span>
+                        <span class="tabular-nums text-gray-900">+ {{ formatAmount(setupFee) }} {{ $t('excludeVat') }}</span>
+                    </div>
+
+                    <!-- Apps can be bought on every plan, the free account too. When
+                         a free account is about to pay as much per month as Basis
+                         costs, say so: Basis lifts the three-citizen limit. -->
+                    <div v-if="basisUpgradePrice" class="mt-3 rounded-lg border border-primary/30 bg-primary-50 px-4 py-3 text-sm">
+                        <p class="text-gray-700">{{ $t('apps.form.freePlanUpgrade', { price: formatAmount(basisUpgradePrice) }) }}</p>
+                        <NuxtLink to="/subscription/subscribe" class="mt-1 inline-block font-semibold text-tertiary hover:text-tertiary/90"
+                            @click="closeModal">
+                            {{ $t('apps.form.seePlans') }}
+                        </NuxtLink>
+                    </div>
+
                     <div class="space-y-3" :class="!props.selectedApp?.is_one_time_fee ? 'mt-5' : 'mt-5'">
                         <div v-if="props.selectedApp?.is_quantifiable" class="flex items-center gap-x-3">
                             <div class="w-28">
@@ -142,6 +164,7 @@ import { RadioGroup, RadioGroupOption } from '@headlessui/vue'
 import { useAmountFormatter } from '@/composables/amountFormatter'
 import { useI18n } from "vue-i18n"
 import { useUserStore } from '@/store/user'
+import { dealService } from '@/components/api/user/DealService'
 
 const props = defineProps({
     isModalOpen: {
@@ -193,10 +216,42 @@ watch(() => props.isModalOpen, (isModalOpen: any) => {
         state.formTAC.agreeToTerms = false
         state.formApp.assistedSetup = false
         state.formApp.frequency = isYearlySubscription.value ? frequencies[1] : frequencies[0]
+        loadBasisPrice()
     }
 })
 
 const assistedSetupPrice = computed(() => Number(props.selectedApp?.assisted_setup_price) || 0)
+
+// Same rule as the checkout: a recurring, paid app carries its setup fee.
+const setupFee = computed(() => {
+    const app = props.selectedApp
+
+    return !app?.is_free && !app?.is_one_time_fee ? Number(app?.setup_fee) || 0 : 0
+})
+
+const basisMonthlyPrice = ref<number>(0)
+
+const basisUpgradePrice = computed(() => {
+    const app = props.selectedApp
+    if (userStore.getUser?.free_account !== true || app?.is_free || app?.is_one_time_fee || !basisMonthlyPrice.value) {
+        return 0
+    }
+
+    return Number(app?.monthly_price) >= basisMonthlyPrice.value ? basisMonthlyPrice.value : 0
+})
+
+async function loadBasisPrice() {
+    if (basisMonthlyPrice.value || userStore.getUser?.free_account !== true) {
+        return
+    }
+    try {
+        const response = await dealService.getDeals()
+        const basis = (response?.data ?? []).find((deal: any) => deal?.name === 'Basis')
+        basisMonthlyPrice.value = Number(basis?.monthly_price) || 0
+    } catch {
+        // The hint is a nicety; the purchase works without it.
+    }
+}
 
 function closeModal() {
     emit('close')

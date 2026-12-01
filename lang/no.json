@@ -1339,7 +1339,11 @@
             "sendMessage": "Send melding",
             "sendUsAMessage": "Send os en melding, så vender vi tilbake raskst muligt",
             "assistedSetup": "Oppsett med hjelp",
-            "assistedSetupHint": "Vi ringer dere og setter opp appen sammen med dere i et nettmøte. Engangsbetaling."
+            "assistedSetupHint": "Vi ringer dere og setter opp appen sammen med dere i et nettmøte. Engangsbetaling.",
+            "setupFee": "Oppstartsgebyr",
+            "setupFeeHint": "Betales én gang sammen med første betaling.",
+            "freePlanUpgrade": "Basis koster {price}/mnd. og gir ubegrenset antall borgere. Kanskje er Basis et bedre valg enn å kjøpe appen på gratiskontoen.",
+            "seePlans": "Se planer"
         },
         "goToPartner": "Gå til partner",
         "iHaveReadAndAcceptThe": "Jeg har lest og accepterer",
