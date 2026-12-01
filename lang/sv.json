@@ -12788,6 +12788,8 @@
                 "calendarEventsOwnerOnlyHint": "Kollegor ser fortfarande varandras händelser, men bara den som skapade den, ägaren och de inbjudna kan redigera, ta bort, ställa in eller markera den. Chefer, administratörer och roller med rättigheten \"Hantera kollegors kalenderhändelser\" kan alltid",
                 "matchIncludesDoNotContact": "Visa även konsulter som inte får kontaktas i konsultmatchningen",
                 "matchIncludesDoNotContactHint": "Endast konsulter med ett avgångsdatum utelämnas. De visas med sin status och kan inte tillfrågas",
+                "assignCitizensIncludeArchived": "Visa även arkiverade borgare när en borgare tilldelas en medarbetare",
+                "assignCitizensIncludeArchivedHint": "Avstängt utelämnas arkiverade borgare i listan, så att en borgare som ersatts av en ny inte visas två gånger. Slå på om ni tilldelar arkiverade borgare",
                 "matchRequiredDocuments": "Dokument som måste vara i ordning före matchning",
                 "matchRequiredDocumentsHint": "Ett dokument utan bock visas fortfarande som saknat i personalakten, men hindrar inte en matchning",
                 "hidePatientFormsTab": "Dölj fliken \"Formulär till patienten\"",
