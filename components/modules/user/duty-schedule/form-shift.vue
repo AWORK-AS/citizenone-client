@@ -486,7 +486,7 @@ const state = reactive({
         user_uuid: '',
         shift_type: '',
         is_sleeping_sick_leave: false,
-        do_not_count_weekends: false,
+        do_not_count_weekends: true,
         date_time_start: moment().startOf('day').add(8, 'hours').format('YYYY-MM-DD H:mm'),
         date_time_end: moment().startOf('day').add(17, 'hours').format('YYYY-MM-DD H:mm'),
         recurring: {
@@ -1122,6 +1122,13 @@ const showRegistersCareHours = computed(() =>
 
 const hasTimesChanged = computed(() => {
     if (props.formType !== 'update' || !props.selectedShift) return false
+    // Roadmap #268: a whole vacation day gets its times from the shift type on the
+    // server, so only a changed date is a change the employee needs to hear about.
+    if (isVacationLeave.value && !state.formShift.is_override_vacation_hours) {
+        const sameDay = (a: string, b: string) => moment(a, DATE_TIME_FORMATS).isSame(moment(b, DATE_TIME_FORMATS), 'day')
+        return !sameDay(state.formShift.date_time_start, props.selectedShift.date_time_start)
+            || !sameDay(state.formShift.date_time_end, props.selectedShift.date_time_end)
+    }
     const { date_time_start, date_time_end } = submittedDateTimes()
     return !isSameMinute(date_time_start, props.selectedShift.date_time_start)
         || !isSameMinute(date_time_end, props.selectedShift.date_time_end)

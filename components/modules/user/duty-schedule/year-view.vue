@@ -1518,6 +1518,8 @@ async function editSchedule(employee: any, employeeIndex: number, shift: any) {
         departments: shift?.departments,
         note: shift?.note,
         do_not_count_sick_leave: shift?.do_not_count_sick_leave,
+        // Roadmap #268: a vacation day with own times opens with them.
+        is_override_vacation_hours: shift?.is_override_vacation_hours ?? false,
         use_compensatory_time: shift?.use_compensatory_time,
         registers_care_hours: shift?.registers_care_hours,
         shift_span_position: shift?.shift_span_position,

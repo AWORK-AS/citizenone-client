@@ -6324,7 +6324,7 @@
             "departments": "Avdelning",
             "description": "Beskrivning",
             "doNotCountSickLeaveAsWorkingHours": "Täl inte sjukfrånvaro som arbejdstimer",
-            "doNotCountWeekends": "Täl inte weekender med",
+            "doNotCountWeekends": "Räkna inte med helger och helgdagar",
             "estimatedPayrollCost": "Uppskattad lönekostnad",
             "forSleepingNightShift": "För sovende nattpass",
             "hours": "Timmar",
@@ -8077,7 +8077,8 @@
         "danlon_validation_assign_rates": "Tilldela typer till alla passtyper och tillägg",
         "danlon_error_invalid_employee": "Anställd hittades inte i Danløn",
         "danlon_error_invalid_code": "Ogiltig löne- eller tilläggskod",
-        "danlon_error_duplicate": "Registrering finns redan för denna period"
+        "danlon_error_duplicate": "Registrering finns redan för denna period",
+        "allDayHours": "{hours} tim"
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har inga vagtregel notiser",
