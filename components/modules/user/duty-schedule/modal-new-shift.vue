@@ -103,8 +103,12 @@ const localEmployee = computed(() =>
 )
 
 // Show which employee the shift is for, so context isn't lost if you get
-// interrupted mid-create.
+// interrupted mid-create. Not when the form has its own employee dropdown
+// (month/year/half-year views): there the planner picks the employee below, and
+// the title would keep showing the pre-selected first employee instead of the
+// one picked.
 const employeeName = computed(() => {
+    if (props.showEmployeeSelect) return ''
     const emp: any = props.selectedEmployee ?? localEmployee.value
     if (!emp) return ''
     return `${emp.firstname ?? ''} ${emp.lastname ?? ''}`.trim()
