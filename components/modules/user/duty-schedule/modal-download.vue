@@ -69,6 +69,26 @@
                                             {{ $t('dutySchedules.download.dutyTypeReportHint') }}
                                         </p>
                                     </div>
+                                    <!-- Roadmap #163: the overview as one table per week with every employee. -->
+                                    <div v-if="isOverview" class="pt-1 space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2" role="group"
+                                            :aria-label="$t('dutySchedules.download.downloadOverview')">
+                                            <button v-for="option in overviewLayouts" :key="option.value" type="button"
+                                                :data-testid="`overview-layout-${option.value}`"
+                                                class="px-3 py-1 rounded-lg text-xs font-semibold border transition-colors"
+                                                :class="state.formDownload.overview_layout === option.value
+                                                    ? 'bg-primary text-white border-primary'
+                                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'"
+                                                :aria-pressed="state.formDownload.overview_layout === option.value"
+                                                @click="state.formDownload.overview_layout = option.value">
+                                                {{ option.label }}
+                                            </button>
+                                        </div>
+                                        <p v-if="state.formDownload.overview_layout === 'week_all'"
+                                            class="text-xs text-gray-400">
+                                            {{ $t('dutySchedules.download.overviewLayoutWeekAllHint') }}
+                                        </p>
+                                    </div>
                                 </div>
                                 <div class="space-y-1">
                                     <div class="flex justify-between items-center py-0.5">
@@ -248,6 +268,7 @@ const state = reactive({
         time_to: '',
         shift_type_uuids: [] as string[],
         report_format: 'pdf', // pdf | excel, only used by the duty type report
+        overview_layout: 'per_employee', // per_employee | week_all, only used by the overview PDF
     } as any,
     shiftTypes: [] as any[],
     modal: {
@@ -275,6 +296,13 @@ const state = reactive({
 })
 
 const isDutyTypeReport = computed(() => state.formDownload.download_type === 'shift_type_report')
+
+const isOverview = computed(() => state.formDownload.download_type === 'overview')
+
+const overviewLayouts = computed(() => [
+    { value: 'per_employee', label: t('dutySchedules.download.overviewLayoutPerEmployee') },
+    { value: 'week_all', label: t('dutySchedules.download.overviewLayoutWeekAll') },
+])
 
 const reportFormats = computed(() => [
     { value: 'pdf', label: t('dutySchedules.download.reportFormatPdf') },
@@ -374,6 +402,7 @@ watch(() => props.isModalOpen, (isModalOpen: boolean) => {
         state.formDownload.show_leaves_only = false
         state.formDownload.shift_type_uuids = []
         state.formDownload.report_format = 'pdf'
+        state.formDownload.overview_layout = 'per_employee'
         fetchShiftTypes()
         const [defaultStart, defaultEnd] = defaultRangeForView()
         state.formDownload.date_start = defaultStart
@@ -508,7 +537,11 @@ async function downloadDutySchedule() {
             download_type: state.formDownload.download_type,
             // The overview PDF renders a calendar grid instead of a run of week
             // tables when the download came from a month-or-longer view.
-            layout: ['month', 'half-year', 'year'].includes(props.calendarView as string) ? 'month' : 'week',
+            // "All employees per week" (Roadmap #163) is one table per week whichever
+            // view the download was opened from.
+            layout: isOverview.value && state.formDownload.overview_layout === 'week_all'
+                ? 'week_all'
+                : (['month', 'half-year', 'year'].includes(props.calendarView as string) ? 'month' : 'week'),
             date_start: state.formDownload.date_start,
             date_end: state.formDownload.date_end,
             show_leaves_only: state.formDownload.show_leaves_only,
@@ -550,6 +583,8 @@ async function downloadDutySchedule() {
                 if (state.formDownload.download_type === 'csv') {
                     const file = new Blob([response], { type: 'text/csv;charset=utf-8;' })
                     saveAs(file, `${customPagesStore.getCustomPagesName?.dutySchedules?.replaceAll(' ', '-')}.csv`)
+                } else if (isOverview.value) {
+                    saveAs(response, `${customPagesStore.getCustomPagesName?.dutySchedules?.replaceAll(' ', '-') || 'duty-schedule'}.pdf`)
                 } else {
                     saveAs(response, `${customPagesStore.getCustomPagesName?.dutySchedules?.replaceAll(' ', '-')}`)
                 }
