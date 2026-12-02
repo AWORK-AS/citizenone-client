@@ -1,6 +1,7 @@
 <template>
     <div>
-        <Modal size="xs" :title="$t('journalContents.selectJournalContent')" :show="props.isModalOpen"
+        <!-- allowOverflow: the dialog is short, so the template list was cut off after two options. -->
+        <Modal size="xs" allowOverflow :title="$t('journalContents.selectJournalContent')" :show="props.isModalOpen"
             @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">

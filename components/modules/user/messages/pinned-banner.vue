@@ -3,7 +3,7 @@
          Same look as a pinned journal card (border-l-primary + filled pin). -->
     <div v-if="pins.length > 0"
         class="flex items-center gap-2 border-b border-gray-100 border-l-4 border-l-primary bg-white px-3 md:px-4 py-2">
-        <Icon name="ph:push-pin-fill" class="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
+        <Icon name="mdi:pin" class="inline-block rotate-45 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
 
         <!-- Clicking the text shows the next pin when there are several. -->
         <button type="button" class="min-w-0 flex-1 text-left"
