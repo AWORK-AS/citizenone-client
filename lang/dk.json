@@ -6959,7 +6959,8 @@
         },
         "shiftWarning": {
             "warning": "Advarsel",
-            "warningsFound": "Advarsler er fundet i denne vagt."
+            "warningsFound": "Advarsler er fundet i denne vagt.",
+            "triangleLabel": "Advarsel om arbejdstid"
         },
         "showEmployeesWorkingToday": "Vis medarbejdere, der arbejder i dag",
         "showTheDistributionOfShiftTypes": "Vis vagttypers fordeling",

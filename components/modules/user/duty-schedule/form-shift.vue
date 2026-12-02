@@ -130,7 +130,8 @@
                         <FormError :error="v$?.formShift.date_time_start?.$errors[0]?.$message.toString()" />
                     </div>
                     <div class="space-y-1">
-                        <FormLabel for="date_time_end" :label="$t('dutySchedules.form.dateTimeEnd')" />
+                        <ModulesUserDutyScheduleShiftWarningLabel for="date_time_end"
+                            :label="$t('dutySchedules.form.dateTimeEnd')" :warnings="props.shiftWarnings" />
                         <FormDateField id="date_time_end" name="date_time_end"
                             :placeholder="`${$t('dutySchedules.form.dateTimeEnd')}`"
                             v-model="state.formShift.date_time_end" />
@@ -147,7 +148,8 @@
                         <FormError :error="v$?.formShift.date_time_start?.$errors[0]?.$message.toString()" />
                     </div>
                     <div class="space-y-1">
-                        <FormLabel for="date_time_end" :label="$t('dutySchedules.form.dateTimeEnd')" />
+                        <ModulesUserDutyScheduleShiftWarningLabel for="date_time_end"
+                            :label="$t('dutySchedules.form.dateTimeEnd')" :warnings="props.shiftWarnings" />
                         <FormDateTimeField id="date_time_end" name="date_time_end"
                             :placeholder="`${$t('dutySchedules.form.dateTimeEnd')}`"
                             v-model="state.formShift.date_time_end" />
@@ -473,6 +475,12 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    // Roadmap #553: the working-time warnings for the times in this form, shown as a
+    // triangle next to the end time. Missing or empty means no triangle.
+    shiftWarnings: {
+        type: Array,
+        default: () => [],
+    },
 })
 const { t } = useI18n()
 const emit = defineEmits(['close', 'isPageLoading', 'saveShift', 'dateTimeChange'])
@@ -680,6 +688,28 @@ async function fetchAllUsersWithoutAllUsersOption() {
     state.isPageLoading = false
 }
 
+// Roadmap #553: the parent re-checks the working-time rules on every dateTimeChange.
+// Picking a shift type alone changes the type, start and end in one go, and stepping
+// a time changes it once per step, so the check waits until the planner pauses
+// (DATE_TIME_CHANGE_DEBOUNCE_MS after the last change) and then sends one request
+// with the times the form holds at that moment.
+const DATE_TIME_CHANGE_DEBOUNCE_MS = 400
+let dateTimeChangeTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleDateTimeChange() {
+    if (dateTimeChangeTimer) clearTimeout(dateTimeChangeTimer)
+    dateTimeChangeTimer = setTimeout(() => {
+        dateTimeChangeTimer = null
+        emit('dateTimeChange', props.selectedEmployee?.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    }, DATE_TIME_CHANGE_DEBOUNCE_MS)
+}
+
+// A form that closes before the pause is over has nothing left to check.
+onBeforeUnmount(() => {
+    if (dateTimeChangeTimer) clearTimeout(dateTimeChangeTimer)
+    dateTimeChangeTimer = null
+})
+
 watch(() => state.formShift.shift_type, (selectedShift) => {
     const selectShiftIndex = state.options.shifts.findIndex((shift: any) => shift.value === selectedShift)
     if (![3, 4].includes(selectShiftIndex)) {
@@ -723,7 +753,7 @@ watch(() => state.formShift.shift_type, (selectedShift) => {
         }
     }
 
-    emit('dateTimeChange', props.selectedEmployee.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    scheduleDateTimeChange()
 })
 
 watch(() => state.formShift.date_time_start, () => {
@@ -739,12 +769,12 @@ watch(() => state.formShift.date_time_start, () => {
             'YYYY-MM-DD HH:mm:ss'
         ).format('YYYY-MM-DD H:mm')
     }
-    emit('dateTimeChange', props.selectedEmployee.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    scheduleDateTimeChange()
 })
 
 watch(() => state.formShift.date_time_end, () => {
     if (!state.formShift.shift_type) return
-    emit('dateTimeChange', props.selectedEmployee.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    scheduleDateTimeChange()
 })
 
 watch(() => state.formShift.is_override_vacation_hours, (isOverride) => {

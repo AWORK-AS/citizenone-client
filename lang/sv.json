@@ -6904,7 +6904,8 @@
         },
         "shiftWarning": {
             "warning": "Varning",
-            "warningsFound": "Varningar är hittad i denna pass."
+            "warningsFound": "Varningar är hittad i denna pass.",
+            "triangleLabel": "Varning om arbetstid"
         },
         "showEmployeesWorkingToday": "Visa anställda, där arbetar idag",
         "showTheDistributionOfShiftTypes": "Visa vagttypers fordeling",

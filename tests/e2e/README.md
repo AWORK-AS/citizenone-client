@@ -981,3 +981,17 @@ stubbed, the roadmap list is real. Locally, a staff token needs
 ```bash
 CO_TOKEN='<superadmin token>' npm run test:roadmap-wishes-and-brief
 ```
+
+### `shift-warning-triangle` — logs in itself (dev+admin, dev+colleague), no `CO_TOKEN`
+
+Covers Roadmap #553: the working-time warning in the shift form is an amber
+triangle next to the end time (hover, click or tap opens a popover with each
+broken rule; Escape closes only the popover), not a yellow banner, and a burst
+of time changes sends one validation request. Creates a throwaway shift type
+and one work shift for dev+colleague 20 days out, turns company 1's 11-hour
+switch on for the run, and puts everything back by uuid in `finally`. Local
+URLs only.
+
+```bash
+CO_BASE_URL=http://localhost:3000 CO_API_URL=http://127.0.0.1:8000 npm run test:shift-warning-triangle
+```
