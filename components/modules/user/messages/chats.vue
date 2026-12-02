@@ -33,7 +33,7 @@
             <!-- Section labels, shown only when there are pinned chats -->
             <li v-if="chat.pinned_at && index === 0"
                 class="flex items-center gap-1.5 px-4 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
-                <Icon name="material-symbols:keep" class="w-3 h-3" aria-hidden="true" />
+                <Icon name="mdi:pin" class="inline-block rotate-45 w-3 h-3" aria-hidden="true" />
                 {{ $t('messages.pinnedChats') }}
             </li>
             <li v-else-if="!chat.pinned_at && index > 0 && filteredChats[index - 1]?.pinned_at"
@@ -74,8 +74,8 @@
                             ]">
                                 {{ getChatDisplayName(chat) }}
                             </h4>
-                            <Icon v-if="chat.pinned_at" name="material-symbols:keep"
-                                class="w-3 h-3 flex-shrink-0 text-primary" :title="$t('messages.pinnedChats')"
+                            <Icon v-if="chat.pinned_at" name="mdi:pin"
+                                class="inline-block rotate-45 w-3 h-3 flex-shrink-0 text-primary" :title="$t('messages.pinnedChats')"
                                 :aria-label="$t('messages.pinnedChats')" />
                         </div>
                         <!-- Time (hidden on hover) / Menu button (shown on hover) -->
@@ -95,8 +95,8 @@
                                 <button
                                     class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                     @click="togglePin(chat)">
-                                    <Icon :name="chat.pinned_at ? 'material-symbols:keep-off-outline' : 'material-symbols:keep-outline'"
-                                        class="h-4 w-4 text-gray-500" aria-hidden="true" />
+                                    <Icon :name="chat.pinned_at ? 'mdi:pin-off-outline' : 'mdi:pin-outline'"
+                                        class="inline-block rotate-45 h-4 w-4 text-gray-500" aria-hidden="true" />
                                     {{ chat.pinned_at ? $t('messages.unpinChat') : $t('messages.pinChat') }}
                                 </button>
                                 <button

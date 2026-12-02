@@ -159,7 +159,7 @@
                         <!-- Header: name + time + avatar -->
                         <div class="flex items-center gap-2 mb-1">
                             <p class="text-xs text-gray-500 font-medium flex items-center gap-1">
-                                <Icon v-if="message?.pinned_at" name="material-symbols:keep" class="h-3 w-3 text-primary"
+                                <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
                                     :aria-label="$t('messages.pinnedMessage')" />
                                 {{ $t('messages.you') }}
                                 <span class="text-gray-400 font-normal">{{
@@ -189,8 +189,8 @@
                                             <button
                                                 class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                                 @click="togglePinMessage(message)">
-                                                <Icon :name="message?.pinned_at ? 'material-symbols:keep-off-outline' : 'material-symbols:keep-outline'"
-                                                    class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                <Icon :name="message?.pinned_at ? 'mdi:pin-off-outline' : 'mdi:pin-outline'"
+                                                    class="inline-block rotate-45 h-4 w-4 text-gray-400" aria-hidden="true" />
                                                 {{ message?.pinned_at ? $t('messages.unpinMessage') : $t('messages.pinMessage') }}
                                             </button>
                                             <button v-if="!(message?.chat_message_attachments?.length > 0)"
@@ -258,7 +258,7 @@
                                 <span :class="senderColor(message)">{{ senderDisplayName(message) }}</span>
                                 <span class="text-gray-400 font-normal">{{
                                     formatMessageTime(message?.created_at) }}</span>
-                                <Icon v-if="message?.pinned_at" name="material-symbols:keep" class="h-3 w-3 text-primary"
+                                <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
                                     :aria-label="$t('messages.pinnedMessage')" />
                             </p>
                         </div>
@@ -279,8 +279,8 @@
                                         <button
                                             class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                             @click="togglePinMessage(message)">
-                                            <Icon :name="message?.pinned_at ? 'material-symbols:keep-off-outline' : 'material-symbols:keep-outline'"
-                                                class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            <Icon :name="message?.pinned_at ? 'mdi:pin-off-outline' : 'mdi:pin-outline'"
+                                                class="inline-block rotate-45 h-4 w-4 text-gray-400" aria-hidden="true" />
                                             {{ message?.pinned_at ? $t('messages.unpinMessage') : $t('messages.pinMessage') }}
                                         </button>
                                     </div>
