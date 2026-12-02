@@ -109,7 +109,9 @@
                                 @click="toggleGuestScreenShare">
                                 <Icon name="ph:users-three" class="h-5 w-5" />
                             </button>
-                            <button type="button" class="h-11 px-4 rounded-full flex items-center gap-2 text-sm font-medium transition"
+                            <!-- Hidden when recordings have no storage set up (the API would refuse); a running
+                                 recording keeps its Stop button, and an older server without the flag shows it. -->
+                            <button v-if="recording || meeting.recording_available !== false" type="button" class="h-11 px-4 rounded-full flex items-center gap-2 text-sm font-medium transition"
                                 :class="recording ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-white/10 text-white hover:bg-white/20'"
                                 :disabled="state.recordingBusy" @click="recording ? stopRecording() : startRecording()">
                                 <Icon name="ph:record-fill" class="h-5 w-5" :class="recording ? 'text-white' : 'text-red-500'" />
