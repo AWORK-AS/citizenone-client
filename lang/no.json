@@ -8087,7 +8087,23 @@
         "danlon_error_invalid_employee": "Medarbeider ikke funnet i Danløn",
         "danlon_error_invalid_code": "Ugyldig lønns- eller tilleggskode",
         "danlon_error_duplicate": "Registrering finnes allerede for denne perioden",
-        "allDayHours": "{hours} t"
+        "allDayHours": "{hours} t",
+        "release": {
+            "question": "Skal vakten legges ut som ledig?",
+            "none": "Nei",
+            "everyone": "Ja, til alle",
+            "jobTitle": "Ja, til en stillingstittel",
+            "employee": "Ja, til en bestemt medarbeider",
+            "employeeLabel": "Medarbeider",
+            "jobTitleRequired": "Velg minst én stillingstittel",
+            "employeeRequired": "Velg en medarbeider",
+            "releasedTitle": "Ledig vakt",
+            "released": "Vakten er lagt ut som ledig",
+            "withdrawnTitle": "Ledig vakt",
+            "withdrawn": "Den ledige vakten er trukket tilbake",
+            "takenTitle": "Den ledige vakten er tatt",
+            "taken": "En kollega har allerede tatt eller bedt om den ledige vakten, så den er ikke trukket tilbake. Sjekk vaktplanen."
+        }
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har ingen vaktregel varsler",
