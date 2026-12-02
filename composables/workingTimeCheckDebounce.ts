@@ -32,3 +32,24 @@ export function useWorkingTimeCheckDebounce<Args extends unknown[]>(check: (...a
 
     return { schedule, cancel }
 }
+
+/**
+ * Roadmap #553: keeps only the latest working-time check. Call `start()` when a check is
+ * sent and keep the function it returns: once the answer is back, `isLatest()` says whether
+ * the planner has asked again since (or `drop()` was called, when the form no longer wants
+ * any answer), so a slow answer for old times can't overwrite the warnings for the new ones.
+ */
+export function useLatestRequest() {
+    let latest = 0
+
+    function start(): () => boolean {
+        const request = ++latest
+        return () => request === latest
+    }
+
+    function drop() {
+        latest++
+    }
+
+    return { start, drop }
+}

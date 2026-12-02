@@ -6965,7 +6965,9 @@
                 "insufficientRestPrevious": "The employee must have 11 hours of rest after the previous shift (now {hours} hours).",
                 "insufficientRestNext": "The employee must have 11 hours of rest before the next shift (now {hours} hours).",
                 "maxDuration": "The shift lasts more than 13 hours ({hours} hours).",
-                "average48Exceeded": "This shift takes the average weekly working time over 48 hours: {average} hours a week, measured over {weeks} weeks."
+                "average48Exceeded": "This shift takes the average weekly working time over 48 hours: {average} hours a week, measured over {weeks} weeks.",
+                "rowAverageExceeded": "The average weekly working time is over 48 hours: {average} hours a week, measured over {weeks} weeks.",
+                "rowAverageApproaching": "The average weekly working time is close to the 48-hour limit: {average} hours a week, measured over {weeks} weeks."
             }
         },
         "showEmployeesWorkingToday": "Show employees working today",

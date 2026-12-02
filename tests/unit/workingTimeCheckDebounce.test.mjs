@@ -7,7 +7,7 @@
  */
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
-import { useWorkingTimeCheckDebounce, WORKING_TIME_CHECK_DEBOUNCE_MS } from '../../composables/workingTimeCheckDebounce.ts'
+import { useLatestRequest, useWorkingTimeCheckDebounce, WORKING_TIME_CHECK_DEBOUNCE_MS } from '../../composables/workingTimeCheckDebounce.ts'
 
 test('a burst of changes gives one check, with the last change\'s arguments, after the pause', (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -54,4 +54,27 @@ test('both shift forms use it and keep no timer of their own', () => {
         assert.match(source, /useWorkingTimeCheckDebounce\(/, file)
         assert.doesNotMatch(source, /DEBOUNCE_MS = \d+/, file)
     }
+})
+
+// Roadmap #553, second review: the "keep only the latest answer" guard was pasted into the
+// five duty-schedule views and the citizen form; it now lives here once.
+test('only the latest request is current; an older one, or one after drop(), is not', () => {
+    const latest = useLatestRequest()
+    const first = latest.start()
+    assert.equal(first(), true)
+
+    const second = latest.start()
+    assert.equal(first(), false)
+    assert.equal(second(), true)
+
+    latest.drop()
+    assert.equal(second(), false)
+})
+
+test('two guards do not share a counter', () => {
+    const a = useLatestRequest()
+    const b = useLatestRequest()
+    const isA = a.start()
+    b.start()
+    assert.equal(isA(), true)
 })

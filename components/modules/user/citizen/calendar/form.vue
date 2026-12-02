@@ -252,7 +252,7 @@ import { userService } from '@/components/api/user/UserService'
 import { shiftService } from '@/components/api/user/ShiftService'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { dutyScheduleService } from '@/components/api/user/DutyScheduleService'
-import { useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
+import { useLatestRequest, useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
 import { useDepartmentStore } from '@/store/department'
 import moment from 'moment'
 import { useVuelidate } from "@vuelidate/core"
@@ -602,9 +602,11 @@ function defaultShiftDepartment(): string {
 // Roadmap #553: checked once the planner pauses, not on every change. The triangle
 // keeps its last answer until the new one arrives, so it doesn't blink while a time
 // is being stepped.
-let warningsRequest = 0
+// Every change starts a new request (even before the pause is over), so an answer still on
+// its way for the old values is dropped; switching the shift part off drops it too.
+const warningsRequest = useLatestRequest()
 
-async function checkShiftWarnings(request: number) {
+async function checkShiftWarnings(isLatest: () => boolean) {
     try {
         const response = await dutyScheduleService.scheduleValidation({
             user_uuid: state.shift.user_uuid,
@@ -612,7 +614,7 @@ async function checkShiftWarnings(request: number) {
             date_time_end: state.formSchedule.date_time_end,
             ...(state.shift.shift_type_uuid && { shift_type_uuid: state.shift.shift_type_uuid }),
         })
-        if (request !== warningsRequest || !response?.data) return
+        if (!isLatest() || !response?.data) return
         state.shiftWarnings = response.data.valid ? [] : (response.data.warnings ?? [])
     } catch (error: any) {
         // Warnings only; the save itself reports any real problem.
@@ -624,13 +626,15 @@ const { schedule: scheduleShiftWarnings, cancel: cancelShiftWarnings } = useWork
 watch(
     () => [isShiftActive.value, state.shift.user_uuid, state.shift.shift_type_uuid, state.formSchedule.date_time_start, state.formSchedule.date_time_end],
     () => {
-        const request = ++warningsRequest
         if (!isShiftActive.value || !state.shift.user_uuid || !state.formSchedule.date_time_start || !state.formSchedule.date_time_end) {
             cancelShiftWarnings()
+            warningsRequest.drop()
             state.shiftWarnings = []
             return
         }
-        scheduleShiftWarnings(request)
+        // schedule() replaces a check still waiting for the pause, so only the latest values
+        // are ever sent.
+        scheduleShiftWarnings(warningsRequest.start())
     },
 )
 

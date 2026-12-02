@@ -6910,7 +6910,9 @@
                 "insufficientRestPrevious": "Medarbetaren måste ha 11 timmars vila efter föregående pass (nu {hours} timmar).",
                 "insufficientRestNext": "Medarbetaren måste ha 11 timmars vila före nästa pass (nu {hours} timmar).",
                 "maxDuration": "Passet är längre än 13 timmar ({hours} timmar).",
-                "average48Exceeded": "Det här passet gör att den genomsnittliga arbetstiden per vecka blir över 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor."
+                "average48Exceeded": "Det här passet gör att den genomsnittliga arbetstiden per vecka blir över 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor.",
+                "rowAverageExceeded": "Den genomsnittliga arbetstiden per vecka är över 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor.",
+                "rowAverageApproaching": "Den genomsnittliga arbetstiden per vecka närmar sig gränsen på 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor."
             }
         },
         "showEmployeesWorkingToday": "Visa anställda, där arbetar idag",

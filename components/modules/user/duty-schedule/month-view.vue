@@ -1069,6 +1069,7 @@ import moment from 'moment'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { dutyScheduleService } from '@/components/api/user/DutyScheduleService'
 import { useEntireShiftEdit } from '@/composables/useEntireShiftEdit'
+import { useLatestRequest } from '@/composables/workingTimeCheckDebounce'
 import { dutyScheduleFavoriteEmployeeService } from '@/components/api/user/DutyScheduleFavoriteEmployeeService'
 import { useFavoriteEmployees } from '@/composables/useFavoriteEmployees'
 import { useDepartmentStore } from '@/store/department'
@@ -2308,11 +2309,11 @@ function isPreviousMonthDisabled() {
 
 // Roadmap #553: only the latest check may set the warnings, so a slow answer for
 // times the planner has since changed can't overwrite the answer for the new ones.
-let dateTimeChangeRequest = 0
+const dateTimeChangeRequest = useLatestRequest()
 
 // scheduleUuid: the shift being edited (edit form only), left out of its own checks.
 async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftSpanPosition?: string, shiftTypeUuid?: string, scheduleUuid?: string) {
-    const request = ++dateTimeChangeRequest
+    const isLatest = dateTimeChangeRequest.start()
     try {
         const params: any = {
             date_time_start: newDateTimeStart,
@@ -2323,7 +2324,7 @@ async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, ne
             ...(scheduleUuid && { schedule_uuid: scheduleUuid }),
         }
         const response = await dutyScheduleService.scheduleValidation(params)
-        if (request !== dateTimeChangeRequest) return
+        if (!isLatest()) return
         if (response.data && !response.data.valid) {
             state.shiftWarnings = response.data.warnings
             state.showWarningDialog = true

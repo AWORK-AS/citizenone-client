@@ -2,8 +2,7 @@
     <div>
         <Modal size="sm" :title="modalTitle" :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
-                <Alert type="warning"
-                    :text="locale === 'en' ? localEmployee?.average_weekly_work_time?.message_en : localEmployee?.average_weekly_work_time?.message_dk"
+                <Alert type="warning" :text="rowAverageText"
                     v-if="localEmployee?.average_weekly_work_time?.severity && localEmployee?.average_weekly_work_time?.severity !== 'info'" />
 
                 <LoadingSpinner :isActive="props.isModalLoading || state.isPageLoading">
@@ -23,6 +22,7 @@
 <script setup lang="ts">
 import moment from 'moment'
 import { useI18n } from 'vue-i18n'
+import { weeklyAverageText } from '@/utils/shiftWarningText'
 
 const props = defineProps({
     error: {
@@ -79,6 +79,10 @@ watch(() => props.availableEmployees, (employees: any[]) => {
 const localEmployee = computed(() =>
     (props.availableEmployees as any[]).find(e => e.uuid === localEmployeeUuid.value) ?? null
 )
+
+// Roadmap #553: the employee's current weekly average, worded in the planner's language
+// (en/dk/no/sv) rather than the server's English or Danish message.
+const rowAverageText = computed(() => weeklyAverageText(localEmployee.value?.average_weekly_work_time, t, locale.value))
 
 // Show which employee the shift is for, so context isn't lost if you get
 // interrupted mid-create. Not when the form has its own employee dropdown

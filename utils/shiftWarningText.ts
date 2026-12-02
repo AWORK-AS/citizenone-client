@@ -55,3 +55,25 @@ export function shiftWarningText(warning: any, t: Translate, locale: string): st
 
     return serverMessage(warning, locale)
 }
+
+/**
+ * Roadmap #553: the employee's current weekly average as the list endpoints send it
+ * (average_weekly_work_time), for the new-shift modal's alert: over the 48-hour limit
+ * (48_hour_rule_exceeded) or close to it (48_hour_rule_warning). Worded from average_hours
+ * and measured_weeks; any other type, or an older server without the numbers, keeps the
+ * server's own message as above.
+ */
+export function weeklyAverageText(average: any, t: Translate, locale: string): string {
+    const key = average?.type === '48_hour_rule_exceeded' ? 'rowAverageExceeded'
+        : average?.type === '48_hour_rule_warning' ? 'rowAverageApproaching'
+            : null
+
+    if (key && isNumber(average.average_hours) && isNumber(average.measured_weeks)) {
+        return t(`dutySchedules.shiftWarning.rules.${key}`, {
+            average: formatNumber(average.average_hours, locale, { min: 2, max: 2 }),
+            weeks: formatNumber(average.measured_weeks, locale, { max: 1 }),
+        })
+    }
+
+    return serverMessage(average, locale)
+}

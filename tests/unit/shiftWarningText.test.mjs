@@ -11,7 +11,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { shiftWarningText } from '../../utils/shiftWarningText.ts'
+import { shiftWarningText, weeklyAverageText } from '../../utils/shiftWarningText.ts'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const langs = Object.fromEntries(['en', 'dk', 'no', 'sv'].map((code) =>
@@ -97,7 +97,14 @@ test('a missing warning or message never throws', () => {
 })
 
 test('every rule key is in all four lang files with the same placeholders', () => {
-    const keys = { insufficientRestPrevious: ['hours'], insufficientRestNext: ['hours'], maxDuration: ['hours'], average48Exceeded: ['average', 'weeks'] }
+    const keys = {
+        insufficientRestPrevious: ['hours'],
+        insufficientRestNext: ['hours'],
+        maxDuration: ['hours'],
+        average48Exceeded: ['average', 'weeks'],
+        rowAverageExceeded: ['average', 'weeks'],
+        rowAverageApproaching: ['average', 'weeks'],
+    }
     for (const [code, lang] of Object.entries(langs)) {
         for (const [key, params] of Object.entries(keys)) {
             const message = lang.dutySchedules?.shiftWarning?.rules?.[key]
@@ -107,4 +114,48 @@ test('every rule key is in all four lang files with the same placeholders', () =
             assert.doesNotMatch(message, /[|@]/, `${code}: ${key}`)
         }
     }
+})
+
+// Roadmap #553, second review: the new-shift modal's alert about the employee's current
+// average (average_weekly_work_time on the list endpoints) read message_en/message_dk too,
+// so Norwegian and Swedish planners saw Danish. Worded from the numbers the list now sends
+// (average_hours, measured_weeks), falling back to the server's message.
+const rowAverage = (type, average_hours, measured_weeks) => ({
+    type,
+    severity: type === '48_hour_rule_exceeded' ? 'critical' : 'warning',
+    message_en: 'Server English.',
+    message_dk: 'Server dansk.',
+    average_weekly_hours: '46,00',
+    average_hours,
+    measured_weeks,
+})
+const averageText = (code, average) => weeklyAverageText(average, tFor(code), code)
+
+test('row average over 48 hours, in each language', () => {
+    const average = rowAverage('48_hour_rule_exceeded', 49.5, 12)
+    assert.equal(averageText('en', average), 'The average weekly working time is over 48 hours: 49.50 hours a week, measured over 12 weeks.')
+    assert.equal(averageText('dk', average), 'Den gennemsnitlige arbejdstid pr. uge er over 48 timer: 49,50 timer pr. uge, målt over 12 uger.')
+    assert.equal(averageText('no', average), 'Gjennomsnittlig arbeidstid per uke er over 48 timer: 49,50 timer per uke, målt over 12 uker.')
+    assert.equal(averageText('sv', average), 'Den genomsnittliga arbetstiden per vecka är över 48 timmar: 49,50 timmar per vecka, mätt över 12 veckor.')
+})
+
+test('row average approaching 48 hours, in each language', () => {
+    const average = rowAverage('48_hour_rule_warning', 46, 3.5)
+    assert.equal(averageText('en', average), 'The average weekly working time is close to the 48-hour limit: 46.00 hours a week, measured over 3.5 weeks.')
+    assert.equal(averageText('dk', average), 'Den gennemsnitlige arbejdstid pr. uge nærmer sig grænsen på 48 timer: 46,00 timer pr. uge, målt over 3,5 uger.')
+    assert.equal(averageText('no', average), 'Gjennomsnittlig arbeidstid per uke nærmer seg grensen på 48 timer: 46,00 timer per uke, målt over 3,5 uker.')
+    assert.equal(averageText('sv', average), 'Den genomsnittliga arbetstiden per vecka närmar sig gränsen på 48 timmar: 46,00 timmar per vecka, mätt över 3,5 veckor.')
+})
+
+test('row average from an older server (no average_hours) or an unknown type keeps the server message', () => {
+    assert.equal(averageText('en', rowAverage('48_hour_rule_exceeded', undefined, 12)), 'Server English.')
+    assert.equal(averageText('sv', rowAverage('48_hour_rule_warning', undefined, 12)), 'Server dansk.')
+    assert.equal(averageText('no', rowAverage('48_hour_rule_info', 30, 12)), 'Server dansk.')
+    assert.equal(averageText('no', null), '')
+})
+
+test('modal-new-shift words its row-average alert with weeklyAverageText()', () => {
+    const source = fs.readFileSync(path.join(root, 'components/modules/user/duty-schedule/modal-new-shift.vue'), 'utf8')
+    assert.match(source, /weeklyAverageText\(localEmployee\.value\?\.average_weekly_work_time, t, locale\.value\)/)
+    assert.doesNotMatch(source, /average_weekly_work_time\?\.message_dk/)
 })

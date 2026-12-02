@@ -6910,7 +6910,9 @@
                 "insufficientRestPrevious": "Den ansatte må ha 11 timers hvile etter forrige vakt (nå {hours} timer).",
                 "insufficientRestNext": "Den ansatte må ha 11 timers hvile før neste vakt (nå {hours} timer).",
                 "maxDuration": "Vakten varer mer enn 13 timer ({hours} timer).",
-                "average48Exceeded": "Denne vakten gjør at gjennomsnittlig arbeidstid per uke blir over 48 timer: {average} timer per uke, målt over {weeks} uker."
+                "average48Exceeded": "Denne vakten gjør at gjennomsnittlig arbeidstid per uke blir over 48 timer: {average} timer per uke, målt over {weeks} uker.",
+                "rowAverageExceeded": "Gjennomsnittlig arbeidstid per uke er over 48 timer: {average} timer per uke, målt over {weeks} uker.",
+                "rowAverageApproaching": "Gjennomsnittlig arbeidstid per uke nærmer seg grensen på 48 timer: {average} timer per uke, målt over {weeks} uker."
             }
         },
         "showEmployeesWorkingToday": "Vis medarbeidere, der arbeider i dag",
