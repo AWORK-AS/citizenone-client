@@ -44,7 +44,8 @@ const props = defineProps({
 })
 
 const { locale } = useI18n()
-const popoverId = `shift-warning-${Math.random().toString(36).slice(2, 10)}`
+// Nuxt's useId() (Vue 3.4 has none): unique per instance, so aria-controls points at this popover.
+const popoverId = useId()
 
 const triggerRef = ref<HTMLElement | null>(null)
 const popoverRef = ref<HTMLElement | null>(null)

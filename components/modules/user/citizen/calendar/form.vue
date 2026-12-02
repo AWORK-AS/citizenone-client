@@ -252,6 +252,7 @@ import { userService } from '@/components/api/user/UserService'
 import { shiftService } from '@/components/api/user/ShiftService'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { dutyScheduleService } from '@/components/api/user/DutyScheduleService'
+import { useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
 import { useDepartmentStore } from '@/store/department'
 import moment from 'moment'
 import { useVuelidate } from "@vuelidate/core"
@@ -598,12 +599,10 @@ function defaultShiftDepartment(): string {
 // The duty schedule's own warnings (11-hour rest, 13 hours, 48 hours), shown
 // before saving as on /schedules, as a triangle next to the end time. They
 // never block the save.
-// Roadmap #553: checked once the planner pauses (SHIFT_WARNINGS_DEBOUNCE_MS after
-// the last change), not on every change. The triangle keeps its last answer until
-// the new one arrives, so it doesn't blink while a time is being stepped.
-const SHIFT_WARNINGS_DEBOUNCE_MS = 400
+// Roadmap #553: checked once the planner pauses, not on every change. The triangle
+// keeps its last answer until the new one arrives, so it doesn't blink while a time
+// is being stepped.
 let warningsRequest = 0
-let warningsTimer: ReturnType<typeof setTimeout> | null = null
 
 async function checkShiftWarnings(request: number) {
     try {
@@ -620,27 +619,20 @@ async function checkShiftWarnings(request: number) {
     }
 }
 
+const { schedule: scheduleShiftWarnings, cancel: cancelShiftWarnings } = useWorkingTimeCheckDebounce(checkShiftWarnings)
+
 watch(
     () => [isShiftActive.value, state.shift.user_uuid, state.shift.shift_type_uuid, state.formSchedule.date_time_start, state.formSchedule.date_time_end],
     () => {
         const request = ++warningsRequest
-        if (warningsTimer) clearTimeout(warningsTimer)
-        warningsTimer = null
         if (!isShiftActive.value || !state.shift.user_uuid || !state.formSchedule.date_time_start || !state.formSchedule.date_time_end) {
+            cancelShiftWarnings()
             state.shiftWarnings = []
             return
         }
-        warningsTimer = setTimeout(() => {
-            warningsTimer = null
-            checkShiftWarnings(request)
-        }, SHIFT_WARNINGS_DEBOUNCE_MS)
+        scheduleShiftWarnings(request)
     },
 )
-
-onBeforeUnmount(() => {
-    if (warningsTimer) clearTimeout(warningsTimer)
-    warningsTimer = null
-})
 
 function formatDateTimeToYYYYmmddHHmm(inputDate: string): string {
     const date = new Date(inputDate)

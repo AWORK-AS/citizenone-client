@@ -2000,7 +2000,12 @@ async function updateDutySchedule(scheduleUuid: any, params: object, employeeInd
     }
 }
 
+// Roadmap #553: only the latest check may set the warnings, so a slow answer for
+// times the planner has since changed can't overwrite the answer for the new ones.
+let dateTimeChangeRequest = 0
+
 async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftSpanPosition?: string, shiftTypeUuid?: string) {
+    const request = ++dateTimeChangeRequest
     try {
         const params: any = {
             date_time_start: newDateTimeStart,
@@ -2010,6 +2015,7 @@ async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, ne
             ...(shiftTypeUuid && { shift_type_uuid: shiftTypeUuid }),
         }
         const response = await draftScheduleService.scheduleValidation(params)
+        if (request !== dateTimeChangeRequest) return
         if (response.data && !response.data.valid) {
             state.shiftWarnings = response.data.warnings
         } else {

@@ -429,6 +429,7 @@
 <script setup lang="ts">
 import { usePermissions } from '@/composables/usePermissions'
 import { useScheduleEmailPreference } from '@/composables/scheduleEmailPreference'
+import { useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
 import moment from 'moment'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { scheduleTagService } from '@/components/api/user/ScheduleTagService'
@@ -690,24 +691,11 @@ async function fetchAllUsersWithoutAllUsersOption() {
 
 // Roadmap #553: the parent re-checks the working-time rules on every dateTimeChange.
 // Picking a shift type alone changes the type, start and end in one go, and stepping
-// a time changes it once per step, so the check waits until the planner pauses
-// (DATE_TIME_CHANGE_DEBOUNCE_MS after the last change) and then sends one request
-// with the times the form holds at that moment.
-const DATE_TIME_CHANGE_DEBOUNCE_MS = 400
-let dateTimeChangeTimer: ReturnType<typeof setTimeout> | null = null
-
-function scheduleDateTimeChange() {
-    if (dateTimeChangeTimer) clearTimeout(dateTimeChangeTimer)
-    dateTimeChangeTimer = setTimeout(() => {
-        dateTimeChangeTimer = null
-        emit('dateTimeChange', props.selectedEmployee?.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
-    }, DATE_TIME_CHANGE_DEBOUNCE_MS)
-}
-
-// A form that closes before the pause is over has nothing left to check.
-onBeforeUnmount(() => {
-    if (dateTimeChangeTimer) clearTimeout(dateTimeChangeTimer)
-    dateTimeChangeTimer = null
+// a time changes it once per step, so the check waits until the planner pauses and
+// then sends one request with the times the form holds at that moment. A form that
+// closes before the pause is over sends nothing.
+const { schedule: scheduleDateTimeChange } = useWorkingTimeCheckDebounce(() => {
+    emit('dateTimeChange', props.selectedEmployee?.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
 })
 
 watch(() => state.formShift.shift_type, (selectedShift) => {
