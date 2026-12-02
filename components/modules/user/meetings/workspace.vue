@@ -540,7 +540,14 @@ async function stopRecording() {
         state.notice = t('meetings.host_controls.recordingStopped')
         loadRecordings()
     } catch (error: any) {
-        state.error = error
+        // The room's recording flag lags behind the server, so the button can still be
+        // visible after the recording was stopped. Already stopped is not an error.
+        if (error?.code === 'meeting_recording_not_running') {
+            state.notice = t('meetings.host_controls.recordingStopped')
+            loadRecordings()
+        } else {
+            state.error = error
+        }
     }
     state.recordingBusy = false
 }
