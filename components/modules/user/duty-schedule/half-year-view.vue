@@ -1844,7 +1844,8 @@ async function copyDutySchedule(params: object, totals: CopyTotals) {
 // times the planner has since changed can't overwrite the answer for the new ones.
 let dateTimeChangeRequest = 0
 
-async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftSpanPosition?: string, shiftTypeUuid?: string) {
+// scheduleUuid: the shift being edited (edit form only), left out of its own checks.
+async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftSpanPosition?: string, shiftTypeUuid?: string, scheduleUuid?: string) {
     const request = ++dateTimeChangeRequest
     try {
         const params: any = {
@@ -1853,6 +1854,7 @@ async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, ne
             user_uuid: employeeUuid,
             ...(shiftSpanPosition && { shift_span_position: shiftSpanPosition }),
             ...(shiftTypeUuid && { shift_type_uuid: shiftTypeUuid }),
+            ...(scheduleUuid && { schedule_uuid: scheduleUuid }),
         }
         const response = await dutyScheduleService.scheduleValidation(params)
         if (request !== dateTimeChangeRequest) return

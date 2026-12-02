@@ -6960,7 +6960,13 @@
         "shiftWarning": {
             "warning": "Warning",
             "warningsFound": "Warnings have been found in this shift.",
-            "triangleLabel": "Working-time warning"
+            "triangleLabel": "Working-time warning",
+            "rules": {
+                "insufficientRestPrevious": "The employee must have 11 hours of rest after the previous shift (now {hours} hours).",
+                "insufficientRestNext": "The employee must have 11 hours of rest before the next shift (now {hours} hours).",
+                "maxDuration": "The shift lasts more than 13 hours ({hours} hours).",
+                "average48Exceeded": "This shift takes the average weekly working time over 48 hours: {average} hours a week, measured over {weeks} weeks."
+            }
         },
         "showEmployeesWorkingToday": "Show employees working today",
         "showTheDistributionOfShiftTypes": "Show the distribution of shift types",

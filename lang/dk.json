@@ -6960,7 +6960,13 @@
         "shiftWarning": {
             "warning": "Advarsel",
             "warningsFound": "Advarsler er fundet i denne vagt.",
-            "triangleLabel": "Advarsel om arbejdstid"
+            "triangleLabel": "Advarsel om arbejdstid",
+            "rules": {
+                "insufficientRestPrevious": "Medarbejderen skal have 11 timers hvile efter den foregående vagt (nu {hours} timer).",
+                "insufficientRestNext": "Medarbejderen skal have 11 timers hvile før den næste vagt (nu {hours} timer).",
+                "maxDuration": "Vagten varer mere end 13 timer ({hours} timer).",
+                "average48Exceeded": "Denne vagt får den gennemsnitlige arbejdstid pr. uge over 48 timer: {average} timer pr. uge, målt over {weeks} uger."
+            }
         },
         "showEmployeesWorkingToday": "Vis medarbejdere, der arbejder i dag",
         "showTheDistributionOfShiftTypes": "Vis vagttypers fordeling",

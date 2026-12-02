@@ -158,7 +158,8 @@ function closeModal() {
 function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftTypeUuid?: string) {
     // Editing the whole overnight shift (AW-2026-6620) validates it like any other shift.
     const spanPosition = props.selectedEmployeeSchedule?.edit_entire_shift ? 'single' : props.selectedEmployeeSchedule?.shift_span_position
-    emit('dateTimeChange', employeeUuid, newDateTimeStart, newDateTimeEnd, spanPosition, shiftTypeUuid)
+    // Roadmap #553: name the shift being edited, so its own saved times are not checked against it.
+    emit('dateTimeChange', employeeUuid, newDateTimeStart, newDateTimeEnd, spanPosition, shiftTypeUuid, props.selectedEmployeeSchedule?.scheduleUuid)
 }
 
 async function updateShift(shiftDetails: any) {

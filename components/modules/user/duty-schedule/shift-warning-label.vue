@@ -25,7 +25,7 @@
             <p class="font-medium text-amber-800">{{ $t('dutySchedules.shiftWarning.warningsFound') }}</p>
             <ul class="mt-1 list-disc space-y-1 pl-5 text-gray-700">
                 <li v-for="(item, index) in props.warnings" :key="index">
-                    {{ locale === 'en' ? item?.message_en : item?.message_dk }}
+                    {{ shiftWarningText(item, t, locale) }}
                 </li>
             </ul>
         </div>
@@ -35,15 +35,17 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { shiftWarningText } from '@/utils/shiftWarningText'
 
 const props = defineProps({
     for: { type: String, required: false },
     label: { type: String, required: true },
-    // The `warnings` list from the validation endpoint: { type, message_en, message_dk }.
+    // The `warnings` list from the validation endpoint: { type, message_en, message_dk, and the
+    // numbers of that rule }, worded in the planner's language by shiftWarningText().
     warnings: { type: Array as PropType<any[]>, default: () => [] },
 })
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 // Nuxt's useId() (Vue 3.4 has none): unique per instance, so aria-controls points at this popover.
 const popoverId = useId()
 
