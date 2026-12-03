@@ -56,7 +56,8 @@
     "test:journal-list": "node journal-list.mjs",
     "test:linked-chat": "node linked-chat.mjs",
     "test:survey-results": "node survey-results.mjs",
-    "test:vacation-all-day": "node vacation-all-day.mjs"
+    "test:vacation-all-day": "node vacation-all-day.mjs",
+    "test:release-open-shift": "node release-open-shift.mjs"
   },
   "dependencies": {
     "playwright-core": "1.60.0"

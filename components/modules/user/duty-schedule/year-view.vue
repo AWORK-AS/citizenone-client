@@ -838,6 +838,7 @@
         <ModulesUserDutyScheduleModalRemoveShiftSpanConfirmation
             :isModalOpen="state.modal.isRemoveShiftSpanConfirmationOpen"
             :isRecurring="!!state.removeShift.selectedShift?.is_recurring"
+            :currentEmployeeUuid="state.removeShift.selectedEmployee?.uuid"
             @close="state.modal.isRemoveShiftSpanConfirmationOpen = false"
             @confirm-single="state.modal.isRemoveShiftReasonOpen = true" @confirm-entire="removeEntireShiftSpan" />
         <ModulesUserDutyScheduleModalViewShift :isModalOpen="state.modal.isViewShiftOpen"
@@ -867,6 +868,8 @@
 </template>
 
 <script setup lang="ts">
+import { releaseResultOf, type ReleaseAudience } from '@/composables/releaseOpenShift'
+import { useReleaseOpenShift } from '@/composables/useReleaseOpenShift'
 import moment from 'moment'
 import { dutyScheduleService } from '@/components/api/user/DutyScheduleService'
 import { useEntireShiftEdit } from '@/composables/useEntireShiftEdit'
@@ -909,6 +912,8 @@ function closeRequestMenu() {
 }
 
 const language = useI18n()
+// Roadmap #271: tells the manager whether the shift was posted as an open shift.
+const { announce: announceRelease } = useReleaseOpenShift()
 const dutyScheduleStore = useDutyScheduleStore() as any
 const userStore = useUserStore() as any
 const departmentStore = useDepartmentStore()
@@ -1550,6 +1555,8 @@ async function updateSelectedSchedule(shiftDetails: any) {
         do_not_count_sick_leave: shiftDetails.do_not_count_sick_leave,
         use_compensatory_time: shiftDetails.use_compensatory_time,
         notify_employee: shiftDetails.notify_employee,
+        // Roadmap #271: changed to sick/vacation - who the open shift is for.
+        ...(shiftDetails.release ? { release: shiftDetails.release } : {}),
     }
     await updateDutySchedule(scheduleUuid, params)
 }
@@ -1564,6 +1571,7 @@ async function updateDutySchedule(scheduleUuid: any, params: object) {
         identifyTheProgressPercentage()
         const response = await dutyScheduleService.updateDutySchedule(scheduleUuid, params)
         if (response) {
+            announceRelease(releaseResultOf(response))
             state.progress.totalRequests--
             state.progress.pendingRequests--
             state.modal.isEditShiftOpen = false
@@ -1595,14 +1603,16 @@ function removeShiftConfirmation(shift: any, employee: any) {
     state.modal.isRemoveShiftReasonOpen = true
 }
 
-async function markShiftAbsence(reason: string) {
+// Roadmap #271: `release` - whether the shift is posted as an open shift, and to whom.
+async function markShiftAbsence(reason: string, release: ReleaseAudience | null = null) {
     const scheduleUuid = state.removeShift.selectedShift.schedule_uuid
     try {
         state.progress.totalRequests++
         state.progress.pendingRequests++
         identifyTheProgressPercentage()
-        const response = await dutyScheduleService.markScheduleAbsence(scheduleUuid, { reason })
+        const response = await dutyScheduleService.markScheduleAbsence(scheduleUuid, { reason, ...(release ? { release } : {}) })
         if (response) {
+            announceRelease(releaseResultOf(response))
             state.progress.totalRequests--
             state.progress.pendingRequests--
             identifyTheProgressPercentage()
@@ -1640,14 +1650,19 @@ async function reassignShift(employeeUuid: string) {
 
 // thisAndFuture is true only when the planner chose "this and all future recurring
 // shifts"; anything else (including a click event) deletes just this shift.
-async function removeShift(thisAndFuture: boolean = false) {
+async function removeShift(thisAndFuture: boolean = false, release: ReleaseAudience | null = null) {
     const scheduleUuid = state.removeShift.selectedShift.schedule_uuid
     try {
         state.progress.totalRequests++
         state.progress.pendingRequests++
         identifyTheProgressPercentage()
-        const response = await dutyScheduleService.deleteDutySchedule(scheduleUuid, thisAndFuture === true ? { delete_this_and_following: true } : undefined)
+        const params = {
+            ...(thisAndFuture === true ? { delete_this_and_following: true } : {}),
+            ...(release ? { release } : {}),
+        }
+        const response = await dutyScheduleService.deleteDutySchedule(scheduleUuid, Object.keys(params).length ? params : undefined)
         if (response) {
+            announceRelease(releaseResultOf(response))
             state.progress.totalRequests--
             state.progress.pendingRequests--
             identifyTheProgressPercentage()
@@ -1661,15 +1676,16 @@ async function removeShift(thisAndFuture: boolean = false) {
     }
 }
 
-async function removeEntireShiftSpan(thisAndFuture: boolean = false) {
+async function removeEntireShiftSpan(thisAndFuture: boolean = false, release: ReleaseAudience | null = null) {
     const scheduleUuid = state.removeShift.selectedShift.schedule_uuid
     try {
         state.progress.totalRequests++
         state.progress.pendingRequests++
         identifyTheProgressPercentage()
-        const params = { delete_entire_shift: true, ...(thisAndFuture === true ? { delete_this_and_following: true } : {}) }
+        const params = { delete_entire_shift: true, ...(thisAndFuture === true ? { delete_this_and_following: true } : {}), ...(release ? { release } : {}) }
         const response = await dutyScheduleService.deleteDutySchedule(scheduleUuid, params)
         if (response) {
+            announceRelease(releaseResultOf(response))
             state.progress.totalRequests--
             state.progress.pendingRequests--
             identifyTheProgressPercentage()
