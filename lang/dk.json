@@ -5449,7 +5449,13 @@
             "payingMunicipality": "Betalingskommune",
             "removeFilter": "Fjern filter: {name}"
         },
-        "emptyFiltered": "Ingen {citizens} matcher filtrene."
+        "emptyFiltered": "Ingen {citizens} matcher filtrene.",
+        "trafficLights": {
+            "view": "Trafiklys",
+            "empty": "Der er ikke skrevet noget i trafiklysene.",
+            "edit": "Rediger",
+            "current": "Nuværende risiko"
+        }
     },
     "dischargeReasons": {
         "title": "Afslutningsårsager",

@@ -5449,7 +5449,13 @@
             "payingMunicipality": "Betalande kommun",
             "removeFilter": "Ta bort filter: {name}"
         },
-        "emptyFiltered": "Inga {citizens} matchar filtren."
+        "emptyFiltered": "Inga {citizens} matchar filtren.",
+        "trafficLights": {
+            "view": "Trafikljus",
+            "empty": "Inget har skrivits i trafikljusen.",
+            "edit": "Redigera",
+            "current": "Nuvarande risk"
+        }
     },
     "dischargeReasons": {
         "title": "Avslutningsorsaker",
