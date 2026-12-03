@@ -6029,6 +6029,9 @@
             "allDutyTypes": "Alla passtyper",
             "dutyTypeReport": "Rapport per passtyp",
             "dutyTypeReportHint": "Ett avsnitt per passtyp med timmar per anställd.",
+            "overviewLayoutPerEmployee": "En sida per medarbetare",
+            "overviewLayoutWeekAll": "Alla medarbetare per vecka",
+            "overviewLayoutWeekAllHint": "En tabell per vecka med alla medarbetare som rader. Långa veckor fortsätter på nästa sida.",
             "reportFormat": "Rapportformat",
             "reportFormatPdf": "PDF",
             "reportFormatExcel": "Excel",
@@ -8096,7 +8099,23 @@
         "danlon_error_invalid_employee": "Anställd hittades inte i Danløn",
         "danlon_error_invalid_code": "Ogiltig löne- eller tilläggskod",
         "danlon_error_duplicate": "Registrering finns redan för denna period",
-        "allDayHours": "{hours} tim"
+        "allDayHours": "{hours} tim",
+        "release": {
+            "question": "Ska passet läggas ut som ledigt?",
+            "none": "Nej",
+            "everyone": "Ja, till alla",
+            "jobTitle": "Ja, till en befattning",
+            "employee": "Ja, till en viss medarbetare",
+            "employeeLabel": "Medarbetare",
+            "jobTitleRequired": "Välj minst en befattning",
+            "employeeRequired": "Välj en medarbetare",
+            "releasedTitle": "Ledigt pass",
+            "released": "Passet har lagts ut som ledigt",
+            "withdrawnTitle": "Ledigt pass",
+            "withdrawn": "Det lediga passet har dragits tillbaka",
+            "takenTitle": "Det lediga passet är taget",
+            "taken": "En kollega har redan tagit eller bett om det lediga passet, så det har inte dragits tillbaka. Kontrollera schemat."
+        }
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har inga vagtregel notiser",

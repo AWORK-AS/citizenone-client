@@ -6084,6 +6084,9 @@
             "allDutyTypes": "Alle vagttyper",
             "dutyTypeReport": "Rapport pr. vagttype",
             "dutyTypeReportHint": "Et afsnit pr. vagttype med timer pr. medarbejder.",
+            "overviewLayoutPerEmployee": "Én side pr. medarbejder",
+            "overviewLayoutWeekAll": "Alle medarbejdere pr. uge",
+            "overviewLayoutWeekAllHint": "Én tabel pr. uge med alle medarbejdere som rækker. Lange uger fortsætter på næste side.",
             "reportFormat": "Rapportformat",
             "reportFormatPdf": "PDF",
             "reportFormatExcel": "Excel",
@@ -8096,7 +8099,23 @@
         "salaryDk_leaveType_DenmarkSickDayPaid": "Sygedag (betalt)",
         "salaryDk_leaveType_DenmarkOvertime": "Overtid",
         "salaryDk_leaveType_DenmarkExtraVacationAccrual": "Ekstra ferie (optjening)",
-        "allDayHours": "{hours} t"
+        "allDayHours": "{hours} t",
+        "release": {
+            "question": "Skal vagten slås op som ledig?",
+            "none": "Nej",
+            "everyone": "Ja, til alle",
+            "jobTitle": "Ja, til en stillingsbetegnelse",
+            "employee": "Ja, til en bestemt medarbejder",
+            "employeeLabel": "Medarbejder",
+            "jobTitleRequired": "Vælg mindst én stillingsbetegnelse",
+            "employeeRequired": "Vælg en medarbejder",
+            "releasedTitle": "Ledig vagt",
+            "released": "Vagten er slået op som ledig",
+            "withdrawnTitle": "Ledig vagt",
+            "withdrawn": "Den ledige vagt er trukket tilbage",
+            "takenTitle": "Den ledige vagt er taget",
+            "taken": "En kollega har allerede taget eller bedt om den ledige vagt, så den er ikke trukket tilbage. Tjek vagtplanen."
+        }
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har ingen vagtregel notifikationer",

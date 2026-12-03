@@ -423,7 +423,8 @@
                                                 <Icon name="ph:pencil-simple" class="size-4" />
                                             </button>
                                         </Tooltip>
-                                        <Tooltip v-if="!medicine?.is_deactivated"
+                                        <!-- Same rule as the List view and the server: deactivating needs delete rights, re-activating update rights. -->
+                                        <Tooltip v-if="!medicine?.is_deactivated && (isAtLeast('Admin') || can('delete_citizen_medicine'))"
                                             :text="$t('citizens.medicineJournals.table.actions.deactivate')">
                                             <button :aria-label="$t('citizens.medicineJournals.table.actions.deactivate')" type="button"
                                                 class="p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500"
@@ -431,7 +432,8 @@
                                                 <Icon name="ph:x" class="size-4" />
                                             </button>
                                         </Tooltip>
-                                        <Tooltip v-else :text="$t('citizens.medicineJournals.table.actions.activate')">
+                                        <Tooltip v-else-if="medicine?.is_deactivated && (isAtLeast('Admin') || can('update_citizen_medicine'))"
+                                            :text="$t('citizens.medicineJournals.table.actions.activate')">
                                             <button :aria-label="$t('citizens.medicineJournals.table.actions.activate')" type="button"
                                                 class="p-1.5 rounded hover:bg-green-50 text-gray-400 hover:text-green-600"
                                                 @click="confirmMedicineActivation(medicine)">
@@ -573,6 +575,23 @@
                                         @click="editMedicine(medicine)">
                                         <Icon name="ph:pencil-simple" class="size-4" />
                                     </button>
+                                    <!-- AW-2026-11240: PN rows in the Day view had no way to deactivate a prescription. -->
+                                    <Tooltip v-if="!medicine?.is_deactivated && (isAtLeast('Admin') || can('delete_citizen_medicine'))"
+                                        :text="$t('citizens.medicineJournals.table.actions.deactivate')">
+                                        <button :aria-label="$t('citizens.medicineJournals.table.actions.deactivate')" type="button"
+                                            class="p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500"
+                                            @click="confirmMedicineDeactivation(medicine)">
+                                            <Icon name="ph:x" class="size-4" />
+                                        </button>
+                                    </Tooltip>
+                                    <Tooltip v-else-if="medicine?.is_deactivated && (isAtLeast('Admin') || can('update_citizen_medicine'))"
+                                        :text="$t('citizens.medicineJournals.table.actions.activate')">
+                                        <button :aria-label="$t('citizens.medicineJournals.table.actions.activate')" type="button"
+                                            class="p-1.5 rounded hover:bg-green-50 text-gray-400 hover:text-green-600"
+                                            @click="confirmMedicineActivation(medicine)">
+                                            <Icon name="ph:check" class="size-4" />
+                                        </button>
+                                    </Tooltip>
                                 </div>
                             </div>
                         </div>

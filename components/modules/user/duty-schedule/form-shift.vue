@@ -384,6 +384,13 @@
                         {{ $t('dutySchedules.form.doNotCountSickLeaveAsWorkingHours') }}
                     </div>
                 </div>
+                <!-- Roadmap #271: changed to sick/vacation, the shift may be posted as an open shift. -->
+                <div class="space-y-1 rounded-md border border-gray-200 p-3" v-if="showRelease" data-testid="edit-shift-release">
+                    <ModulesUserDutyScheduleReleaseAudience ref="releaseAudienceRef" :active="showRelease"
+                        defaultType="everyone" idPrefix="edit_release_"
+                        :excludeEmployeeUuid="state.formShift.user_uuid ?? null"
+                        @update:audience="state.release = $event" />
+                </div>
                 <div class="space-y-1" v-if="props.formType === 'update' && props.showNotifyEmployee">
                     <div class="w-fit flex items-center cursor-pointer" data-testid="notify-employee-toggle"
                         @click="toggleNotifyEmployee">
@@ -427,6 +434,7 @@
 </template>
 
 <script setup lang="ts">
+import { isTakingOff, type ReleaseAudience } from '@/composables/releaseOpenShift'
 import { usePermissions } from '@/composables/usePermissions'
 import { useScheduleEmailPreference } from '@/composables/scheduleEmailPreference'
 import { useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
@@ -490,6 +498,8 @@ const departmentStore = useDepartmentStore() as any
 const userStore = useUserStore() as any
 
 const state = reactive({
+    // Roadmap #271: who an open shift made by this edit is for.
+    release: null as ReleaseAudience | null,
     error: {} as Error,
     formShift: {
         user_uuid: '',
@@ -774,6 +784,21 @@ watch(() => state.formShift.is_override_vacation_hours, (isOverride) => {
         state.formShift.date_time_start = moment(state.formShift.date_time_start).format('YYYY-MM-DD')
         state.formShift.date_time_end = moment(state.formShift.date_time_end).format('YYYY-MM-DD')
     }
+})
+
+// Roadmap #271: an edit that takes the employee off the shift (from a normal
+// shift to sick or vacation, or ticking "sovende sygdom") asks whether to post
+// it as an open shift.
+const releaseAudienceRef = ref<any>(null)
+const showRelease = computed(() => {
+    if (props.formType !== 'update' || !props.selectedShift) return false
+    const systemNameOf = (uuid: any) => state.options.shifts.find((shift: any) => shift.value === uuid)?.system_name
+    return isTakingOff(
+        systemNameOf(props.selectedShift.shift_type),
+        systemNameOf(state.formShift.shift_type),
+        !!props.selectedShift.is_sleeping_sick_leave,
+        !!state.formShift.is_sleeping_sick_leave,
+    )
 })
 
 const isVacationLeave = computed(() => {
@@ -1182,7 +1207,12 @@ async function saveShift() {
     if (props.isModalLoading) return
     v$.value.$validate()
     if (!v$.value.$error) {
-        const payload = { ...state.formShift, ...submittedDateTimes() }
+        if (showRelease.value && releaseAudienceRef.value && !releaseAudienceRef.value.validate()) return
+        const payload: any = { ...state.formShift, ...submittedDateTimes() }
+        delete payload.release
+        if (showRelease.value && state.release) {
+            payload.release = state.release
+        }
         if (props.formType === 'update' && props.showNotifyEmployee) {
             payload.notify_employee = state.notifyEmployee
         }
