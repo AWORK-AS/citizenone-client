@@ -17,7 +17,7 @@
                             <p>
                                 {{ formatPrice(isMonthly
                                     ? state.addOnDeals.department?.data?.monthly_price
-                                    : state.addOnDeals.department?.data?.yearly_price) }}
+                                    : state.addOnDeals.department?.data?.yearly_price, { perYear: !isMonthly }) }}
                                 <span class="lowercase">
                                     /{{ isMonthly ? $t('subscription.deal.month') : $t('subscription.deal.year') }}
                                     {{ $t('excludeVat') }}
@@ -31,10 +31,10 @@
                     </div>
                     <div class="flex items-center lg:justify-end">
                         <p class="leading-6 text-gray-900">
-                            {{ formatPrice((isMonthly
+                            {{ formatPrice(isMonthly
                                 ? state.addOnDeals.department?.data?.monthly_price
-                                : state.addOnDeals.department?.data?.yearly_price) *
-                                parseInt(state.formAddOn.department || '0')) }}
+                                : state.addOnDeals.department?.data?.yearly_price,
+                                { perYear: !isMonthly, quantity: parseInt(state.formAddOn.department || '0') }) }}
                         </p>
                     </div>
                 </div>
@@ -47,7 +47,7 @@
                             <p>
                                 {{ formatPrice(isMonthly
                                     ? state.addOnDeals.user?.data?.monthly_price
-                                    : state.addOnDeals.user?.data?.yearly_price) }}
+                                    : state.addOnDeals.user?.data?.yearly_price, { perYear: !isMonthly }) }}
                                 <span class="lowercase">
                                     /{{ isMonthly ? $t('subscription.deal.month') : $t('subscription.deal.year') }}
                                     {{ $t('excludeVat') }}
@@ -61,10 +61,10 @@
                     </div>
                     <div class="flex items-center lg:justify-end">
                         <p class="leading-6 text-gray-900">
-                            {{ formatPrice((isMonthly
+                            {{ formatPrice(isMonthly
                                 ? state.addOnDeals.user?.data?.monthly_price
-                                : state.addOnDeals.user?.data?.yearly_price) *
-                                parseInt(state.formAddOn.user || '0')) }}
+                                : state.addOnDeals.user?.data?.yearly_price,
+                                { perYear: !isMonthly, quantity: parseInt(state.formAddOn.user || '0') }) }}
                         </p>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                         {{ $t('subscription.addOnDeals.total') }}
                     </p>
                     <p>
-                        <span class="font-semibold">{{ formatPrice(totalAmount) }}</span>
+                        <span class="font-semibold">{{ formatDisplayPrice(displayTotal) }}</span>
                         <span class="lowercase text-xs">
                             /{{ isMonthly ? $t('subscription.deal.month') : $t('subscription.deal.year') }}
                             {{ $t('excludeVat') }}
@@ -178,6 +178,7 @@ import {
 import { useAlert } from '@/composables/alert'
 import { cartService } from '@/components/api/user/CartService'
 import { useAmountFormatter } from '@/composables/amountFormatter'
+import { toDisplayCurrency } from '@/composables/currency'
 import { useUserStore } from '@/store/user'
 import { useCouponStore } from '@/store/coupon'
 import { isBasisUserLimitError } from '@/utils/basisUserLimit'
@@ -185,8 +186,8 @@ import type { Error } from '@/types'
 import { useI18n } from 'vue-i18n'
 
 const runtimeConfig = useRuntimeConfig()
-const { t } = useI18n()
-const { formatAmount, formatPrice } = useAmountFormatter()
+const { t, locale } = useI18n()
+const { formatAmount, formatPrice, formatDisplayPrice } = useAmountFormatter()
 const couponStore = useCouponStore()
 const { successAlert } = useAlert()
 const userStore = useUserStore() as any
@@ -203,6 +204,14 @@ const totalAmount = computed(() => {
         : state.addOnDeals.user?.data?.yearly_price
     return (deptPrice ?? 0) * parseInt(state.formAddOn.department || '0')
         + (userPrice ?? 0) * parseInt(state.formAddOn.user || '0')
+})
+
+// The total as shown: in English the sum of the whole-euro lines above it, so it adds up on screen (see currency.ts).
+const displayTotal = computed(() => {
+    const unit = (deal: any) => toDisplayCurrency(
+        Number(isMonthly.value ? deal?.monthly_price : deal?.yearly_price) || 0, locale.value, !isMonthly.value)
+    return unit(state.addOnDeals.department?.data) * parseInt(state.formAddOn.department || '0')
+        + unit(state.addOnDeals.user?.data) * parseInt(state.formAddOn.user || '0')
 })
 
 const state = reactive({

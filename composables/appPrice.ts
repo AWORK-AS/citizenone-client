@@ -54,7 +54,7 @@ export function useAppPrice() {
 
         const notes: string[] = []
         if (basePrice > 0) {
-            notes.push(`+ ${formatPrice(seatPrice)} ${t('apps.perUserSuffix')}`)
+            notes.push(`+ ${formatPrice(seatPrice, { perYear: yearly && !oneOff })} ${t('apps.perUserSuffix')}`)
         }
         if (Number(app?.setup_fee) > 0) {
             notes.push(`+ ${formatPrice(app.setup_fee)} ${t('apps.setupFeeSuffix')}`)

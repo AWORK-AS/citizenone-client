@@ -62,7 +62,7 @@
                                 <span class="text-3xl font-bold tracking-tight text-gray-900">
                                     {{ ['monthly', 'custom_monthly'].includes(userStore.getUser?.user_subscription?.type) ?
                                         formatPrice(userStore.getUser?.user_subscription?.deal?.monthly_price ?? 0) :
-                                        formatPrice(userStore.getUser?.user_subscription?.deal?.yearly_price ?? 0) }}
+                                        formatPrice(userStore.getUser?.user_subscription?.deal?.yearly_price ?? 0, { perYear: true }) }}
                                 </span>
                                 <span class="text-base text-gray-500 lowercase">
                                     /{{ ['monthly', 'custom_monthly'].includes(userStore.getUser?.user_subscription?.type) ?

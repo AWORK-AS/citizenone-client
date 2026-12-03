@@ -39,18 +39,23 @@ export function useAmountFormatter() {
     }
 
     /**
-     * One of CitizenOne's own list prices (a plan, an app, an add-on), given in kroner: in euro when read in English
-     * (#153), converted rather than relabelled, otherwise in kroner. What is actually charged goes through
-     * formatAmount, in kroner.
+     * One of CitizenOne's own list prices (a plan, an app, an add-on), given in kroner: in whole euro when read in
+     * English, as on citizenone.eu (#153, see currency.ts), otherwise in kroner. `perYear` for a yearly price,
+     * `quantity` for several of it. What is actually charged goes through formatAmount, in kroner.
      */
-    function formatPrice(amountDkk: any) {
+    function formatPrice(amountDkk: any, options: { perYear?: boolean; quantity?: number } = {}) {
         const value = parseAmount(amountDkk)
         if (isNaN(value)) return formatAmount(amountDkk)
 
-        return showsEuro(locale.value)
-            ? formatAmount(toDisplayCurrency(value, locale.value), 'EUR')
-            : formatAmount(value, 'DKK')
+        return formatDisplayPrice(toDisplayCurrency(value, locale.value, options.perYear) * (options.quantity ?? 1))
     }
 
-    return { formatAmount, formatPrice }
+    /** An amount already in the display currency (a sum of toDisplayCurrency figures): whole euro, or kroner. */
+    function formatDisplayPrice(amount: number) {
+        if (!showsEuro(locale.value)) return formatAmount(amount, 'DKK')
+
+        return 'EUR ' + String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+    }
+
+    return { formatAmount, formatPrice, formatDisplayPrice }
 }

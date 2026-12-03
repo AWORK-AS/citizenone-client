@@ -18,7 +18,7 @@
         </p>
         <p :class="[props.dark ? 'text-gray-300' : 'text-gray-500', 'mt-2 text-sm']">
             <template v-if="billedYearly !== null">
-                {{ $t('subscription.plan.billedYearly', { amount: formatWholeAmount(toDisplayCurrency(billedYearly, locale), locale) }) }}
+                {{ $t('subscription.plan.billedYearly', { amount: formatWholeAmount(toDisplayCurrency(billedYearly, locale, true), locale) }) }}
             </template>
             <template v-else>{{ $t('subscription.plan.billedMonthly') }}</template>
         </p>

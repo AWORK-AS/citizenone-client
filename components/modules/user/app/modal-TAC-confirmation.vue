@@ -52,7 +52,7 @@
                             </span>
                             <span v-else>
                                 <span>
-                                    {{ formatPrice(props.selectedApp?.yearly_price) }}
+                                    {{ formatPrice(props.selectedApp?.yearly_price, { perYear: true }) }}
                                     <span class="lowercase">/{{ $t('apps.year') }}</span>
                                 </span>
                             </span>
@@ -70,7 +70,7 @@
                         <p class="mt-0.5 text-sm tabular-nums text-gray-600">
                             {{ formatPrice(props.selectedApp?.price) }} {{ $t('excludeVat') }}
                             <span v-if="Number(state.formApp.quantity) > 1">
-                                &middot; {{ formatPrice(Number(props.selectedApp?.price) * Number(state.formApp.quantity)) }}
+                                &middot; {{ formatPrice(props.selectedApp?.price, { quantity: Number(state.formApp.quantity) }) }}
                                 {{ $t('apps.form.inTotal') }}
                             </span>
                         </p>
