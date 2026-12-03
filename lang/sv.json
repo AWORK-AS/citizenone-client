@@ -14791,6 +14791,8 @@
                 "tagline": "Underrubrik",
                 "longDescription": "Lång beskrivning",
                 "whatsNew": "Nytt i den här versionen",
+                "englishTexts": "Engelska texter",
+                "englishTextsHint": "Visas för alla som använder CitizenOne på ett annat språk än danska. Lämna ett fält tomt för att visa den danska texten.",
                 "publisher": "Utgivare",
                 "version": "Version",
                 "releasedAt": "Uppdaterad",

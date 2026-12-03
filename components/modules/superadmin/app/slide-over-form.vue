@@ -105,6 +105,43 @@
             </div>
         </div>
 
+        <!-- English texts: shown to everyone using CitizenOne in another language than Danish.
+             An empty field shows the Danish text above. -->
+        <div class="rounded-lg border border-gray-200 p-3 space-y-3">
+            <div>
+                <p class="text-sm font-semibold text-gray-800">{{ $t('superadmin.apps.form.englishTexts') }}</p>
+                <p class="text-xs text-gray-500">{{ $t('superadmin.apps.form.englishTextsHint') }}</p>
+            </div>
+            <div>
+                <SuperadminFormLabel :label="$t('superadmin.apps.form.name')" />
+                <SuperadminFormTextField v-model="state.form.name_en" :placeholder="state.form.name" />
+                <SuperadminFormError :error="props.error?.errors?.name_en?.[0]" />
+            </div>
+            <div>
+                <SuperadminFormLabel :label="$t('superadmin.apps.form.description')" />
+                <textarea v-model="state.form.description_en" rows="3" :placeholder="state.form.description"
+                    class="co-input resize-none"></textarea>
+                <SuperadminFormError :error="props.error?.errors?.description_en?.[0]" />
+            </div>
+            <div>
+                <SuperadminFormLabel :label="$t('superadmin.apps.form.tagline')" />
+                <SuperadminFormTextField v-model="state.form.tagline_en" :placeholder="state.form.tagline" />
+                <SuperadminFormError :error="props.error?.errors?.tagline_en?.[0]" />
+            </div>
+            <div>
+                <SuperadminFormLabel :label="$t('superadmin.apps.form.longDescription')" />
+                <textarea v-model="state.form.long_description_en" rows="5" :placeholder="state.form.long_description"
+                    class="co-input resize-none"></textarea>
+                <SuperadminFormError :error="props.error?.errors?.long_description_en?.[0]" />
+            </div>
+            <div>
+                <SuperadminFormLabel :label="$t('superadmin.apps.form.whatsNew')" />
+                <textarea v-model="state.form.whats_new_en" rows="3" :placeholder="state.form.whats_new"
+                    class="co-input resize-none"></textarea>
+                <SuperadminFormError :error="props.error?.errors?.whats_new_en?.[0]" />
+            </div>
+        </div>
+
         <!-- Publishing to the marketing site is a deliberate act, not a default. -->
         <div>
             <div class="flex items-center gap-2 cursor-pointer select-none"
@@ -401,6 +438,11 @@ const state = reactive({
         version: '',
         whats_new: '',
         yearly_price: 0,
+        name_en: '',
+        tagline_en: '',
+        description_en: '',
+        long_description_en: '',
+        whats_new_en: '',
     },
     isUploadingScreenshot: false,
     newScreenshot: { url: '', caption: '' },
@@ -445,6 +487,11 @@ watch(() => props.selectedApp, (app: any) => {
             type: app.type ?? '',
             url_field: app.url_field ?? '',
             yearly_price: app.yearly_price ?? 0,
+            name_en: app.name_en ?? '',
+            tagline_en: app.tagline_en ?? '',
+            description_en: app.description_en ?? '',
+            long_description_en: app.long_description_en ?? '',
+            whats_new_en: app.whats_new_en ?? '',
         }
         state.logoPreview = app.logo ?? ''
         state.imagePreview = app.image ?? ''
@@ -527,6 +574,11 @@ function reset() {
         version: '',
         whats_new: '',
         yearly_price: 0,
+        name_en: '',
+        tagline_en: '',
+        description_en: '',
+        long_description_en: '',
+        whats_new_en: '',
     }
     state.errors = { name: '', screenshot: '' }
     state.screenshots = []

@@ -14791,6 +14791,8 @@
                 "tagline": "Undertittel",
                 "longDescription": "Lang beskrivelse",
                 "whatsNew": "Nytt i denne versjonen",
+                "englishTexts": "Engelske tekster",
+                "englishTextsHint": "Vises for alle som bruker CitizenOne på et annet språk enn dansk. La et felt stå tomt for å vise den danske teksten.",
                 "publisher": "Utgiver",
                 "version": "Versjon",
                 "releasedAt": "Oppdatert",

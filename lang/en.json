@@ -14799,6 +14799,8 @@
                 "tagline": "Subtitle",
                 "longDescription": "Long description",
                 "whatsNew": "What's new in this version",
+                "englishTexts": "English texts",
+                "englishTextsHint": "Shown to everyone using CitizenOne in a language other than Danish. Leave a field empty to show the Danish text.",
                 "publisher": "Publisher",
                 "version": "Version",
                 "releasedAt": "Updated",
