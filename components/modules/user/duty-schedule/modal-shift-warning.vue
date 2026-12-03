@@ -8,7 +8,7 @@
                     <div>
                         <ul class="space-y-3">
                             <li v-for="item in props.warnings">
-                                <p class="text-sm">{{ locale === 'en' ? item?.message_en : item?.message_dk }}</p>
+                                <p class="text-sm">{{ shiftWarningText(item, t, locale) }}</p>
                             </li>
                         </ul>
                     </div>
@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n"
+import { shiftWarningText } from '@/utils/shiftWarningText'
 
 const props = defineProps({
     isModalOpen: {

@@ -25,7 +25,9 @@
                 <FormError :error="props?.error?.errors?.date_time_start?.[0]" />
             </div>
             <div class="space-y-1">
-                <FormLabel for="date_time_end" :label="$t('events.form.dateTimeEnd')" />
+                <!-- Roadmap #553: the shift's working-time warnings, only while a shift is also created. -->
+                <ModulesUserDutyScheduleShiftWarningLabel for="date_time_end" :label="$t('events.form.dateTimeEnd')"
+                    :warnings="isShiftActive ? state.shiftWarnings : []" />
                 <FormDateTimeField id="date_time_end" name="date_time_end" :placeholder="$t('events.form.dateTimeEnd')"
                     v-model="state.formSchedule.date_time_end" />
                 <FormError :error="v$?.formSchedule?.date_time_end?.$errors[0]?.$message.toString()" />
@@ -204,20 +206,6 @@
                 </p>
                 <div class="space-y-3" v-if="isShiftActive">
                     <p class="text-xs text-gray-500">{{ $t('events.form.shift.info') }}</p>
-                    <div v-if="state.shiftWarnings.length > 0" class="rounded-md bg-yellow-50 border border-yellow-200 p-3">
-                        <div class="flex">
-                            <Icon name="heroicons:exclamation-triangle" class="h-5 w-5 flex-shrink-0 text-yellow-400"
-                                aria-hidden="true" />
-                            <div class="ml-3 text-sm text-yellow-700">
-                                <p class="font-medium text-yellow-800">{{ $t('dutySchedules.shiftWarning.warningsFound') }}</p>
-                                <ul class="mt-1 list-disc space-y-1 pl-5">
-                                    <li v-for="(warning, index) in state.shiftWarnings" :key="index">
-                                        {{ locale === 'en' ? warning?.message_en : warning?.message_dk }}
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
                     <div class="space-y-1">
                         <FormLabel for="shift_user_uuid" :label="$t('events.form.shift.employee')" />
                         <FormSelect id="shift_user_uuid" searchable openDirection="top"
@@ -264,6 +252,7 @@ import { userService } from '@/components/api/user/UserService'
 import { shiftService } from '@/components/api/user/ShiftService'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { dutyScheduleService } from '@/components/api/user/DutyScheduleService'
+import { useLatestRequest, useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
 import { useDepartmentStore } from '@/store/department'
 import moment from 'moment'
 import { useVuelidate } from "@vuelidate/core"
@@ -608,27 +597,44 @@ function defaultShiftDepartment(): string {
 }
 
 // The duty schedule's own warnings (11-hour rest, 13 hours, 48 hours), shown
-// before saving as on /schedules. They never block the save.
-let warningsRequest = 0
+// before saving as on /schedules, as a triangle next to the end time. They
+// never block the save.
+// Roadmap #553: checked once the planner pauses, not on every change. The triangle
+// keeps its last answer until the new one arrives, so it doesn't blink while a time
+// is being stepped.
+// Every change starts a new request (even before the pause is over), so an answer still on
+// its way for the old values is dropped; switching the shift part off drops it too.
+const warningsRequest = useLatestRequest()
+
+async function checkShiftWarnings(isLatest: () => boolean) {
+    try {
+        const response = await dutyScheduleService.scheduleValidation({
+            user_uuid: state.shift.user_uuid,
+            date_time_start: state.formSchedule.date_time_start,
+            date_time_end: state.formSchedule.date_time_end,
+            ...(state.shift.shift_type_uuid && { shift_type_uuid: state.shift.shift_type_uuid }),
+        })
+        if (!isLatest() || !response?.data) return
+        state.shiftWarnings = response.data.valid ? [] : (response.data.warnings ?? [])
+    } catch (error: any) {
+        // Warnings only; the save itself reports any real problem.
+    }
+}
+
+const { schedule: scheduleShiftWarnings, cancel: cancelShiftWarnings } = useWorkingTimeCheckDebounce(checkShiftWarnings)
+
 watch(
     () => [isShiftActive.value, state.shift.user_uuid, state.shift.shift_type_uuid, state.formSchedule.date_time_start, state.formSchedule.date_time_end],
-    async () => {
-        const request = ++warningsRequest
-        state.shiftWarnings = []
-        if (!isShiftActive.value || !state.shift.user_uuid || !state.formSchedule.date_time_start || !state.formSchedule.date_time_end) return
-        try {
-            const response = await dutyScheduleService.scheduleValidation({
-                user_uuid: state.shift.user_uuid,
-                date_time_start: state.formSchedule.date_time_start,
-                date_time_end: state.formSchedule.date_time_end,
-                ...(state.shift.shift_type_uuid && { shift_type_uuid: state.shift.shift_type_uuid }),
-            })
-            if (request === warningsRequest && response?.data && !response.data.valid) {
-                state.shiftWarnings = response.data.warnings ?? []
-            }
-        } catch (error: any) {
-            // Warnings only; the save itself reports any real problem.
+    () => {
+        if (!isShiftActive.value || !state.shift.user_uuid || !state.formSchedule.date_time_start || !state.formSchedule.date_time_end) {
+            cancelShiftWarnings()
+            warningsRequest.drop()
+            state.shiftWarnings = []
+            return
         }
+        // schedule() replaces a check still waiting for the pause, so only the latest values
+        // are ever sent.
+        scheduleShiftWarnings(warningsRequest.start())
     },
 )
 

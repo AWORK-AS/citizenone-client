@@ -1646,6 +1646,7 @@ import moment from 'moment'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { dutyScheduleService } from '@/components/api/user/DutyScheduleService'
 import { useEntireShiftEdit } from '@/composables/useEntireShiftEdit'
+import { useLatestRequest } from '@/composables/workingTimeCheckDebounce'
 import { shiftService } from '@/components/api/user/ShiftService'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { dutyScheduleFavoriteEmployeeService } from '@/components/api/user/DutyScheduleFavoriteEmployeeService'
@@ -3509,7 +3510,13 @@ function confirmQuickEditTime(shift: any) {
     cancelQuickEditTime()
 }
 
-async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftSpanPosition?: string, shiftTypeUuid?: string) {
+// Roadmap #553: only the latest check may set the warnings, so a slow answer for
+// times the planner has since changed can't overwrite the answer for the new ones.
+const dateTimeChangeRequest = useLatestRequest()
+
+// scheduleUuid: the shift being edited (edit form only), left out of its own checks.
+async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftSpanPosition?: string, shiftTypeUuid?: string, scheduleUuid?: string) {
+    const isLatest = dateTimeChangeRequest.start()
     try {
         const params: any = {
             date_time_start: newDateTimeStart,
@@ -3517,8 +3524,10 @@ async function dateTimeChange(employeeUuid: string, newDateTimeStart: string, ne
             user_uuid: employeeUuid,
             ...(shiftSpanPosition && { shift_span_position: shiftSpanPosition }),
             ...(shiftTypeUuid && { shift_type_uuid: shiftTypeUuid }),
+            ...(scheduleUuid && { schedule_uuid: scheduleUuid }),
         }
         const response = await dutyScheduleService.scheduleValidation(params)
+        if (!isLatest()) return
         if (response.data && !response.data.valid) {
             state.shiftWarnings = response.data.warnings
             state.showWarningDialog = true
