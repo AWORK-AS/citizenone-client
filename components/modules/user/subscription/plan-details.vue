@@ -10,7 +10,7 @@
 
         <p class="mt-8 flex items-baseline gap-x-2">
             <span :class="[props.dark ? 'text-white' : 'text-gray-900', 'text-5xl font-light tracking-tight']">
-                {{ formatWholeAmount(monthlyPrice, locale) }}
+                {{ formatWholeAmount(toDisplayCurrency(monthlyPrice, locale), locale) }}
             </span>
             <span :class="[props.dark ? 'text-gray-300' : 'text-gray-500', 'text-sm']">
                 {{ $t('subscription.plan.perMonth') }}
@@ -18,9 +18,13 @@
         </p>
         <p :class="[props.dark ? 'text-gray-300' : 'text-gray-500', 'mt-2 text-sm']">
             <template v-if="billedYearly !== null">
-                {{ $t('subscription.plan.billedYearly', { amount: formatWholeAmount(billedYearly, locale) }) }}
+                {{ $t('subscription.plan.billedYearly', { amount: formatWholeAmount(toDisplayCurrency(billedYearly, locale), locale) }) }}
             </template>
             <template v-else>{{ $t('subscription.plan.billedMonthly') }}</template>
+        </p>
+        <!-- In English the price is shown in euro (converted, see currency.ts), but charged in kroner: say what is charged. -->
+        <p v-if="showsEuro(locale)" :class="[props.dark ? 'text-gray-400' : 'text-gray-400', 'mt-1 text-xs']">
+            {{ $t('subscription.plan.chargedInDkk', { amount: formatWholeAmount(billedYearly ?? monthlyPrice, locale) }) }}
         </p>
 
         <div v-if="$slots.default" class="mt-8">
@@ -33,7 +37,7 @@
                 <Icon name="ph:check-bold" class="h-6 w-4 flex-none text-secondary-400" aria-hidden="true" />
                 <span>{{ $t(feature.key, feature.params ?? {}, Number(feature.params?.count ?? 1)) }}</span>
                 <Tooltip v-if="feature.extraPrice"
-                    :text="$t('subscription.plan.extraPerMonth', { amount: formatWholeAmount(feature.extraPrice, locale) })"
+                    :text="$t('subscription.plan.extraPerMonth', { amount: formatWholeAmount(toDisplayCurrency(feature.extraPrice, locale), locale) })"
                     class="cursor-help flex items-center">
                     <Icon name="ph:info" :class="[props.dark ? 'text-gray-400' : 'text-gray-400', 'h-4 w-4']" aria-hidden="true" />
                 </Tooltip>
@@ -44,6 +48,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { showsEuro, toDisplayCurrency } from '@/composables/currency'
 import {
     formatWholeAmount,
     planBilledYearly,

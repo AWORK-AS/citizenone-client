@@ -163,7 +163,7 @@
                                                 </h3>
                                                 <div>
                                                     <span class="text-lg font-bold tracking-tight">
-                                                        {{ formatAmount(deal?.monthly_price) }}
+                                                        {{ formatPrice(deal?.monthly_price) }}
                                                     </span>
                                                     <span class="text-gray-500 text-sm leading-7 lowercase">
                                                         /{{ $t('storage.month') }}
@@ -264,7 +264,7 @@ const { formatStorageOr } = useStorageFormat()
 const userStore = useUserStore() as any
 
 const runtimeConfig = useRuntimeConfig()
-const { formatAmount } = useAmountFormatter()
+const { formatAmount, formatPrice } = useAmountFormatter()
 const language = useI18n()
 let checkout = null as any
 const router = useRouter()

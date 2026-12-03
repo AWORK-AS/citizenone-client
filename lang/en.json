@@ -14270,6 +14270,7 @@
             "storage": "{size} storage",
             "support": "Phone support on weekdays 10-14, chat and written support",
             "extraPerMonth": "Extra: EUR {amount} per month",
+            "chargedInDkk": "Charged in Danish kroner: DKK {amount} excl. VAT",
             "monthly": "Monthly",
             "annually": "Annually",
             "frequency": "Payment frequency"

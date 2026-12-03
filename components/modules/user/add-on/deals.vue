@@ -15,7 +15,7 @@
                         </p>
                         <div class="mt-1 flex flex-wrap items-center gap-x-1 text-xs leading-5 text-gray-500">
                             <p>
-                                {{ formatAmount(isMonthly
+                                {{ formatPrice(isMonthly
                                     ? state.addOnDeals.department?.data?.monthly_price
                                     : state.addOnDeals.department?.data?.yearly_price) }}
                                 <span class="lowercase">
@@ -31,7 +31,7 @@
                     </div>
                     <div class="flex items-center lg:justify-end">
                         <p class="leading-6 text-gray-900">
-                            {{ formatAmount((isMonthly
+                            {{ formatPrice((isMonthly
                                 ? state.addOnDeals.department?.data?.monthly_price
                                 : state.addOnDeals.department?.data?.yearly_price) *
                                 parseInt(state.formAddOn.department || '0')) }}
@@ -45,7 +45,7 @@
                         </p>
                         <div class="mt-1 flex flex-wrap items-center gap-x-1 text-xs leading-5 text-gray-500">
                             <p>
-                                {{ formatAmount(isMonthly
+                                {{ formatPrice(isMonthly
                                     ? state.addOnDeals.user?.data?.monthly_price
                                     : state.addOnDeals.user?.data?.yearly_price) }}
                                 <span class="lowercase">
@@ -61,7 +61,7 @@
                     </div>
                     <div class="flex items-center lg:justify-end">
                         <p class="leading-6 text-gray-900">
-                            {{ formatAmount((isMonthly
+                            {{ formatPrice((isMonthly
                                 ? state.addOnDeals.user?.data?.monthly_price
                                 : state.addOnDeals.user?.data?.yearly_price) *
                                 parseInt(state.formAddOn.user || '0')) }}
@@ -73,7 +73,7 @@
                         {{ $t('subscription.addOnDeals.total') }}
                     </p>
                     <p>
-                        <span class="font-semibold">{{ formatAmount(totalAmount) }}</span>
+                        <span class="font-semibold">{{ formatPrice(totalAmount) }}</span>
                         <span class="lowercase text-xs">
                             /{{ isMonthly ? $t('subscription.deal.month') : $t('subscription.deal.year') }}
                             {{ $t('excludeVat') }}
@@ -186,7 +186,7 @@ import { useI18n } from 'vue-i18n'
 
 const runtimeConfig = useRuntimeConfig()
 const { t } = useI18n()
-const { formatAmount } = useAmountFormatter()
+const { formatAmount, formatPrice } = useAmountFormatter()
 const couponStore = useCouponStore()
 const { successAlert } = useAlert()
 const userStore = useUserStore() as any
