@@ -145,6 +145,24 @@
                     </button>
                 </div>
 
+                <!-- Roadmap #610: show only the doses at one time of day, or one exact time. -->
+                <ModulesUserCitizenMedicineTimeFilter v-model="timeFilter" :times="exactTimeOptions" />
+                <div v-if="timeFilterActive" data-testid="time-filter-banner"
+                    class="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/20 rounded-lg">
+                    <Icon name="ph:clock" class="size-4 text-primary" />
+                    <span class="text-sm text-primary">
+                        {{ $t('citizens.medicineJournals.timeFilter.showing') }}
+                        <span class="font-medium">{{ timeFilterLabel }}</span>
+                        <span v-if="state.viewMode === 'day'" class="opacity-70">
+                            · {{ $t('citizens.medicineJournals.timeFilter.doseCount', { n: shownDoseCountToday }, shownDoseCountToday) }}
+                        </span>
+                    </span>
+                    <button @click="timeFilter = { slot: null, exact: null, showPn: false }" data-testid="time-filter-clear"
+                        class="ml-auto text-xs text-primary hover:text-primary/70 flex items-center gap-1">
+                        <Icon name="ph:x" class="size-3" /> {{ $t('citizens.medicineJournals.page.clearFilter') }}
+                    </button>
+                </div>
+
                 <!-- TOOLBAR -->
                 <div class="flex flex-col-reverse xl:flex-row justify-between gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -493,7 +511,7 @@
                                             <!-- Dosage per time slot -->
                                             <div v-if="medicine?.dosage_status_by_date?.[todayStr]?.length"
                                                 class="flex gap-1 flex-wrap mt-1.5">
-                                                <span v-for="d in medicine.dosage_status_by_date[todayStr]" :key="d.time"
+                                                <span v-for="d in tf(medicine.dosage_status_by_date[todayStr])" :key="d.time"
                                                     class="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-semibold">
                                                     <Icon name="ph:pill" class="size-3" />
                                                     {{ d.dosage }}
@@ -580,21 +598,21 @@
                         </div>
 
                         <!-- PN section -->
-                        <div v-if="pnMedicines.length > 0" class="border-t border-dashed border-gray-200">
+                        <div v-if="shownPnMedicines.length > 0" class="border-t border-dashed border-gray-200">
                             <button type="button"
                                 class="w-full flex items-center justify-between px-5 py-2.5 bg-gray-50 hover:bg-gray-100 text-sm"
                                 @click="state.pnExpanded = !state.pnExpanded">
                                 <div class="flex items-center gap-2 text-gray-500 font-medium">
                                     <Icon name="ph:clock-countdown" class="size-4" />
                                     {{ $t('citizens.medicineJournals.page.pnMedicineAsNeeded') }} —
-                                    {{ pnMedicines.length }}
+                                    {{ shownPnMedicines.length }}
                                     {{ $t('citizens.medicineJournals.table.medicine').toLowerCase() }}
                                 </div>
                                 <Icon :name="state.pnExpanded ? 'ph:caret-up' : 'ph:caret-down'"
                                     class="size-4 text-gray-400" />
                             </button>
                             <div v-if="state.pnExpanded">
-                                <div v-for="medicine in pnMedicines" :key="medicine.uuid" :data-uuid="medicine.uuid"
+                                <div v-for="medicine in shownPnMedicines" :key="medicine.uuid" :data-uuid="medicine.uuid"
                                     class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 border-t border-gray-100 hover:bg-gray-50/50">
                                     <FormCheckbox :id="`pn_${medicine.uuid}`"
                                         :value="citizenMedicineStore.getSelectedMedicines?.includes(medicine.uuid)"
@@ -785,7 +803,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="medicine in regularMedicines" :key="medicine.uuid"
+                                    <tr v-for="medicine in weekMedicines" :key="medicine.uuid"
                                         class="group border-b border-gray-100 last:border-b-0">
                                         <td
                                             class="sticky left-0 z-10 bg-white group-hover:bg-primary-25 px-4 py-3 text-xs font-medium text-gray-900 border-r border-gray-200">
@@ -822,7 +840,7 @@
                                             </p>
                                             <div v-if="medicine?.dosage_status_by_date?.[todayStr]?.length"
                                                 class="flex gap-1 flex-wrap mt-1.5">
-                                                <span v-for="d in medicine.dosage_status_by_date[todayStr]"
+                                                <span v-for="d in tf(medicine.dosage_status_by_date[todayStr])"
                                                     :key="d.time"
                                                     class="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-semibold">
                                                     <Icon name="ph:pill" class="size-3" />
@@ -916,7 +934,7 @@
                                         {{ day.dayNum }}
                                     </div>
                                     <div v-if="day.isCurrentMonth">
-                                        <div v-for="medicine in regularMedicines" :key="medicine.uuid">
+                                        <div v-for="medicine in monthMedicines" :key="medicine.uuid">
                                             <div v-for="dosage in getMonthDosagesForDay(medicine, day.dateStr)"
                                                 :key="dosage.time"
                                                 :class="['mb-0.5 rounded-md overflow-hidden border cursor-pointer', getMonthSlotBorderClass(dosage.status, dosage.time, day.dateStr)]"
@@ -964,7 +982,7 @@
                         <Table :columnHeaders="state.columnHeaders" :data="state.medicines"
                             :isLoading="state.isTableLoading" :sortData="state.sortData" @sort="sort">
                             <template #body v-if="!(state.isTableLoading || state.medicines?.data?.length === 0)">
-                                <tr v-for="(medicine, index) in state.medicines?.data" :key="index">
+                                <tr v-for="(medicine, index) in listMedicines" :key="index">
                                     <td width="30%">
                                         <div class="flex gap-3 items-center">
                                             <FormCheckbox :id="`ml_${medicine.uuid}`"
@@ -1047,7 +1065,7 @@
                                         </p>
                                         <div class="mt-1 flex flex-wrap gap-1" v-if="!medicine.is_pn_medicine">
                                             <Tooltip
-                                                v-for="(dosage, dosageIndex) in medicine?.dosage_status_by_date?.[todayStr]"
+                                                v-for="(dosage, dosageIndex) in tf(medicine?.dosage_status_by_date?.[todayStr])"
                                                 :key="dosageIndex" :text="getStatusLabel(dosage)">
                                                 <span :class="[
                                                     getStatusBg(dosage?.status),
@@ -1258,6 +1276,8 @@ import { medicineDoseTiming } from '@/composables/medicineDoseTiming'
 import { medicinePnStatus } from '@/composables/medicinePnStatus'
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { useCitizenMedicineStore } from '@/store/citizen-medicines'
+import { TIME_SLOTS, distinctDoseTimes, filterDosesByTime, isTimeFilterActive, medicineMatches } from '@/composables/medicineTimeSlots'
+import { useMedicineTimeFilter } from '@/composables/useMedicineTimeFilter'
 import { usePermissions } from '@/composables/usePermissions'
 import { useUserStore } from '@/store/user'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
@@ -1591,12 +1611,34 @@ function isMedicineActiveOnDate(medicine: any, dateStr: string): boolean {
 const allMedicines = computed(() => state.medicines?.data ?? [])
 const regularMedicines = computed(() => allMedicines.value.filter((m: any) => !m.is_pn_medicine))
 const pnMedicines = computed(() => allMedicines.value.filter((m: any) => m.is_pn_medicine))
+
+// ─── Roadmap #610: time-of-day filter ──────────────────────────
+// Combines with the status filter and the filter modal: it narrows which
+// doses are shown (and counted), and which medicines have one to show.
+const timeFilter = useMedicineTimeFilter(String(citizenUuid))
+const timeFilterActive = computed(() => isTimeFilterActive(timeFilter.value))
+function tf(doses: any[] | null | undefined): any[] {
+    return filterDosesByTime(doses, timeFilter.value)
+}
+// The dates a medicine has doses for in what is loaded (the day, week or month in view).
+const loadedDates = (m: any) => Object.keys(m?.dosage_status_by_date ?? {})
+const exactTimeOptions = computed(() => distinctDoseTimes(allMedicines.value, [...new Set(allMedicines.value.flatMap(loadedDates))]))
+const shownPnMedicines = computed(() => (!timeFilterActive.value || timeFilter.value.showPn) ? pnMedicines.value : [])
+const weekMedicines = computed(() => regularMedicines.value.filter((m: any) => medicineMatches(m, timeFilter.value, loadedDates(m))))
+const monthMedicines = weekMedicines
+const listMedicines = computed(() => (state.medicines?.data ?? []).filter((m: any) => medicineMatches(m, timeFilter.value, loadedDates(m))))
+const timeFilterLabel = computed(() => {
+    const f = timeFilter.value
+    if (f.exact) return f.exact
+    const slot = TIME_SLOTS.find((x) => x.key === f.slot)
+    return slot ? `${t(`citizens.medicineJournals.timeFilter.slots.${slot.key}`)} ${slot.range}` : ''
+})
 const todayStr = computed(() => moment().format('YYYY-MM-DD'))
 
 const timeColumns = computed(() => {
     const times = new Set()
     regularMedicines.value.forEach((m: any) => {
-        const entries: any[] = m?.dosage_status_by_date?.[todayStr.value] ?? []
+        const entries: any[] = tf(m?.dosage_status_by_date?.[todayStr.value])
         entries.forEach((d: any) => { if (d?.time) times.add(d.time) })
     })
     return Array.from(times).sort() as string[]
@@ -1638,7 +1680,7 @@ const stats = computed(() => {
     regularMedicines.value
         .filter((m: any) => isMedicineActiveOnDate(m, today))
         .forEach((m: any) => {
-            const entries: any[] = m?.dosage_status_by_date?.[today] ?? []
+            const entries: any[] = tf(m?.dosage_status_by_date?.[today])
             entries.forEach((d: any) => {
                 const s = d?.status
                 if (s === 'given' || s === 'delivered') given++
@@ -1809,7 +1851,7 @@ function gridStyle(colCount: number) {
 
 function getWeekDosagesForDay(medicine: any, day: any): any[] {
     if (!isMedicineActiveOnDate(medicine, day.dateStr)) return []
-    return medicine?.dosage_status_by_date?.[day.dateStr] ?? []
+    return tf(medicine?.dosage_status_by_date?.[day.dateStr])
 }
 
 function getWeekSlotClass(dosage: any, day: any): string {
@@ -1922,9 +1964,10 @@ const filteredRegularMedicines = computed(() => {
     const today = moment().format('YYYY-MM-DD')
     // First filter by active on today
     const activeMedicines = regularMedicines.value.filter((m: any) => isMedicineActiveOnDate(m, today))
+        .filter((m: any) => medicineMatches(m, timeFilter.value, [today]))
     if (!state.statsFilter) return activeMedicines
     return activeMedicines.filter((m: any) => {
-        const entries: any[] = m?.dosage_status_by_date?.[today] ?? []
+        const entries: any[] = tf(m?.dosage_status_by_date?.[today])
         if (state.statsFilter === 'given') return entries.some((d: any) => d?.status === 'given' || d?.status === 'delivered')
         if (state.statsFilter === 'overdue') return entries.some((d: any) => !d?.status && isMissed(d?.time))
         if (state.statsFilter === 'soon') return entries.some((d: any) => !d?.status && isDueSoon(d?.time))
@@ -1940,7 +1983,7 @@ function toggleStatsFilter(filter: string) {
 
 function getMonthDosagesForDay(medicine: any, dateStr: string): any[] {
     if (!isMedicineActiveOnDate(medicine, dateStr)) return []
-    return medicine?.dosage_status_by_date?.[dateStr] ?? []
+    return tf(medicine?.dosage_status_by_date?.[dateStr])
 }
 
 function getMonthSlotClass(status: string | null, time: string, dateStr: string): string {
@@ -2121,8 +2164,8 @@ function givePNMedicine(medicine: any) {
 // list view shows every loaded row.
 const visibleMedicines = computed(() =>
     state.viewMode === 'list'
-        ? allMedicines.value
-        : [...filteredRegularMedicines.value, ...pnMedicines.value]
+        ? listMedicines.value
+        : [...filteredRegularMedicines.value, ...shownPnMedicines.value]
 )
 
 // AW-2026-3581: "select all" used to sweep PN medicines in too, unlike the
@@ -2150,11 +2193,14 @@ function toggleSelectAll() {
 // Every scheduled dose that is due or overdue today and not yet registered.
 // PN needs an evaluator and self-administered medicines are the citizen's own
 // responsibility, so neither belongs in a one-click bulk registration.
+const shownDoseCountToday = computed(() =>
+    filteredRegularMedicines.value.reduce((n: number, m: any) => n + tf(m?.dosage_status_by_date?.[todayStr.value]).length, 0))
+
 const dueNowDoses = computed(() => {
     const doses: any[] = []
     filteredRegularMedicines.value.forEach((medicine: any) => {
         if (medicine.is_self_administered || medicine.is_deactivated) return
-        const entries: any[] = medicine?.dosage_status_by_date?.[todayStr.value] ?? []
+        const entries: any[] = tf(medicine?.dosage_status_by_date?.[todayStr.value])
         entries.forEach((d: any) => {
             if (d?.status || !d?.dosage) return
             if (isMissed(d?.time) || isDueSoon(d?.time)) doses.push({ medicine, dosage: d })
