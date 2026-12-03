@@ -105,6 +105,27 @@ class SocialWelfareService extends BaseAPIService {
         return await this.request(`/user/social-welfare/contract-periods/${uuid}`, 'DELETE')
     }
 
+    // The signed contract behind a period (AW-2026-11312). Multipart: the file is the payload.
+    async uploadContractAttachment(periodUuid: string, file: File): Promise<any> {
+        const formData = new FormData()
+        formData.append('file', file)
+
+        return await this.requestFormData(`/user/social-welfare/contract-periods/${periodUuid}/attachments`, formData)
+    }
+
+    // Through the API, never the stored file's address, so opening it is checked like listing it.
+    async viewContractAttachment(uuid: string): Promise<Blob | null> {
+        return await this.requestBlob(`/user/social-welfare/contract-period-attachments/${uuid}/download`, 'GET', { inline: 1 })
+    }
+
+    async downloadContractAttachment(uuid: string): Promise<Blob | null> {
+        return await this.requestBlob(`/user/social-welfare/contract-period-attachments/${uuid}/download`, 'GET')
+    }
+
+    async deleteContractAttachment(uuid: string): Promise<any> {
+        return await this.request(`/user/social-welfare/contract-period-attachments/${uuid}`, 'DELETE')
+    }
+
     // Hour types a contract period grants hours in (contact, administration, transport and the company's own)
     async getContractHourTypes(params: object = {}): Promise<DataEnvelope<ContractHourType[]>> {
         return await this.request(`/user/social-welfare/contract-hour-types`, 'GET', params)

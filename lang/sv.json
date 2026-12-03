@@ -20705,7 +20705,23 @@
             "specialLanguageHelp": "Registreras på själva profilen och kan inte ändras här.",
             "reviewKept": "Oförändrat från föregående period: {items}.",
             "followCustomer": "Följ kunden ({timing})",
-            "billingTimingFromCustomer": "från kunden"
+            "billingTimingFromCustomer": "från kunden",
+            "attachments": {
+                "column": "Avtal",
+                "current": "Gällande avtal",
+                "attach": "Bifoga avtal",
+                "attachAnother": "Bifoga fler",
+                "uploading": "Laddar upp...",
+                "none": "Inget avtal bifogat",
+                "hint": "PDF, Word eller bild, högst 20 MB",
+                "open": "Öppna {name}",
+                "remove": "Ta bort avtal",
+                "confirmRemove": "Vill du ta bort {name} från avtalsperioden",
+                "added": "Avtalet har bifogats",
+                "removed": "Avtalet har tagits bort",
+                "tooLarge": "Filen är för stor. Den får vara högst 20 MB",
+                "uploadedBy": "Bifogat av {name}"
+            }
         },
         "invoices": {
             "title": "Fakturor från uttaget",
