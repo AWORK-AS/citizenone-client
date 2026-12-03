@@ -2,38 +2,15 @@
     <div>
         <Modal size="sm" :title="modalTitle" :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
-                <Alert type="warning"
-                    :text="locale === 'en' ? localEmployee?.average_weekly_work_time?.message_en : localEmployee?.average_weekly_work_time?.message_dk"
+                <Alert type="warning" :text="rowAverageText"
                     v-if="localEmployee?.average_weekly_work_time?.severity && localEmployee?.average_weekly_work_time?.severity !== 'info'" />
 
-                <!-- Inline shift warnings -->
-                <div v-if="props.shiftWarnings && props.shiftWarnings.length > 0"
-                    class="mb-4 rounded-md bg-yellow-50 border border-yellow-200 p-4">
-                    <div class="flex">
-                        <div class="flex-shrink-0">
-                            <Icon name="heroicons:exclamation-triangle" class="h-5 w-5 text-yellow-400"
-                                aria-hidden="true" />
-                        </div>
-                        <div class="ml-3">
-                            <h3 class="text-sm font-medium text-yellow-800">
-                                {{ $t('dutySchedules.shiftWarning.warningsFound') }}
-                            </h3>
-                            <div class="mt-2 text-sm text-yellow-700">
-                                <ul class="list-disc space-y-1 pl-5">
-                                    <li v-for="(item, index) in props.shiftWarnings" :key="index">
-                                        {{ locale === 'en' ? item?.message_en : item?.message_dk }}
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <LoadingSpinner :isActive="props.isModalLoading || state.isPageLoading">
                     <ModulesUserDutyScheduleFormShift formType="create" :error="props.error"
                         :selectedEmployee="props.selectedEmployee" :selectedShift="state.formShift"
                         :showEmployeeSelect="props.showEmployeeSelect"
                         :isModalLoading="props.isModalLoading || state.isPageLoading"
-                        @dateTimeChange="dateTimeChange"
+                        @dateTimeChange="dateTimeChange" :shiftWarnings="props.shiftWarnings"
                         @close="closeModal()" @isPageLoading="(value: boolean) => state.isPageLoading = value"
                         @saveShift="saveShift" />
                 </LoadingSpinner>
@@ -45,6 +22,7 @@
 <script setup lang="ts">
 import moment from 'moment'
 import { useI18n } from 'vue-i18n'
+import { weeklyAverageText } from '@/utils/shiftWarningText'
 
 const props = defineProps({
     error: {
@@ -101,6 +79,10 @@ watch(() => props.availableEmployees, (employees: any[]) => {
 const localEmployee = computed(() =>
     (props.availableEmployees as any[]).find(e => e.uuid === localEmployeeUuid.value) ?? null
 )
+
+// Roadmap #553: the employee's current weekly average, worded in the planner's language
+// (en/dk/no/sv) rather than the server's English or Danish message.
+const rowAverageText = computed(() => weeklyAverageText(localEmployee.value?.average_weekly_work_time, t, locale.value))
 
 // Show which employee the shift is for, so context isn't lost if you get
 // interrupted mid-create. Not when the form has its own employee dropdown

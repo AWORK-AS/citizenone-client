@@ -6084,6 +6084,9 @@
             "allDutyTypes": "All duty types",
             "dutyTypeReport": "Duty type report",
             "dutyTypeReportHint": "One section per duty type with hours per employee.",
+            "overviewLayoutPerEmployee": "One page per employee",
+            "overviewLayoutWeekAll": "All employees per week",
+            "overviewLayoutWeekAllHint": "One table per week with every employee as a row. Long weeks continue on the next page.",
             "reportFormat": "Report format",
             "reportFormatPdf": "PDF",
             "reportFormatExcel": "Excel",
@@ -6959,7 +6962,16 @@
         },
         "shiftWarning": {
             "warning": "Warning",
-            "warningsFound": "Warnings have been found in this shift."
+            "warningsFound": "Warnings have been found in this shift.",
+            "triangleLabel": "Working-time warning",
+            "rules": {
+                "insufficientRestPrevious": "The employee must have 11 hours of rest after the previous shift (now {hours} hours).",
+                "insufficientRestNext": "The employee must have 11 hours of rest before the next shift (now {hours} hours).",
+                "maxDuration": "The shift lasts more than 13 hours ({hours} hours).",
+                "average48Exceeded": "This shift takes the average weekly working time over 48 hours: {average} hours a week, measured over {weeks} weeks.",
+                "rowAverageExceeded": "The average weekly working time is over 48 hours: {average} hours a week, measured over {weeks} weeks.",
+                "rowAverageApproaching": "The average weekly working time is close to the 48-hour limit: {average} hours a week, measured over {weeks} weeks."
+            }
         },
         "showEmployeesWorkingToday": "Show employees working today",
         "showTheDistributionOfShiftTypes": "Show the distribution of shift types",
@@ -8087,7 +8099,23 @@
         "salaryDk_leaveType_DenmarkSickDayPaid": "Sick Day (Paid)",
         "salaryDk_leaveType_DenmarkOvertime": "Overtime",
         "salaryDk_leaveType_DenmarkExtraVacationAccrual": "Extra Vacation (Accrual)",
-        "allDayHours": "{hours} h"
+        "allDayHours": "{hours} h",
+        "release": {
+            "question": "Should the shift be posted as open?",
+            "none": "No",
+            "everyone": "Yes, to everyone",
+            "jobTitle": "Yes, to a job title",
+            "employee": "Yes, to a specific employee",
+            "employeeLabel": "Employee",
+            "jobTitleRequired": "Choose at least one job title",
+            "employeeRequired": "Choose an employee",
+            "releasedTitle": "Open shift",
+            "released": "The shift has been posted as open",
+            "withdrawnTitle": "Open shift",
+            "withdrawn": "The open shift has been withdrawn",
+            "takenTitle": "The open shift is taken",
+            "taken": "A colleague has already taken or asked for the open shift, so it was not withdrawn. Check the schedule."
+        }
     },
     "dutyShiftRuleNotifications": {
         "empty": "You don't have any duty shift rule notifications",
@@ -14771,6 +14799,8 @@
                 "tagline": "Subtitle",
                 "longDescription": "Long description",
                 "whatsNew": "What's new in this version",
+                "englishTexts": "English texts",
+                "englishTextsHint": "Shown to everyone using CitizenOne in a language other than Danish. Leave a field empty to show the Danish text.",
                 "publisher": "Publisher",
                 "version": "Version",
                 "releasedAt": "Updated",

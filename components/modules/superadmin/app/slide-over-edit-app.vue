@@ -147,6 +147,10 @@ async function updateApp(formData: any) {
         params.append('tagline', formData.tagline ?? '')
         params.append('long_description', formData.long_description ?? '')
         params.append('whats_new', formData.whats_new ?? '')
+        // English store texts; an empty one falls back to the Danish text.
+        for (const field of ['name_en', 'tagline_en', 'description_en', 'long_description_en', 'whats_new_en']) {
+            params.append(field, (formData as any)[field] ?? '')
+        }
         params.append('version', formData.version ?? '')
         params.append('data_location', formData.data_location ?? '')
         if (formData.released_at) params.append('released_at', String(formData.released_at))

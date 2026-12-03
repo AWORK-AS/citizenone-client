@@ -3,7 +3,21 @@
         <Modal size="xs" :title="props.title ? props.title : $t('confirmation')" :show="props.isModalOpen"
             @close="closeModal">
             <template #modal-body>
-                <template v-if="state.step === 'recurring'">
+                <!-- Roadmap #271: deleting the whole shift asks whether to post it as open. -->
+                <template v-if="state.step === 'release'">
+                    <ModulesUserDutyScheduleReleaseAudience ref="audienceRef" :active="state.step === 'release'"
+                        defaultType="none" :excludeEmployeeUuid="props.currentEmployeeUuid"
+                        @update:audience="state.audience = $event" />
+                    <div class="mt-5 flex gap-x-3">
+                        <FormButton @click="state.step = 'choose'" class="w-full">
+                            {{ $t('back') }}
+                        </FormButton>
+                        <FormButton buttonStyle="primary" @click="confirmRelease" class="w-full">
+                            {{ $t('confirm') }}
+                        </FormButton>
+                    </div>
+                </template>
+                <template v-else-if="state.step === 'recurring'">
                     <p>
                         {{ $t('dutySchedules.removeSchedule.recurring.question') }}
                     </p>
@@ -39,6 +53,8 @@
 
 
 <script setup lang="ts">
+import type { ReleaseAudience } from '@/composables/releaseOpenShift'
+
 const props = defineProps({
     isModalOpen: {
         type: Boolean,
@@ -54,11 +70,19 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    currentEmployeeUuid: {
+        type: String,
+        default: null,
+    },
 })
 
 const state = reactive({
-    step: 'choose' as 'choose' | 'recurring',
+    step: 'choose' as 'choose' | 'recurring' | 'release',
+    thisAndFuture: false,
+    audience: null as ReleaseAudience | null,
 })
+
+const audienceRef = ref<any>(null)
 
 watch(() => props.isModalOpen, (isOpen: boolean) => {
     if (isOpen) {
@@ -87,7 +111,13 @@ function handleEntire() {
 
 // thisAndFuture: also delete every later shift of the recurring series.
 function emitEntire(thisAndFuture: boolean) {
-    emit('confirmEntire', thisAndFuture)
+    state.thisAndFuture = thisAndFuture
+    state.step = 'release'
+}
+
+function confirmRelease() {
+    if (audienceRef.value && !audienceRef.value.validate()) return
+    emit('confirmEntire', state.thisAndFuture, state.audience)
     emit('close')
 }
 </script>
