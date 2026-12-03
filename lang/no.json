@@ -6029,6 +6029,9 @@
             "allDutyTypes": "Alle vakttyper",
             "dutyTypeReport": "Rapport per vakttype",
             "dutyTypeReportHint": "En seksjon per vakttype med timer per medarbeider.",
+            "overviewLayoutPerEmployee": "Én side per ansatt",
+            "overviewLayoutWeekAll": "Alle ansatte per uke",
+            "overviewLayoutWeekAllHint": "Én tabell per uke med alle ansatte som rader. Lange uker fortsetter på neste side.",
             "reportFormat": "Rapportformat",
             "reportFormatPdf": "PDF",
             "reportFormatExcel": "Excel",
@@ -6904,7 +6907,16 @@
         },
         "shiftWarning": {
             "warning": "Advarsel",
-            "warningsFound": "Advarsler er funnet i denne vakt."
+            "warningsFound": "Advarsler er funnet i denne vakt.",
+            "triangleLabel": "Advarsel om arbeidstid",
+            "rules": {
+                "insufficientRestPrevious": "Den ansatte må ha 11 timers hvile etter forrige vakt (nå {hours} timer).",
+                "insufficientRestNext": "Den ansatte må ha 11 timers hvile før neste vakt (nå {hours} timer).",
+                "maxDuration": "Vakten varer mer enn 13 timer ({hours} timer).",
+                "average48Exceeded": "Denne vakten gjør at gjennomsnittlig arbeidstid per uke blir over 48 timer: {average} timer per uke, målt over {weeks} uker.",
+                "rowAverageExceeded": "Gjennomsnittlig arbeidstid per uke er over 48 timer: {average} timer per uke, målt over {weeks} uker.",
+                "rowAverageApproaching": "Gjennomsnittlig arbeidstid per uke nærmer seg grensen på 48 timer: {average} timer per uke, målt over {weeks} uker."
+            }
         },
         "showEmployeesWorkingToday": "Vis medarbeidere, der arbeider i dag",
         "showTheDistributionOfShiftTypes": "Vis vagttypers fordeling",
@@ -8087,7 +8099,23 @@
         "danlon_error_invalid_employee": "Medarbeider ikke funnet i Danløn",
         "danlon_error_invalid_code": "Ugyldig lønns- eller tilleggskode",
         "danlon_error_duplicate": "Registrering finnes allerede for denne perioden",
-        "allDayHours": "{hours} t"
+        "allDayHours": "{hours} t",
+        "release": {
+            "question": "Skal vakten legges ut som ledig?",
+            "none": "Nei",
+            "everyone": "Ja, til alle",
+            "jobTitle": "Ja, til en stillingstittel",
+            "employee": "Ja, til en bestemt medarbeider",
+            "employeeLabel": "Medarbeider",
+            "jobTitleRequired": "Velg minst én stillingstittel",
+            "employeeRequired": "Velg en medarbeider",
+            "releasedTitle": "Ledig vakt",
+            "released": "Vakten er lagt ut som ledig",
+            "withdrawnTitle": "Ledig vakt",
+            "withdrawn": "Den ledige vakten er trukket tilbake",
+            "takenTitle": "Den ledige vakten er tatt",
+            "taken": "En kollega har allerede tatt eller bedt om den ledige vakten, så den er ikke trukket tilbake. Sjekk vaktplanen."
+        }
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har ingen vaktregel varsler",
@@ -14763,6 +14791,8 @@
                 "tagline": "Undertittel",
                 "longDescription": "Lang beskrivelse",
                 "whatsNew": "Nytt i denne versjonen",
+                "englishTexts": "Engelske tekster",
+                "englishTextsHint": "Vises for alle som bruker CitizenOne på et annet språk enn dansk. La et felt stå tomt for å vise den danske teksten.",
                 "publisher": "Utgiver",
                 "version": "Versjon",
                 "releasedAt": "Oppdatert",

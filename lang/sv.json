@@ -6029,6 +6029,9 @@
             "allDutyTypes": "Alla passtyper",
             "dutyTypeReport": "Rapport per passtyp",
             "dutyTypeReportHint": "Ett avsnitt per passtyp med timmar per anställd.",
+            "overviewLayoutPerEmployee": "En sida per medarbetare",
+            "overviewLayoutWeekAll": "Alla medarbetare per vecka",
+            "overviewLayoutWeekAllHint": "En tabell per vecka med alla medarbetare som rader. Långa veckor fortsätter på nästa sida.",
             "reportFormat": "Rapportformat",
             "reportFormatPdf": "PDF",
             "reportFormatExcel": "Excel",
@@ -6904,7 +6907,16 @@
         },
         "shiftWarning": {
             "warning": "Varning",
-            "warningsFound": "Varningar är hittad i denna pass."
+            "warningsFound": "Varningar är hittad i denna pass.",
+            "triangleLabel": "Varning om arbetstid",
+            "rules": {
+                "insufficientRestPrevious": "Medarbetaren måste ha 11 timmars vila efter föregående pass (nu {hours} timmar).",
+                "insufficientRestNext": "Medarbetaren måste ha 11 timmars vila före nästa pass (nu {hours} timmar).",
+                "maxDuration": "Passet är längre än 13 timmar ({hours} timmar).",
+                "average48Exceeded": "Det här passet gör att den genomsnittliga arbetstiden per vecka blir över 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor.",
+                "rowAverageExceeded": "Den genomsnittliga arbetstiden per vecka är över 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor.",
+                "rowAverageApproaching": "Den genomsnittliga arbetstiden per vecka närmar sig gränsen på 48 timmar: {average} timmar per vecka, mätt över {weeks} veckor."
+            }
         },
         "showEmployeesWorkingToday": "Visa anställda, där arbetar idag",
         "showTheDistributionOfShiftTypes": "Visa vagttypers fordeling",
@@ -8087,7 +8099,23 @@
         "danlon_error_invalid_employee": "Anställd hittades inte i Danløn",
         "danlon_error_invalid_code": "Ogiltig löne- eller tilläggskod",
         "danlon_error_duplicate": "Registrering finns redan för denna period",
-        "allDayHours": "{hours} tim"
+        "allDayHours": "{hours} tim",
+        "release": {
+            "question": "Ska passet läggas ut som ledigt?",
+            "none": "Nej",
+            "everyone": "Ja, till alla",
+            "jobTitle": "Ja, till en befattning",
+            "employee": "Ja, till en viss medarbetare",
+            "employeeLabel": "Medarbetare",
+            "jobTitleRequired": "Välj minst en befattning",
+            "employeeRequired": "Välj en medarbetare",
+            "releasedTitle": "Ledigt pass",
+            "released": "Passet har lagts ut som ledigt",
+            "withdrawnTitle": "Ledigt pass",
+            "withdrawn": "Det lediga passet har dragits tillbaka",
+            "takenTitle": "Det lediga passet är taget",
+            "taken": "En kollega har redan tagit eller bett om det lediga passet, så det har inte dragits tillbaka. Kontrollera schemat."
+        }
     },
     "dutyShiftRuleNotifications": {
         "empty": "Du har inga vagtregel notiser",
@@ -14763,6 +14791,8 @@
                 "tagline": "Underrubrik",
                 "longDescription": "Lång beskrivning",
                 "whatsNew": "Nytt i den här versionen",
+                "englishTexts": "Engelska texter",
+                "englishTextsHint": "Visas för alla som använder CitizenOne på ett annat språk än danska. Lämna ett fält tomt för att visa den danska texten.",
                 "publisher": "Utgivare",
                 "version": "Version",
                 "releasedAt": "Uppdaterad",

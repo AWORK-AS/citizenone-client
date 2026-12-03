@@ -2,29 +2,6 @@
     <div>
         <Modal size="sm" :title="$t('dutySchedules.editSchedule')" :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
-                <!-- Inline shift warnings -->
-                <div v-if="props.shiftWarnings && props.shiftWarnings.length > 0"
-                    class="mb-4 rounded-md bg-yellow-50 border border-yellow-200 p-4">
-                    <div class="flex">
-                        <div class="flex-shrink-0">
-                            <Icon name="heroicons:exclamation-triangle" class="h-5 w-5 text-yellow-400"
-                                aria-hidden="true" />
-                        </div>
-                        <div class="ml-3">
-                            <h3 class="text-sm font-medium text-yellow-800">
-                                {{ $t('dutySchedules.shiftWarning.warningsFound') }}
-                            </h3>
-                            <div class="mt-2 text-sm text-yellow-700">
-                                <ul class="list-disc space-y-1 pl-5">
-                                    <li v-for="(item, index) in props.shiftWarnings" :key="index">
-                                        {{ locale === 'en' ? item?.message_en : item?.message_dk }}
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="flex justify-end mb-3" v-if="canRequestCompensatoryTime">
                     <FormButton buttonStyle="action" @click="state.isRequestCompensatoryTimeOpen = true">
                         {{ $t('dutySchedules.compensatoryTimeRequests.newRequest') }}
@@ -35,7 +12,7 @@
                     <ModulesUserDutyScheduleFormShift formType="update" :error="props.error"
                         :selectedEmployee="props.selectedEmployee" :selectedShift="state.formShift"
                         :isModalLoading="props.isModalLoading || state.isPageLoading" :showNotifyEmployee="props.showNotifyEmployee"
-                        @dateTimeChange="dateTimeChange"
+                        @dateTimeChange="dateTimeChange" :shiftWarnings="props.shiftWarnings"
                         @close="closeModal()" @isPageLoading="(value: boolean) => state.isPageLoading = value"
                         @saveShift="updateShift" />
                 </LoadingSpinner>
@@ -49,10 +26,8 @@
 
 <script setup lang="ts">
 import moment from 'moment'
-import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/store/user'
 
-const { locale } = useI18n()
 const userStore = useUserStore() as any
 
 const props = defineProps({
@@ -183,7 +158,8 @@ function closeModal() {
 function dateTimeChange(employeeUuid: string, newDateTimeStart: string, newDateTimeEnd: string, shiftTypeUuid?: string) {
     // Editing the whole overnight shift (AW-2026-6620) validates it like any other shift.
     const spanPosition = props.selectedEmployeeSchedule?.edit_entire_shift ? 'single' : props.selectedEmployeeSchedule?.shift_span_position
-    emit('dateTimeChange', employeeUuid, newDateTimeStart, newDateTimeEnd, spanPosition, shiftTypeUuid)
+    // Roadmap #553: name the shift being edited, so its own saved times are not checked against it.
+    emit('dateTimeChange', employeeUuid, newDateTimeStart, newDateTimeEnd, spanPosition, shiftTypeUuid, props.selectedEmployeeSchedule?.scheduleUuid)
 }
 
 async function updateShift(shiftDetails: any) {

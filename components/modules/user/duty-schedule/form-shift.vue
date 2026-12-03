@@ -130,7 +130,8 @@
                         <FormError :error="v$?.formShift.date_time_start?.$errors[0]?.$message.toString()" />
                     </div>
                     <div class="space-y-1">
-                        <FormLabel for="date_time_end" :label="$t('dutySchedules.form.dateTimeEnd')" />
+                        <ModulesUserDutyScheduleShiftWarningLabel for="date_time_end"
+                            :label="$t('dutySchedules.form.dateTimeEnd')" :warnings="props.shiftWarnings" />
                         <FormDateField id="date_time_end" name="date_time_end"
                             :placeholder="`${$t('dutySchedules.form.dateTimeEnd')}`"
                             v-model="state.formShift.date_time_end" />
@@ -147,7 +148,8 @@
                         <FormError :error="v$?.formShift.date_time_start?.$errors[0]?.$message.toString()" />
                     </div>
                     <div class="space-y-1">
-                        <FormLabel for="date_time_end" :label="$t('dutySchedules.form.dateTimeEnd')" />
+                        <ModulesUserDutyScheduleShiftWarningLabel for="date_time_end"
+                            :label="$t('dutySchedules.form.dateTimeEnd')" :warnings="props.shiftWarnings" />
                         <FormDateTimeField id="date_time_end" name="date_time_end"
                             :placeholder="`${$t('dutySchedules.form.dateTimeEnd')}`"
                             v-model="state.formShift.date_time_end" />
@@ -382,6 +384,13 @@
                         {{ $t('dutySchedules.form.doNotCountSickLeaveAsWorkingHours') }}
                     </div>
                 </div>
+                <!-- Roadmap #271: changed to sick/vacation, the shift may be posted as an open shift. -->
+                <div class="space-y-1 rounded-md border border-gray-200 p-3" v-if="showRelease" data-testid="edit-shift-release">
+                    <ModulesUserDutyScheduleReleaseAudience ref="releaseAudienceRef" :active="showRelease"
+                        defaultType="everyone" idPrefix="edit_release_"
+                        :excludeEmployeeUuid="state.formShift.user_uuid ?? null"
+                        @update:audience="state.release = $event" />
+                </div>
                 <div class="space-y-1" v-if="props.formType === 'update' && props.showNotifyEmployee">
                     <div class="w-fit flex items-center cursor-pointer" data-testid="notify-employee-toggle"
                         @click="toggleNotifyEmployee">
@@ -425,8 +434,10 @@
 </template>
 
 <script setup lang="ts">
+import { isTakingOff, type ReleaseAudience } from '@/composables/releaseOpenShift'
 import { usePermissions } from '@/composables/usePermissions'
 import { useScheduleEmailPreference } from '@/composables/scheduleEmailPreference'
+import { useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
 import moment from 'moment'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { scheduleTagService } from '@/components/api/user/ScheduleTagService'
@@ -473,6 +484,12 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    // Roadmap #553: the working-time warnings for the times in this form, shown as a
+    // triangle next to the end time. Missing or empty means no triangle.
+    shiftWarnings: {
+        type: Array,
+        default: () => [],
+    },
 })
 const { t } = useI18n()
 const emit = defineEmits(['close', 'isPageLoading', 'saveShift', 'dateTimeChange'])
@@ -481,6 +498,8 @@ const departmentStore = useDepartmentStore() as any
 const userStore = useUserStore() as any
 
 const state = reactive({
+    // Roadmap #271: who an open shift made by this edit is for.
+    release: null as ReleaseAudience | null,
     error: {} as Error,
     formShift: {
         user_uuid: '',
@@ -680,6 +699,15 @@ async function fetchAllUsersWithoutAllUsersOption() {
     state.isPageLoading = false
 }
 
+// Roadmap #553: the parent re-checks the working-time rules on every dateTimeChange.
+// Picking a shift type alone changes the type, start and end in one go, and stepping
+// a time changes it once per step, so the check waits until the planner pauses and
+// then sends one request with the times the form holds at that moment. A form that
+// closes before the pause is over sends nothing.
+const { schedule: scheduleDateTimeChange } = useWorkingTimeCheckDebounce(() => {
+    emit('dateTimeChange', props.selectedEmployee?.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+})
+
 watch(() => state.formShift.shift_type, (selectedShift) => {
     const selectShiftIndex = state.options.shifts.findIndex((shift: any) => shift.value === selectedShift)
     if (![3, 4].includes(selectShiftIndex)) {
@@ -723,7 +751,7 @@ watch(() => state.formShift.shift_type, (selectedShift) => {
         }
     }
 
-    emit('dateTimeChange', props.selectedEmployee.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    scheduleDateTimeChange()
 })
 
 watch(() => state.formShift.date_time_start, () => {
@@ -739,12 +767,12 @@ watch(() => state.formShift.date_time_start, () => {
             'YYYY-MM-DD HH:mm:ss'
         ).format('YYYY-MM-DD H:mm')
     }
-    emit('dateTimeChange', props.selectedEmployee.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    scheduleDateTimeChange()
 })
 
 watch(() => state.formShift.date_time_end, () => {
     if (!state.formShift.shift_type) return
-    emit('dateTimeChange', props.selectedEmployee.uuid, state.formShift.date_time_start, state.formShift.date_time_end, state.formShift.shift_type)
+    scheduleDateTimeChange()
 })
 
 watch(() => state.formShift.is_override_vacation_hours, (isOverride) => {
@@ -756,6 +784,21 @@ watch(() => state.formShift.is_override_vacation_hours, (isOverride) => {
         state.formShift.date_time_start = moment(state.formShift.date_time_start).format('YYYY-MM-DD')
         state.formShift.date_time_end = moment(state.formShift.date_time_end).format('YYYY-MM-DD')
     }
+})
+
+// Roadmap #271: an edit that takes the employee off the shift (from a normal
+// shift to sick or vacation, or ticking "sovende sygdom") asks whether to post
+// it as an open shift.
+const releaseAudienceRef = ref<any>(null)
+const showRelease = computed(() => {
+    if (props.formType !== 'update' || !props.selectedShift) return false
+    const systemNameOf = (uuid: any) => state.options.shifts.find((shift: any) => shift.value === uuid)?.system_name
+    return isTakingOff(
+        systemNameOf(props.selectedShift.shift_type),
+        systemNameOf(state.formShift.shift_type),
+        !!props.selectedShift.is_sleeping_sick_leave,
+        !!state.formShift.is_sleeping_sick_leave,
+    )
 })
 
 const isVacationLeave = computed(() => {
@@ -1164,7 +1207,12 @@ async function saveShift() {
     if (props.isModalLoading) return
     v$.value.$validate()
     if (!v$.value.$error) {
-        const payload = { ...state.formShift, ...submittedDateTimes() }
+        if (showRelease.value && releaseAudienceRef.value && !releaseAudienceRef.value.validate()) return
+        const payload: any = { ...state.formShift, ...submittedDateTimes() }
+        delete payload.release
+        if (showRelease.value && state.release) {
+            payload.release = state.release
+        }
         if (props.formType === 'update' && props.showNotifyEmployee) {
             payload.notify_employee = state.notifyEmployee
         }
