@@ -172,7 +172,10 @@
         "terms3": "We deduct it from one of your coming invoices, normally the next one.",
         "terms4": "A business can earn at most {cap} free months a year. Your own organisation, or one with the same CVR number or mail domain, does not count.",
         "terms5": "Only recommend us to someone you think will benefit. There is no obligation, and the business you recommend decides for itself.",
-        "registerNote": "When you have paid your first invoice, you get one free month."
+        "registerNote": "When you have paid your first invoice, you get one free month.",
+        "storageIntro": "If they pay for a yearly subscription, you also get {gb} GB of extra storage, for good.",
+        "statusStorage": "Extra storage earned: {gb} GB",
+        "terms6": "You get {gb} GB of extra storage for each business you recommend that pays for a yearly subscription, up to {cap} GB in total. It is added to your storage at once and stays there."
     },
     "bookableTreatments": {
         "title": "Bookable treatments",
@@ -14387,7 +14390,8 @@
                 "pending": "Waiting for first payment",
                 "rewarded": "Rewarded",
                 "rejected": "Rejected",
-                "toApply": "Free months to apply"
+                "toApply": "Free months to apply",
+                "storageBonus": "Extra storage given (GB)"
             },
             "status": {
                 "pending": "Waiting for first payment",
@@ -14423,7 +14427,16 @@
             "notePlaceholder": "Invoice or credit note number, or why it is cancelled",
             "save": "Save",
             "cancel": "Back",
-            "empty": "No businesses have signed up through a customer's link in this period."
+            "empty": "No businesses have signed up through a customer's link in this period.",
+            "storageBonus": {
+                "granted": "+{gb} GB storage to the recommending customer",
+                "capped": "No extra storage: the recommending customer already has the maximum.",
+                "skipped": "No extra storage: the recommending customer is no longer active.",
+                "void": "Extra storage taken back"
+            },
+            "voidStorage": "Take storage back",
+            "storageNotePlaceholder": "Why the storage is taken back",
+            "storageExport": "Extra storage"
         },
         "nps": {
             "title": "Recommendations (NPS)",

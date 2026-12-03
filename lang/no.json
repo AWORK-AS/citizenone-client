@@ -172,7 +172,10 @@
         "terms3": "Vi trekker den fra en av de kommende fakturaene deres, normalt den neste.",
         "terms4": "En virksomhet kan maksimalt få {cap} gratis måneder i året. Deres egen organisasjon, eller en med samme organisasjonsnummer eller e-postdomene, teller ikke.",
         "terms5": "Anbefal oss bare til noen du tror vil ha nytte av det. Det er ingen forpliktelse, og virksomheten du anbefaler bestemmer selv.",
-        "registerNote": "Når dere har betalt den første fakturaen, får dere en gratis måned."
+        "registerNote": "Når dere har betalt den første fakturaen, får dere en gratis måned.",
+        "storageIntro": "Betaler de for et årsabonnement, får dere også {gb} GB ekstra lagringsplass, for alltid.",
+        "statusStorage": "Ekstra lagringsplass opptjent: {gb} GB",
+        "terms6": "Dere får {gb} GB ekstra lagringsplass for hver virksomhet dere anbefaler som betaler for et årsabonnement, maksimalt {cap} GB totalt. Den legges til lagringsplassen deres med en gang og blir der."
     },
     "bookableTreatments": {
         "title": "Bookbare behandlinger",
@@ -14379,7 +14382,8 @@
                 "pending": "Venter på første betaling",
                 "rewarded": "Belønnet",
                 "rejected": "Avvist",
-                "toApply": "Gratis måneder å gi"
+                "toApply": "Gratis måneder å gi",
+                "storageBonus": "Ekstra lagringsplass gitt (GB)"
             },
             "status": {
                 "pending": "Venter på første betaling",
@@ -14415,7 +14419,16 @@
             "notePlaceholder": "Faktura- eller kreditnotanummer, eller hvorfor den annulleres",
             "save": "Lagre",
             "cancel": "Tilbake",
-            "empty": "Ingen virksomheter er opprettet via en kundes lenke i perioden."
+            "empty": "Ingen virksomheter er opprettet via en kundes lenke i perioden.",
+            "storageBonus": {
+                "granted": "+{gb} GB lagringsplass til den anbefalende kunden",
+                "capped": "Ingen ekstra lagringsplass: den anbefalende kunden har allerede maksimum.",
+                "skipped": "Ingen ekstra lagringsplass: den anbefalende kunden er ikke lenger aktiv.",
+                "void": "Ekstra lagringsplass tatt tilbake"
+            },
+            "voidStorage": "Ta lagringsplass tilbake",
+            "storageNotePlaceholder": "Hvorfor lagringsplassen tas tilbake",
+            "storageExport": "Ekstra lagringsplass"
         },
         "nps": {
             "title": "Anbefalinger (NPS)",
