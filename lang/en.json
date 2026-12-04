@@ -20807,7 +20807,23 @@
             "specialLanguageHelp": "Registered on the profile itself and cannot be changed here.",
             "reviewKept": "Unchanged from the previous period: {items}.",
             "followCustomer": "Follow the customer ({timing})",
-            "billingTimingFromCustomer": "from the customer"
+            "billingTimingFromCustomer": "from the customer",
+            "attachments": {
+                "column": "Contract",
+                "current": "Contract in force",
+                "attach": "Attach contract",
+                "attachAnother": "Attach another",
+                "uploading": "Uploading...",
+                "none": "No contract attached",
+                "hint": "PDF, Word or image, up to 20 MB",
+                "open": "Open {name}",
+                "remove": "Remove contract",
+                "confirmRemove": "Do you want to remove {name} from the contract period",
+                "added": "The contract has been attached",
+                "removed": "The contract has been removed",
+                "tooLarge": "The file is too large. It may be at most 20 MB",
+                "uploadedBy": "Attached by {name}"
+            }
         },
         "invoices": {
             "title": "Invoices from the extraction",

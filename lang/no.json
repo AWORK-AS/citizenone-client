@@ -20722,7 +20722,23 @@
             "specialLanguageHelp": "Registreres på selve profilen og kan ikke endres her.",
             "reviewKept": "Uendret fra forrige periode: {items}.",
             "followCustomer": "Følg kunden ({timing})",
-            "billingTimingFromCustomer": "fra kunden"
+            "billingTimingFromCustomer": "fra kunden",
+            "attachments": {
+                "column": "Kontrakt",
+                "current": "Gjeldende kontrakt",
+                "attach": "Legg ved kontrakt",
+                "attachAnother": "Legg ved flere",
+                "uploading": "Laster opp...",
+                "none": "Ingen kontrakt vedlagt",
+                "hint": "PDF, Word eller bilde, maks 20 MB",
+                "open": "Åpne {name}",
+                "remove": "Fjern kontrakt",
+                "confirmRemove": "Vil du fjerne {name} fra kontraktperioden",
+                "added": "Kontrakten er lagt ved",
+                "removed": "Kontrakten er fjernet",
+                "tooLarge": "Filen er for stor. Den kan være maks 20 MB",
+                "uploadedBy": "Lagt ved av {name}"
+            }
         },
         "invoices": {
             "title": "Fakturaer fra uttrekket",
