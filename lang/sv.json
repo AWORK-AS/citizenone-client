@@ -172,7 +172,10 @@
         "terms3": "Vi drar av den från en av era kommande fakturor, normalt nästa.",
         "terms4": "En verksamhet kan som mest få {cap} gratis månader per år. Er egen organisation, eller en med samma organisationsnummer eller e-postdomän, räknas inte.",
         "terms5": "Rekommendera oss bara till någon som du tror har nytta av det. Det finns ingen förpliktelse, och verksamheten som du rekommenderar bestämmer själv.",
-        "registerNote": "När ni har betalat er första faktura får ni en gratis månad."
+        "registerNote": "När ni har betalat er första faktura får ni en gratis månad.",
+        "storageIntro": "Betalar de för ett årsabonnemang får ni också {gb} GB extra lagringsutrymme, för alltid.",
+        "statusStorage": "Extra lagringsutrymme intjänat: {gb} GB",
+        "terms6": "Ni får {gb} GB extra lagringsutrymme för varje verksamhet ni rekommenderar som betalar för ett årsabonnemang, som mest {cap} GB totalt. Det läggs till ert lagringsutrymme direkt och stannar där."
     },
     "bookableTreatments": {
         "title": "Bokningsbara behandlingar",
@@ -4196,6 +4199,22 @@
                 "repeatsUntil": "Upprepas till",
                 "indefinitely": "På obestämd tid",
                 "taperingSchedule": "Nedtrappningsplan"
+            },
+            "timeFilter": {
+                "label": "Tid på dygnet",
+                "all": "Alla",
+                "slots": {
+                    "morning": "Morgon",
+                    "noon": "Mitt på dagen",
+                    "afternoon": "Eftermiddag",
+                    "evening": "Kväll",
+                    "night": "Natt"
+                },
+                "now": "Nu",
+                "exactPlaceholder": "Exakt tid",
+                "showPn": "Visa vid behov",
+                "showing": "Visar:",
+                "doseCount": "{n} dos i dag | {n} doser i dag"
             }
         },
         "newCitizen": "Ny {citizen}",
@@ -5449,7 +5468,13 @@
             "payingMunicipality": "Betalande kommun",
             "removeFilter": "Ta bort filter: {name}"
         },
-        "emptyFiltered": "Inga {citizens} matchar filtren."
+        "emptyFiltered": "Inga {citizens} matchar filtren.",
+        "trafficLights": {
+            "view": "Trafikljus",
+            "empty": "Inget har skrivits i trafikljusen.",
+            "edit": "Redigera",
+            "current": "Nuvarande risk"
+        }
     },
     "dischargeReasons": {
         "title": "Avslutningsorsaker",
@@ -14263,6 +14288,7 @@
             "storage": "{size} lagringsutrymme",
             "support": "Telefonsupport vardagar kl. 10-14, chatt och skriftlig support",
             "extraPerMonth": "Extra: {amount} kr. per månad",
+            "chargedInDkk": "Debiteras i danska kronor: {amount} DKK exkl. moms",
             "monthly": "Månadsvis",
             "annually": "Årsvis",
             "frequency": "Betalningsfrekvens"
@@ -14403,7 +14429,8 @@
                 "pending": "Väntar på första betalning",
                 "rewarded": "Belönade",
                 "rejected": "Avvisade",
-                "toApply": "Gratis månader att ge"
+                "toApply": "Gratis månader att ge",
+                "storageBonus": "Extra lagringsutrymme givet (GB)"
             },
             "status": {
                 "pending": "Väntar på första betalning",
@@ -14439,7 +14466,16 @@
             "notePlaceholder": "Faktura- eller kreditnotanummer, eller varför den annulleras",
             "save": "Spara",
             "cancel": "Tillbaka",
-            "empty": "Inga verksamheter har skapats via en kunds länk under perioden."
+            "empty": "Inga verksamheter har skapats via en kunds länk under perioden.",
+            "storageBonus": {
+                "granted": "+{gb} GB lagringsutrymme till den rekommenderande kunden",
+                "capped": "Inget extra lagringsutrymme: den rekommenderande kunden har redan maximum.",
+                "skipped": "Inget extra lagringsutrymme: den rekommenderande kunden är inte längre aktiv.",
+                "void": "Extra lagringsutrymme återtaget"
+            },
+            "voidStorage": "Ta tillbaka lagringsutrymme",
+            "storageNotePlaceholder": "Varför lagringsutrymmet tas tillbaka",
+            "storageExport": "Extra lagringsutrymme"
         },
         "nps": {
             "title": "Rekommendationer (NPS)",
@@ -20729,7 +20765,23 @@
             "specialLanguageHelp": "Registreras på själva profilen och kan inte ändras här.",
             "reviewKept": "Oförändrat från föregående period: {items}.",
             "followCustomer": "Följ kunden ({timing})",
-            "billingTimingFromCustomer": "från kunden"
+            "billingTimingFromCustomer": "från kunden",
+            "attachments": {
+                "column": "Avtal",
+                "current": "Gällande avtal",
+                "attach": "Bifoga avtal",
+                "attachAnother": "Bifoga fler",
+                "uploading": "Laddar upp...",
+                "none": "Inget avtal bifogat",
+                "hint": "PDF, Word eller bild, högst 20 MB",
+                "open": "Öppna {name}",
+                "remove": "Ta bort avtal",
+                "confirmRemove": "Vill du ta bort {name} från avtalsperioden",
+                "added": "Avtalet har bifogats",
+                "removed": "Avtalet har tagits bort",
+                "tooLarge": "Filen är för stor. Den får vara högst 20 MB",
+                "uploadedBy": "Bifogat av {name}"
+            }
         },
         "invoices": {
             "title": "Fakturor från uttaget",

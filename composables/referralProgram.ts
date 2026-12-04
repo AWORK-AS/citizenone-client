@@ -2,7 +2,9 @@
  * "Giv en måned, få en måned": the referral programme on top of "Del CitizenOne".
  *
  * The link is the user's own share link. A company that signs up through it, and later pays its
- * first invoice, earns both companies one free month (App\Service\CompanyReferralService). Pure
+ * first invoice, earns both companies one free month (App\Service\CompanyReferralService). DropOne
+ * (Roadmap #65): when it pays for a yearly subscription, the sharer's company also gets extra
+ * storage for good, up to a cap. Pure
  * functions only, so `node --test tests/unit/referralProgram.test.mjs` can run them.
  */
 
@@ -17,6 +19,9 @@ export type ReferralOffer = {
     url: string
     months_per_referral: number
     yearly_cap: number
+    /** DropOne: GB the referrer earns when the referred company pays yearly. 0 from an older backend. */
+    storage_gb_per_referral: number
+    storage_cap_gb: number
 }
 
 export type ReferralSummary = {
@@ -49,7 +54,15 @@ export function referralOfferFrom(value: unknown): ReferralOffer | null {
         url: offer.url,
         months_per_referral: Number(offer.months_per_referral) || 1,
         yearly_cap: Number(offer.yearly_cap) || 12,
+        storage_gb_per_referral: Math.max(0, Number(offer.storage_gb_per_referral) || 0),
+        storage_cap_gb: Math.max(0, Number(offer.storage_cap_gb) || 0),
     }
+}
+
+/** DropOne: whole GB of extra storage the company has earned, or 0 when the API sent none. */
+export function storageBonusGb(value: unknown): number {
+    const gb = Number(value)
+    return Number.isFinite(gb) && gb > 0 ? Math.floor(gb) : 0
 }
 
 /** Free months earned that have not yet been taken off an invoice. Never negative. */

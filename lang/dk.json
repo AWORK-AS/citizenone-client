@@ -172,7 +172,10 @@
         "terms3": "Vi trækker den fra en af jeres kommende fakturaer, normalt den næste.",
         "terms4": "En virksomhed kan højst få {cap} gratis måneder om året. Jeres egen organisation, eller en med samme CVR-nummer eller maildomæne, tæller ikke.",
         "terms5": "Anbefal os kun til nogen, du tror, får glæde af det. Der er ingen forpligtelse, og den virksomhed, du anbefaler, bestemmer selv.",
-        "registerNote": "Når I har betalt jeres første faktura, får I en gratis måned."
+        "registerNote": "Når I har betalt jeres første faktura, får I en gratis måned.",
+        "storageIntro": "Betaler de for et årsabonnement, får I også {gb} GB ekstra lagerplads, for altid.",
+        "statusStorage": "Ekstra lagerplads optjent: {gb} GB",
+        "terms6": "I får {gb} GB ekstra lagerplads for hver virksomhed, I anbefaler, som betaler for et årsabonnement, dog højst {cap} GB i alt. Den lægges til jeres lagerplads med det samme og bliver der."
     },
     "bookableTreatments": {
         "title": "Bookbare behandlinger",
@@ -4196,6 +4199,22 @@
                 "repeatsUntil": "Gentages til",
                 "indefinitely": "Ubestemt tid",
                 "taperingSchedule": "Nedtrapningsplan"
+            },
+            "timeFilter": {
+                "label": "Tidspunkt",
+                "all": "Alle",
+                "slots": {
+                    "morning": "Morgen",
+                    "noon": "Middag",
+                    "afternoon": "Eftermiddag",
+                    "evening": "Aften",
+                    "night": "Nat"
+                },
+                "now": "Nu",
+                "exactPlaceholder": "Præcist tidspunkt",
+                "showPn": "Vis PN",
+                "showing": "Viser:",
+                "doseCount": "{n} dosis i dag | {n} doser i dag"
             }
         },
         "newCitizen": "Ny {citizen}",
@@ -5449,7 +5468,13 @@
             "payingMunicipality": "Betalingskommune",
             "removeFilter": "Fjern filter: {name}"
         },
-        "emptyFiltered": "Ingen {citizens} matcher filtrene."
+        "emptyFiltered": "Ingen {citizens} matcher filtrene.",
+        "trafficLights": {
+            "view": "Trafiklys",
+            "empty": "Der er ikke skrevet noget i trafiklysene.",
+            "edit": "Rediger",
+            "current": "Nuværende risiko"
+        }
     },
     "dischargeReasons": {
         "title": "Afslutningsårsager",
@@ -14294,6 +14319,7 @@
             "storage": "{size} lagerplads",
             "support": "Support på telefon hverdage kl. 10-14, chat og skriftlig support",
             "extraPerMonth": "Ekstra: {amount} kr. pr. måned",
+            "chargedInDkk": "Opkræves i danske kroner: {amount} kr. ekskl. moms",
             "monthly": "Månedlig",
             "annually": "Årlig",
             "frequency": "Betalingsfrekvens"
@@ -14411,7 +14437,8 @@
                 "pending": "Venter på første betaling",
                 "rewarded": "Belønnet",
                 "rejected": "Afvist",
-                "toApply": "Gratis måneder at give"
+                "toApply": "Gratis måneder at give",
+                "storageBonus": "Ekstra lagerplads givet (GB)"
             },
             "status": {
                 "pending": "Venter på første betaling",
@@ -14447,7 +14474,16 @@
             "notePlaceholder": "Faktura- eller kreditnotanummer, eller hvorfor den annulleres",
             "save": "Gem",
             "cancel": "Tilbage",
-            "empty": "Ingen virksomheder er oprettet via en kundes link i perioden."
+            "empty": "Ingen virksomheder er oprettet via en kundes link i perioden.",
+            "storageBonus": {
+                "granted": "+{gb} GB lagerplads til den anbefalende kunde",
+                "capped": "Ingen ekstra lagerplads: den anbefalende kunde har allerede det maksimale.",
+                "skipped": "Ingen ekstra lagerplads: den anbefalende kunde er ikke længere aktiv.",
+                "void": "Ekstra lagerplads taget tilbage"
+            },
+            "voidStorage": "Tag lagerplads tilbage",
+            "storageNotePlaceholder": "Hvorfor lagerpladsen tages tilbage",
+            "storageExport": "Ekstra lagerplads"
         },
         "nps": {
             "title": "Anbefalinger (NPS)",
@@ -20814,7 +20850,23 @@
             "specialLanguageHelp": "Registreres på selve profilen og kan ikke ændres her.",
             "reviewKept": "Uændret fra forrige periode: {items}.",
             "followCustomer": "Følg kunden ({timing})",
-            "billingTimingFromCustomer": "fra kunden"
+            "billingTimingFromCustomer": "fra kunden",
+            "attachments": {
+                "column": "Kontrakt",
+                "current": "Gældende kontrakt",
+                "attach": "Vedhæft kontrakt",
+                "attachAnother": "Vedhæft flere",
+                "uploading": "Uploader...",
+                "none": "Ingen kontrakt vedhæftet",
+                "hint": "PDF, Word eller billede, højst 20 MB",
+                "open": "Åbn {name}",
+                "remove": "Fjern kontrakt",
+                "confirmRemove": "Vil du fjerne {name} fra kontraktperioden",
+                "added": "Kontrakten er vedhæftet",
+                "removed": "Kontrakten er fjernet",
+                "tooLarge": "Filen er for stor. Den må højst fylde 20 MB",
+                "uploadedBy": "Vedhæftet af {name}"
+            }
         },
         "invoices": {
             "title": "Fakturaer fra udtrækket",

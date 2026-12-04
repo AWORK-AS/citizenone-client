@@ -10,7 +10,9 @@
             <!--
                 "Giv en måned, få en måned": companies that signed up through a customer's share link,
                 and the free months both sides earned once the new one paid. Free months are applied
-                by hand, so this is also the list of months still to take off an invoice.
+                by hand, so this is also the list of months still to take off an invoice. DropOne
+                (Roadmap #65): a yearly payment also gives the recommending customer extra storage at
+                once; it shows under the status and can be taken back.
             -->
             <div class="p-1" data-testid="superadmin-referrals">
                 <ModulesSuperadminPageHeader :title="$t('superadmin.referrals.header')"
@@ -22,7 +24,7 @@
                     {{ $t('superadmin.referrals.manualHint') }}
                 </p>
 
-                <div class="grid grid-cols-2 gap-4 mb-5 xl:grid-cols-5">
+                <div class="grid grid-cols-2 gap-4 mb-5 xl:grid-cols-6">
                     <div v-for="card in cards" :key="card.key" class="bg-white border border-line rounded-xl shadow-sm px-4 py-4">
                         <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{{ card.label }}</p>
                         <p class="mt-1 text-2xl font-semibold text-ink tabular-nums">{{ state.isLoading ? '–' : card.value }}</p>
@@ -62,6 +64,23 @@
                         <p v-if="row.rejection_reason" class="mt-1 text-[12px] text-ink-muted">{{ $t(`superadmin.referrals.reasons.${row.rejection_reason}`) }}</p>
                         <p v-if="row.qualifying_invoice" class="mt-1 text-[12px] text-ink-body">{{ $t('superadmin.referrals.qualifyingInvoice', { number: row.qualifying_invoice.number, amount: formatAmount(row.qualifying_invoice.total_amount) }) }}</p>
                         <p v-if="row.status === 'rewarded' && row.referrer_rewarded === false" class="mt-1 text-[12px] text-ink-muted max-w-[16rem]">{{ $t('superadmin.referrals.capped') }}</p>
+                        <div v-if="row.storage_bonus" class="mt-1 max-w-[16rem] text-[12px]" data-testid="referral-storage-bonus">
+                            <p :class="row.storage_bonus.status === 'granted' ? 'text-ink-body' : 'text-ink-muted'">
+                                {{ storageBonusLabel(row.storage_bonus) }}
+                                <template v-if="row.storage_bonus.note"> · {{ row.storage_bonus.note }}</template>
+                            </p>
+                            <template v-if="row.storage_bonus.status === 'granted' && canManage">
+                                <div v-if="state.voidingStorage === row.uuid" class="mt-1 flex flex-wrap items-center gap-2">
+                                    <input v-model="state.note" type="text" maxlength="255" :placeholder="$t('superadmin.referrals.storageNotePlaceholder')"
+                                        :aria-label="$t('superadmin.referrals.storageNotePlaceholder')"
+                                        class="min-w-[12rem] flex-1 rounded-lg border border-line px-2.5 py-1.5 text-[12px]" />
+                                    <button type="button" class="text-[12px] font-semibold text-tertiary disabled:opacity-50" :disabled="!state.note.trim() || state.saving"
+                                        @click="voidStorage(row.uuid)">{{ $t('superadmin.referrals.save') }}</button>
+                                    <button type="button" class="text-[12px] text-ink-body" @click="state.voidingStorage = null">{{ $t('superadmin.referrals.cancel') }}</button>
+                                </div>
+                                <button v-else type="button" class="mt-1 text-[12px] text-danger-ink" @click="startVoidingStorage(row.uuid)">{{ $t('superadmin.referrals.voidStorage') }}</button>
+                            </template>
+                        </div>
                     </template>
                     <template #cell-credits="{ row }">
                         <div v-for="credit in row.credits" :key="credit.uuid" class="mb-2 last:mb-0">
@@ -115,11 +134,12 @@ const canManage = computed(() => can('manage_financials'))
 const state = reactive({
     loadedStatus: null as string | null,
     loadError: null as string | null,
-    summary: { referrals: 0, pending: 0, rewarded: 0, rejected: 0, credits_to_apply: 0 },
+    summary: { referrals: 0, pending: 0, rewarded: 0, rejected: 0, credits_to_apply: 0, storage_bonus_gb: 0 },
     referrals: [] as any[],
     isLoading: true,
     error: '',
     settling: null as string | null,
+    voidingStorage: null as string | null,
     settleStatus: 'applied' as 'applied' | 'void',
     note: '',
     saving: false,
@@ -162,6 +182,7 @@ const exportColumns = computed<CsvColumn[]>(() => [
         t(`superadmin.referrals.creditStatus.${credit.status}`),
         credit.applied_note,
     ].filter(Boolean).join(' · ')).join('\n') },
+    { label: t('superadmin.referrals.storageExport'), value: row => (row.storage_bonus ? storageBonusLabel(row.storage_bonus) : '') },
 ])
 
 const page = computed(() => clientPage(state.referrals, {
@@ -180,7 +201,12 @@ const cards = computed(() => [
     { key: 'rewarded', label: t('superadmin.referrals.cards.rewarded'), value: state.summary.rewarded },
     { key: 'rejected', label: t('superadmin.referrals.cards.rejected'), value: state.summary.rejected },
     { key: 'toApply', label: t('superadmin.referrals.cards.toApply'), value: state.summary.credits_to_apply },
+    { key: 'storageBonus', label: t('superadmin.referrals.cards.storageBonus'), value: state.summary.storage_bonus_gb ?? 0 },
 ])
+
+function storageBonusLabel(bonus: { status: string, gb: number }): string {
+    return t(`superadmin.referrals.storageBonus.${bonus.status}`, { gb: bonus.gb })
+}
 
 function formatDate(value: string | null): string {
     if (!value) return '-'
@@ -192,6 +218,7 @@ function formatAmount(value: number): string {
 }
 
 function startSettling(uuid: string, status: 'applied' | 'void') {
+    state.voidingStorage = null
     state.settling = uuid
     state.settleStatus = status
     state.note = ''
@@ -203,6 +230,25 @@ async function settle(uuid: string) {
     try {
         await superadminCompanyReferralService.settleCredit(uuid, { status: state.settleStatus, note: state.note.trim() })
         state.settling = null
+        await load()
+    } catch (error: any) {
+        state.error = error?.message || ''
+    }
+    state.saving = false
+}
+
+function startVoidingStorage(referralUuid: string) {
+    state.settling = null
+    state.voidingStorage = referralUuid
+    state.note = ''
+}
+
+async function voidStorage(referralUuid: string) {
+    state.saving = true
+    state.error = ''
+    try {
+        await superadminCompanyReferralService.voidStorageBonus(referralUuid, { note: state.note.trim() })
+        state.voidingStorage = null
         await load()
     } catch (error: any) {
         state.error = error?.message || ''
