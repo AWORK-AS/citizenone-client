@@ -44,7 +44,7 @@
 
                     <!-- "Giv en måned, få en måned": only for whoever may commit the company to paying. -->
                     <ModulesUserPlatformShareReferralTerms v-if="referral.offer" :offer="referral.offer"
-                        :summary="referral.summary" />
+                        :summary="referral.summary" :storageGb="referral.storageGb" />
 
                     <p v-if="state.shareCount > 0" class="flex items-center gap-1.5 text-xs text-gray-500"
                         data-testid="platform-share-count">
@@ -61,7 +61,7 @@
 import { useI18n } from 'vue-i18n'
 import { platformShareService } from '@/components/api/user/PlatformShareService'
 import { referralProgramService } from '@/components/api/user/ReferralProgramService'
-import { referralOfferFrom, type ReferralOffer, type ReferralSummary } from '@/composables/referralProgram'
+import { referralOfferFrom, storageBonusGb, type ReferralOffer, type ReferralSummary } from '@/composables/referralProgram'
 import { platformShareTargets, type PlatformShareMethod } from '@/utils/platformShare'
 import { recordGrowthEvent } from '@/composables/growthEvents'
 
@@ -87,6 +87,7 @@ const state = reactive({
 const referral = reactive({
     offer: null as ReferralOffer | null,
     summary: null as ReferralSummary | null,
+    storageGb: 0,
 })
 
 /** A 403 means this user is not offered the programme; the modal is the same without it. */
@@ -95,6 +96,7 @@ async function loadReferral() {
         const response = await referralProgramService.get()
         referral.offer = referralOfferFrom(response?.data)
         referral.summary = response?.data?.summary ?? null
+        referral.storageGb = storageBonusGb(response?.data?.storage_bonus_gb)
     } catch {
         referral.offer = null
     }

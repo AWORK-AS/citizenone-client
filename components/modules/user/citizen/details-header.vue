@@ -61,6 +61,21 @@
                                                     <Icon name="ph:pencil-simple" class="w-5 h-5" aria-hidden="true" />
                                                 </button>
                                             </Tooltip>
+                                            <!-- Roadmap #560: the citizen's traffic lights, read-only. Only
+                                                 when one has text and the company shows the fields. -->
+                                            <Tooltip :text="$t('citizens.trafficLights.view')" v-if="showTrafficLights">
+                                                <button type="button" data-testid="traffic-lights-button"
+                                                    class="relative inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-surface-100 hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                                                    :aria-label="$t('citizens.trafficLights.view')"
+                                                    @click="state.modal.isTrafficLightsOpen = true">
+                                                    <Icon name="ph:traffic-signal" class="w-5 h-5" aria-hidden="true" />
+                                                    <span v-if="currentTrafficLight" aria-hidden="true"
+                                                        :class="['absolute top-1 right-1 size-2 rounded-full ring-2 ring-white',
+                                                            currentTrafficLight === 'green' && 'bg-green-700',
+                                                            currentTrafficLight === 'yellow' && 'bg-yellow-500',
+                                                            currentTrafficLight === 'red' && 'bg-red-600']" />
+                                                </button>
+                                            </Tooltip>
                                             <ModulesUserMeetingsStartNowButton :citizenUuid="state.selectedCitizen?.data?.uuid" />
                                             <Tooltip :text="$t('citizens.openInNewWindow')" v-if="isDesktopApp">
                                                 <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-surface-100 hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
@@ -405,6 +420,9 @@
                 @close="state.modal.isDevelopmentGraphOpen = false" />
             <ModulesUserCitizenRiskHistoryModalView :isModalOpen="state.modal.isRiskHistoryOpen"
                 :citizenUuid="citizenUuid" @close="state.modal.isRiskHistoryOpen = false" />
+            <ModulesUserCitizenTrafficLightsModalView :isModalOpen="state.modal.isTrafficLightsOpen"
+                :citizen="state.selectedCitizen?.data ?? {}" :canEdit="canEditCitizen"
+                @close="state.modal.isTrafficLightsOpen = false" />
             <ModulesUserCitizenTimeRegistrationModalType :isModalOpen="state.modal.isTimeInTypeModalOpen"
                 :hourTypes="checkInHourTypes" :showTransport="isTransportRegistrationEnabled"
                 @close="state.modal.isTimeInTypeModalOpen = false" @openTransport="openTransportLogin"
@@ -460,6 +478,8 @@ import { useNumberFormatter } from '@/composables/numberFormatter'
 import { useTerminology } from '@/composables/useTerminology'
 import { useSpokenLanguages } from '@/composables/useSpokenLanguages'
 import { useAlert } from '@/composables/alert'
+import { formFieldConfigService } from '@/components/api/user/FormFieldConfigService'
+import { activeLight, filledLights, trafficLightsVisible } from '@/utils/trafficLights'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
 
@@ -518,6 +538,7 @@ const state = reactive({
         isDevelopmentGraphOpen: false,
         isEmploymentProgramOpen: false,
         isRiskHistoryOpen: false,
+        isTrafficLightsOpen: false,
         isNewEpikriseOpen: false,
     },
     epikriseHintDismissed: false,
@@ -618,8 +639,29 @@ function celebrateBirthdayIfToday(birthday?: string | null) {
     celebrate()
 }
 
+// ─── Roadmap #560: traffic lights ───────────────────────────────
+// The company's citizen edit-form settings decide whether the fields are shown
+// at all, the same setting the edit form follows.
+const citizenFormFields = ref<Record<string, boolean> | null>(null)
+async function fetchCitizenFormFields() {
+    try {
+        const response = await formFieldConfigService.getFormConfigs({ entity_type: 'citizen' })
+        citizenFormFields.value = (response?.data ?? []).find((c: any) => c.form_type === 'edit')?.form_fields ?? null
+    } catch { /* shown, as on the form, when the settings can't be read */ }
+}
+const showTrafficLights = computed(() =>
+    trafficLightsVisible(citizenFormFields.value) && filledLights(state.selectedCitizen?.data).length > 0)
+const currentTrafficLight = computed(() => {
+    const light = activeLight(state.selectedCitizen?.data?.latest_risk_assessment)
+    return light && filledLights(state.selectedCitizen?.data).some((l) => l.light === light) ? light : null
+})
+// The same check as the edit (pencil) button.
+const canEditCitizen = computed(() => userStore.getUser?.roles?.[0]?.name === 'Admin'
+    || !!userStore.user?.permissions?.find((p: any) => p.name === 'update_citizen'))
+
 onMounted(() => {
     fetchCitizen()
+    fetchCitizenFormFields()
     fetchFollowUpReminderCount()
     fetchTimeline()
     fetchHourTypes()

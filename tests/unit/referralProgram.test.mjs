@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const { isPromoter, referralOfferFrom, monthsToCome, creditsToApply } = await import('../../composables/referralProgram.ts')
+const { isPromoter, referralOfferFrom, monthsToCome, creditsToApply, storageBonusGb } = await import('../../composables/referralProgram.ts')
 
 describe('isPromoter', () => {
     test('is 9 and 10 only', () => {
@@ -25,7 +25,7 @@ describe('isPromoter', () => {
 })
 
 describe('referralOfferFrom', () => {
-    const offer = { url: 'https://app.citizenone.dk/register?share=abc23xyz9k', months_per_referral: 1, yearly_cap: 12 }
+    const offer = { url: 'https://app.citizenone.dk/register?share=abc23xyz9k', months_per_referral: 1, yearly_cap: 12, storage_gb_per_referral: 1, storage_cap_gb: 10 }
 
     test('takes our own signup link', () => {
         assert.deepEqual(referralOfferFrom(offer), offer)
@@ -42,7 +42,7 @@ describe('referralOfferFrom', () => {
         assert.equal(referralOfferFrom({ url: 'https://app.citizenone.dk/register' }), null)
     })
     test('falls back to one month and a cap of twelve', () => {
-        assert.deepEqual(referralOfferFrom({ url: offer.url }), offer)
+        assert.deepEqual(referralOfferFrom({ url: offer.url }), { ...offer, storage_gb_per_referral: 0, storage_cap_gb: 0 })
     })
 })
 
@@ -81,5 +81,22 @@ describe('copy', () => {
                 assert.ok(!String(text).includes('—'), `${code}: em dash`)
             }
         }
+    })
+})
+
+// DropOne (Roadmap #65): extra storage for a referral that pays yearly.
+describe('DropOne storage', () => {
+    test('an older backend sends no storage terms, so none are shown', () => {
+        const offer = referralOfferFrom({ url: 'https://app.citizenone.dk/register?share=abc23xyz9k', months_per_referral: 1, yearly_cap: 12 })
+        assert.equal(offer.storage_gb_per_referral, 0)
+        assert.equal(offer.storage_cap_gb, 0)
+    })
+    test('storage earned is a whole, non-negative number of GB', () => {
+        assert.equal(storageBonusGb(3), 3)
+        assert.equal(storageBonusGb('2'), 2)
+        assert.equal(storageBonusGb(null), 0)
+        assert.equal(storageBonusGb(undefined), 0)
+        assert.equal(storageBonusGb(-1), 0)
+        assert.equal(storageBonusGb('x'), 0)
     })
 })

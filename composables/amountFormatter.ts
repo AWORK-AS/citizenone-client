@@ -1,16 +1,12 @@
 import { useI18n } from 'vue-i18n'
+import { toDisplayCurrency, showsEuro } from '@/composables/currency'
 
 export function useAmountFormatter() {
     const { locale } = useI18n()
 
-    // #153: show EUR in the English version, DKK otherwise. (Currency label only —
-    // amounts are not FX-converted.)
-    function currencyCode() {
-        return locale.value === 'en' ? 'EUR' : 'DKK'
-    }
-
     function parseAmount(amount: any): number {
         if (amount === null || amount === undefined) return NaN
+        if (typeof amount === 'number') return amount
         const str = String(amount).trim()
         // European format: "5.000,00" — comma is the decimal separator
         if (/,\d{1,2}$/.test(str)) {
@@ -21,12 +17,12 @@ export function useAmountFormatter() {
     }
 
     /**
-     * `currency` pins the label regardless of interface language. The superadmin
-     * panel bills in DKK whoever is looking at it, so its figures pass 'DKK'
-     * rather than turning into EUR when the panel is read in English.
+     * An amount of money as it is: kroner, in every language. Invoices, quotes, payments and everything a company
+     * bills its own citizens are kroner, so they say so even when the interface is read in English. (Until now the
+     * English version put "EUR" in front of the same kroner amount.) `currency` pins another label.
      */
     function formatAmount(amount: any, currency?: string) {
-        const code = currency ?? currencyCode()
+        const code = currency ?? 'DKK'
         const value = parseAmount(amount)
         if (isNaN(value)) {
             return code + ' 0'
@@ -42,5 +38,24 @@ export function useAmountFormatter() {
         return code + ' ' + integerPart + decimalSep + parts[1]
     }
 
-    return { formatAmount }
+    /**
+     * One of CitizenOne's own list prices (a plan, an app, an add-on), given in kroner: in whole euro when read in
+     * English, as on citizenone.eu (#153, see currency.ts), otherwise in kroner. `perYear` for a yearly price,
+     * `quantity` for several of it. What is actually charged goes through formatAmount, in kroner.
+     */
+    function formatPrice(amountDkk: any, options: { perYear?: boolean; quantity?: number } = {}) {
+        const value = parseAmount(amountDkk)
+        if (isNaN(value)) return formatAmount(amountDkk)
+
+        return formatDisplayPrice(toDisplayCurrency(value, locale.value, options.perYear) * (options.quantity ?? 1))
+    }
+
+    /** An amount already in the display currency (a sum of toDisplayCurrency figures): whole euro, or kroner. */
+    function formatDisplayPrice(amount: number) {
+        if (!showsEuro(locale.value)) return formatAmount(amount, 'DKK')
+
+        return 'EUR ' + String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+    }
+
+    return { formatAmount, formatPrice, formatDisplayPrice }
 }
