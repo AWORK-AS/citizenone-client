@@ -8,7 +8,7 @@
                 :class="props.variant === 'boxed'
                     ? 'flex items-center gap-1.5 outline-none rounded-lg text-xs font-semibold bg-white border border-gray-200 hover:bg-gray-50 px-2.5 h-8 text-gray-600'
                     : 'flex items-center gap-x-1 text-sm text-primary group'"
-                @click="state.isModalOpen = true">
+                @click="openModal">
                 <Icon name="ph:clock-user"
                     :class="props.variant === 'boxed' ? 'h-4 w-4' : 'text-primary w-6 h-6 group-hover:text-primary-700'"
                     aria-hidden="true" />
@@ -29,6 +29,7 @@
 <script setup lang="ts">
 import { scheduleRequestService } from '@/components/api/user/ScheduleRequestService'
 import { usePermissions } from '@/composables/usePermissions'
+import { useLatestRequest } from '@/composables/workingTimeCheckDebounce'
 import { parsePendingCount, showPendingRequestsButton } from '@/composables/pendingShiftRequests'
 import type { PendingCount } from '@/composables/pendingShiftRequests'
 
@@ -51,14 +52,25 @@ const state = reactive({
 
 const isVisible = computed(() => showPendingRequestsButton({ isAdmin: isAtLeast('Admin'), can, count: state.count }))
 
+// Counts can be asked for in quick succession (mount, schedule reload, opening the
+// window): only the latest answer is shown, so a slow old one can't bring a stale number back.
+const latestCount = useLatestRequest()
+
 async function fetchCount() {
+    const isLatest = latestCount.start()
     try {
-        state.count = parsePendingCount(await scheduleRequestService.getPendingRequestsCount())
+        const count = parsePendingCount(await scheduleRequestService.getPendingRequestsCount())
+        if (isLatest()) state.count = count
     } catch {
         // No count is no reason to break the toolbar: Admins and permission holders
         // keep the button, everyone else simply doesn't get it.
-        state.count = state.count ?? parsePendingCount(null)
+        if (isLatest()) state.count = state.count ?? parsePendingCount(null)
     }
+}
+
+function openModal() {
+    state.isModalOpen = true
+    fetchCount()
 }
 
 function closeModal() {
@@ -66,10 +78,14 @@ function closeModal() {
     fetchCount()
 }
 
+// The view's schedule reload calls refreshCount (below), so the badge follows from that.
 function onDecided() {
-    fetchCount()
     emit('refreshDutySchedules')
 }
 
 onMounted(fetchCount)
+
+// The views call this whenever they reload the schedule: a deleted, moved or edited
+// shift, or a request decided in a red-dot window, can change what is pending.
+defineExpose({ refreshCount: fetchCount })
 </script>

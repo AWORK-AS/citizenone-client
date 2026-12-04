@@ -54,6 +54,30 @@ export function showPendingRequestsButton({ isAdmin, can, count }: PendingButton
     return count?.mayDecide === true
 }
 
+// --- Modal tabs --------------------------------------------------------------
+
+export type PendingTab = 'changeTime' | 'swap'
+
+/**
+ * The tab the modal opens on, from the lists' fresh totals: swap only when there is
+ * no change time request waiting and at least one swap request is.
+ */
+export function pendingOpeningTab(changeTimeTotal: unknown, swapTotal: unknown): PendingTab {
+    return count(changeTimeTotal) === 0 && count(swapTotal) > 0 ? 'swap' : 'changeTime'
+}
+
+/**
+ * The number on a tab: the list's own total once it has loaded (fresh), else the
+ * toolbar badge's number, else 0. The badge can be behind, for example right after a
+ * shift was deleted with its pending requests.
+ */
+export function pendingTabCount(list: any, fallback: unknown): number {
+    const total = list?.meta?.total
+    if (typeof total === 'number') return count(total)
+
+    return count(fallback)
+}
+
 // --- List rows -------------------------------------------------------------
 
 export interface PendingChangeTimeRow {

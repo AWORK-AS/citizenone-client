@@ -6,7 +6,7 @@
             @close="emit('close')">
             <template #modal-body>
                 <div class="space-y-5">
-                    <TabsLocal v-model="state.tab" :tabs="tabs" />
+                    <TabsLocal :modelValue="state.tab" :tabs="tabs" @update:modelValue="selectTab" />
                     <Alert type="danger" :text="state?.error?.message"
                         v-if="state.error?.message && state.error.message.length > 0" />
 
@@ -49,11 +49,11 @@ import { useI18n } from 'vue-i18n'
 import { useAlert } from '@/composables/alert'
 import { scheduleRequestService } from '@/components/api/user/ScheduleRequestService'
 import { shiftSwapRequestService } from '@/components/api/user/ShiftSwapRequestService'
-import { mapPendingChangeTimeRequest, mapPendingSwapRequest } from '@/composables/pendingShiftRequests'
-import type { PendingCount } from '@/composables/pendingShiftRequests'
+import { mapPendingChangeTimeRequest, mapPendingSwapRequest, pendingOpeningTab, pendingTabCount } from '@/composables/pendingShiftRequests'
+import type { PendingCount, PendingTab } from '@/composables/pendingShiftRequests'
 import type { Error } from '@/types'
 
-type Tab = 'changeTime' | 'swap'
+type Tab = PendingTab
 type Action = 'approve' | 'reject'
 
 const props = defineProps({
@@ -97,12 +97,9 @@ const state = reactive({
 const changeTimeRows = computed(() => (state.changeTime?.data ?? []).map((row: any) => mapPendingChangeTimeRequest(row, locale.value)))
 const swapRows = computed(() => (state.swap?.data ?? []).map((row: any) => mapPendingSwapRequest(row, locale.value)))
 
-// The tab counts are the lists' own totals once loaded, else the toolbar's count.
-const tabCount = (tab: Tab) => {
-    const total = state[tab]?.meta?.total
-    if (typeof total === 'number') return total
-    return (tab === 'changeTime' ? props.count?.changeTime : props.count?.swap) ?? 0
-}
+// The tab counts are the lists' own totals, both fetched on open; the toolbar's count
+// only fills in until they are back.
+const tabCount = (tab: Tab) => pendingTabCount(state[tab], props.count?.[tab])
 const tabs = computed(() => [
     { key: 'changeTime', label: t('dutySchedules.scheduleRequests.pending.changeTimeTab'), icon: 'ph:clock', count: tabCount('changeTime') },
     { key: 'swap', label: t('dutySchedules.scheduleRequests.pending.swapTab'), icon: 'ph:swap', count: tabCount('swap') },
@@ -113,35 +110,45 @@ const confirmMessage = computed(() => {
     return `${t(`dutySchedules.scheduleRequests.pending.${key}`)}.`
 })
 
-watch(() => props.isModalOpen, (isOpen: boolean) => {
+watch(() => props.isModalOpen, async (isOpen: boolean) => {
     if (!isOpen) return
     state.error = {}
     state.page = { changeTime: 1, swap: 1 }
     state.changeTime = {}
     state.swap = {}
-    // Open on the tab that has something waiting; a tab change fetches through the watcher below.
-    const tab: Tab = props.count && props.count.changeTime === 0 && props.count.swap > 0 ? 'swap' : 'changeTime'
-    if (state.tab !== tab) state.tab = tab
-    else fetchList()
-})
-
-watch(() => state.tab, () => {
-    state.error = {}
-    if (props.isModalOpen) fetchList()
-})
-
-async function fetchList() {
-    const tab = state.tab
-    state.isTableLoading = true
-    try {
-        const params = { page: state.page[tab] }
-        const response = tab === 'changeTime'
-            ? await scheduleRequestService.getPendingScheduleRequests(params)
-            : await shiftSwapRequestService.getPendingScheduleSwapRequests(params)
-        state[tab] = response ?? {}
-    } catch (error: any) {
-        state.error = error
+    // Both lists on open, so both tab counts are fresh (the badge can be behind), then
+    // open on the tab that has something waiting, unless the viewer already picked one.
+    const shownTab = state.tab
+    await fetchLists(['changeTime', 'swap'])
+    if (props.isModalOpen && state.tab === shownTab) {
+        state.tab = pendingOpeningTab(state.changeTime?.meta?.total, state.swap?.meta?.total)
     }
+})
+
+function selectTab(tab: Tab) {
+    if (tab === state.tab) return
+    state.tab = tab
+    state.error = {}
+    fetchList()
+}
+
+function fetchList() {
+    return fetchLists([state.tab])
+}
+
+async function fetchLists(tabs: Tab[]) {
+    state.isTableLoading = true
+    await Promise.all(tabs.map(async (tab) => {
+        try {
+            const params = { page: state.page[tab] }
+            const response = tab === 'changeTime'
+                ? await scheduleRequestService.getPendingScheduleRequests(params)
+                : await shiftSwapRequestService.getPendingScheduleSwapRequests(params)
+            state[tab] = response ?? {}
+        } catch (error: any) {
+            state.error = error
+        }
+    }))
     state.isTableLoading = false
 }
 
@@ -179,6 +186,7 @@ async function decide() {
     }
     state.pending.action = null
     state.isTableLoading = false
-    fetchList()
+    // Both lists, so the other tab's count is as fresh as this one's.
+    fetchLists(['changeTime', 'swap'])
 }
 </script>

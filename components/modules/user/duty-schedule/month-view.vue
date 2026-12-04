@@ -103,7 +103,7 @@
                             <span class="hidden 2xl:inline group-hover:text-primary-700">{{ $t('dutySchedules.favorites.manageFavorites') }}</span>
                         </button>
                         </Tooltip>
-                        <ModulesUserDutySchedulePendingRequestsButton @refreshDutySchedules="fetchDutySchedule()" />
+                        <ModulesUserDutySchedulePendingRequestsButton ref="pendingRequestsButton" @refreshDutySchedules="fetchDutySchedule()" />
 
                         <Tooltip :text="state.sortData.sortOrder === 'ascend'
                             ? $t('dutySchedules.sort.sortNamesInDescendingOrder')
@@ -1121,6 +1121,7 @@ const year = computed(() => currentDate.value.format('YYYY'))
 const expandedRecords = reactive([] as boolean[])
 
 const teleportReady = ref(false)
+const pendingRequestsButton = ref<{ refreshCount: () => void } | null>(null)
 
 const requestMenuState = reactive({
     openKey: null as string | null,
@@ -1424,6 +1425,9 @@ function isShiftLocked(date: any): boolean {
 // ============================================================
 async function fetchDutySchedule() {
     state.error = {}
+    // Roadmap #321: what changed the schedule can change what is pending (a deleted
+    // shift takes its change time and swap requests with it), so the badge re-counts too.
+    pendingRequestsButton.value?.refreshCount()
     state.progress.totalRequests++
     state.progress.pendingRequests++
     identifyTheProgressPercentage()
