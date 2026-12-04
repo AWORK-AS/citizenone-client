@@ -17580,7 +17580,8 @@
                 "edit": "Redigera",
                 "migration": "Migrering",
                 "meetings": "Möten",
-                "usage": "Användning"
+                "usage": "Användning",
+                "offers": "Offerter"
             },
             "meetingsBadge": "{count} kommande möte | {count} kommande möten"
         },
@@ -17757,7 +17758,11 @@
                 "completed": "Genomförd",
                 "transferred": "Överförd till e-conomic",
                 "failed": "Fel i e-conomic",
-                "cancelled": "Annullerad"
+                "cancelled": "Annullerad",
+                "sent": "Skickad som offert",
+                "expired": "Offert utgången",
+                "declined": "Offert avböjd",
+                "awaiting_payment": "Väntar på betalning"
             },
             "economic": {
                 "notYet": "Inte skickad ännu",
@@ -17771,7 +17776,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Ordrar gäller bara kunder som betalar mot faktura.",
                 "superadmin_order_economic_off": "e-conomic är avstängt.",
-                "superadmin_order_no_customer_number": "Kunden saknar kundnummer i e-conomic."
+                "superadmin_order_no_customer_number": "Kunden saknar kundnummer i e-conomic.",
+                "superadmin_order_no_cvr": "Kunden har inget giltigt CVR-nummer, så den kan inte hittas eller skapas i e-conomic. Rätta CVR på företaget, eller lägg in kundnumret under Ekonomi.",
+                "superadmin_order_customer_not_configured": "Kunder kan inte skapas automatiskt i e-conomic än (kundgrupp eller momszon saknas i inställningarna). Lägg in kundnumret under Ekonomi."
             },
             "listTitle": "Ordrar från superadmin",
             "listSubtitle": "Ordrar med flera rader som blir en order i e-conomic.",
@@ -17804,7 +17811,51 @@
                     "reasonTooShort": "Motiveringen måste vara minst 5 tecken.",
                     "reasonTooLong": "Motiveringen får vara högst 500 tecken."
                 }
-            }
+            },
+            "offer": {
+                "title": "Offerter i CitizenOne",
+                "sendHint": "Skicka ordern till kunden som en offert. Kunden granskar och accepterar den i CitizenOne.",
+                "send": "Skicka som offert",
+                "recipient": "Mottagare",
+                "recipientAdmin": "Administratör i CitizenOne",
+                "recipientSignatory": "Firmatecknare (via länk)",
+                "admin": "Administratör",
+                "pickAdmin": "Välj administratör",
+                "noAdmins": "Kunden har inga aktiva administratörer. Skicka till en firmatecknare i stället.",
+                "adminHint": "Alla kundens administratörer kan se offerten. Den du väljer får den via e-post.",
+                "signatoryName": "Namn",
+                "signatoryEmail": "E-post",
+                "signatoryHint": "Personen får en länk via e-post och bekräftar med en kod. Ingen inloggning i CitizenOne behövs.",
+                "expiresOn": "Giltig till",
+                "expiresHint": "Standard är 14 dagar. Högst {days} dagar.",
+                "message": "Meddelande till kunden",
+                "messagePlaceholder": "T.ex.: Hej Jens, här är offerten vi pratade om. Skriv gärna om du har frågor.",
+                "lockHint": "Medan offerten är ute är orderraderna låsta. Dra tillbaka offerten för att ändra något. Då blir det en ny version.",
+                "sendNow": "Skicka offert",
+                "close": "Stäng",
+                "statusTitle": "Offert · version {version}",
+                "sentBy": "Skickad av",
+                "expires": "Giltig till",
+                "daysLeft": "{days} dagar kvar",
+                "viewed": "Sedd av kunden",
+                "notViewed": "Inte sedd ännu",
+                "declined": "Kunden avböjde offerten {date}. Motivering: {reason}",
+                "accepted": "Accepterad av {name} {date}",
+                "acceptedVersion": "version {version}",
+                "extendTo": "Förläng till",
+                "extend": "Förläng",
+                "withdraw": "Dra tillbaka offerten",
+                "withdrawConfirm": "Offerten blir ett utkast igen och kundens länk slutar fungera. Du kan ändra den och skicka en ny version.",
+                "messagesHint": "Meddelandena sparas på offerten och på kundens profil. Kunden får besked via e-post.",
+                "sent": "Offerten har skickats till kunden",
+                "extended": "Offerten har förlängts",
+                "withdrawn": "Offerten har dragits tillbaka",
+                "setupCustomer": "Enterprise: när kunden accepterar hittas eller skapas de i vår e-conomic på CVR, med support@citizenone.dk som fakturamejl.",
+                "setupCard": "Kunden betalar med kort när de accepterar. Licenserna startar när betalningen är genomförd."
+            },
+            "offerOnly": "Kan bara säljas som offert: kunden betalar med kort vid accept (Enterprise skapas i e-conomic vid accept).",
+            "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den.",
+            "billingCard": "Kunden betalar med kort vid accept. Kortet sparas, så förnyelser dras automatiskt."
         },
         "teamMeetings": {
             "pageTitle": "Möten",
@@ -17983,6 +18034,42 @@
                 "onboardingTitle": "Första steg",
                 "signedUp": "Skapad för {n} dagar sedan"
             }
+        },
+        "companyOffers": {
+            "intro": "Alla offerter som skickats till kunden via CitizenOne, med meddelanden och accept. En ny offert skapar du som en order under Licenser.",
+            "new": "Ny offert",
+            "col": {
+                "sent": "Skickad",
+                "products": "Produkter",
+                "recipient": "Mottagare",
+                "status": "Status",
+                "messages": "Meddelanden"
+            },
+            "empty": "Inga offerter har skickats till kunden än.",
+            "acceptedBy": "Accepterad av {name} {date}",
+            "viewed": "Sedd av kunden",
+            "unread": "{count} olästa"
+        },
+        "offerReport": {
+            "title": "Erbjudanden per säljare",
+            "hint": "Erbjudanden skickade under perioden. Ett besvarat erbjudande räknas som sett.",
+            "empty": "Inga erbjudanden skickade under perioden.",
+            "seller": "Säljare",
+            "unknownSeller": "Okänd säljare",
+            "total": "Totalt",
+            "sent": "Skickade",
+            "viewed": "Sedda",
+            "accepted": "Accepterade",
+            "declined": "Avvisade",
+            "expired": "Utgångna",
+            "open": "Öppna",
+            "conversion": "Konvertering",
+            "conversionHint": "Accepterade av alla skickade erbjudanden",
+            "settledConversion": "Av avgjorda",
+            "settledConversionHint": "Accepterade av erbjudanden som besvarats eller gått ut (öppna räknas inte)",
+            "value": "Accepterat värde",
+            "days": "Dagar till accept",
+            "daysHint": "Genomsnittligt antal dagar från utskick till accept"
         }
     },
     "support": {
@@ -24526,5 +24613,97 @@
             "save": "Svar mottaget",
             "saved": "Svaret är registrerat och skrivet i journalen."
         }
+    },
+    "offers": {
+        "title": "Offerter",
+        "intro": "Offerter från CitizenOne till er organisation. Granska dem, ställ frågor till säljaren och acceptera här.",
+        "empty": "Ni har inga offerter från CitizenOne.",
+        "loadFailed": "Offerten kunde inte hämtas.",
+        "failed": "Det gick inte. Försök igen.",
+        "from": "Offert från {seller}",
+        "sellerRole": "Din kontakt på CitizenOne",
+        "sentOn": "Skickad {date}",
+        "expiresOn": "Giltig till {date} ({days} dagar)",
+        "expired": "Offerten har gått ut. Skriv till säljaren om ni fortfarande vill ha den, så kan den förlängas.",
+        "changed": "Priserna har ändrats sedan offerten skickades. Skriv till säljaren för en uppdaterad offert.",
+        "declinedInfo": "Ni avböjde offerten {date}. Motivering: {reason}",
+        "quoteTitle": "Offert till {company}",
+        "cvr": "Org.nr {cvr}",
+        "col": {
+            "product": "Produkt",
+            "quantity": "Antal",
+            "unitPrice": "Styckpris",
+            "amount": "Belopp"
+        },
+        "included": "{count} ingår",
+        "fee": "Uppstart",
+        "discount": "Rabatt totalt",
+        "exVat": "Totalt exkl. moms",
+        "vat": "Moms",
+        "total": "Totalt inkl. moms",
+        "prorated": "Beloppet för första perioden räknas från den dag ni accepterar, så det kan ändras något.",
+        "acceptedBy": "Accepterad av {name} {date}",
+        "acceptedNext": "Licenserna har lagts till på ert konto och fakturan kommer via e-post.",
+        "receipt": "Hämta kvitto (PDF)",
+        "acceptTitle": "Acceptera offerten",
+        "acceptOnBehalf": "Du accepterar som {name} för {company}.",
+        "terms": "Jag har läst och accepterar CitizenOnes",
+        "termsLink": "villkor",
+        "sendCode": "Skicka kod till min e-post",
+        "codeHint": "Du bekräftar med en kod som vi skickar till din e-post.",
+        "codeSent": "Vi har skickat en kod till {email}. Den gäller i 15 minuter.",
+        "code": "Kod",
+        "resendCode": "Skicka ny kod",
+        "accept": "Acceptera offert",
+        "decline": "Avböj offert",
+        "mitidLater": "Accept med MitID kommer senare. Till dess bekräftar du med en kod via e-post.",
+        "declineReason": "Motivering (valfri)",
+        "declineConfirm": "Avböj offerten",
+        "cancel": "Avbryt",
+        "acceptedToast": "Offerten är accepterad",
+        "declinedToast": "Offerten är avböjd",
+        "unread": "{count} olästa",
+        "status": {
+            "sent": "Väntar på svar",
+            "expired": "Utgången",
+            "declined": "Avböjd",
+            "accepted": "Accepterad",
+            "awaiting_payment": "Väntar på betalning"
+        },
+        "role": {
+            "admin": "Administratör",
+            "signatory": "Firmatecknare"
+        },
+        "messages": {
+            "title": "Meddelanden",
+            "hint": "Konversationen sparas på offerten.",
+            "empty": "Inga meddelanden än.",
+            "write": "Skriv ett meddelande",
+            "send": "Skicka",
+            "customerHint": "Frågor om offerten? Skriv till {seller} här."
+        },
+        "banner": {
+            "one": "{seller} har satt ihop en offert till er",
+            "many": "Ni har {count} offerter från CitizenOne",
+            "cta": "Granska den nu och acceptera direkt i CitizenOne.",
+            "open": "Se offert"
+        },
+        "link": {
+            "title": "Offert",
+            "closedTitle": "Länken fungerar inte längre",
+            "closedText": "Offerten har dragits tillbaka eller ersatts av en ny. Kontakta din kontakt på CitizenOne.",
+            "heading": "Du har fått en offert från CitizenOne",
+            "intro": "För att se offerten skickar vi en kod till den e-post som offerten skickades till.",
+            "codeHeading": "Ange koden",
+            "open": "Öppna offerten",
+            "sessionEnded": "Din session har gått ut. Skicka en ny kod för att fortsätta."
+        },
+        "payTitle": "Betala med kort",
+        "payText": "Offerten är accepterad. Betala {amount} med kort för att starta licenserna. Kortet sparas för förnyelser.",
+        "payButton": "Betala nu",
+        "payStarting": "Öppnar betalning …",
+        "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
+        "paidToast": "Betalningen är genomförd och licenserna har startat.",
+        "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd."
     }
 }

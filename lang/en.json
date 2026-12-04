@@ -17665,7 +17665,8 @@
                 "edit": "Edit",
                 "migration": "Migration",
                 "meetings": "Meetings",
-                "usage": "Usage"
+                "usage": "Usage",
+                "offers": "Offers"
             },
             "meetingsBadge": "{count} upcoming meeting | {count} upcoming meetings"
         },
@@ -17842,7 +17843,11 @@
                 "completed": "Completed",
                 "transferred": "Transferred to e-conomic",
                 "failed": "e-conomic error",
-                "cancelled": "Cancelled"
+                "cancelled": "Cancelled",
+                "sent": "Sent as offer",
+                "expired": "Offer expired",
+                "declined": "Offer declined",
+                "awaiting_payment": "Awaiting payment"
             },
             "economic": {
                 "notYet": "Not sent yet",
@@ -17856,7 +17861,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Orders are only for customers who pay by invoice.",
                 "superadmin_order_economic_off": "e-conomic is switched off.",
-                "superadmin_order_no_customer_number": "The customer has no e-conomic customer number."
+                "superadmin_order_no_customer_number": "The customer has no e-conomic customer number.",
+                "superadmin_order_no_cvr": "The customer has no valid CVR number, so it cannot be found or created in e-conomic. Fix the CVR on the company, or set the customer number under Finance.",
+                "superadmin_order_customer_not_configured": "Customers cannot be created in e-conomic automatically yet (customer group or VAT zone is missing in the setup). Set the customer number under Finance."
             },
             "listTitle": "Orders from superadmin",
             "listSubtitle": "Orders with several lines that become one order in e-conomic.",
@@ -17889,7 +17896,51 @@
                     "reasonTooShort": "The reason must be at least 5 characters.",
                     "reasonTooLong": "The reason may be at most 500 characters."
                 }
-            }
+            },
+            "offer": {
+                "title": "Offers in CitizenOne",
+                "sendHint": "Send the order to the customer as an offer. The customer reviews and accepts it in CitizenOne.",
+                "send": "Send as offer",
+                "recipient": "Recipient",
+                "recipientAdmin": "Administrator in CitizenOne",
+                "recipientSignatory": "Authorised signatory (by link)",
+                "admin": "Administrator",
+                "pickAdmin": "Choose administrator",
+                "noAdmins": "The customer has no active administrators. Send to an authorised signatory instead.",
+                "adminHint": "All of the customer's administrators can see the offer. The one you choose gets it by email.",
+                "signatoryName": "Name",
+                "signatoryEmail": "Email",
+                "signatoryHint": "They get a link by email and confirm with a code. No CitizenOne login needed.",
+                "expiresOn": "Valid until",
+                "expiresHint": "Default is 14 days. At most {days} days.",
+                "message": "Message to the customer",
+                "messagePlaceholder": "E.g.: Hi Jens, here is the offer we talked about. Write if you have any questions.",
+                "lockHint": "While the offer is out, the order lines are locked. Withdraw the offer to change anything. It then becomes a new version.",
+                "sendNow": "Send offer",
+                "close": "Close",
+                "statusTitle": "Offer · version {version}",
+                "sentBy": "Sent by",
+                "expires": "Valid until",
+                "daysLeft": "{days} days left",
+                "viewed": "Seen by customer",
+                "notViewed": "Not seen yet",
+                "declined": "The customer declined the offer on {date}. Reason: {reason}",
+                "accepted": "Accepted by {name} on {date}",
+                "acceptedVersion": "version {version}",
+                "extendTo": "Extend to",
+                "extend": "Extend",
+                "withdraw": "Withdraw offer",
+                "withdrawConfirm": "The offer becomes a draft again and the customer's link stops working. You can change it and send a new version.",
+                "messagesHint": "Messages are kept on the offer and on the customer's profile. The customer is told by email.",
+                "sent": "The offer was sent to the customer",
+                "extended": "The offer was extended",
+                "withdrawn": "The offer was withdrawn",
+                "setupCustomer": "Enterprise: when the customer accepts, it is found or created in our e-conomic by CVR, with support@citizenone.dk as invoice email.",
+                "setupCard": "The customer pays by card when accepting. The licences start once the payment is through."
+            },
+            "offerOnly": "Can only be sold as an offer: the customer pays by card on acceptance (Enterprise is created in e-conomic on acceptance).",
+            "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it.",
+            "billingCard": "The customer pays by card on acceptance. The card is kept, so renewals are charged automatically."
         },
         "teamMeetings": {
             "pageTitle": "Meetings",
@@ -18068,6 +18119,42 @@
                 "onboardingTitle": "First steps",
                 "signedUp": "Created {n} days ago"
             }
+        },
+        "companyOffers": {
+            "intro": "Every offer sent to the customer through CitizenOne, with messages and acceptance. Create a new offer as an order under Licences.",
+            "new": "New offer",
+            "col": {
+                "sent": "Sent",
+                "products": "Products",
+                "recipient": "Recipient",
+                "status": "Status",
+                "messages": "Messages"
+            },
+            "empty": "No offers have been sent to this customer yet.",
+            "acceptedBy": "Accepted by {name} on {date}",
+            "viewed": "Seen by customer",
+            "unread": "{count} unread"
+        },
+        "offerReport": {
+            "title": "Offers per seller",
+            "hint": "Offers sent in the period. An answered offer counts as seen.",
+            "empty": "No offers sent in the period.",
+            "seller": "Seller",
+            "unknownSeller": "Unknown seller",
+            "total": "Total",
+            "sent": "Sent",
+            "viewed": "Seen",
+            "accepted": "Accepted",
+            "declined": "Declined",
+            "expired": "Expired",
+            "open": "Open",
+            "conversion": "Conversion",
+            "conversionHint": "Accepted out of all offers sent",
+            "settledConversion": "Of settled",
+            "settledConversionHint": "Accepted out of offers answered or expired (open ones not counted)",
+            "value": "Accepted value",
+            "days": "Days to accept",
+            "daysHint": "Average days from sending to acceptance"
         }
     },
     "support": {
@@ -24611,5 +24698,97 @@
             "save": "Result received",
             "saved": "The result is registered and written in the journal."
         }
+    },
+    "offers": {
+        "title": "Offers",
+        "intro": "Offers from CitizenOne to your organisation. Review them, ask the seller questions and accept here.",
+        "empty": "You have no offers from CitizenOne.",
+        "loadFailed": "The offer could not be loaded.",
+        "failed": "That did not work. Please try again.",
+        "from": "Offer from {seller}",
+        "sellerRole": "Your contact at CitizenOne",
+        "sentOn": "Sent {date}",
+        "expiresOn": "Valid until {date} ({days} days)",
+        "expired": "The offer has expired. Write to the seller if you still want it, and it can be extended.",
+        "changed": "Prices have changed since the offer was sent. Write to the seller for an updated offer.",
+        "declinedInfo": "You declined the offer on {date}. Reason: {reason}",
+        "quoteTitle": "Offer for {company}",
+        "cvr": "CVR {cvr}",
+        "col": {
+            "product": "Product",
+            "quantity": "Quantity",
+            "unitPrice": "Unit price",
+            "amount": "Amount"
+        },
+        "included": "{count} included",
+        "fee": "Setup",
+        "discount": "Total discount",
+        "exVat": "Total excl. VAT",
+        "vat": "VAT",
+        "total": "Total incl. VAT",
+        "prorated": "The amount for the first period is counted from the day you accept, so it may change slightly.",
+        "acceptedBy": "Accepted by {name} on {date}",
+        "acceptedNext": "The licences have been added to your account and the invoice will arrive by email.",
+        "receipt": "Download receipt (PDF)",
+        "acceptTitle": "Accept the offer",
+        "acceptOnBehalf": "You accept as {name} on behalf of {company}.",
+        "terms": "I have read and accept CitizenOne's",
+        "termsLink": "terms and conditions",
+        "sendCode": "Send code to my email",
+        "codeHint": "You confirm with a code we send to your email.",
+        "codeSent": "We sent a code to {email}. It works for 15 minutes.",
+        "code": "Code",
+        "resendCode": "Send a new code",
+        "accept": "Accept offer",
+        "decline": "Decline offer",
+        "mitidLater": "Acceptance with MitID is coming later. Until then you confirm with a code by email.",
+        "declineReason": "Reason (optional)",
+        "declineConfirm": "Decline the offer",
+        "cancel": "Cancel",
+        "acceptedToast": "The offer was accepted",
+        "declinedToast": "The offer was declined",
+        "unread": "{count} unread",
+        "status": {
+            "sent": "Awaiting reply",
+            "expired": "Expired",
+            "declined": "Declined",
+            "accepted": "Accepted",
+            "awaiting_payment": "Awaiting payment"
+        },
+        "role": {
+            "admin": "Administrator",
+            "signatory": "Authorised signatory"
+        },
+        "messages": {
+            "title": "Messages",
+            "hint": "The conversation is kept on the offer.",
+            "empty": "No messages yet.",
+            "write": "Write a message",
+            "send": "Send",
+            "customerHint": "Questions about the offer? Write to {seller} here."
+        },
+        "banner": {
+            "one": "{seller} has put together an offer for you",
+            "many": "You have {count} offers from CitizenOne",
+            "cta": "Review it now and accept directly in CitizenOne.",
+            "open": "View offer"
+        },
+        "link": {
+            "title": "Offer",
+            "closedTitle": "This link no longer works",
+            "closedText": "The offer was withdrawn or replaced by a new one. Get in touch with your contact at CitizenOne.",
+            "heading": "You have received an offer from CitizenOne",
+            "intro": "To see the offer, we send a code to the email the offer was sent to.",
+            "codeHeading": "Enter the code",
+            "open": "Open the offer",
+            "sessionEnded": "Your session has expired. Send a new code to continue."
+        },
+        "payTitle": "Pay by card",
+        "payText": "The offer is accepted. Pay {amount} by card to start the licences. The card is kept for renewals.",
+        "payButton": "Pay now",
+        "payStarting": "Opening payment …",
+        "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
+        "paidToast": "The payment is through and the licences have started.",
+        "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through."
     }
 }

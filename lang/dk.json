@@ -17665,7 +17665,8 @@
                 "edit": "Redigér",
                 "migration": "Migrering",
                 "meetings": "Møder",
-                "usage": "Brug"
+                "usage": "Brug",
+                "offers": "Tilbud"
             },
             "meetingsBadge": "{count} kommende møde | {count} kommende møder"
         },
@@ -17842,7 +17843,11 @@
                 "completed": "Gennemført",
                 "transferred": "Overført til e-conomic",
                 "failed": "Fejl i e-conomic",
-                "cancelled": "Annulleret"
+                "cancelled": "Annulleret",
+                "sent": "Sendt som tilbud",
+                "expired": "Tilbud udløbet",
+                "declined": "Tilbud afvist",
+                "awaiting_payment": "Afventer betaling"
             },
             "economic": {
                 "notYet": "Ikke sendt endnu",
@@ -17856,7 +17861,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Ordrer er kun for kunder, der betaler på faktura.",
                 "superadmin_order_economic_off": "e-conomic er slået fra.",
-                "superadmin_order_no_customer_number": "Kunden mangler et e-conomic kundenummer."
+                "superadmin_order_no_customer_number": "Kunden mangler et e-conomic kundenummer.",
+                "superadmin_order_no_cvr": "Kunden har intet gyldigt CVR-nummer, så den kan ikke findes eller oprettes i e-conomic. Ret CVR på virksomheden, eller sæt kundenummeret under Økonomi.",
+                "superadmin_order_customer_not_configured": "Kunder kan ikke oprettes automatisk i e-conomic endnu (kundegruppe eller momszone mangler i opsætningen). Sæt kundenummeret under Økonomi."
             },
             "listTitle": "Ordrer fra superadmin",
             "listSubtitle": "Ordrer med flere linjer, der bliver én ordre i e-conomic.",
@@ -17889,7 +17896,51 @@
                     "reasonTooShort": "Begrundelsen skal være mindst 5 tegn.",
                     "reasonTooLong": "Begrundelsen må højst være 500 tegn."
                 }
-            }
+            },
+            "offer": {
+                "title": "Tilbud i CitizenOne",
+                "sendHint": "Send ordren til kunden som et tilbud. Kunden gennemgår og accepterer det i CitizenOne.",
+                "send": "Send som tilbud",
+                "recipient": "Modtager",
+                "recipientAdmin": "Administrator i CitizenOne",
+                "recipientSignatory": "Tegningsberettiget (via link)",
+                "admin": "Administrator",
+                "pickAdmin": "Vælg administrator",
+                "noAdmins": "Kunden har ingen aktive administratorer. Send til en tegningsberettiget i stedet.",
+                "adminHint": "Alle kundens administratorer kan se tilbuddet. Den valgte får det på mail.",
+                "signatoryName": "Navn",
+                "signatoryEmail": "E-mail",
+                "signatoryHint": "Personen får et link på mail og bekræfter med en kode. Login i CitizenOne er ikke nødvendigt.",
+                "expiresOn": "Gyldigt til",
+                "expiresHint": "Standard er 14 dage. Højst {days} dage.",
+                "message": "Besked til kunden",
+                "messagePlaceholder": "Fx: Hej Jens, her er tilbuddet vi talte om. Skriv endelig hvis du har spørgsmål.",
+                "lockHint": "Mens tilbuddet er ude, er ordrelinjerne låst. Træk tilbuddet tilbage for at ændre noget. Så bliver det en ny version.",
+                "sendNow": "Send tilbud",
+                "close": "Luk",
+                "statusTitle": "Tilbud · version {version}",
+                "sentBy": "Sendt af",
+                "expires": "Gyldigt til",
+                "daysLeft": "{days} dage tilbage",
+                "viewed": "Set af kunden",
+                "notViewed": "Ikke set endnu",
+                "declined": "Kunden afviste tilbuddet {date}. Begrundelse: {reason}",
+                "accepted": "Accepteret af {name} {date}",
+                "acceptedVersion": "version {version}",
+                "extendTo": "Forlæng til",
+                "extend": "Forlæng",
+                "withdraw": "Træk tilbuddet tilbage",
+                "withdrawConfirm": "Tilbuddet bliver til en kladde igen, og kundens link holder op med at virke. Du kan ændre det og sende en ny version.",
+                "messagesHint": "Beskederne gemmes på tilbuddet og på kundens profil. Kunden får besked på mail.",
+                "sent": "Tilbuddet er sendt til kunden",
+                "extended": "Tilbuddet er forlænget",
+                "withdrawn": "Tilbuddet er trukket tilbage",
+                "setupCustomer": "Enterprise: når kunden accepterer, findes eller oprettes de i vores e-conomic på CVR, med support@citizenone.dk som fakturamail.",
+                "setupCard": "Kunden betaler med kort, når de accepterer. Licenserne starter, når betalingen er gennemført."
+            },
+            "offerOnly": "Kan kun sælges som tilbud: kunden betaler med kort ved accept (Enterprise oprettes i e-conomic ved accept).",
+            "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret, kunden får ved accept. Økonomi fakturerer, bogfører og sender den.",
+            "billingCard": "Kunden betaler med kort ved accept. Kortet gemmes, så fornyelser trækkes automatisk."
         },
         "teamMeetings": {
             "pageTitle": "Møder",
@@ -18068,6 +18119,42 @@
                 "onboardingTitle": "Første skridt",
                 "signedUp": "Oprettet for {n} dage siden"
             }
+        },
+        "companyOffers": {
+            "intro": "Alle tilbud sendt til kunden gennem CitizenOne, med beskeder og accept. Et nyt tilbud laver du som en ordre under Licenser.",
+            "new": "Nyt tilbud",
+            "col": {
+                "sent": "Sendt",
+                "products": "Produkter",
+                "recipient": "Modtager",
+                "status": "Status",
+                "messages": "Beskeder"
+            },
+            "empty": "Der er ikke sendt tilbud til kunden endnu.",
+            "acceptedBy": "Accepteret af {name} {date}",
+            "viewed": "Set af kunden",
+            "unread": "{count} ulæste"
+        },
+        "offerReport": {
+            "title": "Tilbud pr. sælger",
+            "hint": "Tilbud sendt i perioden. Et besvaret tilbud tæller som set.",
+            "empty": "Ingen tilbud sendt i perioden.",
+            "seller": "Sælger",
+            "unknownSeller": "Ukendt sælger",
+            "total": "I alt",
+            "sent": "Sendt",
+            "viewed": "Set",
+            "accepted": "Accepteret",
+            "declined": "Afvist",
+            "expired": "Udløbet",
+            "open": "Åbne",
+            "conversion": "Konvertering",
+            "conversionHint": "Accepterede ud af alle sendte tilbud",
+            "settledConversion": "Af afgjorte",
+            "settledConversionHint": "Accepterede ud af tilbud, der er besvaret eller udløbet (åbne tæller ikke med)",
+            "value": "Accepteret værdi",
+            "days": "Dage til accept",
+            "daysHint": "Gennemsnitligt antal dage fra afsendelse til accept"
         }
     },
     "support": {
@@ -24611,5 +24698,97 @@
             "save": "Svar modtaget",
             "saved": "Svaret er registreret og skrevet i journalen."
         }
+    },
+    "offers": {
+        "title": "Tilbud",
+        "intro": "Tilbud fra CitizenOne til jeres organisation. Gennemgå dem, stil spørgsmål til sælgeren og accepter her.",
+        "empty": "I har ingen tilbud fra CitizenOne.",
+        "loadFailed": "Tilbuddet kunne ikke hentes.",
+        "failed": "Det lykkedes ikke. Prøv igen.",
+        "from": "Tilbud fra {seller}",
+        "sellerRole": "Din kontakt hos CitizenOne",
+        "sentOn": "Sendt {date}",
+        "expiresOn": "Gyldigt til {date} ({days} dage)",
+        "expired": "Tilbuddet er udløbet. Skriv til sælgeren, hvis I stadig ønsker det, så kan det forlænges.",
+        "changed": "Priserne er ændret siden tilbuddet blev sendt. Skriv til sælgeren for et opdateret tilbud.",
+        "declinedInfo": "I afviste tilbuddet {date}. Begrundelse: {reason}",
+        "quoteTitle": "Tilbud til {company}",
+        "cvr": "CVR {cvr}",
+        "col": {
+            "product": "Produkt",
+            "quantity": "Antal",
+            "unitPrice": "Stykpris",
+            "amount": "Beløb"
+        },
+        "included": "{count} inkluderet",
+        "fee": "Oprettelse",
+        "discount": "Rabat i alt",
+        "exVat": "I alt ekskl. moms",
+        "vat": "Moms",
+        "total": "I alt inkl. moms",
+        "prorated": "Beløbet for den første periode beregnes fra den dag I accepterer, så det kan ændre sig lidt.",
+        "acceptedBy": "Accepteret af {name} {date}",
+        "acceptedNext": "Licenserne er tilføjet jeres konto, og fakturaen kommer på mail.",
+        "receipt": "Hent kvittering (PDF)",
+        "acceptTitle": "Accepter tilbuddet",
+        "acceptOnBehalf": "Du accepterer som {name} på vegne af {company}.",
+        "terms": "Jeg har læst og accepterer CitizenOnes",
+        "termsLink": "vilkår og betingelser",
+        "sendCode": "Send kode til min e-mail",
+        "codeHint": "Du bekræfter med en kode, vi sender til din e-mail.",
+        "codeSent": "Vi har sendt en kode til {email}. Den virker i 15 minutter.",
+        "code": "Kode",
+        "resendCode": "Send ny kode",
+        "accept": "Accepter tilbud",
+        "decline": "Afvis tilbud",
+        "mitidLater": "Accept med MitID kommer senere. Indtil da bekræfter du med en kode på mail.",
+        "declineReason": "Begrundelse (valgfri)",
+        "declineConfirm": "Afvis tilbuddet",
+        "cancel": "Annuller",
+        "acceptedToast": "Tilbuddet er accepteret",
+        "declinedToast": "Tilbuddet er afvist",
+        "unread": "{count} ulæste",
+        "status": {
+            "sent": "Afventer svar",
+            "expired": "Udløbet",
+            "declined": "Afvist",
+            "accepted": "Accepteret",
+            "awaiting_payment": "Afventer betaling"
+        },
+        "role": {
+            "admin": "Administrator",
+            "signatory": "Tegningsberettiget"
+        },
+        "messages": {
+            "title": "Beskeder",
+            "hint": "Samtalen gemmes på tilbuddet.",
+            "empty": "Ingen beskeder endnu.",
+            "write": "Skriv en besked",
+            "send": "Send",
+            "customerHint": "Spørgsmål til tilbuddet? Skriv til {seller} her."
+        },
+        "banner": {
+            "one": "{seller} har sammensat et tilbud til jer",
+            "many": "I har {count} tilbud fra CitizenOne",
+            "cta": "Gennemgå det nu, og accepter direkte i CitizenOne.",
+            "open": "Se tilbud"
+        },
+        "link": {
+            "title": "Tilbud",
+            "closedTitle": "Linket virker ikke længere",
+            "closedText": "Tilbuddet er trukket tilbage eller erstattet af et nyt. Kontakt din kontakt hos CitizenOne.",
+            "heading": "Du har fået et tilbud fra CitizenOne",
+            "intro": "For at se tilbuddet sender vi en kode til den e-mail, tilbuddet blev sendt til.",
+            "codeHeading": "Indtast koden",
+            "open": "Åbn tilbuddet",
+            "sessionEnded": "Din session er udløbet. Send en ny kode for at fortsætte."
+        },
+        "payTitle": "Betal med kort",
+        "payText": "Tilbuddet er accepteret. Betal {amount} med kort for at starte licenserne. Kortet gemmes til fornyelser.",
+        "payButton": "Betal nu",
+        "payStarting": "Åbner betaling …",
+        "paymentFailed": "Betalingen gik ikke igennem. Prøv igen, evt. med et andet kort.",
+        "paidToast": "Betalingen er gennemført, og licenserne er startet.",
+        "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført."
     }
 }

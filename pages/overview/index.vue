@@ -34,6 +34,9 @@
             <Alert type="danger" :text="state?.error?.message"
                 v-if="state.error?.message && state.error.message.length > 0" />
 
+            <!-- An offer from CitizenOne sales waiting for an answer (Admins) -->
+            <ModulesOfferBanner />
+
             <!-- Shift briefing -->
             <div
                 class="mb-4 rounded-2xl border border-surface-200 bg-gradient-to-br from-primary/[0.06] to-secondary/[0.06] px-5 py-4">
