@@ -14255,6 +14255,7 @@
             "storage": "{size} lagringsutrymme",
             "support": "Telefonsupport vardagar kl. 10-14, chatt och skriftlig support",
             "extraPerMonth": "Extra: {amount} kr. per månad",
+            "chargedInDkk": "Debiteras i danska kronor: {amount} DKK exkl. moms",
             "monthly": "Månadsvis",
             "annually": "Årsvis",
             "frequency": "Betalningsfrekvens"

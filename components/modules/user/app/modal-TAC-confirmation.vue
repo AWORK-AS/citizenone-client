@@ -42,17 +42,17 @@
                     <div class="text-muted-400" :class="!props.selectedApp?.is_one_time_fee && 'mt-5'"
                         v-if="props.selectedApp?.generic_name === null">
                         <div class="font-san" v-if="props.selectedApp?.is_one_time_fee">
-                            {{ formatAmount(props.selectedApp?.price) }}
+                            {{ formatPrice(props.selectedApp?.price) }}
                             {{ $t('excludeVat') }}
                         </div>
                         <div class="font-sans" v-else>
                             <span v-if="state.formApp.frequency.value === 'monthly'">
-                                {{ formatAmount(props.selectedApp?.monthly_price) }}
+                                {{ formatPrice(props.selectedApp?.monthly_price) }}
                                 <span class="lowercase">/{{ $t('apps.month') }}</span>
                             </span>
                             <span v-else>
                                 <span>
-                                    {{ formatAmount(props.selectedApp?.yearly_price) }}
+                                    {{ formatPrice(props.selectedApp?.yearly_price, { perYear: true }) }}
                                     <span class="lowercase">/{{ $t('apps.year') }}</span>
                                 </span>
                             </span>
@@ -68,9 +68,9 @@
                         class="rounded-lg bg-gray-50 px-4 py-3">
                         <p class="text-sm font-semibold text-gray-900">{{ props.selectedApp?.name }}</p>
                         <p class="mt-0.5 text-sm tabular-nums text-gray-600">
-                            {{ formatAmount(props.selectedApp?.price) }} {{ $t('excludeVat') }}
+                            {{ formatPrice(props.selectedApp?.price) }} {{ $t('excludeVat') }}
                             <span v-if="Number(state.formApp.quantity) > 1">
-                                &middot; {{ formatAmount(Number(props.selectedApp?.price) * Number(state.formApp.quantity)) }}
+                                &middot; {{ formatPrice(props.selectedApp?.price, { quantity: Number(state.formApp.quantity) }) }}
                                 {{ $t('apps.form.inTotal') }}
                             </span>
                         </p>
@@ -84,14 +84,14 @@
                             <span class="font-semibold text-gray-900">{{ $t('apps.form.setupFee') }}</span>
                             <span class="block text-xs text-gray-500">{{ $t('apps.form.setupFeeHint') }}</span>
                         </span>
-                        <span class="tabular-nums text-gray-900">+ {{ formatAmount(setupFee) }} {{ $t('excludeVat') }}</span>
+                        <span class="tabular-nums text-gray-900">+ {{ formatPrice(setupFee) }} {{ $t('excludeVat') }}</span>
                     </div>
 
                     <!-- Apps can be bought on every plan, the free account too. When
                          a free account is about to pay as much per month as Basis
                          costs, say so: Basis lifts the three-citizen limit. -->
                     <div v-if="basisUpgradePrice" class="mt-3 rounded-lg border border-primary/30 bg-primary-50 px-4 py-3 text-sm">
-                        <p class="text-gray-700">{{ $t('apps.form.freePlanUpgrade', { price: formatAmount(basisUpgradePrice) }) }}</p>
+                        <p class="text-gray-700">{{ $t('apps.form.freePlanUpgrade', { price: formatPrice(basisUpgradePrice) }) }}</p>
                         <NuxtLink to="/subscription/subscribe" class="mt-1 inline-block font-semibold text-tertiary hover:text-tertiary/90"
                             @click="closeModal">
                             {{ $t('apps.form.seePlans') }}
@@ -124,7 +124,7 @@
                             <div class="flex-1">
                                 <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-semibold text-gray-900">
                                     <span>{{ $t('apps.form.assistedSetup') }}</span>
-                                    <span class="tabular-nums">+ {{ formatAmount(assistedSetupPrice) }} {{ $t('excludeVat') }}</span>
+                                    <span class="tabular-nums">+ {{ formatPrice(assistedSetupPrice) }} {{ $t('excludeVat') }}</span>
                                 </p>
                                 <p class="mt-0.5 text-xs text-gray-500">{{ $t('apps.form.assistedSetupHint') }}</p>
                             </div>
@@ -186,7 +186,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close', 'confirmAppActivation'])
-const { formatAmount } = useAmountFormatter()
+const { formatPrice } = useAmountFormatter()
 const language = useI18n()
 const userStore = useUserStore() as any
 const frequencies = [
