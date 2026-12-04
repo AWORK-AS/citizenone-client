@@ -14,28 +14,10 @@
                         <Table :columnHeaders="changeTimeHeaders" :data="state.changeTime" :isLoading="state.isTableLoading"
                             :emptyMessage="$t('dutySchedules.scheduleRequests.pending.emptyChangeTime')">
                             <template #body v-if="!state.isTableLoading && changeTimeRows.length > 0">
-                                <tr v-for="row in changeTimeRows" :key="row.uuid" data-testid="pending-change-time-row">
-                                    <td>{{ row.employeeName || $t('dutySchedules.scheduleRequests.pending.unknownUser') }}</td>
-                                    <td>
-                                        <p>{{ row.shiftDate ? formatDateToReadable(row.shiftDate) : '' }}</p>
-                                        <p class="text-xs text-gray-500">{{ [row.shiftName, row.shiftTime].filter(Boolean).join(', ') }}</p>
-                                    </td>
-                                    <td>{{ row.requestedTime }}</td>
-                                    <td class="whitespace-pre-line break-words">{{ row.note }}</td>
-                                    <td>{{ row.sentAt ? formatDateTimeToReadable(row.sentAt) : '' }}</td>
-                                    <td>
-                                        <div class="flex items-end gap-2">
-                                            <FormButton type="button" buttonStyle="success" @click="confirm('approve', row.uuid)">
-                                                <Icon name="ph:check" class="size-4" />
-                                                {{ $t('dutySchedules.scheduleRequests.pending.approve') }}
-                                            </FormButton>
-                                            <FormButton type="button" buttonStyle="danger" @click="confirm('reject', row.uuid)">
-                                                <Icon name="ph:x" class="size-4" />
-                                                {{ $t('dutySchedules.scheduleRequests.pending.reject') }}
-                                            </FormButton>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <ModulesUserDutySchedulePendingRequestsRequestRow v-for="row in changeTimeRows" :key="row.uuid" :row="row"
+                                    data-testid="pending-change-time-row" @approve="confirm('approve', $event)" @reject="confirm('reject', $event)">
+                                    {{ row.requestedTime }}
+                                </ModulesUserDutySchedulePendingRequestsRequestRow>
                             </template>
                         </Table>
                         <Pagination :data="state.changeTime" @previous="changePage(-1)" @next="changePage(1)" />
@@ -45,28 +27,10 @@
                         <Table :columnHeaders="swapHeaders" :data="state.swap" :isLoading="state.isTableLoading"
                             :emptyMessage="$t('dutySchedules.scheduleRequests.pending.emptySwap')">
                             <template #body v-if="!state.isTableLoading && swapRows.length > 0">
-                                <tr v-for="row in swapRows" :key="row.uuid" data-testid="pending-swap-row">
-                                    <td>{{ row.employeeName || $t('dutySchedules.scheduleRequests.pending.unknownUser') }}</td>
-                                    <td>
-                                        <p>{{ row.shiftDate ? formatDateToReadable(row.shiftDate) : '' }}</p>
-                                        <p class="text-xs text-gray-500">{{ [row.shiftName, row.shiftTime].filter(Boolean).join(', ') }}</p>
-                                    </td>
-                                    <td>{{ row.colleagueName || $t('dutySchedules.scheduleRequests.pending.unknownUser') }}</td>
-                                    <td class="whitespace-pre-line break-words">{{ row.note }}</td>
-                                    <td>{{ row.sentAt ? formatDateTimeToReadable(row.sentAt) : '' }}</td>
-                                    <td>
-                                        <div class="flex items-end gap-2">
-                                            <FormButton type="button" buttonStyle="success" @click="confirm('approve', row.uuid)">
-                                                <Icon name="ph:check" class="size-4" />
-                                                {{ $t('dutySchedules.scheduleRequests.pending.approve') }}
-                                            </FormButton>
-                                            <FormButton type="button" buttonStyle="danger" @click="confirm('reject', row.uuid)">
-                                                <Icon name="ph:x" class="size-4" />
-                                                {{ $t('dutySchedules.scheduleRequests.pending.reject') }}
-                                            </FormButton>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <ModulesUserDutySchedulePendingRequestsRequestRow v-for="row in swapRows" :key="row.uuid" :row="row"
+                                    data-testid="pending-swap-row" @approve="confirm('approve', $event)" @reject="confirm('reject', $event)">
+                                    {{ row.colleagueName || $t('dutySchedules.scheduleRequests.pending.unknownUser') }}
+                                </ModulesUserDutySchedulePendingRequestsRequestRow>
                             </template>
                         </Table>
                         <Pagination :data="state.swap" @previous="changePage(-1)" @next="changePage(1)" />
@@ -82,7 +46,6 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { useAlert } from '@/composables/alert'
 import { scheduleRequestService } from '@/components/api/user/ScheduleRequestService'
 import { shiftSwapRequestService } from '@/components/api/user/ShiftSwapRequestService'
@@ -108,7 +71,6 @@ const props = defineProps({
 const emit = defineEmits(['close', 'decided'])
 
 const { t, locale } = useI18n()
-const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 const { successAlert } = useAlert()
 
 const headers = (third: string) => [
