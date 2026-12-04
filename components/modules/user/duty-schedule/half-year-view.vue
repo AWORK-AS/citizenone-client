@@ -54,6 +54,7 @@
                             <span class="hidden 2xl:inline group-hover:text-primary-700">{{ $t('dutySchedules.favorites.manageFavorites') }}</span>
                         </button>
                         </Tooltip>
+                        <ModulesUserDutySchedulePendingRequestsButton @refreshDutySchedules="fetchHalfYear()" />
                         <button class="flex items-center gap-x-1 text-sm text-primary group"
                             @click="state.modal.isFilterDutyScheduleOpen = true">
                             <Icon name="ic:outline-filter-list"

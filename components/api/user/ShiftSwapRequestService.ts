@@ -5,6 +5,11 @@ class ShiftSwapRequestService extends BaseAPIService {
         return await this.request(`/user/shift-swap-requests`, 'GET', params)
     }
 
+    // Roadmap #321: every pending shift swap request the viewer may decide.
+    async getPendingScheduleSwapRequests(params: object): Promise<any> {
+        return await this.request(`/user/shift-swap-requests/pending`, 'GET', params)
+    }
+
     async saveScheduleSwapRequest(params: object): Promise<any> {
         return await this.request(`/user/shift-swap-requests`, 'POST', params)
     }

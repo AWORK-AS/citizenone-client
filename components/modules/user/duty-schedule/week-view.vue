@@ -83,6 +83,7 @@
                                 <span class="hidden 2xl:inline">{{ $t('dutySchedules.favorites.manageFavorites') }}</span>
                             </button>
                         </Tooltip>
+                        <ModulesUserDutySchedulePendingRequestsButton variant="boxed" @refreshDutySchedules="fetchDutySchedule()" />
                         <Tooltip
                             :text="state.sortData.sortOrder === 'ascend' ? $t('dutySchedules.sort.sortNamesInDescendingOrder') : $t('dutySchedules.sort.sortNamesInAscendingOrder')"
                             position="left">

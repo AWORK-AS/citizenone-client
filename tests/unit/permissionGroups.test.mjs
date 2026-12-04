@@ -75,6 +75,13 @@ describe('permissionGroup', () => {
         assert.equal(permissionGroup('something_new'), 'other')
     })
 
+    // Roadmap #321: neither name contains "schedule", so the pattern alone would
+    // put them in "Other", away from the schedule permissions they sit with.
+    test('puts the change time and shift swap approve permissions with the calendar', () => {
+        assert.equal(permissionGroup('approve_change_time_request'), 'calendar')
+        assert.equal(permissionGroup('approve_shift_swap_request'), 'calendar')
+    })
+
     test('keeps the nine areas in their order', () => {
         assert.deepEqual(PERMISSION_GROUP_ORDER, ['citizen', 'journal', 'health', 'plan', 'calendar', 'economy', 'contact', 'reports', 'other'])
     })
