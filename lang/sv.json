@@ -17775,7 +17775,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Ordrar gäller bara kunder som betalar mot faktura.",
                 "superadmin_order_economic_off": "e-conomic är avstängt.",
-                "superadmin_order_no_customer_number": "Kunden saknar kundnummer i e-conomic."
+                "superadmin_order_no_customer_number": "Kunden saknar kundnummer i e-conomic.",
+                "superadmin_order_no_cvr": "Kunden har inget giltigt CVR-nummer, så den kan inte hittas eller skapas i e-conomic. Rätta CVR på företaget, eller lägg in kundnumret under Ekonomi.",
+                "superadmin_order_customer_not_configured": "Kunder kan inte skapas automatiskt i e-conomic än (kundgrupp eller momszon saknas i inställningarna). Lägg in kundnumret under Ekonomi."
             },
             "listTitle": "Ordrar från superadmin",
             "listSubtitle": "Ordrar med flera rader som blir en order i e-conomic.",
@@ -17846,8 +17848,13 @@
                 "messagesHint": "Meddelandena sparas på offerten och på kundens profil. Kunden får besked via e-post.",
                 "sent": "Offerten har skickats till kunden",
                 "extended": "Offerten har förlängts",
-                "withdrawn": "Offerten har dragits tillbaka"
-            }
+                "withdrawn": "Offerten har dragits tillbaka",
+                "setupBoth": "När kunden accepterar hittas eller skapas kunden i vår e-conomic på CVR, och företaget byter till fakturabetalning.",
+                "setupCustomer": "När kunden accepterar hittas eller skapas kunden i vår e-conomic på CVR.",
+                "setupInvoice": "När kunden accepterar byter företaget från kortbetalning till fakturabetalning."
+            },
+            "offerOnly": "Kunden betalar inte via faktura i e-conomic än. Skicka ordern som offert: när kunden accepterar ställs detta in och ordern genomförs.",
+            "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den."
         },
         "teamMeetings": {
             "pageTitle": "Möten",
@@ -24667,6 +24674,7 @@
             "codeHeading": "Ange koden",
             "open": "Öppna offerten",
             "sessionEnded": "Din session har gått ut. Skicka en ny kod för att fortsätta."
-        }
+        },
+        "setupInvoice": "Betalning sker via faktura. När ni accepterar byter er betalning i CitizenOne från kort till faktura."
     }
 }

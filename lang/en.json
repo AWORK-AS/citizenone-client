@@ -17860,7 +17860,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Orders are only for customers who pay by invoice.",
                 "superadmin_order_economic_off": "e-conomic is switched off.",
-                "superadmin_order_no_customer_number": "The customer has no e-conomic customer number."
+                "superadmin_order_no_customer_number": "The customer has no e-conomic customer number.",
+                "superadmin_order_no_cvr": "The customer has no valid CVR number, so it cannot be found or created in e-conomic. Fix the CVR on the company, or set the customer number under Finance.",
+                "superadmin_order_customer_not_configured": "Customers cannot be created in e-conomic automatically yet (customer group or VAT zone is missing in the setup). Set the customer number under Finance."
             },
             "listTitle": "Orders from superadmin",
             "listSubtitle": "Orders with several lines that become one order in e-conomic.",
@@ -17931,8 +17933,13 @@
                 "messagesHint": "Messages are kept on the offer and on the customer's profile. The customer is told by email.",
                 "sent": "The offer was sent to the customer",
                 "extended": "The offer was extended",
-                "withdrawn": "The offer was withdrawn"
-            }
+                "withdrawn": "The offer was withdrawn",
+                "setupBoth": "When the customer accepts, it is found or created in our e-conomic by CVR, and the company switches to paying by invoice.",
+                "setupCustomer": "When the customer accepts, it is found or created in our e-conomic by CVR.",
+                "setupInvoice": "When the customer accepts, the company switches from card to invoice payment."
+            },
+            "offerOnly": "The customer does not pay by invoice in e-conomic yet. Send the order as an offer: when the customer accepts, this is set up and the order is completed.",
+            "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it."
         },
         "teamMeetings": {
             "pageTitle": "Meetings",
@@ -24752,6 +24759,7 @@
             "codeHeading": "Enter the code",
             "open": "Open the offer",
             "sessionEnded": "Your session has expired. Send a new code to continue."
-        }
+        },
+        "setupInvoice": "Payment is by invoice. When you accept, your payment in CitizenOne switches from card to invoice."
     }
 }

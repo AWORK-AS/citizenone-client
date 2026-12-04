@@ -93,6 +93,19 @@ export function offerStatusKey(status: unknown): string {
         : 'offers.status.sent'
 }
 
+/**
+ * The seller's note on what accepting also sets up: a customer in our
+ * e-conomic (found or created by CVR), invoice billing, both, or nothing.
+ */
+export function offerSetupKey(setup: { creates_customer?: boolean; switches_to_invoice?: boolean } | null | undefined): string | null {
+    const customer = !!setup?.creates_customer
+    const invoice = !!setup?.switches_to_invoice
+    if (customer && invoice) return 'superadmin.companyOrders.offer.setupBoth'
+    if (customer) return 'superadmin.companyOrders.offer.setupCustomer'
+    if (invoice) return 'superadmin.companyOrders.offer.setupInvoice'
+    return null
+}
+
 /** Whole days left before an offer expires, never below 0. */
 export function daysLeft(expiresAt: string | null | undefined, now: Date = new Date()): number | null {
     if (!expiresAt) return null

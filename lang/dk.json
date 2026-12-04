@@ -17860,7 +17860,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Ordrer er kun for kunder, der betaler på faktura.",
                 "superadmin_order_economic_off": "e-conomic er slået fra.",
-                "superadmin_order_no_customer_number": "Kunden mangler et e-conomic kundenummer."
+                "superadmin_order_no_customer_number": "Kunden mangler et e-conomic kundenummer.",
+                "superadmin_order_no_cvr": "Kunden har intet gyldigt CVR-nummer, så den kan ikke findes eller oprettes i e-conomic. Ret CVR på virksomheden, eller sæt kundenummeret under Økonomi.",
+                "superadmin_order_customer_not_configured": "Kunder kan ikke oprettes automatisk i e-conomic endnu (kundegruppe eller momszone mangler i opsætningen). Sæt kundenummeret under Økonomi."
             },
             "listTitle": "Ordrer fra superadmin",
             "listSubtitle": "Ordrer med flere linjer, der bliver én ordre i e-conomic.",
@@ -17931,8 +17933,13 @@
                 "messagesHint": "Beskederne gemmes på tilbuddet og på kundens profil. Kunden får besked på mail.",
                 "sent": "Tilbuddet er sendt til kunden",
                 "extended": "Tilbuddet er forlænget",
-                "withdrawn": "Tilbuddet er trukket tilbage"
-            }
+                "withdrawn": "Tilbuddet er trukket tilbage",
+                "setupBoth": "Når kunden accepterer, findes eller oprettes kunden i vores e-conomic på CVR, og virksomheden skifter til fakturabetaling.",
+                "setupCustomer": "Når kunden accepterer, findes eller oprettes kunden i vores e-conomic på CVR.",
+                "setupInvoice": "Når kunden accepterer, skifter virksomheden fra kortbetaling til fakturabetaling."
+            },
+            "offerOnly": "Kunden betaler ikke via faktura i e-conomic endnu. Send ordren som tilbud: når kunden accepterer, sættes det op, og ordren gennemføres.",
+            "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret, kunden får ved accept. Økonomi fakturerer, bogfører og sender den."
         },
         "teamMeetings": {
             "pageTitle": "Møder",
@@ -24752,6 +24759,7 @@
             "codeHeading": "Indtast koden",
             "open": "Åbn tilbuddet",
             "sessionEnded": "Din session er udløbet. Send en ny kode for at fortsætte."
-        }
+        },
+        "setupInvoice": "Betaling sker via faktura. Når I accepterer, skifter jeres betaling i CitizenOne fra kort til faktura."
     }
 }

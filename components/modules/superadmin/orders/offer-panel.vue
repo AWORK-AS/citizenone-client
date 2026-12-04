@@ -76,6 +76,12 @@
                     <span>{{ $t('superadmin.companyOrders.offer.lockHint') }}</span>
                 </p>
 
+                <!-- What accepting also sets up for a company that is not an invoice customer in e-conomic yet -->
+                <p v-if="setupKey" class="flex items-start gap-2 rounded-lg bg-accent-soft px-3 py-2 text-[12px] text-ink" data-testid="offer-setup">
+                    <Icon name="ph:identification-card" class="w-4 h-4 mt-px flex-shrink-0" aria-hidden="true" />
+                    <span>{{ $t(setupKey) }}</span>
+                </p>
+
                 <div class="flex flex-wrap gap-2">
                     <FormButton buttonStyle="primary" :disabled="!sendPayload || busy" @click="send" data-testid="offer-send">
                         <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
@@ -187,6 +193,7 @@ import {
     downloadBlob,
     expiryBounds,
     expiryValid,
+    offerSetupKey,
     sendOfferPayload,
     type RecipientType,
 } from '@/composables/customerOffer'
@@ -226,6 +233,7 @@ const state = reactive({
 })
 
 const offer = computed(() => props.order?.offer ?? null)
+const setupKey = computed(() => offerSetupKey(props.order?.offer_setup))
 const busy = computed(() => state.saving)
 const canSend = computed(() => props.canManage
     && props.order?.status === 'draft'

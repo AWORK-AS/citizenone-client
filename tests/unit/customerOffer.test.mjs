@@ -11,6 +11,7 @@ import {
     emailLooksValid,
     expiryBounds,
     expiryValid,
+    offerSetupKey,
     offerStatusKey,
     offerStatusVariant,
     sendOfferPayload,
@@ -91,4 +92,12 @@ test('open offers first, newest first', () => {
         { uuid: 'd', status: 'sent', sent_at: '2026-12-02' },
     ])
     assert.deepEqual(sorted.map(offer => offer.uuid), ['d', 'b', 'a', 'c'])
+})
+
+test('the seller is told what accepting also sets up', () => {
+    assert.equal(offerSetupKey({ creates_customer: true, switches_to_invoice: true }), 'superadmin.companyOrders.offer.setupBoth')
+    assert.equal(offerSetupKey({ creates_customer: true, switches_to_invoice: false }), 'superadmin.companyOrders.offer.setupCustomer')
+    assert.equal(offerSetupKey({ creates_customer: false, switches_to_invoice: true }), 'superadmin.companyOrders.offer.setupInvoice')
+    assert.equal(offerSetupKey({ creates_customer: false, switches_to_invoice: false }), null)
+    assert.equal(offerSetupKey(null), null)
 })

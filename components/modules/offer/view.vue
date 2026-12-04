@@ -126,6 +126,9 @@
                 <p class="text-[13px] text-ink-body mt-1">
                     {{ $t('offers.acceptOnBehalf', { name: offer.viewer?.name || offer.viewer?.email || '', company: offer.company?.name || '' }) }}
                 </p>
+                <p v-if="offer.setup?.switches_to_invoice" class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-invoice">
+                    {{ $t('offers.setupInvoice') }}
+                </p>
             </div>
 
             <label class="flex items-start gap-2 text-[13px] text-ink-body">
