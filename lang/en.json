@@ -19134,7 +19134,11 @@
                 "newDepartments": "New departments ({count}):",
                 "newSections": "New paragraphs ({count}):",
                 "rowsToLookAt": "Rows to look at",
-                "line": "Line {line}"
+                "line": "Line {line}",
+                "employeeUpdatesHint": "Employees are found by email, otherwise by full name. Only phone, address and departments change, and blank cells keep what is already there. Departments must already exist, and no employees are created.",
+                "wouldUpdate": "Updated",
+                "unchanged": "Unchanged",
+                "unknownDepartments": "Unknown departments ({count}) - these employees keep their departments:"
             },
             "importing": {
                 "label": "Importing…"
@@ -19156,7 +19160,10 @@
                 "unmatchedEmails": "Unmatched emails:",
                 "unknownShifts": "Unknown shift types:",
                 "rowsFailed": "{count} row(s) could not be imported due to an unexpected error.",
-                "failedRows": "Failed rows:"
+                "failedRows": "Failed rows:",
+                "updated": "{count} employees updated",
+                "undoUpdate": "Undo update ({count} employees)",
+                "undoneUpdate": "The update was undone - the employees have their previous details back."
             }
         },
         "footer": {
@@ -19169,7 +19176,8 @@
             "citizens": "Children / @:terms.citizens{''}",
             "employees": "Employees",
             "journals": "@.capitalize:terms.journalNotes{''}",
-            "schedules": "Shift plans"
+            "schedules": "Shift plans",
+            "employee_updates": "Update employees"
         },
         "fields": {
             "firstname": "First name",
@@ -19194,7 +19202,11 @@
             "start_time": "Start time (HH:MM)",
             "end_time": "End time (HH:MM)",
             "email_employee": "Employee's email (match)",
-            "case_number": "Case number"
+            "case_number": "Case number",
+            "name": "Full name",
+            "street": "Street address",
+            "post_code": "Post code",
+            "city": "City"
         },
         "errors": {
             "emptyFile": "The file appears empty or has no data rows.",
@@ -19218,14 +19230,22 @@
             "created": "created",
             "duplicate": "duplicate",
             "skipped": "skipped",
-            "failed": "failed"
+            "failed": "failed",
+            "update": "updated",
+            "unchanged": "unchanged",
+            "not_found": "not found",
+            "ambiguous": "several with the same name/email",
+            "duplicate_in_file": "appears more than once in the file"
         },
         "warnings": {
             "cpr_missing": "CPR missing - duplicates can then only be matched on name",
             "cpr_malformed": "CPR is not 10 digits",
             "invalid_date": "Date cannot be read: {field}",
             "date_guessed": "Date was corrected by the system: {field}",
-            "spoken_language_unknown": "One or more languages were not recognised and were not imported"
+            "spoken_language_unknown": "One or more languages were not recognised and were not imported",
+            "invalid_value": "Cannot be read: {field}",
+            "city_not_found": "City not in the city list - saved as text",
+            "unknown_department": "Department does not exist - departments not changed"
         }
     },
     "sms": {

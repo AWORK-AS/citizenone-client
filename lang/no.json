@@ -19049,7 +19049,11 @@
                 "newDepartments": "Nye avdelinger ({count}):",
                 "newSections": "Nye paragrafer ({count}):",
                 "rowsToLookAt": "Rader du bør se på",
-                "line": "Linje {line}"
+                "line": "Linje {line}",
+                "employeeUpdatesHint": "Ansatte finnes på e-post, ellers på fullt navn. Bare telefon, adresse og avdelinger endres, og tomme celler beholder det som står der fra før. Avdelingene må finnes fra før, og ingen ansatte opprettes.",
+                "wouldUpdate": "Oppdateres",
+                "unchanged": "Uendret",
+                "unknownDepartments": "Ukjente avdelinger ({count}) - de ansatte beholder avdelingene sine:"
             },
             "importing": {
                 "label": "Importerer…"
@@ -19071,7 +19075,10 @@
                 "unmatchedEmails": "Umatchede e-poster:",
                 "unknownShifts": "Ukjente vakttyper:",
                 "rowsFailed": "{count} rad(er) kunne ikke importeres på grunn av en uventet feil.",
-                "failedRows": "Mislykkede rader:"
+                "failedRows": "Mislykkede rader:",
+                "updated": "{count} ansatte oppdatert",
+                "undoUpdate": "Angre oppdatering ({count} ansatte)",
+                "undoneUpdate": "Oppdateringen er angret - de ansatte har fått tilbake de tidligere opplysningene."
             }
         },
         "footer": {
@@ -19084,7 +19091,8 @@
             "citizens": "Barn / innbyggere",
             "employees": "Ansatte",
             "journals": "@.capitalize:terms.journalNotes{''}",
-            "schedules": "Vaktplaner"
+            "schedules": "Vaktplaner",
+            "employee_updates": "Oppdater ansatte"
         },
         "fields": {
             "firstname": "Fornavn",
@@ -19109,7 +19117,11 @@
             "start_time": "Starttid (TT:MM)",
             "end_time": "Sluttid (TT:MM)",
             "email_employee": "Den ansattes e-post (match)",
-            "case_number": "Saksnummer"
+            "case_number": "Saksnummer",
+            "name": "Fullt navn",
+            "street": "Gateadresse",
+            "post_code": "Postnummer",
+            "city": "Poststed"
         },
         "errors": {
             "emptyFile": "Filen ser tom ut eller har ingen datarader.",
@@ -19133,14 +19145,22 @@
             "created": "opprettet",
             "duplicate": "duplikat",
             "skipped": "hoppet over",
-            "failed": "feilet"
+            "failed": "feilet",
+            "update": "oppdateres",
+            "unchanged": "uendret",
+            "not_found": "ikke funnet",
+            "ambiguous": "flere med samme navn/e-post",
+            "duplicate_in_file": "står flere ganger i filen"
         },
         "warnings": {
             "cpr_missing": "CPR mangler - duplikater finnes da bare på navn",
             "cpr_malformed": "CPR har ikke 10 sifre",
             "invalid_date": "Dato kan ikke leses: {field}",
             "date_guessed": "Dato ble rettet av systemet: {field}",
-            "spoken_language_unknown": "Ett eller flere språk ble ikke gjenkjent og er ikke importert"
+            "spoken_language_unknown": "Ett eller flere språk ble ikke gjenkjent og er ikke importert",
+            "invalid_value": "Kan ikke leses: {field}",
+            "city_not_found": "Poststed ikke funnet i listen - lagret som tekst",
+            "unknown_department": "Avdelingen finnes ikke - avdelinger ikke endret"
         }
     },
     "sms": {
