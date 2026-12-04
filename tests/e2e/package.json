@@ -58,7 +58,8 @@
     "test:survey-results": "node survey-results.mjs",
     "test:vacation-all-day": "node vacation-all-day.mjs",
     "test:shift-warning-triangle": "node shift-warning-triangle.mjs",
-    "test:release-open-shift": "node release-open-shift.mjs"
+    "test:release-open-shift": "node release-open-shift.mjs",
+    "test:medicine-time-filter": "node medicine-time-filter.mjs"
   },
   "dependencies": {
     "playwright-core": "1.60.0"

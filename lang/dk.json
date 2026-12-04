@@ -4196,6 +4196,22 @@
                 "repeatsUntil": "Gentages til",
                 "indefinitely": "Ubestemt tid",
                 "taperingSchedule": "Nedtrapningsplan"
+            },
+            "timeFilter": {
+                "label": "Tidspunkt",
+                "all": "Alle",
+                "slots": {
+                    "morning": "Morgen",
+                    "noon": "Middag",
+                    "afternoon": "Eftermiddag",
+                    "evening": "Aften",
+                    "night": "Nat"
+                },
+                "now": "Nu",
+                "exactPlaceholder": "Præcist tidspunkt",
+                "showPn": "Vis PN",
+                "showing": "Viser:",
+                "doseCount": "{n} dosis i dag | {n} doser i dag"
             }
         },
         "newCitizen": "Ny {citizen}",

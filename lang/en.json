@@ -4196,6 +4196,22 @@
                 "expired": "Expired",
                 "expiredTooltip": "This medication has expired",
                 "taperingSchedule": "Tapering schedule"
+            },
+            "timeFilter": {
+                "label": "Time of day",
+                "all": "All",
+                "slots": {
+                    "morning": "Morning",
+                    "noon": "Noon",
+                    "afternoon": "Afternoon",
+                    "evening": "Evening",
+                    "night": "Night"
+                },
+                "now": "Now",
+                "exactPlaceholder": "Exact time",
+                "showPn": "Show PN",
+                "showing": "Showing:",
+                "doseCount": "{n} dose today | {n} doses today"
             }
         },
         "newCitizen": "New {citizen}",

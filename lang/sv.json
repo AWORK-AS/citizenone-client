@@ -4196,6 +4196,22 @@
                 "repeatsUntil": "Upprepas till",
                 "indefinitely": "På obestämd tid",
                 "taperingSchedule": "Nedtrappningsplan"
+            },
+            "timeFilter": {
+                "label": "Tid på dygnet",
+                "all": "Alla",
+                "slots": {
+                    "morning": "Morgon",
+                    "noon": "Mitt på dagen",
+                    "afternoon": "Eftermiddag",
+                    "evening": "Kväll",
+                    "night": "Natt"
+                },
+                "now": "Nu",
+                "exactPlaceholder": "Exakt tid",
+                "showPn": "Visa vid behov",
+                "showing": "Visar:",
+                "doseCount": "{n} dos i dag | {n} doser i dag"
             }
         },
         "newCitizen": "Ny {citizen}",
