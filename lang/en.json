@@ -17846,7 +17846,8 @@
                 "cancelled": "Cancelled",
                 "sent": "Sent as offer",
                 "expired": "Offer expired",
-                "declined": "Offer declined"
+                "declined": "Offer declined",
+                "awaiting_payment": "Awaiting payment"
             },
             "economic": {
                 "notYet": "Not sent yet",
@@ -17934,12 +17935,12 @@
                 "sent": "The offer was sent to the customer",
                 "extended": "The offer was extended",
                 "withdrawn": "The offer was withdrawn",
-                "setupBoth": "When the customer accepts, it is found or created in our e-conomic by CVR, and the company switches to paying by invoice.",
-                "setupCustomer": "When the customer accepts, it is found or created in our e-conomic by CVR.",
-                "setupInvoice": "When the customer accepts, the company switches from card to invoice payment."
+                "setupCustomer": "Enterprise: when the customer accepts, it is found or created in our e-conomic by CVR, with support@citizenone.dk as invoice email.",
+                "setupCard": "The customer pays by card when accepting. The licences start once the payment is through."
             },
-            "offerOnly": "The customer does not pay by invoice in e-conomic yet. Send the order as an offer: when the customer accepts, this is set up and the order is completed.",
-            "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it."
+            "offerOnly": "Can only be sold as an offer: the customer pays by card on acceptance (Enterprise is created in e-conomic on acceptance).",
+            "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it.",
+            "billingCard": "The customer pays by card on acceptance. The card is kept, so renewals are charged automatically."
         },
         "teamMeetings": {
             "pageTitle": "Meetings",
@@ -24730,7 +24731,8 @@
             "sent": "Awaiting reply",
             "expired": "Expired",
             "declined": "Declined",
-            "accepted": "Accepted"
+            "accepted": "Accepted",
+            "awaiting_payment": "Awaiting payment"
         },
         "role": {
             "admin": "Administrator",
@@ -24760,6 +24762,12 @@
             "open": "Open the offer",
             "sessionEnded": "Your session has expired. Send a new code to continue."
         },
-        "setupInvoice": "Payment is by invoice. When you accept, your payment in CitizenOne switches from card to invoice."
+        "payTitle": "Pay by card",
+        "payText": "The offer is accepted. Pay {amount} by card to start the licences. The card is kept for renewals.",
+        "payButton": "Pay now",
+        "payStarting": "Opening payment …",
+        "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
+        "paidToast": "The payment is through and the licences have started.",
+        "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through."
     }
 }

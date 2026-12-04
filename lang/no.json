@@ -17761,7 +17761,8 @@
                 "cancelled": "Kansellert",
                 "sent": "Sendt som tilbud",
                 "expired": "Tilbud utløpt",
-                "declined": "Tilbud avslått"
+                "declined": "Tilbud avslått",
+                "awaiting_payment": "Venter på betaling"
             },
             "economic": {
                 "notYet": "Ikke sendt ennå",
@@ -17849,12 +17850,12 @@
                 "sent": "Tilbudet er sendt til kunden",
                 "extended": "Tilbudet er forlenget",
                 "withdrawn": "Tilbudet er trukket tilbake",
-                "setupBoth": "Når kunden aksepterer, finnes eller opprettes kunden i vår e-conomic på CVR, og virksomheten bytter til fakturabetaling.",
-                "setupCustomer": "Når kunden aksepterer, finnes eller opprettes kunden i vår e-conomic på CVR.",
-                "setupInvoice": "Når kunden aksepterer, bytter virksomheten fra kortbetaling til fakturabetaling."
+                "setupCustomer": "Enterprise: når kunden aksepterer, finnes eller opprettes de i vår e-conomic på CVR, med support@citizenone.dk som fakturaepost.",
+                "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført."
             },
-            "offerOnly": "Kunden betaler ikke via faktura i e-conomic ennå. Send ordren som tilbud: når kunden aksepterer, settes dette opp og ordren fullføres.",
-            "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den."
+            "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
+            "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
+            "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk."
         },
         "teamMeetings": {
             "pageTitle": "Møter",
@@ -24645,7 +24646,8 @@
             "sent": "Venter på svar",
             "expired": "Utløpt",
             "declined": "Avslått",
-            "accepted": "Akseptert"
+            "accepted": "Akseptert",
+            "awaiting_payment": "Venter på betaling"
         },
         "role": {
             "admin": "Administrator",
@@ -24675,6 +24677,12 @@
             "open": "Åpne tilbudet",
             "sessionEnded": "Økten din er utløpt. Send en ny kode for å fortsette."
         },
-        "setupInvoice": "Betaling skjer via faktura. Når dere aksepterer, bytter betalingen deres i CitizenOne fra kort til faktura."
+        "payTitle": "Betal med kort",
+        "payText": "Tilbudet er akseptert. Betal {amount} med kort for å starte lisensene. Kortet lagres for fornyelser.",
+        "payButton": "Betal nå",
+        "payStarting": "Åpner betaling …",
+        "paymentFailed": "Betalingen gikk ikke gjennom. Prøv igjen, eventuelt med et annet kort.",
+        "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
+        "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført."
     }
 }

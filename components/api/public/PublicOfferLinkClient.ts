@@ -52,6 +52,14 @@ export class PublicOfferLinkClient {
         return this.request(`${this.base}/messages`, 'POST', { body })
     }
 
+    async pay(): Promise<any> {
+        return this.request(`${this.base}/pay`, 'POST')
+    }
+
+    async verifyPayment(paymentId: string): Promise<any> {
+        return this.request(`${this.base}/pay/verify`, 'POST', { payment_id: paymentId })
+    }
+
     async receipt(): Promise<Blob> {
         const response = await fetch(`${this.apiBaseURL}${this.base}/receipt`, {
             credentials: 'omit',

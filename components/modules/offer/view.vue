@@ -112,11 +112,30 @@
                 {{ $t('offers.acceptedBy', { name: offer.acceptance.name, date: formatDate(offer.acceptance.accepted_at) }) }}
             </p>
             <p class="text-[12px] mt-1">{{ offer.acceptance.email }} · {{ $t(`offers.role.${offer.acceptance.role}`) }}</p>
-            <p class="text-[12px] mt-2">{{ $t('offers.acceptedNext') }}</p>
+            <p v-if="offer.status !== 'awaiting_payment'" class="text-[12px] mt-2">{{ $t('offers.acceptedNext') }}</p>
             <FormButton buttonStyle="action" class="mt-3" :disabled="busy" @click="emit('receipt')" data-testid="offer-receipt">
                 <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
                 {{ $t('offers.receipt') }}
             </FormButton>
+        </section>
+
+        <!-- Accepted by a card company: pay in Nexi's checkout; the licences start once it is paid -->
+        <section v-if="offer.status === 'awaiting_payment'" class="bg-white border border-line rounded-xl shadow-sm p-5 space-y-4" data-testid="offer-pay">
+            <div>
+                <h2 class="text-[15px] font-semibold text-ink flex items-center gap-2">
+                    <Icon name="ph:credit-card" class="w-5 h-5" aria-hidden="true" />
+                    {{ $t('offers.payTitle') }}
+                </h2>
+                <p class="text-[13px] text-ink-body mt-1">{{ $t('offers.payText', { amount: dkk(offer.payment_amount) }) }}</p>
+            </div>
+            <Alert v-if="paymentError" type="danger" :text="paymentError" />
+            <div v-show="paymentOpen" id="offer-pay-checkout" data-testid="offer-pay-checkout"></div>
+            <div v-if="offer.can_pay && !paymentOpen" class="flex justify-end">
+                <FormButton buttonStyle="primary" :disabled="paymentBusy" @click="emit('pay')" data-testid="offer-pay-start">
+                    <Icon name="ph:lock-simple" class="h-4 w-4" aria-hidden="true" />
+                    {{ paymentBusy ? $t('offers.payStarting') : $t('offers.payButton') }}
+                </FormButton>
+            </div>
         </section>
 
         <!-- Accept -->
@@ -126,8 +145,8 @@
                 <p class="text-[13px] text-ink-body mt-1">
                     {{ $t('offers.acceptOnBehalf', { name: offer.viewer?.name || offer.viewer?.email || '', company: offer.company?.name || '' }) }}
                 </p>
-                <p v-if="offer.setup?.switches_to_invoice" class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-invoice">
-                    {{ $t('offers.setupInvoice') }}
+                <p v-if="offer.setup?.pays_by_card" class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-card">
+                    {{ $t('offers.setupCard') }}
                 </p>
             </div>
 
@@ -211,11 +230,18 @@ const props = withDefaults(defineProps<{
     codeSentTo?: string
     busy?: boolean
     posting?: boolean
+    /** The card payment: Nexi's checkout is open in #offer-pay-checkout, or starting, or failed. */
+    paymentOpen?: boolean
+    paymentBusy?: boolean
+    paymentError?: string
 }>(), {
     needsCode: true,
     codeSentTo: '',
     busy: false,
     posting: false,
+    paymentOpen: false,
+    paymentBusy: false,
+    paymentError: '',
 })
 
 const emit = defineEmits<{
@@ -224,6 +250,7 @@ const emit = defineEmits<{
     (event: 'decline', reason: string | null): void
     (event: 'send', body: string): void
     (event: 'receipt'): void
+    (event: 'pay'): void
 }>()
 
 const { formatAmount } = useAmountFormatter()

@@ -8,7 +8,7 @@
  */
 
 /** sent, expired and declined are an order offered to the customer (CustomerOfferService). */
-export type OrderStatus = 'draft' | 'sent' | 'expired' | 'declined' | 'completed' | 'transferred' | 'failed' | 'cancelled'
+export type OrderStatus = 'draft' | 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'completed' | 'transferred' | 'failed' | 'cancelled'
 
 export type OrderLineType = 'user' | 'department' | 'application'
 
@@ -52,7 +52,7 @@ export type OrderQuote = {
     period_to: string | null
 }
 
-export const ORDER_STATUSES: OrderStatus[] = ['draft', 'sent', 'expired', 'declined', 'completed', 'transferred', 'failed', 'cancelled']
+export const ORDER_STATUSES: OrderStatus[] = ['draft', 'sent', 'expired', 'declined', 'awaiting_payment', 'completed', 'transferred', 'failed', 'cancelled']
 
 const KEY = 'superadmin.companyOrders'
 
@@ -68,6 +68,7 @@ export function orderStatusVariant(status: unknown): 'success' | 'info' | 'warni
         sent: 'info',
         expired: 'warning',
         declined: 'danger',
+        awaiting_payment: 'warning',
         completed: 'warning',
         transferred: 'success',
         failed: 'danger',
@@ -76,11 +77,12 @@ export function orderStatusVariant(status: unknown): 'success' | 'info' | 'warni
 }
 
 /**
- * The order flow is for companies superadmin set to pay by invoice. Any other
- * company keeps the one-off "Tilføj licenser" dialog.
+ * Orders for every company that pays by invoice or card: an invoice company's
+ * is completed here or sent as an offer, a card company's only as an offer it
+ * pays by card when it accepts. The one-off "Tilføj licenser" dialog stays.
  */
 export function offersOrderFlow(billingMethod: unknown): boolean {
-    return billingMethod === 'invoice'
+    return billingMethod === 'invoice' || billingMethod === 'card' || billingMethod === null || billingMethod === undefined
 }
 
 /** A product picker value is `{type}:{uuid}`, as two products may share a type. */

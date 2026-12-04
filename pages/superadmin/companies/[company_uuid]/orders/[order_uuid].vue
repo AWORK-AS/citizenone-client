@@ -246,6 +246,7 @@
                                     <p class="flex items-start gap-2 rounded-lg bg-accent-soft px-3 py-2 text-ink">
                                         <Icon name="ph:receipt" class="w-4 h-4 mt-px flex-shrink-0" aria-hidden="true" />
                                         <span>{{ $t(order.quote.total_amount <= 0 ? 'superadmin.companyOrders.billingFree'
+                                            : order.offer_setup?.pays_by_card ? 'superadmin.companyOrders.billingCard'
                                             : order.offer_setup?.creates_customer ? 'superadmin.companyOrders.billingDraftNewCustomer' : 'superadmin.companyOrders.billingDraft', {
                                             customer: order.company?.economic_customer_number ?? '—' }) }}</span>
                                     </p>

@@ -61,7 +61,8 @@
                 <!-- The offer -->
                 <ModulesOfferView v-else-if="state.step === 'offer' && state.offer" ref="view" :offer="state.offer"
                     :messages="state.messages" :needsCode="false" :busy="state.sending" :posting="state.posting"
-                    @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt" />
+                    :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
+                    @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt" @pay="startPayment" />
             </LoadingSpinner>
         </div>
     </div>
@@ -72,11 +73,12 @@
  * Tilbud i CitizenOne for the company's authorised signatory, who may have no
  * CitizenOne login: the link from the mail finds the offer, a code sent to the
  * signatory's email opens it for two hours (kept in sessionStorage so a
- * reload does not ask again).
+ * reload does not ask again). A card company pays right after accepting.
  */
 import { useI18n } from 'vue-i18n'
 import { PublicOfferLinkClient } from '@/components/api/public/PublicOfferLinkClient'
 import { downloadBlob } from '@/composables/customerOffer'
+import { useOfferCardPayment } from '@/composables/offerCardPayment'
 
 definePageMeta({ layout: false })
 
@@ -89,6 +91,15 @@ const token = String(route.params.token ?? '')
 const client = new PublicOfferLinkClient(runtimeConfig.public.apiBaseURL as string, token)
 const storageKey = `offer-session:${token.slice(0, 12)}`
 const view = ref<{ clearMessage: () => void } | null>(null)
+
+const { payment, startPayment } = useOfferCardPayment({
+    start: () => client.pay(),
+    verify: (paymentId: string) => client.verifyPayment(paymentId),
+    onPaid: (offer: any) => {
+        state.offer = offer
+        successAlert(`${t('alert.success')}!`, t('offers.paidToast'))
+    },
+})
 
 const state = reactive({
     step: 'start' as 'start' | 'code' | 'offer' | 'closed',
@@ -182,6 +193,8 @@ async function act(call: () => Promise<any>, success?: string): Promise<any> {
 async function accept(payload: { acceptTerms: boolean; version: number }) {
     const response = await act(() => client.accept(payload.version, payload.acceptTerms), t('offers.acceptedToast'))
     if (response?.data) state.offer = response.data
+    // A card company pays now; the licences start once it is paid.
+    if (state.offer?.status === 'awaiting_payment' && state.offer?.can_pay) await startPayment()
 }
 
 async function decline(reason: string | null) {

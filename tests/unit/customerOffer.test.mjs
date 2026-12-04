@@ -94,10 +94,19 @@ test('open offers first, newest first', () => {
     assert.deepEqual(sorted.map(offer => offer.uuid), ['d', 'b', 'a', 'c'])
 })
 
-test('the seller is told what accepting also sets up', () => {
-    assert.equal(offerSetupKey({ creates_customer: true, switches_to_invoice: true }), 'superadmin.companyOrders.offer.setupBoth')
-    assert.equal(offerSetupKey({ creates_customer: true, switches_to_invoice: false }), 'superadmin.companyOrders.offer.setupCustomer')
-    assert.equal(offerSetupKey({ creates_customer: false, switches_to_invoice: true }), 'superadmin.companyOrders.offer.setupInvoice')
-    assert.equal(offerSetupKey({ creates_customer: false, switches_to_invoice: false }), null)
+test('the seller is told how accepting is paid', () => {
+    assert.equal(offerSetupKey({ creates_customer: false, pays_by_card: true }), 'superadmin.companyOrders.offer.setupCard')
+    assert.equal(offerSetupKey({ creates_customer: true, pays_by_card: false }), 'superadmin.companyOrders.offer.setupCustomer')
+    assert.equal(offerSetupKey({ creates_customer: false, pays_by_card: false }), null)
     assert.equal(offerSetupKey(null), null)
+})
+
+test('an accepted offer waiting for the card counts as open and has its own status', () => {
+    assert.equal(offerStatusKey('awaiting_payment'), 'offers.status.awaiting_payment')
+    assert.equal(offerStatusVariant('awaiting_payment'), 'warning')
+    const sorted = sortOffers([
+        { status: 'accepted', sent_at: '2026-12-03' },
+        { status: 'awaiting_payment', sent_at: '2026-12-01' },
+    ])
+    assert.equal(sorted[0].status, 'awaiting_payment')
 })

@@ -18,7 +18,9 @@
 
                     <ModulesOfferView v-if="state.offer" ref="view" :offer="state.offer" :messages="state.messages"
                         :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
-                        @requestCode="requestCode" @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt" />
+                        :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
+                        @requestCode="requestCode" @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt"
+                        @pay="startPayment" />
                 </LoadingSpinner>
             </div>
         </NuxtLayout>
@@ -30,10 +32,12 @@
  * One offer for a signed-in Admin. Accepting needs the terms ticked and a code
  * sent to the Admin's own email, so a session left open on a shared screen
  * cannot accept on its own. Support signed in as the customer can look, not act.
+ * A card company pays right after accepting, in Nexi's checkout on this page.
  */
 import { useI18n } from 'vue-i18n'
 import { customerOfferService } from '@/components/api/user/CustomerOfferService'
 import { downloadBlob } from '@/composables/customerOffer'
+import { useOfferCardPayment } from '@/composables/offerCardPayment'
 
 definePageMeta({ middleware: 'require-admin' })
 
@@ -53,6 +57,15 @@ const state = reactive({
     posting: false,
     error: '',
     codeSentTo: '',
+})
+
+const { payment, startPayment } = useOfferCardPayment({
+    start: () => customerOfferService.pay(uuid),
+    verify: (paymentId: string) => customerOfferService.verifyPayment(uuid, paymentId),
+    onPaid: (offer: any) => {
+        state.offer = offer
+        successAlert(`${t('alert.success')}!`, t('offers.paidToast'))
+    },
 })
 
 const breadcrumbLinks = [
@@ -104,6 +117,8 @@ async function accept(payload: { code: string; acceptTerms: boolean; version: nu
     )
     if (response?.data) state.offer = response.data
     else if (response) await load()
+    // A card company pays now; the licences start once it is paid.
+    if (state.offer?.status === 'awaiting_payment' && state.offer?.can_pay) await startPayment()
 }
 
 async function decline(reason: string | null) {

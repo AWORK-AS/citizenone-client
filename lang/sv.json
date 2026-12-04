@@ -17761,7 +17761,8 @@
                 "cancelled": "Annullerad",
                 "sent": "Skickad som offert",
                 "expired": "Offert utgången",
-                "declined": "Offert avböjd"
+                "declined": "Offert avböjd",
+                "awaiting_payment": "Väntar på betalning"
             },
             "economic": {
                 "notYet": "Inte skickad ännu",
@@ -17849,12 +17850,12 @@
                 "sent": "Offerten har skickats till kunden",
                 "extended": "Offerten har förlängts",
                 "withdrawn": "Offerten har dragits tillbaka",
-                "setupBoth": "När kunden accepterar hittas eller skapas kunden i vår e-conomic på CVR, och företaget byter till fakturabetalning.",
-                "setupCustomer": "När kunden accepterar hittas eller skapas kunden i vår e-conomic på CVR.",
-                "setupInvoice": "När kunden accepterar byter företaget från kortbetalning till fakturabetalning."
+                "setupCustomer": "Enterprise: när kunden accepterar hittas eller skapas de i vår e-conomic på CVR, med support@citizenone.dk som fakturamejl.",
+                "setupCard": "Kunden betalar med kort när de accepterar. Licenserna startar när betalningen är genomförd."
             },
-            "offerOnly": "Kunden betalar inte via faktura i e-conomic än. Skicka ordern som offert: när kunden accepterar ställs detta in och ordern genomförs.",
-            "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den."
+            "offerOnly": "Kan bara säljas som offert: kunden betalar med kort vid accept (Enterprise skapas i e-conomic vid accept).",
+            "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den.",
+            "billingCard": "Kunden betalar med kort vid accept. Kortet sparas, så förnyelser dras automatiskt."
         },
         "teamMeetings": {
             "pageTitle": "Möten",
@@ -24645,7 +24646,8 @@
             "sent": "Väntar på svar",
             "expired": "Utgången",
             "declined": "Avböjd",
-            "accepted": "Accepterad"
+            "accepted": "Accepterad",
+            "awaiting_payment": "Väntar på betalning"
         },
         "role": {
             "admin": "Administratör",
@@ -24675,6 +24677,12 @@
             "open": "Öppna offerten",
             "sessionEnded": "Din session har gått ut. Skicka en ny kod för att fortsätta."
         },
-        "setupInvoice": "Betalning sker via faktura. När ni accepterar byter er betalning i CitizenOne från kort till faktura."
+        "payTitle": "Betala med kort",
+        "payText": "Offerten är accepterad. Betala {amount} med kort för att starta licenserna. Kortet sparas för förnyelser.",
+        "payButton": "Betala nu",
+        "payStarting": "Öppnar betalning …",
+        "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
+        "paidToast": "Betalningen är genomförd och licenserna har startat.",
+        "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd."
     }
 }

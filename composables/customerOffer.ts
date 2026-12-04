@@ -11,7 +11,7 @@
 export const DEFAULT_EXPIRY_DAYS = 14
 export const MAX_EXPIRY_DAYS = 90
 
-export type CustomerOfferStatus = 'sent' | 'expired' | 'declined' | 'accepted'
+export type CustomerOfferStatus = 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'accepted'
 
 export type RecipientType = 'admin' | 'signatory'
 
@@ -83,26 +83,25 @@ export function offerStatusVariant(status: unknown): 'success' | 'info' | 'warni
         sent: 'info',
         expired: 'warning',
         declined: 'danger',
+        awaiting_payment: 'warning',
         accepted: 'success',
     } as const)[status as CustomerOfferStatus] ?? 'neutral'
 }
 
 export function offerStatusKey(status: unknown): string {
-    return ['sent', 'expired', 'declined', 'accepted'].includes(status as string)
+    return ['sent', 'expired', 'declined', 'awaiting_payment', 'accepted'].includes(status as string)
         ? `offers.status.${status}`
         : 'offers.status.sent'
 }
 
 /**
- * The seller's note on what accepting also sets up: a customer in our
- * e-conomic (found or created by CVR), invoice billing, both, or nothing.
+ * The seller's note on how accepting is paid: by card right after it, or by
+ * invoice through our e-conomic, where a customer without a number is found
+ * or created by CVR. Null when it is an invoice customer with a number.
  */
-export function offerSetupKey(setup: { creates_customer?: boolean; switches_to_invoice?: boolean } | null | undefined): string | null {
-    const customer = !!setup?.creates_customer
-    const invoice = !!setup?.switches_to_invoice
-    if (customer && invoice) return 'superadmin.companyOrders.offer.setupBoth'
-    if (customer) return 'superadmin.companyOrders.offer.setupCustomer'
-    if (invoice) return 'superadmin.companyOrders.offer.setupInvoice'
+export function offerSetupKey(setup: { creates_customer?: boolean; pays_by_card?: boolean } | null | undefined): string | null {
+    if (setup?.pays_by_card) return 'superadmin.companyOrders.offer.setupCard'
+    if (setup?.creates_customer) return 'superadmin.companyOrders.offer.setupCustomer'
     return null
 }
 
@@ -122,7 +121,8 @@ export function canSubmitAcceptance(acceptTerms: boolean, code: unknown): boolea
 /** Open offers (still to answer) first, newest first within each group. */
 export function sortOffers<T extends { status?: string; sent_at?: string | null }>(offers: T[]): T[] {
     return [...(offers ?? [])].sort((a, b) => {
-        const open = Number(b.status === 'sent') - Number(a.status === 'sent')
+        const isOpen = (status?: string) => status === 'sent' || status === 'awaiting_payment'
+        const open = Number(isOpen(b.status)) - Number(isOpen(a.status))
         return open !== 0 ? open : String(b.sent_at ?? '').localeCompare(String(a.sent_at ?? ''))
     })
 }

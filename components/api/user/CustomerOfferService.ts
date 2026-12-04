@@ -34,6 +34,15 @@ class CustomerOfferService extends BaseAPIService {
         return await this.request(`/user/offers/${uuid}/messages`, 'POST', { body })
     }
 
+    /** An accepted card offer: starts the Nexi checkout, answers `{ payment_id, amount }`. */
+    async pay(uuid: string): Promise<any> {
+        return await this.request(`/user/offers/${uuid}/pay`, 'POST')
+    }
+
+    async verifyPayment(uuid: string, paymentId: string): Promise<any> {
+        return await this.request(`/user/offers/${uuid}/pay/verify`, 'POST', { payment_id: paymentId })
+    }
+
     async receipt(uuid: string): Promise<Blob | null> {
         return await this.requestBlob(`/user/offers/${uuid}/receipt`, 'GET')
     }
