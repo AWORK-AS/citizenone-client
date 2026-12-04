@@ -7,7 +7,8 @@
  * the API refuses an order the customer cannot have (`superadmin_order_*`).
  */
 
-export type OrderStatus = 'draft' | 'completed' | 'transferred' | 'failed' | 'cancelled'
+/** sent, expired and declined are an order offered to the customer (CustomerOfferService). */
+export type OrderStatus = 'draft' | 'sent' | 'expired' | 'declined' | 'completed' | 'transferred' | 'failed' | 'cancelled'
 
 export type OrderLineType = 'user' | 'department' | 'application'
 
@@ -51,7 +52,7 @@ export type OrderQuote = {
     period_to: string | null
 }
 
-export const ORDER_STATUSES: OrderStatus[] = ['draft', 'completed', 'transferred', 'failed', 'cancelled']
+export const ORDER_STATUSES: OrderStatus[] = ['draft', 'sent', 'expired', 'declined', 'completed', 'transferred', 'failed', 'cancelled']
 
 const KEY = 'superadmin.companyOrders'
 
@@ -64,6 +65,9 @@ export function orderStatusKey(status: unknown): string {
 export function orderStatusVariant(status: unknown): 'success' | 'info' | 'warning' | 'danger' | 'neutral' {
     return ({
         draft: 'info',
+        sent: 'info',
+        expired: 'warning',
+        declined: 'danger',
         completed: 'warning',
         transferred: 'success',
         failed: 'danger',

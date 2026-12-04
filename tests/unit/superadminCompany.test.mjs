@@ -48,7 +48,7 @@ test('billing label: card, invoice, Leverandørservice, billed from e-conomic', 
 
 test('tabs: in order, filtered by permission, with the company in every link', () => {
     const all = companyTabs('abc', () => true)
-    assert.deepEqual(all.map((t) => t.key), ['overview', 'usage', 'accounts', 'licenses', 'apps', 'agreements', 'invoices', 'history', 'meetings', 'edit', 'migration'])
+    assert.deepEqual(all.map((t) => t.key), ['overview', 'usage', 'accounts', 'licenses', 'apps', 'agreements', 'invoices', 'offers', 'history', 'meetings', 'edit', 'migration'])
     assert.equal(all.find((t) => t.key === 'licenses').href, '/superadmin/companies/abc/license-overview')
     assert.equal(all.find((t) => t.key === 'history').labelKey, 'superadmin.companyHeader.tabs.history')
 

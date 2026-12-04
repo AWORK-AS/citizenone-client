@@ -93,7 +93,7 @@ export function billingLabel(summary: Pick<CompanySummary, 'billing_method' | 'l
     return 'invoice'
 }
 
-export type CompanyTabKey = 'overview' | 'usage' | 'accounts' | 'licenses' | 'apps' | 'agreements' | 'invoices' | 'history' | 'meetings' | 'edit' | 'migration'
+export type CompanyTabKey = 'overview' | 'usage' | 'accounts' | 'licenses' | 'apps' | 'agreements' | 'invoices' | 'offers' | 'history' | 'meetings' | 'edit' | 'migration'
 
 export type CompanyTab = { key: CompanyTabKey; labelKey: string; href: string; icon: string }
 
@@ -110,6 +110,8 @@ const TAB_DEFINITIONS: Array<{ key: CompanyTabKey; path: string; icon: string; p
     { key: 'apps', path: 'apps', icon: 'ic:baseline-apps', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-apps'] },
     { key: 'agreements', path: 'agreements', icon: 'ph:handshake', permission: 'view_financials', routes: ['superadmin-companies-company_uuid-agreements'] },
     { key: 'invoices', path: 'invoices', icon: 'ph:invoice', permission: 'view_financials', routes: ['superadmin-companies-company_uuid-invoices', 'superadmin-companies-company_uuid-invoices-invoice_uuid-invoice-details'] },
+    // Tilbud i CitizenOne: offers sent to the customer, with their messages and acceptance.
+    { key: 'offers', path: 'offers', icon: 'ph:paper-plane-tilt', permission: 'view_financials', routes: ['superadmin-companies-company_uuid-offers'] },
     { key: 'history', path: 'history', icon: 'ph:clock-counter-clockwise', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-history'] },
     // Our own online meetings with this customer (we host, they get a link), not their Meetings app.
     { key: 'meetings', path: 'meetings', icon: 'ph:video-camera', permission: 'view_companies', routes: ['superadmin-companies-company_uuid-meetings'] },

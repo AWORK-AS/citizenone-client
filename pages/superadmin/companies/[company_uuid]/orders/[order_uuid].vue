@@ -270,6 +270,10 @@
                                 </div>
                             </section>
                         </div>
+
+                        <!-- Tilbud i CitizenOne: send the order to the customer as an offer -->
+                        <ModulesSuperadminOrdersOfferPanel :order="order" :companyUuid="companyUuid" :canManage="canManage"
+                            @update="state.order = $event" />
                     </div>
                 </LoadingSpinner>
             </div>
