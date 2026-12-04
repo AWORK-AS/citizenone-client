@@ -3634,14 +3634,17 @@
                 "actions": {
                     "delete": "Radera",
                     "edit": "Redigera",
-                    "view": "Se"
+                    "view": "Se",
+                    "reopen": "Återöppna"
                 },
                 "alert": {
-                    "interventionHoursSuccessfullyDeleted": "Indsatstimer raderad"
+                    "interventionHoursSuccessfullyDeleted": "Indsatstimer raderad",
+                    "interventionHoursReopened": "Insatstimmen är återöppnad. Den kan rättas nu och kommer med i nästa uttag av obehandlade timmar"
                 },
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "confirmation": {
-                    "deleteInterventionHoursConfirmation": "Är du säker på att du vill radera dessa indsatstimer"
+                    "deleteInterventionHoursConfirmation": "Är du säker på att du vill radera dessa indsatstimer",
+                    "reopenInterventionHoursConfirmation": "Återöppna insatstimmen? Den är markerad som behandlad i ett löneuttag. När den är återöppnad kan den rättas, och den kommer med igen i nästa uttag av obehandlade timmar. Resten av uttaget förblir låst"
                 },
                 "createdBy": "Skapad av",
                 "datetimeEnd": "Datum och tid slut",

@@ -3634,14 +3634,17 @@
                 "actions": {
                     "delete": "Slet",
                     "edit": "Rediger",
-                    "view": "Se"
+                    "view": "Se",
+                    "reopen": "Genåbn"
                 },
                 "alert": {
-                    "interventionHoursSuccessfullyDeleted": "Indsatstimer slettet med succes"
+                    "interventionHoursSuccessfullyDeleted": "Indsatstimer slettet med succes",
+                    "interventionHoursReopened": "Indsatstimen er genåbnet. Den kan rettes nu og kommer med på næste udtræk af ikke-behandlede timer"
                 },
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "confirmation": {
-                    "deleteInterventionHoursConfirmation": "Er du sikker på, at du vil slette disse indsatstimer"
+                    "deleteInterventionHoursConfirmation": "Er du sikker på, at du vil slette disse indsatstimer",
+                    "reopenInterventionHoursConfirmation": "Genåbn indsatstimen? Den er markeret som behandlet på et lønudtræk. Når den er genåbnet, kan den rettes, og den kommer med igen på næste udtræk af ikke-behandlede timer. Resten af udtrækket forbliver låst"
                 },
                 "createdBy": "Oprettet af",
                 "datetimeEnd": "Dato og tid slut",

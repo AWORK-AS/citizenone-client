@@ -13,6 +13,11 @@ class CareHourExportService extends BaseAPIService {
         return await this.request(`/user/care-hour-exports/${exportUuid}/processed`, 'PUT', { processed })
     }
 
+    /** "Genåbn": one care hour out of the processed downloads, the rest stay locked. */
+    async reopenCareHour(careHourUuid: string): Promise<any> {
+        return await this.request(`/user/care-hour-exports/care-hours/${careHourUuid}/reopen`, 'PUT')
+    }
+
     async downloadExport(exportUuid: string): Promise<any> {
         return await this.request(`/user/care-hour-exports/${exportUuid}/download`, 'GET')
     }
