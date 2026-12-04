@@ -18134,6 +18134,27 @@
             "acceptedBy": "Accepted by {name} on {date}",
             "viewed": "Seen by customer",
             "unread": "{count} unread"
+        },
+        "offerReport": {
+            "title": "Offers per seller",
+            "hint": "Offers sent in the period. An answered offer counts as seen.",
+            "empty": "No offers sent in the period.",
+            "seller": "Seller",
+            "unknownSeller": "Unknown seller",
+            "total": "Total",
+            "sent": "Sent",
+            "viewed": "Seen",
+            "accepted": "Accepted",
+            "declined": "Declined",
+            "expired": "Expired",
+            "open": "Open",
+            "conversion": "Conversion",
+            "conversionHint": "Accepted out of all offers sent",
+            "settledConversion": "Of settled",
+            "settledConversionHint": "Accepted out of offers answered or expired (open ones not counted)",
+            "value": "Accepted value",
+            "days": "Days to accept",
+            "daysHint": "Average days from sending to acceptance"
         }
     },
     "support": {

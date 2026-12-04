@@ -18134,6 +18134,27 @@
             "acceptedBy": "Accepteret af {name} {date}",
             "viewed": "Set af kunden",
             "unread": "{count} ulæste"
+        },
+        "offerReport": {
+            "title": "Tilbud pr. sælger",
+            "hint": "Tilbud sendt i perioden. Et besvaret tilbud tæller som set.",
+            "empty": "Ingen tilbud sendt i perioden.",
+            "seller": "Sælger",
+            "unknownSeller": "Ukendt sælger",
+            "total": "I alt",
+            "sent": "Sendt",
+            "viewed": "Set",
+            "accepted": "Accepteret",
+            "declined": "Afvist",
+            "expired": "Udløbet",
+            "open": "Åbne",
+            "conversion": "Konvertering",
+            "conversionHint": "Accepterede ud af alle sendte tilbud",
+            "settledConversion": "Af afgjorte",
+            "settledConversionHint": "Accepterede ud af tilbud, der er besvaret eller udløbet (åbne tæller ikke med)",
+            "value": "Accepteret værdi",
+            "days": "Dage til accept",
+            "daysHint": "Gennemsnitligt antal dage fra afsendelse til accept"
         }
     },
     "support": {

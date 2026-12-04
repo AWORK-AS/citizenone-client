@@ -18049,6 +18049,27 @@
             "acceptedBy": "Accepterad av {name} {date}",
             "viewed": "Sedd av kunden",
             "unread": "{count} olästa"
+        },
+        "offerReport": {
+            "title": "Erbjudanden per säljare",
+            "hint": "Erbjudanden skickade under perioden. Ett besvarat erbjudande räknas som sett.",
+            "empty": "Inga erbjudanden skickade under perioden.",
+            "seller": "Säljare",
+            "unknownSeller": "Okänd säljare",
+            "total": "Totalt",
+            "sent": "Skickade",
+            "viewed": "Sedda",
+            "accepted": "Accepterade",
+            "declined": "Avvisade",
+            "expired": "Utgångna",
+            "open": "Öppna",
+            "conversion": "Konvertering",
+            "conversionHint": "Accepterade av alla skickade erbjudanden",
+            "settledConversion": "Av avgjorda",
+            "settledConversionHint": "Accepterade av erbjudanden som besvarats eller gått ut (öppna räknas inte)",
+            "value": "Accepterat värde",
+            "days": "Dagar till accept",
+            "daysHint": "Genomsnittligt antal dagar från utskick till accept"
         }
     },
     "support": {

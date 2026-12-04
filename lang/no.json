@@ -18049,6 +18049,27 @@
             "acceptedBy": "Akseptert av {name} {date}",
             "viewed": "Sett av kunden",
             "unread": "{count} uleste"
+        },
+        "offerReport": {
+            "title": "Tilbud per selger",
+            "hint": "Tilbud sendt i perioden. Et besvart tilbud teller som sett.",
+            "empty": "Ingen tilbud sendt i perioden.",
+            "seller": "Selger",
+            "unknownSeller": "Ukjent selger",
+            "total": "Totalt",
+            "sent": "Sendt",
+            "viewed": "Sett",
+            "accepted": "Godtatt",
+            "declined": "Avslått",
+            "expired": "Utløpt",
+            "open": "Åpne",
+            "conversion": "Konvertering",
+            "conversionHint": "Godtatte av alle sendte tilbud",
+            "settledConversion": "Av avgjorte",
+            "settledConversionHint": "Godtatte av tilbud som er besvart eller utløpt (åpne teller ikke)",
+            "value": "Godtatt verdi",
+            "days": "Dager til godkjenning",
+            "daysHint": "Gjennomsnittlig antall dager fra sending til godkjenning"
         }
     },
     "support": {
