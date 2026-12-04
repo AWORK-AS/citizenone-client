@@ -5465,7 +5465,13 @@
             "payingMunicipality": "Betalende kommune",
             "removeFilter": "Fjern filter: {name}"
         },
-        "emptyFiltered": "Ingen {citizens} passer med filtrene."
+        "emptyFiltered": "Ingen {citizens} passer med filtrene.",
+        "trafficLights": {
+            "view": "Trafikklys",
+            "empty": "Det er ikke skrevet noe i trafikklysene.",
+            "edit": "Rediger",
+            "current": "Nåværende risiko"
+        }
     },
     "dischargeReasons": {
         "title": "Avslutningsårsaker",

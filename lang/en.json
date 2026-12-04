@@ -5465,7 +5465,13 @@
             "payingMunicipality": "Paying municipality",
             "removeFilter": "Remove filter: {name}"
         },
-        "emptyFiltered": "No {citizens} match the filters."
+        "emptyFiltered": "No {citizens} match the filters.",
+        "trafficLights": {
+            "view": "Traffic lights",
+            "empty": "Nothing has been written in the traffic lights.",
+            "edit": "Edit",
+            "current": "Current risk"
+        }
     },
     "dischargeReasons": {
         "title": "Discharge reasons",
