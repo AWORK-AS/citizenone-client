@@ -500,7 +500,7 @@
                 </div>
                 <div class="space-y-1" v-if="isFieldVisible('traffic_lights')">
                     <FormLabel for="yellow" :label="$t('citizens.form.trafficLights.yellow')" />
-                    <FormTextArea id="yellow" name="green" :placeholder="$t('citizens.form.trafficLights.yellow')"
+                    <FormTextArea id="yellow" name="yellow" :placeholder="$t('citizens.form.trafficLights.yellow')"
                         v-model="state.formCitizen.yellow" />
                     <FormError :error="v$?.formCitizen?.yellow?.$errors[0]?.$message.toString()" />
                     <FormError :error="props?.error?.errors?.yellow?.[0]" />

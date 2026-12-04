@@ -61,8 +61,8 @@
                             <p class="mt-4 flex items-baseline gap-x-2">
                                 <span class="text-3xl font-bold tracking-tight text-gray-900">
                                     {{ ['monthly', 'custom_monthly'].includes(userStore.getUser?.user_subscription?.type) ?
-                                        formatAmount(userStore.getUser?.user_subscription?.deal?.monthly_price ?? 0) :
-                                        formatAmount(userStore.getUser?.user_subscription?.deal?.yearly_price ?? 0) }}
+                                        formatPrice(userStore.getUser?.user_subscription?.deal?.monthly_price ?? 0) :
+                                        formatPrice(userStore.getUser?.user_subscription?.deal?.yearly_price ?? 0, { perYear: true }) }}
                                 </span>
                                 <span class="text-base text-gray-500 lowercase">
                                     /{{ ['monthly', 'custom_monthly'].includes(userStore.getUser?.user_subscription?.type) ?
@@ -194,7 +194,7 @@ import type { Error } from '@/types'
 const isDesktopApp = useIsDesktopApp()
 
 const runtimeConfig = useRuntimeConfig()
-const { formatAmount } = useAmountFormatter()
+const { formatPrice } = useAmountFormatter()
 const customPagesStore = useCustomPagesStore() as any
 const userStore = useUserStore() as any
 let currentTablePage = 1

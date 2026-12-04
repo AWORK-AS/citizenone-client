@@ -85,6 +85,12 @@
                                     <p class="text-xs text-slate-400">{{ field.label }}</p>
                                     <p class="text-lg font-semibold text-slate-900">{{ field.value }}</p>
                                 </div>
+                                <!-- Which contract is in force, one click away (AW-2026-11312). -->
+                                <div v-if="current.uuid && (current.attachments?.length || canWrite)" class="col-span-2">
+                                    <p class="text-xs text-slate-400 mb-1">{{ $t('socialWelfare.contract.attachments.current') }}</p>
+                                    <ModulesUserCitizenContractPeriodAttachments :period="current" :canWrite="canWrite"
+                                        @changed="fetchContract" />
+                                </div>
                                 <div v-if="current.cancelled_at">
                                     <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.cancelled') }}</p>
                                     <p class="text-lg font-semibold text-[#CC3B2D]">{{ current.cancelled_at }}</p>
@@ -127,6 +133,7 @@
                                             <th class="co-th">{{ $t('socialWelfare.contract.billingFrequency') }}</th>
                                             <th class="co-th">{{ $t('socialWelfare.contract.onInvoice') }}</th>
                                             <th class="co-th">{{ $t('socialWelfare.contract.lines') }}</th>
+                                            <th class="co-th">{{ $t('socialWelfare.contract.attachments.column') }}</th>
                                             <th class="co-th"></th>
                                         </tr>
                                     </thead>
@@ -187,6 +194,10 @@
                                                     <span class="text-slate-400">({{ $t(`socialWelfare.contract.recurrences.${line.recurrence}`) }})</span>
                                                 </p>
                                                 <span v-if="!period.lines.length">-</span>
+                                            </td>
+                                            <td class="co-td">
+                                                <ModulesUserCitizenContractPeriodAttachments :period="period" :canWrite="canWrite"
+                                                    @changed="fetchContract" />
                                             </td>
                                             <td class="co-td">
                                                 <div v-if="canWrite" class="flex items-center justify-end gap-2">

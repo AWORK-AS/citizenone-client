@@ -32,7 +32,7 @@ export interface AppPrice {
 
 export function useAppPrice() {
     const { t } = useI18n()
-    const { formatAmount } = useAmountFormatter()
+    const { formatPrice } = useAmountFormatter()
     const userStore = useUserStore() as any
 
     const billedYearly = () =>
@@ -54,10 +54,10 @@ export function useAppPrice() {
 
         const notes: string[] = []
         if (basePrice > 0) {
-            notes.push(`+ ${formatAmount(seatPrice)} ${t('apps.perUserSuffix')}`)
+            notes.push(`+ ${formatPrice(seatPrice, { perYear: yearly && !oneOff })} ${t('apps.perUserSuffix')}`)
         }
         if (Number(app?.setup_fee) > 0) {
-            notes.push(`+ ${formatAmount(app.setup_fee)} ${t('apps.setupFeeSuffix')}`)
+            notes.push(`+ ${formatPrice(app.setup_fee)} ${t('apps.setupFeeSuffix')}`)
         }
 
         const percent = Math.round(Number(app?.discount_percent) || 0)
@@ -84,7 +84,9 @@ export function useAppPrice() {
         return diff <= 0 ? 0 : Math.floor(diff / 86400000)
     }
 
-    return { appPrice, formatAmount }
+    // Every price this composable hands out is one of CitizenOne's own list prices, so the formatter it gives the
+    // store is the one that shows euro in English (formatPrice), not the kroner one for invoices.
+    return { appPrice, formatAmount: formatPrice }
 }
 
 /**
