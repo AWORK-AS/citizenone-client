@@ -4636,9 +4636,11 @@
                 "hint": "Sæt flueben ved de kolonner, du vil se, og træk dem i den rækkefølge, du vil have dem."
             },
             "coordinator": "Koordinator",
+            "secondaryCoordinator": "Sekundær",
             "department": "Afdeling",
             "email": "E-mail",
-            "municipality": "Kommune",
+            "municipality": "Handlekommune",
+            "payingMunicipality": "Betalingskommune",
             "name": "Navn",
             "phone": "Telefon",
             "section": "Paragraf / indsatstype",

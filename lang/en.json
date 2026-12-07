@@ -4636,9 +4636,11 @@
                 "hint": "Tick the columns you want to see and drag them into the order you want."
             },
             "coordinator": "Coordinator",
+            "secondaryCoordinator": "Secondary",
             "department": "Department",
             "email": "Email",
-            "municipality": "Municipality",
+            "municipality": "Responsible municipality",
+            "payingMunicipality": "Paying municipality",
             "name": "Name",
             "phone": "Phone",
             "section": "Paragraph / service type",

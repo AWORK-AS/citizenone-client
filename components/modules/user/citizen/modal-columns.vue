@@ -30,6 +30,7 @@ const OPTIONAL_COLUMNS = [
     { key: 'phone', label: 'citizens.table.phone' },
     { key: 'section', label: 'citizens.table.section' },
     { key: 'municipality', label: 'citizens.table.municipality' },
+    { key: 'paying_municipality', label: 'citizens.table.payingMunicipality' },
     { key: 'coordinator', label: 'citizens.table.coordinator' },
     { key: 'consultant', label: 'citizens.table.consultant' },
     { key: 'startup_status', label: 'citizens.table.startupStatus' },
