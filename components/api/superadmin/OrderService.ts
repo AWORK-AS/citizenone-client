@@ -13,6 +13,11 @@ class OrderService extends BaseAPIService {
         return await this.request(`/superadmin/order-report/orders`, 'GET', params)
     }
 
+    // Tilbud i CitizenOne: offers sent in the period, per seller.
+    async getOfferReport(params: object): Promise<any> {
+        return await this.request(`/superadmin/offer-report`, 'GET', params)
+    }
+
     // "Licensordrer": licence/storage orders and their e-conomic status.
     async getLicenseOrders(params: object): Promise<any> {
         return await this.request(`/superadmin/license-orders`, 'GET', params)
