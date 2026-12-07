@@ -3634,14 +3634,17 @@
                 "actions": {
                     "delete": "Delete",
                     "edit": "Edit",
-                    "view": "View"
+                    "view": "View",
+                    "reopen": "Reopen"
                 },
                 "alert": {
-                    "interventionHoursSuccessfullyDeleted": "Intervention hours successfully deleted"
+                    "interventionHoursSuccessfullyDeleted": "Intervention hours successfully deleted",
+                    "interventionHoursReopened": "The care hour is reopened. It can be corrected now and will be in the next export of unprocessed hours"
                 },
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "confirmation": {
-                    "deleteInterventionHoursConfirmation": "Are you sure you want to delete this intervention hours"
+                    "deleteInterventionHoursConfirmation": "Are you sure you want to delete this intervention hours",
+                    "reopenInterventionHoursConfirmation": "Reopen this care hour? It is marked as processed in a payroll export. Once reopened it can be corrected, and it will be in the next export of unprocessed hours again. The rest of the export stays locked"
                 },
                 "createdBy": "Created by",
                 "datetimeEnd": "Date time end",

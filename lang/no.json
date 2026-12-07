@@ -3634,14 +3634,17 @@
                 "actions": {
                     "delete": "Slett",
                     "edit": "Rediger",
-                    "view": "Se"
+                    "view": "Se",
+                    "reopen": "Gjenåpne"
                 },
                 "alert": {
-                    "interventionHoursSuccessfullyDeleted": "Innsatstimer slettet vellykket"
+                    "interventionHoursSuccessfullyDeleted": "Innsatstimer slettet vellykket",
+                    "interventionHoursReopened": "Innsatstimen er gjenåpnet. Den kan rettes nå og kommer med i neste uttrekk av ubehandlede timer"
                 },
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "confirmation": {
-                    "deleteInterventionHoursConfirmation": "Er du sikker på at du vil slette disse innsatstimer"
+                    "deleteInterventionHoursConfirmation": "Er du sikker på at du vil slette disse innsatstimer",
+                    "reopenInterventionHoursConfirmation": "Gjenåpne innsatstimen? Den er merket som behandlet i et lønnsuttrekk. Når den er gjenåpnet, kan den rettes, og den kommer med igjen i neste uttrekk av ubehandlede timer. Resten av uttrekket forblir låst"
                 },
                 "createdBy": "Opprettet av",
                 "datetimeEnd": "Dato og tid slutt",
