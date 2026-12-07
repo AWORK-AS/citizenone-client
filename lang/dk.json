@@ -17938,7 +17938,7 @@
                 "sent": "Tilbuddet er sendt til kunden",
                 "extended": "Tilbuddet er forlænget",
                 "withdrawn": "Tilbuddet er trukket tilbage",
-                "setupCustomer": "Enterprise: når kunden accepterer, findes eller oprettes de i vores e-conomic på CVR, med support@citizenone.dk som fakturamail.",
+                "setupCustomer": "Enterprise: når kunden accepterer, findes eller oprettes de i vores e-conomic på CVR, med {'support@citizenone.dk'} som fakturamail.",
                 "setupCard": "Kunden betaler med kort, når de accepterer. Licenserne starter, når betalingen er gennemført."
             },
             "offerOnly": "Kan kun sælges som tilbud: kunden betaler med kort ved accept (Enterprise oprettes i e-conomic ved accept).",

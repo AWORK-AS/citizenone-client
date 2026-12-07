@@ -17853,7 +17853,7 @@
                 "sent": "Offerten har skickats till kunden",
                 "extended": "Offerten har förlängts",
                 "withdrawn": "Offerten har dragits tillbaka",
-                "setupCustomer": "Enterprise: när kunden accepterar hittas eller skapas de i vår e-conomic på CVR, med support@citizenone.dk som fakturamejl.",
+                "setupCustomer": "Enterprise: när kunden accepterar hittas eller skapas de i vår e-conomic på CVR, med {'support@citizenone.dk'} som fakturamejl.",
                 "setupCard": "Kunden betalar med kort när de accepterar. Licenserna startar när betalningen är genomförd."
             },
             "offerOnly": "Kan bara säljas som offert: kunden betalar med kort vid accept (Enterprise skapas i e-conomic vid accept).",
