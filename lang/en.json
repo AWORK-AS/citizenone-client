@@ -12329,7 +12329,34 @@
                 "weekdays": "Weekdays",
                 "weekends": "Weekends",
                 "weekly": "Weekly",
-                "yearly": "Yearly"
+                "yearly": "Yearly",
+                "custom": "Custom",
+                "frequency": "Frequency",
+                "every": "Every",
+                "frequencies": {
+                    "hourly": "Hourly",
+                    "daily": "Daily",
+                    "weekly": "Weekly",
+                    "monthly": "Monthly",
+                    "yearly": "Yearly"
+                },
+                "everyN": {
+                    "hourly": "Every hour | Every {n} hours",
+                    "daily": "Every day | Every {n} days",
+                    "weekly": "Every week | Every {n} weeks",
+                    "monthly": "Every month | Every {n} months",
+                    "yearly": "Every year | Every {n} years"
+                },
+                "summary": "{rule} from {time}",
+                "endRepeat": "End repeat",
+                "endNever": "Never",
+                "endOnDate": "On date",
+                "endDate": "End date",
+                "until": "until {date}",
+                "ended": "Ended",
+                "hideEnded": "Hide ended",
+                "intervalInvalid": "Enter a whole number from 1 to 365",
+                "untilBeforeStart": "The end date must be on or after the start date"
             },
             "title": "Title",
             "citizen": "{Citizen} (optional)",

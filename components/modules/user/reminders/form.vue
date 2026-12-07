@@ -25,6 +25,41 @@
                 </p>
                 <FormSelect id="repeat" :options="state.options.repeat" v-model="state.formReminder.repeat" />
             </div>
+            <!-- Roadmap #443: a custom rule ("every 3rd day") and an end date. -->
+            <div v-if="state.formReminder.repeat === 'custom'" class="grid grid-cols-2 gap-3" data-testid="reminder-custom-repeat">
+                <div class="space-y-1">
+                    <p class="text-sm text-gray-600">{{ $t('reminders.form.repeat.frequency') }}</p>
+                    <FormSelect id="repeat_frequency" :options="state.options.frequency"
+                        v-model="state.formReminder.repeat_frequency" />
+                    <FormError :error="repeatError('repeat_frequency')" />
+                    <FormError :error="props?.error?.errors?.repeat_frequency?.[0]" />
+                </div>
+                <div class="space-y-1" data-testid="reminder-repeat-interval">
+                    <p class="text-sm text-gray-600">{{ $t('reminders.form.repeat.every') }}</p>
+                    <FormNumberField name="repeat_interval" :min="1" placeholder="1"
+                        v-model="state.formReminder.repeat_interval" />
+                    <FormError :error="repeatError('repeat_interval')" />
+                    <FormError :error="props?.error?.errors?.repeat_interval?.[0]" />
+                </div>
+                <p v-if="customSummary" class="col-span-2 text-sm text-primary" data-testid="reminder-repeat-summary">
+                    {{ customSummary }}
+                </p>
+            </div>
+            <div v-if="state.formReminder.repeat && state.formReminder.repeat !== 'never'" class="grid grid-cols-2 gap-3"
+                data-testid="reminder-end-repeat">
+                <div class="space-y-1">
+                    <p class="text-sm text-gray-600">{{ $t('reminders.form.repeat.endRepeat') }}</p>
+                    <FormSelect id="end_repeat" :options="state.options.endRepeat" v-model="state.formReminder.end_repeat" />
+                </div>
+                <div v-if="state.formReminder.end_repeat === 'on_date'" class="space-y-1">
+                    <p class="text-sm text-gray-600">{{ $t('reminders.form.repeat.endDate') }}</p>
+                    <FormDateField id="repeat_until" name="repeat_until" :placeholder="$t('reminders.form.repeat.endDate')"
+                        :minDate="String(state.formReminder.date_time ?? '').slice(0, 10) || undefined"
+                        v-model="state.formReminder.repeat_until" />
+                    <FormError :error="repeatError('repeat_until')" />
+                    <FormError :error="props?.error?.errors?.repeat_until?.[0]" />
+                </div>
+            </div>
             <div class="space-y-1" v-if="isAtLeast('Manager')">
                 <p class="text-sm text-gray-600">
                     {{ $t('reminders.assignees') }}
@@ -84,6 +119,7 @@ import type { Error } from '@/types'
 import { useDepartmentStore } from '@/store/department'
 import { useUserStore } from '@/store/user'
 import { usePermissions } from '@/composables/usePermissions'
+import { REPEAT_FREQUENCIES, repeatErrors, repeatSummary } from '@/utils/reminderRepeat'
 
 const { isAtLeast } = usePermissions()
 const { tt } = useTerminology()
@@ -135,9 +171,15 @@ const state = reactive({
         date_time: '',
         notes: '',
         repeat: '',
+        repeat_frequency: null,
+        repeat_interval: '',
+        end_repeat: 'never',
+        repeat_until: '',
         employee: [],
         citizen_uuid: null,
     } as any,
+    // The repeat errors show once Save has been pressed.
+    showRepeatErrors: false,
     options: {
         repeat: [
             { value: 'never', label: `${t('reminders.form.repeat.never')}` },
@@ -150,6 +192,12 @@ const state = reactive({
             { value: 'every_three_months', label: `${t('reminders.form.repeat.everyThreeMonths')}` },
             { value: 'every_six_months', label: `${t('reminders.form.repeat.everySixMonths')}` },
             { value: 'yearly', label: `${t('reminders.form.repeat.yearly')}` },
+            { value: 'custom', label: `${t('reminders.form.repeat.custom')}` },
+        ],
+        frequency: REPEAT_FREQUENCIES.map((f) => ({ value: f, label: t(`reminders.form.repeat.frequencies.${f}`) })),
+        endRepeat: [
+            { value: 'never', label: t('reminders.form.repeat.endNever') },
+            { value: 'on_date', label: t('reminders.form.repeat.endOnDate') },
         ],
         employees: [],
         citizens: [] as any[],
@@ -170,6 +218,10 @@ onMounted(() => {
         date_time: props.selectedReminder.date_time,
         notes: props.selectedReminder.notes,
         repeat: props.selectedReminder.repeat,
+        repeat_frequency: props.selectedReminder?.repeat_frequency ?? null,
+        repeat_interval: props.selectedReminder?.repeat_interval != null ? String(props.selectedReminder.repeat_interval) : '',
+        end_repeat: props.selectedReminder?.repeat_until ? 'on_date' : 'never',
+        repeat_until: props.selectedReminder?.repeat_until ? String(props.selectedReminder.repeat_until).slice(0, 10) : '',
         employee: [],
         citizen_uuid: props.selectedReminder?.citizen?.uuid ?? null,
     }
@@ -249,9 +301,18 @@ const rules = computed(() => {
 
 const v$ = useVuelidate(rules, state)
 
+const currentRepeatErrors = computed(() => repeatErrors(state.formReminder))
+function repeatError(field: 'repeat_frequency' | 'repeat_interval' | 'repeat_until'): string | undefined {
+    const key = state.showRepeatErrors ? currentRepeatErrors.value[field] : undefined
+    return key ? `${t(key)}${key.startsWith('validation.') ? '.' : ''}` : undefined
+}
+const customSummary = computed(() => repeatSummary(state.formReminder, (key, named, plural) =>
+    plural === undefined ? t(key, named ?? {}) : t(key, named ?? {}, plural)))
+
 function submitForm() {
     v$.value.$validate()
-    if (!v$.value.$error) {
+    state.showRepeatErrors = true
+    if (!v$.value.$error && Object.keys(currentRepeatErrors.value).length === 0) {
         const currentUserUuid = userStore.getUser?.uuid
         if (currentUserUuid && !state.formReminder.employee.includes(currentUserUuid)) {
             state.formReminder.employee = [...state.formReminder.employee, currentUserUuid]

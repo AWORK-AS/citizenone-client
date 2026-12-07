@@ -1,30 +1,22 @@
 /**
- * Maps a reminder's snake_case `repeat` value (as stored on the backend) to its
- * camelCase i18n key under `reminders.form.repeat.*`, so lists and detail views
- * show the translated label instead of the raw enum value.
+ * A reminder's repeat in words for lists and detail views: "Dagligt", and since
+ * Roadmap #443 "Hver 2. uge" for a custom repeat and " · til 31.03.2027" when it
+ * has an end date. The wording lives in utils/reminderRepeat.ts (unit-tested);
+ * this wires it to i18n.
  */
 import { useI18n } from 'vue-i18n'
+import { repeatLabel as describeRepeat } from '@/utils/reminderRepeat'
 
 export function useReminderRepeat() {
     const { t } = useI18n()
 
-    const repeatKeyMap: Record<string, string> = {
-        never: 'never',
-        daily: 'daily',
-        weekdays: 'weekdays',
-        weekends: 'weekends',
-        weekly: 'weekly',
-        biweekly: 'biWeekly',
-        monthly: 'monthly',
-        every_three_months: 'everyThreeMonths',
-        every_six_months: 'everySixMonths',
-        yearly: 'yearly',
-    }
+    const translate = (key: string, named?: Record<string, unknown>, plural?: number) =>
+        plural === undefined ? t(key, named ?? {}) : t(key, named ?? {}, plural)
 
-    function repeatLabel(value?: string | null): string {
-        if (!value) return ''
-        const key = repeatKeyMap[value]
-        return key ? t(`reminders.form.repeat.${key}`) : value
+    /** Takes the reminder (or, as before, only its `repeat` value). */
+    function repeatLabel(reminder?: any): string {
+        if (!reminder) return ''
+        return describeRepeat(typeof reminder === 'string' ? { repeat: reminder } : reminder, translate)
     }
 
     return { repeatLabel }

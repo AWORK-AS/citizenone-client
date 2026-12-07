@@ -22,6 +22,10 @@
                     <div class="flex items-center gap-1 mt-0.5 text-xs text-gray-400">
                         <Icon name="ph:calendar" class="h-3 w-3 flex-shrink-0" />
                         <span>{{ formatDateTimeToReadable(reminder.date_time) }}</span>
+                        <template v-if="reminder?.repeat && reminder.repeat !== 'never'">
+                            <Icon name="ph:arrows-clockwise" class="h-3 w-3 flex-shrink-0 ml-1" />
+                            <span class="truncate">{{ repeatLabel(reminder) }}</span>
+                        </template>
                     </div>
                     <div v-if="reminder.reminder_users?.length > 0" class="flex items-center mt-1.5 -space-x-1">
                         <template v-for="ru in reminder.reminder_users.slice(0, 4)" :key="ru.id">
@@ -46,6 +50,8 @@
 </template>
 
 <script setup lang="ts">
+import { currentOccurrence } from '@/utils/reminderRepeat'
+const { repeatLabel } = useReminderRepeat()
 import { reminderService } from '@/components/api/user/ReminderService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import type { Error } from '@/types'
@@ -60,7 +66,8 @@ const state = reactive({
 })
 
 const activeReminders = computed(() =>
-    state.reminders.filter((r: any) => !r?.due_dates?.[0]?.is_complete)
+    // Today's occurrence (or the latest), not the earliest in the list (Roadmap #443).
+    state.reminders.filter((r: any) => !currentOccurrence(r?.due_dates)?.is_complete)
 )
 
 onMounted(() => {
@@ -84,15 +91,16 @@ async function fetchReminders() {
 async function toggleComplete(reminder: any) {
     state.isToggling = reminder.id
     try {
-        const dueDate = reminder?.due_dates?.[0]
+        const dueDate = currentOccurrence(reminder?.due_dates)
         await reminderService.toggleReminderCompleteIncomplete({
             reminder_uuid: reminder.uuid,
             due_date_time: dueDate?.date || reminder.date_time,
         })
         const target = state.reminders.find((r: any) => r.id === reminder.id)
         if (target) {
-            if (!target.due_dates?.[0]) target.due_dates = [{ is_complete: true }]
-            else target.due_dates[0].is_complete = true
+            const current = currentOccurrence(target.due_dates)
+            if (!current) target.due_dates = [{ date: reminder?.date_time, is_complete: true }]
+            else current.is_complete = true
         }
     } catch (error: any) {
         state.error = error
