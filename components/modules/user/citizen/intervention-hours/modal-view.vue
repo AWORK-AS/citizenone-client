@@ -263,6 +263,13 @@
                                                 <Icon name="ph:trash" class="size-4" />
                                                 {{ $t('citizens.interventionHours.table.actions.delete') }}
                                             </FormButton>
+                                            <!-- In a download ticked "Behandlet": opens this one row (AW-2026-11537). -->
+                                            <FormButton type="button" buttonStyle="action"
+                                                @click="reopenInterventionHoursConfirmation(inteventionHours)"
+                                                v-if="inteventionHours?.is_reopenable">
+                                                <Icon name="ph:lock-open" class="size-4" />
+                                                {{ $t('citizens.interventionHours.table.actions.reopen') }}
+                                            </FormButton>
                                         </div>
                                     </td>
                                 </tr>
@@ -289,6 +296,9 @@
                 <DialogConfirmation :isModalOpen="state.modal.isDeleteInterventionHoursOpen"
                     :message="$t('citizens.interventionHours.table.confirmation.deleteInterventionHoursConfirmation') + '?'"
                     @close="state.modal.isDeleteInterventionHoursOpen = false" @confirm="deleteInterventionHours" />
+                <DialogConfirmation :isModalOpen="state.modal.isReopenInterventionHoursOpen"
+                    :message="$t('citizens.interventionHours.table.confirmation.reopenInterventionHoursConfirmation') + '.'"
+                    @close="state.modal.isReopenInterventionHoursOpen = false" @confirm="reopenInterventionHours" />
                 <ModulesUserCitizenInterventionHoursModalViewLog :selectedCareHour="state.selectedInterventionHours"
                     :isModalOpen="state.modal.isViewInterventionHourLogOpen"
                     @close="state.modal.isViewInterventionHourLogOpen = false" />
@@ -301,6 +311,7 @@
 import { usePermissions } from '@/composables/usePermissions'
 import moment from 'moment'
 import { interventionHoursService } from '@/components/api/user/InterventionHoursService'
+import { careHourExportService } from '@/components/api/user/CareHourExportService'
 import { areCitizenRatesHidden } from '@/composables/citizenRates'
 import { useCareHourTypes } from '@/composables/careHourTypeList'
 import { activeCareHourFilterCount, careHourFilterParams, careHourTypeLabel, emptyCareHourFilters, hourTypeFilterOptions, hoursByTypeLabel, type CareHourFilters } from '@/composables/careHourFilters'
@@ -354,6 +365,7 @@ const state = reactive({
     modal: {
         isAddInterventionHoursOpen: false,
         isDeleteInterventionHoursOpen: false,
+        isReopenInterventionHoursOpen: false,
         isDownloadInterventionHoursOpen: false,
         isEditInterventionHoursOpen: false,
         isTimeAccountDateRangeOpen: false,
@@ -548,6 +560,28 @@ function editInterventionHours(inteventionHours: any) {
 function deleteInterventionHoursConfirmation(inteventionHours: any) {
     state.selectedInterventionHours = inteventionHours
     state.modal.isDeleteInterventionHoursOpen = true
+}
+
+function reopenInterventionHoursConfirmation(inteventionHours: any) {
+    state.selectedInterventionHours = inteventionHours
+    state.modal.isReopenInterventionHoursOpen = true
+}
+
+// "Genåbn": the row leaves the processed downloads and goes with the next
+// download of unprocessed hours; the rest of the download stays locked.
+async function reopenInterventionHours() {
+    state.error = {}
+    state.isTableLoading = true
+    try {
+        const response = await careHourExportService.reopenCareHour(state.selectedInterventionHours.uuid)
+        if (response?.data?.uuid) {
+            successAlert(`${t('alert.success')}!`, `${t('citizens.interventionHours.table.alert.interventionHoursReopened')}.`)
+            refreshInterventionHours()
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isTableLoading = false
 }
 
 async function deleteInterventionHours() {

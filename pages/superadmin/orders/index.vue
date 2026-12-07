@@ -111,6 +111,9 @@
                     </div>
                 </div>
 
+                <!-- Tilbud i CitizenOne: offers per seller in the same period -->
+                <ModulesSuperadminOrdersOfferReport :from="period.from" :to="period.to" />
+
                 <!-- Orders -->
                 <div class="space-y-3">
                     <h2 class="text-[13px] font-semibold text-ink">{{ $t('superadmin.orders.report.list') }}</h2>

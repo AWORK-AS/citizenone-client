@@ -191,6 +191,7 @@ const MEDICATION_TYPES = [
 
 function getCategory(type: string): string {
     if (!type) return 'other'
+    if (type.toLowerCase().includes('customeroffer')) return 'customer_offer'
     if (type.toLowerCase().includes('dutyshiftrule')) return 'duty_shift'
     if (type.toLowerCase().includes('scheduleupdated')) return 'schedule_updated'
     if (type.toLowerCase().includes('birthday')) return 'birthday'
@@ -249,6 +250,7 @@ const categoryStyles: Record<string, { bg: string; icon: string; color: string }
     inactive_employees: { bg: 'bg-accent-orange/10', icon: 'ph:user-minus', color: 'text-accent-orange' },
     reminder: { bg: 'bg-primary/10', icon: 'ph:alarm', color: 'text-primary' },
     plan_goal: { bg: 'bg-secondary/10', icon: 'ph:target', color: 'text-secondary' },
+    customer_offer: { bg: 'bg-secondary/10', icon: 'ph:handshake', color: 'text-secondary' },
     other: { bg: 'bg-gray-100', icon: 'ph:dots-three', color: 'text-gray-500' },
 }
 
@@ -468,6 +470,23 @@ async function handleNotifClick(notif: any) {
         }
         state.isOpen = false
         navigateTo(notif.data?.content?.link ?? '/employees?inactive=1')
+        return
+    }
+    // An offer from CitizenOne sales (or a message about it): open the offer.
+    if (getCategory(notif.type) === 'customer_offer') {
+        if (!notif.read_at) {
+            try {
+                await notificationService.markSystemNotificationAsRead(notif.id)
+                const index = state.notifications.findIndex((n: any) => n.id === notif.id)
+                if (index !== -1) state.notifications[index].read_at = new Date().toISOString()
+                await refreshUnreadCount()
+            } catch (error: any) {
+                state.error = error
+            }
+        }
+        state.isOpen = false
+        const offerUuid = notif.data?.content?.offer_uuid
+        navigateTo(offerUuid ? `/offers/${offerUuid}` : '/offers')
         return
     }
     // Roadmap #201: a new bulletin board post opens the board.
