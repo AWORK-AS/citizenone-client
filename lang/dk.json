@@ -19221,7 +19221,11 @@
                 "newDepartments": "Nye afdelinger ({count}):",
                 "newSections": "Nye paragraffer ({count}):",
                 "rowsToLookAt": "Rækker du bør se på",
-                "line": "Linje {line}"
+                "line": "Linje {line}",
+                "employeeUpdatesHint": "Ansatte findes på e-mail, ellers på fulde navn. Kun telefon, adresse og afdelinger ændres, og tomme celler beholder det, der står i forvejen. Afdelinger skal findes i forvejen, og ingen ansatte oprettes.",
+                "wouldUpdate": "Opdateres",
+                "unchanged": "Uændrede",
+                "unknownDepartments": "Ukendte afdelinger ({count}) - de ansatte beholder deres afdelinger:"
             },
             "importing": {
                 "label": "Importerer…"
@@ -19243,7 +19247,10 @@
                 "unmatchedEmails": "Ikke-matchede e-mails:",
                 "unknownShifts": "Ukendte vagttyper:",
                 "rowsFailed": "{count} række(r) kunne ikke importeres på grund af en uventet fejl.",
-                "failedRows": "Fejlede rækker:"
+                "failedRows": "Fejlede rækker:",
+                "updated": "{count} ansatte opdateret",
+                "undoUpdate": "Fortryd opdatering ({count} ansatte)",
+                "undoneUpdate": "Opdateringen er fortrudt - de ansatte har fået deres tidligere oplysninger igen."
             }
         },
         "footer": {
@@ -19256,7 +19263,8 @@
             "citizens": "Børn / @:terms.citizens{''}",
             "employees": "Ansatte",
             "journals": "@.capitalize:terms.journalNotes{''}",
-            "schedules": "Vagtplaner"
+            "schedules": "Vagtplaner",
+            "employee_updates": "Opdater ansatte"
         },
         "fields": {
             "firstname": "Fornavn",
@@ -19281,7 +19289,11 @@
             "start_time": "Starttid (TT:MM)",
             "end_time": "Sluttid (TT:MM)",
             "email_employee": "Medarbejderens e-mail (match)",
-            "case_number": "Indsatsnummer"
+            "case_number": "Indsatsnummer",
+            "name": "Fulde navn",
+            "street": "Gadeadresse",
+            "post_code": "Postnummer",
+            "city": "By"
         },
         "errors": {
             "emptyFile": "Filen ser tom ud eller har ingen datarækker.",
@@ -19305,14 +19317,22 @@
             "created": "oprettet",
             "duplicate": "dublet",
             "skipped": "sprunget over",
-            "failed": "fejlede"
+            "failed": "fejlede",
+            "update": "opdateres",
+            "unchanged": "uændret",
+            "not_found": "ikke fundet",
+            "ambiguous": "flere med samme navn/e-mail",
+            "duplicate_in_file": "står flere gange i filen"
         },
         "warnings": {
             "cpr_missing": "CPR mangler - dubletter findes så kun på navn",
             "cpr_malformed": "CPR har ikke 10 cifre",
             "invalid_date": "Dato kan ikke læses: {field}",
             "date_guessed": "Dato blev rettet af systemet: {field}",
-            "spoken_language_unknown": "Et eller flere sprog blev ikke genkendt og er ikke importeret"
+            "spoken_language_unknown": "Et eller flere sprog blev ikke genkendt og er ikke importeret",
+            "invalid_value": "Kan ikke læses: {field}",
+            "city_not_found": "By ikke fundet i bylisten - gemt som tekst",
+            "unknown_department": "Afdeling findes ikke - afdelinger ikke ændret"
         }
     },
     "sms": {

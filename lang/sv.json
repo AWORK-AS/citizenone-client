@@ -19136,7 +19136,11 @@
                 "newDepartments": "Nya avdelningar ({count}):",
                 "newSections": "Nya paragrafer ({count}):",
                 "rowsToLookAt": "Rader att titta på",
-                "line": "Rad {line}"
+                "line": "Rad {line}",
+                "employeeUpdatesHint": "Anställda hittas via e-post, annars via fullständigt namn. Bara telefon, adress och avdelningar ändras, och tomma celler behåller det som redan finns. Avdelningarna måste redan finnas, och inga anställda skapas.",
+                "wouldUpdate": "Uppdateras",
+                "unchanged": "Oförändrade",
+                "unknownDepartments": "Okända avdelningar ({count}) - de anställda behåller sina avdelningar:"
             },
             "importing": {
                 "label": "Importerar…"
@@ -19158,7 +19162,10 @@
                 "unmatchedEmails": "Omatchade e-postadresser:",
                 "unknownShifts": "Okända skifttyper:",
                 "rowsFailed": "{count} rad(er) kunde inte importeras på grund av ett oväntat fel.",
-                "failedRows": "Misslyckade rader:"
+                "failedRows": "Misslyckade rader:",
+                "updated": "{count} anställda uppdaterade",
+                "undoUpdate": "Ångra uppdatering ({count} anställda)",
+                "undoneUpdate": "Uppdateringen är ångrad - de anställda har fått tillbaka sina tidigare uppgifter."
             }
         },
         "footer": {
@@ -19171,7 +19178,8 @@
             "citizens": "Barn / medborgare",
             "employees": "Anställda",
             "journals": "@.capitalize:terms.journalNotes{''}",
-            "schedules": "Arbetsscheman"
+            "schedules": "Arbetsscheman",
+            "employee_updates": "Uppdatera anställda"
         },
         "fields": {
             "firstname": "Förnamn",
@@ -19196,7 +19204,11 @@
             "start_time": "Starttid (TT:MM)",
             "end_time": "Sluttid (TT:MM)",
             "email_employee": "Anställds e-post (matchning)",
-            "case_number": "Ärendenummer"
+            "case_number": "Ärendenummer",
+            "name": "Fullständigt namn",
+            "street": "Gatuadress",
+            "post_code": "Postnummer",
+            "city": "Ort"
         },
         "errors": {
             "emptyFile": "Filen verkar tom eller saknar datarader.",
@@ -19220,14 +19232,22 @@
             "created": "skapad",
             "duplicate": "dubblett",
             "skipped": "överhoppad",
-            "failed": "misslyckades"
+            "failed": "misslyckades",
+            "update": "uppdateras",
+            "unchanged": "oförändrad",
+            "not_found": "hittades inte",
+            "ambiguous": "flera med samma namn/e-post",
+            "duplicate_in_file": "finns flera gånger i filen"
         },
         "warnings": {
             "cpr_missing": "Personnummer saknas - dubbletter hittas då bara på namn",
             "cpr_malformed": "Personnummer har inte 10 siffror",
             "invalid_date": "Datum kan inte läsas: {field}",
             "date_guessed": "Datum korrigerades av systemet: {field}",
-            "spoken_language_unknown": "Ett eller flera språk kändes inte igen och importerades inte"
+            "spoken_language_unknown": "Ett eller flera språk kändes inte igen och importerades inte",
+            "invalid_value": "Kan inte läsas: {field}",
+            "city_not_found": "Orten finns inte i listan - sparad som text",
+            "unknown_department": "Avdelningen finns inte - avdelningar inte ändrade"
         }
     },
     "sms": {
