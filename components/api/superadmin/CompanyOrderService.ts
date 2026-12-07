@@ -53,6 +53,38 @@ class CompanyOrderService extends BaseAPIService {
     async cancel(orderUuid: string): Promise<any> {
         return await this.request(`/superadmin/company-orders/${orderUuid}/cancel`, 'POST')
     }
+
+    /* Tilbud i CitizenOne: the order sent to the customer as an offer. */
+
+    /** The company's administrators an offer can go to. */
+    async offerRecipients(companyUuid: string): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/offer-recipients`, 'GET')
+    }
+
+    async sendOffer(orderUuid: string, params: object): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/offer/send`, 'POST', params)
+    }
+
+    async extendOffer(orderUuid: string, expiresOn: string): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/offer/extend`, 'POST', { expires_on: expiresOn })
+    }
+
+    /** Back to a draft; the customer's link stops working. */
+    async withdrawOffer(orderUuid: string): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/offer/withdraw`, 'POST')
+    }
+
+    async offerMessages(orderUuid: string): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/offer/messages`, 'GET')
+    }
+
+    async postOfferMessage(orderUuid: string, body: string): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/offer/messages`, 'POST', { body })
+    }
+
+    async offerReceipt(orderUuid: string): Promise<Blob | null> {
+        return await this.requestBlob(`/superadmin/company-orders/${orderUuid}/offer/receipt`, 'GET')
+    }
 }
 
 export const companyOrderService = new CompanyOrderService()

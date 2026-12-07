@@ -206,14 +206,14 @@
                                     <div class="rounded-lg bg-slate-50 px-2 py-2">
                                         <p class="text-lg font-semibold text-slate-800">{{ state.serverCheck.created }}
                                         </p>
-                                        <p class="text-[11px] text-slate-500">{{ $t('import.steps.dryRun.wouldCreate')
-                                            }}</p>
+                                        <p class="text-[11px] text-slate-500">{{ updatesExisting ? $t('import.steps.dryRun.wouldUpdate') :
+                                            $t('import.steps.dryRun.wouldCreate') }}</p>
                                     </div>
                                     <div class="rounded-lg bg-slate-50 px-2 py-2">
                                         <p class="text-lg font-semibold text-slate-800">{{
                                             state.serverCheck.duplicate_count }}</p>
-                                        <p class="text-[11px] text-slate-500">{{ $t('import.steps.dryRun.alreadyExists')
-                                            }}</p>
+                                        <p class="text-[11px] text-slate-500">{{ updatesExisting ? $t('import.steps.dryRun.unchanged') :
+                                            $t('import.steps.dryRun.alreadyExists') }}</p>
                                     </div>
                                     <div class="rounded-lg px-2 py-2"
                                         :class="(state.serverCheck.skipped_count + state.serverCheck.failed_count) ? 'bg-amber-50' : 'bg-slate-50'">
@@ -235,6 +235,15 @@
                                                 state.serverCheck.new_departments.length
                                         }) }}</span>
                                     {{ state.serverCheck.new_departments.join(', ') }}
+                                </p>
+
+                                <p v-if="state.serverCheck.unknown_departments?.length"
+                                    class="mt-3 text-xs text-amber-800">
+                                    <span class="font-medium">{{
+                                        $t('import.steps.dryRun.unknownDepartments', {
+                                            count: state.serverCheck.unknown_departments.length
+                                        }) }}</span>
+                                    {{ state.serverCheck.unknown_departments.join(', ') }}
                                 </p>
 
                                 <p v-if="state.serverCheck.new_sections?.length" class="mt-3 text-xs text-slate-500">
@@ -295,6 +304,9 @@
                         <p v-else-if="state.entityKey === 'employees'" class="mt-4 text-xs text-slate-400">
                             {{ $t('import.steps.dryRun.employeesHint') }}
                         </p>
+                        <p v-else-if="state.entityKey === 'employee_updates'" class="mt-4 text-xs text-slate-400">
+                            {{ $t('import.steps.dryRun.employeeUpdatesHint') }}
+                        </p>
                         <p v-if="!state.preview?.validCount" class="mt-3 text-sm text-amber-600">
                             {{ $t('import.steps.dryRun.noValidRows') }}
                         </p>
@@ -316,7 +328,7 @@
                     <div v-else-if="state.step === 'done'" class="text-center py-2">
                         <Icon name="ph:check-circle-fill" class="mx-auto h-12 w-12 text-emerald-500" />
                         <p class="mt-2 text-lg font-semibold text-slate-900">
-                            {{ $t('import.steps.done.imported', {
+                            {{ $t(updatesExisting ? 'import.steps.done.updated' : 'import.steps.done.imported', {
                                 count: state.summary?.created ?? 0
                             }) }}
                         </p>
@@ -364,11 +376,13 @@
 
                         <div v-if="entity.mode === 'json' && (state.summary?.created ?? 0) > 0" class="mt-4">
                             <p v-if="state.summary?.undone" class="text-sm text-slate-500">{{
-                                $t('import.steps.done.undone') }}</p>
+                                $t(updatesExisting ? 'import.steps.done.undoneUpdate' : 'import.steps.done.undone') }}</p>
                             <button v-else type="button" @click="undoImport"
                                 class="inline-flex items-center gap-x-1.5 text-sm font-medium text-red-600 hover:text-red-700">
                                 <Icon name="ph:arrow-counter-clockwise" class="h-4 w-4" />
-                                {{ $t('import.steps.done.undo', { count: state.summary.created }) }}
+                                {{ $t(updatesExisting ? 'import.steps.done.undoUpdate' : 'import.steps.done.undo', {
+                                    count: state.summary.created
+                                }) }}
                             </button>
                         </div>
                         <div v-if="summaryUnmatched > 0"
@@ -489,6 +503,26 @@ const entityTypes = computed(() => [
         ],
     },
     {
+        // Superadmin only: fills in and corrects employees that exist. Never creates anyone.
+        key: 'employee_updates', label: t('import.entities.employee_updates'), icon: 'ph:user-gear', available: true, mode: 'json',
+        superadminOnly: true,
+        updatesExisting: true,
+        supportsServerCheck: true,
+        requireOneOf: ['email', 'name', 'firstname', 'lastname'],
+        importFn: (payload: object) => companyImportService.updateEmployees(props.companyUuid, payload),
+        fields: [
+            { key: 'email', label: t('import.fields.email'), required: false },
+            { key: 'name', label: t('import.fields.name'), required: false },
+            { key: 'firstname', label: t('import.fields.firstname'), required: false },
+            { key: 'lastname', label: t('import.fields.lastname'), required: false },
+            { key: 'phone', label: t('import.fields.phone'), required: false },
+            { key: 'street', label: t('import.fields.street'), required: false },
+            { key: 'post_code', label: t('import.fields.post_code'), required: false },
+            { key: 'city', label: t('import.fields.city'), required: false },
+            { key: 'departments', label: t('import.fields.departments'), required: false },
+        ],
+    },
+    {
         key: 'journals', label: t('import.entities.journals'), icon: 'ph:note-pencil', available: true, mode: 'json',
         importFn: (payload: object) => journalService.importMappedJournals(payload),
         fields: [
@@ -525,6 +559,8 @@ const synonyms: Record<string, string[]> = {
     spoken_languages: ['sprog', 'talt sprog', 'sprogkundskaber', 'modersmål', 'modersmal', 'language', 'languages', 'spoken language', 'spoken languages', 'native language'],
     requires_interpreter: ['tolk', 'tolkebehov', 'tolk påkrævet', 'tolk pakraevet', 'interpreter', 'needs interpreter', 'requires interpreter'],
     section: ['paragraf', 'paragraph', 'section', 'sektion', 'indtyp', 'indsatstype', 'type', 'ydelse', 'lovgrundlag', 'lovparagraf', 'indsatsparagraf'],
+    street: ['gadeadresse', 'adresse', 'street', 'address', 'vejnavn'],
+    post_code: ['postnummer', 'postnr', 'postcode', 'post code', 'zip'],
     seniority_date: ['anciennitet', 'ancien', 'seniority', 'ansættelsesdato', 'ansaettelsesdato', 'ansat', 'startdato'],
     cpr: ['cpr', 'cprnr', 'cpr-nr', 'cprnummer', 'personnummer', 'ssn', 'borger'],
     case_number: ['indsatsnummer', 'indsatsnr', 'sagsnummer', 'sagsnr', 'sag', 'case number', 'case no', 'casenumber', 'journalnummer', 'journalnr'],
@@ -534,6 +570,12 @@ const synonyms: Record<string, string[]> = {
     content: ['notat', 'tekst', 'indhold', 'content', 'note', 'beskrivelse', 'journal', 'body'],
     start_time: ['start', 'starttid', 'fra', 'mødetid', 'modetid', 'indtid', 'starttime'],
     end_time: ['slut', 'sluttid', 'til', 'udtid', 'endtime', 'sluttime'],
+}
+
+// Headings that are too short to look for inside other headings ("By" is in "Bynavn" but also in many words).
+const exactSynonyms: Record<string, string[]> = {
+    name: ['navn', 'name', 'fuldtnavn', 'fuldenavn', 'fullname'],
+    city: ['by', 'city', 'bynavn', 'poststed', 'ort'],
 }
 
 const state = reactive({
@@ -557,11 +599,12 @@ const summaryUnmatched = computed(() => (state.summary?.unmatched_count ?? 0)
     + (state.summary?.unmatched_employee_count ?? 0) + (state.summary?.unmatched_shift_count ?? 0))
 const progressPct = computed(() => state.progress.total ? Math.round(state.progress.done / state.progress.total * 100) : 0)
 
-// Superadmin only has an endpoint for citizens, so the other entities stay with
-// the company's own wizard.
+// Superadmin has endpoints for citizens and for updating employees; the other
+// entities stay with the company's own wizard.
 const availableEntities = computed(() => props.companyUuid
-    ? entityTypes.value.filter(e => e.key === 'citizens')
-    : entityTypes.value)
+    ? entityTypes.value.filter(e => e.key === 'citizens' || e.key === 'employee_updates')
+    : entityTypes.value.filter(e => !(e as any).superadminOnly))
+const updatesExisting = computed(() => !!(entity.value as any).updatesExisting)
 
 const entity = computed(() => entityTypes.value.find(e => e.key === state.entityKey) ?? entityTypes.value[0])
 const targetFields = computed(() => entity.value.fields as { key: string; label: string; required: boolean }[])
@@ -642,7 +685,11 @@ function autoGuess() {
         const norm = h.toLowerCase().replace(/[\s_\-.]/g, '')
         for (const field of targetFields.value) {
             if ((state.mapping[field.key] ?? -1) >= 0) continue
-            if ((synonyms[field.key] ?? []).some(s => norm.includes(s.replace(/[\s_\-.]/g, '')))) {
+            const exact = exactSynonyms[field.key]
+            const matches = exact
+                ? exact.includes(norm)
+                : (synonyms[field.key] ?? []).some(s => norm.includes(s.replace(/[\s_\-.]/g, '')))
+            if (matches) {
                 state.mapping[field.key] = i
                 break
             }
@@ -793,13 +840,18 @@ async function runServerCheck() {
         const acc: any = {
             created: 0, duplicate_count: 0, skipped_count: 0, failed_count: 0,
             new_departments: [] as string[], new_sections: [] as string[], unknown_spoken_languages: [] as string[],
+            unknown_departments: [] as string[],
             warnings: {} as Record<string, number>, rows: [] as any[],
         }
 
         for (let i = 0; i < rows.length; i += CHUNK) {
             const res: any = await ent.importFn({ rows: rows.slice(i, i + CHUNK), dry_run: true })
-            acc.created += res?.created ?? 0
-            acc.duplicate_count += res?.duplicate_count ?? 0
+            // An update run reports updated/unchanged where an import reports created/duplicates.
+            acc.created += res?.created ?? res?.updated ?? 0
+            acc.duplicate_count += res?.duplicate_count ?? res?.unchanged_count ?? 0
+            for (const name of res?.unknown_departments ?? []) {
+                if (!acc.unknown_departments.includes(name)) acc.unknown_departments.push(name)
+            }
             acc.skipped_count += res?.skipped_count ?? 0
             acc.failed_count += res?.failed_count ?? 0
             for (const name of res?.new_departments ?? []) {
@@ -816,7 +868,7 @@ async function runServerCheck() {
                     const key = warning.split(':').slice(0, 2).join(':')
                     acc.warnings[key] = (acc.warnings[key] ?? 0) + 1
                 }
-                const needsAttention = row?.result !== 'create' || (row?.warnings?.length ?? 0) > 0
+                const needsAttention = !['create', 'update'].includes(row?.result) || (row?.warnings?.length ?? 0) > 0
                 if (needsAttention && acc.rows.length < 100) {
                     // Rows were filtered before sending, so translate the reported
                     // position back to the line the user sees in their file.
@@ -851,9 +903,10 @@ async function runImport() {
             for (let i = 0; i < allRows.length; i += CHUNK) {
                 const chunk = allRows.slice(i, i + CHUNK)
                 const res: any = await entity.value.importFn({ rows: chunk, batch_ref: batchRef })
-                acc.created += res?.created ?? 0
-                acc.duplicate_count += res?.duplicate_count ?? 0
-                acc.unmatched_count += res?.unmatched_count ?? 0
+                acc.created += res?.created ?? res?.updated ?? 0
+                acc.duplicate_count += res?.duplicate_count ?? res?.unchanged_count ?? 0
+                // Rows of an update run that found no employee count as unmatched.
+                acc.unmatched_count += res?.unmatched_count ?? (updatesExisting.value ? res?.skipped_count ?? 0 : 0)
                 acc.unmatched_employee_count += res?.unmatched_employee_count ?? 0
                 acc.unmatched_shift_count += res?.unmatched_shift_count ?? 0
                 acc.failed_count += res?.failed_count ?? 0

@@ -245,7 +245,9 @@
                                     </p>
                                     <p class="flex items-start gap-2 rounded-lg bg-accent-soft px-3 py-2 text-ink">
                                         <Icon name="ph:receipt" class="w-4 h-4 mt-px flex-shrink-0" aria-hidden="true" />
-                                        <span>{{ $t(order.quote.total_amount > 0 ? 'superadmin.companyOrders.billingDraft' : 'superadmin.companyOrders.billingFree', {
+                                        <span>{{ $t(order.quote.total_amount <= 0 ? 'superadmin.companyOrders.billingFree'
+                                            : order.offer_setup?.pays_by_card ? 'superadmin.companyOrders.billingCard'
+                                            : order.offer_setup?.creates_customer ? 'superadmin.companyOrders.billingDraftNewCustomer' : 'superadmin.companyOrders.billingDraft', {
                                             customer: order.company?.economic_customer_number ?? '—' }) }}</span>
                                     </p>
                                 </template>
@@ -253,11 +255,15 @@
 
                                 <div class="pt-2 space-y-2">
                                     <FormButton v-if="isDraft && canManage" buttonStyle="primary" class="w-full"
-                                        :disabled="!orderCanComplete(order) || state.saving || !!order.company_refusal"
+                                        :disabled="!orderCanComplete(order) || state.saving || !!order.company_refusal || !!order.complete_refusal"
                                         @click="state.confirmOpen = true" data-testid="order-complete">
                                         <Icon name="ph:check-circle" class="h-4 w-4" aria-hidden="true" />
                                         {{ $t('superadmin.companyOrders.complete') }}
                                     </FormButton>
+                                    <p v-if="isDraft && canManage && order.complete_refusal && !order.company_refusal"
+                                        class="text-[12px] text-ink-muted" data-testid="order-offer-only">
+                                        {{ $t('superadmin.companyOrders.offerOnly') }}
+                                    </p>
                                     <FormButton v-if="order.can_retry && canManage" buttonStyle="primary" class="w-full"
                                         :disabled="state.saving" @click="retry" data-testid="order-retry">
                                         <Icon name="ph:arrow-clockwise" class="h-4 w-4" aria-hidden="true" />
@@ -270,6 +276,10 @@
                                 </div>
                             </section>
                         </div>
+
+                        <!-- Tilbud i CitizenOne: send the order to the customer as an offer -->
+                        <ModulesSuperadminOrdersOfferPanel :order="order" :companyUuid="companyUuid" :canManage="canManage"
+                            @update="state.order = $event" />
                     </div>
                 </LoadingSpinner>
             </div>

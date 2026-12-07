@@ -3634,14 +3634,17 @@
                 "actions": {
                     "delete": "Slett",
                     "edit": "Rediger",
-                    "view": "Se"
+                    "view": "Se",
+                    "reopen": "Gjenåpne"
                 },
                 "alert": {
-                    "interventionHoursSuccessfullyDeleted": "Innsatstimer slettet vellykket"
+                    "interventionHoursSuccessfullyDeleted": "Innsatstimer slettet vellykket",
+                    "interventionHoursReopened": "Innsatstimen er gjenåpnet. Den kan rettes nå og kommer med i neste uttrekk av ubehandlede timer"
                 },
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "confirmation": {
-                    "deleteInterventionHoursConfirmation": "Er du sikker på at du vil slette disse innsatstimer"
+                    "deleteInterventionHoursConfirmation": "Er du sikker på at du vil slette disse innsatstimer",
+                    "reopenInterventionHoursConfirmation": "Gjenåpne innsatstimen? Den er merket som behandlet i et lønnsuttrekk. Når den er gjenåpnet, kan den rettes, og den kommer med igjen i neste uttrekk av ubehandlede timer. Resten av uttrekket forblir låst"
                 },
                 "createdBy": "Opprettet av",
                 "datetimeEnd": "Dato og tid slutt",
@@ -17580,7 +17583,8 @@
                 "edit": "Rediger",
                 "migration": "Migrering",
                 "meetings": "Møter",
-                "usage": "Bruk"
+                "usage": "Bruk",
+                "offers": "Tilbud"
             },
             "meetingsBadge": "{count} kommende møte | {count} kommende møter"
         },
@@ -17757,7 +17761,11 @@
                 "completed": "Gjennomført",
                 "transferred": "Overført til e-conomic",
                 "failed": "Feil i e-conomic",
-                "cancelled": "Kansellert"
+                "cancelled": "Kansellert",
+                "sent": "Sendt som tilbud",
+                "expired": "Tilbud utløpt",
+                "declined": "Tilbud avslått",
+                "awaiting_payment": "Venter på betaling"
             },
             "economic": {
                 "notYet": "Ikke sendt ennå",
@@ -17771,7 +17779,9 @@
             "refusal": {
                 "superadmin_order_not_invoice_company": "Ordrer er kun for kunder som betaler med faktura.",
                 "superadmin_order_economic_off": "e-conomic er slått av.",
-                "superadmin_order_no_customer_number": "Kunden mangler et e-conomic kundenummer."
+                "superadmin_order_no_customer_number": "Kunden mangler et e-conomic kundenummer.",
+                "superadmin_order_no_cvr": "Kunden har ikke et gyldig CVR-nummer, så den kan ikke finnes eller opprettes i e-conomic. Rett CVR på virksomheten, eller legg inn kundenummeret under Økonomi.",
+                "superadmin_order_customer_not_configured": "Kunder kan ikke opprettes automatisk i e-conomic ennå (kundegruppe eller momssone mangler i oppsettet). Legg inn kundenummeret under Økonomi."
             },
             "listTitle": "Ordrer fra superadmin",
             "listSubtitle": "Ordrer med flere linjer som blir én ordre i e-conomic.",
@@ -17804,7 +17814,51 @@
                     "reasonTooShort": "Begrunnelsen må være minst 5 tegn.",
                     "reasonTooLong": "Begrunnelsen kan være maksimalt 500 tegn."
                 }
-            }
+            },
+            "offer": {
+                "title": "Tilbud i CitizenOne",
+                "sendHint": "Send ordren til kunden som et tilbud. Kunden går gjennom og aksepterer det i CitizenOne.",
+                "send": "Send som tilbud",
+                "recipient": "Mottaker",
+                "recipientAdmin": "Administrator i CitizenOne",
+                "recipientSignatory": "Signaturberettiget (via lenke)",
+                "admin": "Administrator",
+                "pickAdmin": "Velg administrator",
+                "noAdmins": "Kunden har ingen aktive administratorer. Send til en signaturberettiget i stedet.",
+                "adminHint": "Alle kundens administratorer kan se tilbudet. Den du velger får det på e-post.",
+                "signatoryName": "Navn",
+                "signatoryEmail": "E-post",
+                "signatoryHint": "Personen får en lenke på e-post og bekrefter med en kode. Innlogging i CitizenOne er ikke nødvendig.",
+                "expiresOn": "Gyldig til",
+                "expiresHint": "Standard er 14 dager. Høyst {days} dager.",
+                "message": "Melding til kunden",
+                "messagePlaceholder": "F.eks.: Hei Jens, her er tilbudet vi snakket om. Skriv gjerne hvis du har spørsmål.",
+                "lockHint": "Mens tilbudet er ute, er ordrelinjene låst. Trekk tilbudet tilbake for å endre noe. Da blir det en ny versjon.",
+                "sendNow": "Send tilbud",
+                "close": "Lukk",
+                "statusTitle": "Tilbud · versjon {version}",
+                "sentBy": "Sendt av",
+                "expires": "Gyldig til",
+                "daysLeft": "{days} dager igjen",
+                "viewed": "Sett av kunden",
+                "notViewed": "Ikke sett ennå",
+                "declined": "Kunden avslo tilbudet {date}. Begrunnelse: {reason}",
+                "accepted": "Akseptert av {name} {date}",
+                "acceptedVersion": "versjon {version}",
+                "extendTo": "Forleng til",
+                "extend": "Forleng",
+                "withdraw": "Trekk tilbudet tilbake",
+                "withdrawConfirm": "Tilbudet blir et utkast igjen, og kundens lenke slutter å virke. Du kan endre det og sende en ny versjon.",
+                "messagesHint": "Meldingene lagres på tilbudet og på kundens profil. Kunden får beskjed på e-post.",
+                "sent": "Tilbudet er sendt til kunden",
+                "extended": "Tilbudet er forlenget",
+                "withdrawn": "Tilbudet er trukket tilbake",
+                "setupCustomer": "Enterprise: når kunden aksepterer, finnes eller opprettes de i vår e-conomic på CVR, med support@citizenone.dk som fakturaepost.",
+                "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført."
+            },
+            "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
+            "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
+            "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk."
         },
         "teamMeetings": {
             "pageTitle": "Møter",
@@ -17983,6 +18037,42 @@
                 "onboardingTitle": "Første steg",
                 "signedUp": "Opprettet for {n} dager siden"
             }
+        },
+        "companyOffers": {
+            "intro": "Alle tilbud sendt til kunden gjennom CitizenOne, med meldinger og aksept. Et nytt tilbud lager du som en ordre under Lisenser.",
+            "new": "Nytt tilbud",
+            "col": {
+                "sent": "Sendt",
+                "products": "Produkter",
+                "recipient": "Mottaker",
+                "status": "Status",
+                "messages": "Meldinger"
+            },
+            "empty": "Det er ikke sendt tilbud til kunden ennå.",
+            "acceptedBy": "Akseptert av {name} {date}",
+            "viewed": "Sett av kunden",
+            "unread": "{count} uleste"
+        },
+        "offerReport": {
+            "title": "Tilbud per selger",
+            "hint": "Tilbud sendt i perioden. Et besvart tilbud teller som sett.",
+            "empty": "Ingen tilbud sendt i perioden.",
+            "seller": "Selger",
+            "unknownSeller": "Ukjent selger",
+            "total": "Totalt",
+            "sent": "Sendt",
+            "viewed": "Sett",
+            "accepted": "Godtatt",
+            "declined": "Avslått",
+            "expired": "Utløpt",
+            "open": "Åpne",
+            "conversion": "Konvertering",
+            "conversionHint": "Godtatte av alle sendte tilbud",
+            "settledConversion": "Av avgjorte",
+            "settledConversionHint": "Godtatte av tilbud som er besvart eller utløpt (åpne teller ikke)",
+            "value": "Godtatt verdi",
+            "days": "Dager til godkjenning",
+            "daysHint": "Gjennomsnittlig antall dager fra sending til godkjenning"
         }
     },
     "support": {
@@ -19049,7 +19139,11 @@
                 "newDepartments": "Nye avdelinger ({count}):",
                 "newSections": "Nye paragrafer ({count}):",
                 "rowsToLookAt": "Rader du bør se på",
-                "line": "Linje {line}"
+                "line": "Linje {line}",
+                "employeeUpdatesHint": "Ansatte finnes på e-post, ellers på fullt navn. Bare telefon, adresse og avdelinger endres, og tomme celler beholder det som står der fra før. Avdelingene må finnes fra før, og ingen ansatte opprettes.",
+                "wouldUpdate": "Oppdateres",
+                "unchanged": "Uendret",
+                "unknownDepartments": "Ukjente avdelinger ({count}) - de ansatte beholder avdelingene sine:"
             },
             "importing": {
                 "label": "Importerer…"
@@ -19071,7 +19165,10 @@
                 "unmatchedEmails": "Umatchede e-poster:",
                 "unknownShifts": "Ukjente vakttyper:",
                 "rowsFailed": "{count} rad(er) kunne ikke importeres på grunn av en uventet feil.",
-                "failedRows": "Mislykkede rader:"
+                "failedRows": "Mislykkede rader:",
+                "updated": "{count} ansatte oppdatert",
+                "undoUpdate": "Angre oppdatering ({count} ansatte)",
+                "undoneUpdate": "Oppdateringen er angret - de ansatte har fått tilbake de tidligere opplysningene."
             }
         },
         "footer": {
@@ -19084,7 +19181,8 @@
             "citizens": "Barn / innbyggere",
             "employees": "Ansatte",
             "journals": "@.capitalize:terms.journalNotes{''}",
-            "schedules": "Vaktplaner"
+            "schedules": "Vaktplaner",
+            "employee_updates": "Oppdater ansatte"
         },
         "fields": {
             "firstname": "Fornavn",
@@ -19109,7 +19207,11 @@
             "start_time": "Starttid (TT:MM)",
             "end_time": "Sluttid (TT:MM)",
             "email_employee": "Den ansattes e-post (match)",
-            "case_number": "Saksnummer"
+            "case_number": "Saksnummer",
+            "name": "Fullt navn",
+            "street": "Gateadresse",
+            "post_code": "Postnummer",
+            "city": "Poststed"
         },
         "errors": {
             "emptyFile": "Filen ser tom ut eller har ingen datarader.",
@@ -19133,14 +19235,22 @@
             "created": "opprettet",
             "duplicate": "duplikat",
             "skipped": "hoppet over",
-            "failed": "feilet"
+            "failed": "feilet",
+            "update": "oppdateres",
+            "unchanged": "uendret",
+            "not_found": "ikke funnet",
+            "ambiguous": "flere med samme navn/e-post",
+            "duplicate_in_file": "står flere ganger i filen"
         },
         "warnings": {
             "cpr_missing": "CPR mangler - duplikater finnes da bare på navn",
             "cpr_malformed": "CPR har ikke 10 sifre",
             "invalid_date": "Dato kan ikke leses: {field}",
             "date_guessed": "Dato ble rettet av systemet: {field}",
-            "spoken_language_unknown": "Ett eller flere språk ble ikke gjenkjent og er ikke importert"
+            "spoken_language_unknown": "Ett eller flere språk ble ikke gjenkjent og er ikke importert",
+            "invalid_value": "Kan ikke leses: {field}",
+            "city_not_found": "Poststed ikke funnet i listen - lagret som tekst",
+            "unknown_department": "Avdelingen finnes ikke - avdelinger ikke endret"
         }
     },
     "sms": {
@@ -24526,5 +24636,97 @@
             "save": "Svar mottatt",
             "saved": "Svaret er registrert og skrevet i journalen."
         }
+    },
+    "offers": {
+        "title": "Tilbud",
+        "intro": "Tilbud fra CitizenOne til organisasjonen deres. Gå gjennom dem, still spørsmål til selgeren og aksepter her.",
+        "empty": "Dere har ingen tilbud fra CitizenOne.",
+        "loadFailed": "Tilbudet kunne ikke hentes.",
+        "failed": "Det gikk ikke. Prøv igjen.",
+        "from": "Tilbud fra {seller}",
+        "sellerRole": "Din kontakt hos CitizenOne",
+        "sentOn": "Sendt {date}",
+        "expiresOn": "Gyldig til {date} ({days} dager)",
+        "expired": "Tilbudet er utløpt. Skriv til selgeren hvis dere fortsatt ønsker det, så kan det forlenges.",
+        "changed": "Prisene er endret siden tilbudet ble sendt. Skriv til selgeren for et oppdatert tilbud.",
+        "declinedInfo": "Dere avslo tilbudet {date}. Begrunnelse: {reason}",
+        "quoteTitle": "Tilbud til {company}",
+        "cvr": "Org.nr. {cvr}",
+        "col": {
+            "product": "Produkt",
+            "quantity": "Antall",
+            "unitPrice": "Stykkpris",
+            "amount": "Beløp"
+        },
+        "included": "{count} inkludert",
+        "fee": "Oppstart",
+        "discount": "Rabatt totalt",
+        "exVat": "Totalt ekskl. mva.",
+        "vat": "Mva.",
+        "total": "Totalt inkl. mva.",
+        "prorated": "Beløpet for første periode regnes fra den dagen dere aksepterer, så det kan endre seg litt.",
+        "acceptedBy": "Akseptert av {name} {date}",
+        "acceptedNext": "Lisensene er lagt til kontoen deres, og fakturaen kommer på e-post.",
+        "receipt": "Last ned kvittering (PDF)",
+        "acceptTitle": "Aksepter tilbudet",
+        "acceptOnBehalf": "Du aksepterer som {name} på vegne av {company}.",
+        "terms": "Jeg har lest og aksepterer CitizenOnes",
+        "termsLink": "vilkår og betingelser",
+        "sendCode": "Send kode til min e-post",
+        "codeHint": "Du bekrefter med en kode vi sender til e-posten din.",
+        "codeSent": "Vi har sendt en kode til {email}. Den virker i 15 minutter.",
+        "code": "Kode",
+        "resendCode": "Send ny kode",
+        "accept": "Aksepter tilbud",
+        "decline": "Avslå tilbud",
+        "mitidLater": "Aksept med MitID kommer senere. Inntil da bekrefter du med en kode på e-post.",
+        "declineReason": "Begrunnelse (valgfri)",
+        "declineConfirm": "Avslå tilbudet",
+        "cancel": "Avbryt",
+        "acceptedToast": "Tilbudet er akseptert",
+        "declinedToast": "Tilbudet er avslått",
+        "unread": "{count} uleste",
+        "status": {
+            "sent": "Venter på svar",
+            "expired": "Utløpt",
+            "declined": "Avslått",
+            "accepted": "Akseptert",
+            "awaiting_payment": "Venter på betaling"
+        },
+        "role": {
+            "admin": "Administrator",
+            "signatory": "Signaturberettiget"
+        },
+        "messages": {
+            "title": "Meldinger",
+            "hint": "Samtalen lagres på tilbudet.",
+            "empty": "Ingen meldinger ennå.",
+            "write": "Skriv en melding",
+            "send": "Send",
+            "customerHint": "Spørsmål om tilbudet? Skriv til {seller} her."
+        },
+        "banner": {
+            "one": "{seller} har satt sammen et tilbud til dere",
+            "many": "Dere har {count} tilbud fra CitizenOne",
+            "cta": "Gå gjennom det nå, og aksepter direkte i CitizenOne.",
+            "open": "Se tilbud"
+        },
+        "link": {
+            "title": "Tilbud",
+            "closedTitle": "Lenken virker ikke lenger",
+            "closedText": "Tilbudet er trukket tilbake eller erstattet av et nytt. Kontakt din kontakt hos CitizenOne.",
+            "heading": "Du har fått et tilbud fra CitizenOne",
+            "intro": "For å se tilbudet sender vi en kode til e-posten tilbudet ble sendt til.",
+            "codeHeading": "Skriv inn koden",
+            "open": "Åpne tilbudet",
+            "sessionEnded": "Økten din er utløpt. Send en ny kode for å fortsette."
+        },
+        "payTitle": "Betal med kort",
+        "payText": "Tilbudet er akseptert. Betal {amount} med kort for å starte lisensene. Kortet lagres for fornyelser.",
+        "payButton": "Betal nå",
+        "payStarting": "Åpner betaling …",
+        "paymentFailed": "Betalingen gikk ikke gjennom. Prøv igjen, eventuelt med et annet kort.",
+        "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
+        "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført."
     }
 }

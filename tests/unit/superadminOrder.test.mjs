@@ -30,8 +30,10 @@ const cody = { type: 'application', product_uuid: 'c-1', name: 'Cody AI', generi
 
 test('only invoice companies get the order flow', () => {
     assert.equal(offersOrderFlow('invoice'), true)
-    assert.equal(offersOrderFlow('card'), false)
-    assert.equal(offersOrderFlow(undefined), false)
+    assert.equal(offersOrderFlow('card'), true)
+    assert.equal(offersOrderFlow(null), true)
+    assert.equal(offersOrderFlow('something-else'), false)
+    assert.equal(offersOrderFlow(undefined), true)
 })
 
 test('status keys and pill variants', () => {
@@ -91,7 +93,7 @@ test('e-conomic label follows the status', () => {
 })
 
 test('every status has its own key and pill variant', () => {
-    const variants = { draft: 'info', completed: 'warning', transferred: 'success', failed: 'danger', cancelled: 'neutral' }
+    const variants = { draft: 'info', sent: 'info', expired: 'warning', declined: 'danger', awaiting_payment: 'warning', completed: 'warning', transferred: 'success', failed: 'danger', cancelled: 'neutral' }
     for (const status of ORDER_STATUSES) {
         assert.equal(orderStatusKey(status), `superadmin.companyOrders.status.${status}`)
         assert.equal(orderStatusVariant(status), variants[status])
