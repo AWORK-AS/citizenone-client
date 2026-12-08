@@ -189,28 +189,28 @@
     </div>
 
     <!-- The conversation with the seller: beside the offer on a wide screen, under it on a phone -->
-    <aside class="mt-4 space-y-4" :class="dock === 'xl'
-        ? 'xl:mt-0 xl:sticky xl:top-6 xl:flex xl:flex-col xl:space-y-0 xl:gap-4 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto xl:overscroll-contain'
-        : 'lg:mt-0 lg:sticky lg:top-6 lg:flex lg:flex-col lg:space-y-0 lg:gap-4 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain'">
-        <ModulesOfferSeller :offer="offer" class="hidden shrink-0" :class="dock === 'xl' ? 'xl:block' : 'lg:block'" />
+    <!-- The aside runs the offer's full height, so the part under the seller can stay in view as the page scrolls -->
+    <aside class="mt-4 space-y-4" :class="dock === 'xl' ? 'xl:mt-0 xl:self-stretch' : 'lg:mt-0 lg:self-stretch'">
+        <ModulesOfferSeller :offer="offer" class="hidden" :class="dock === 'xl' ? 'xl:block' : 'lg:block'" />
+        <div class="space-y-4" :class="dock === 'xl' ? 'xl:sticky xl:top-6' : 'lg:sticky lg:top-6'">
         <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock" collapsible
             :hint="$t('offers.messages.customerHint', { seller: offer.seller?.name || 'CitizenOne' })"
             @send="(body: string) => emit('send', body)" />
 
-        <!-- The price and the way to say yes, in view while the offer scrolls (wide screens only) -->
-        <section v-if="summaryAction" class="hidden shrink-0 bg-white border border-line rounded-xl shadow-sm p-5"
+        <!-- The price and the way to say yes, once both the price table and the accept section are out of view (wide screens only) -->
+        <section v-if="summaryAction && !priceOrActionInView" class="hidden bg-white border border-line rounded-xl shadow-sm p-5"
             :class="dock === 'xl' ? 'xl:block' : 'lg:block'" data-testid="offer-summary">
             <p class="text-[12px] text-ink-muted">{{ $t('offers.total') }}</p>
             <p class="text-[22px] font-semibold text-ink tabular-nums leading-tight">{{ dkk(summaryAction === 'pay' ? offer.payment_amount : offer.quote?.total_amount) }}</p>
             <p v-if="summaryAction === 'accept'" class="text-[12px] text-ink-muted mt-1">
                 {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
             </p>
-            <!-- Only while the real button is out of view: never two buttons on screen at once -->
-            <FormButton v-if="!actionInView" buttonStyle="action" class="mt-3 w-full justify-center" @click="goTo(summaryAction)" data-testid="offer-summary-button">
+            <FormButton buttonStyle="action" class="mt-3 w-full justify-center" @click="goTo(summaryAction)" data-testid="offer-summary-button">
                 <Icon name="ph:arrow-down" class="h-4 w-4" aria-hidden="true" />
                 {{ summaryAction === 'pay' ? $t('offers.goToPay') : $t('offers.goToAccept') }}
             </FormButton>
         </section>
+        </div>
     </aside>
     </div>
 </template>
@@ -280,22 +280,26 @@ const summaryAction = computed<'accept' | 'pay' | null>(() => {
     return null
 })
 
-/** Brings the accept (or pay) section into view; accepting starts at the terms box. */
-/** Whether the accept (or pay) section is on screen; then the box beside it shows only the price. */
-const actionInView = ref(false)
+/**
+ * Whether the price table or the accept (or pay) section is on screen. Then the
+ * box beside the offer stays away: never the price or the button twice at once.
+ */
+const inView = reactive(new Set<Element>())
+const priceOrActionInView = computed(() => inView.size > 0)
 let watcher: IntersectionObserver | null = null
 
 watch(summaryAction, (action) => nextTick(() => {
     watcher?.disconnect()
-    actionInView.value = false
-    const section = action ? document.querySelector(`[data-testid="offer-${action}"]`) : null
-    if (!section || typeof IntersectionObserver === 'undefined') return
-    watcher = new IntersectionObserver(([entry]) => { actionInView.value = entry.isIntersecting }, { threshold: 0.25 })
-    watcher.observe(section)
+    inView.clear()
+    if (!action || typeof IntersectionObserver === 'undefined') return
+    const sections = ['quote', action].map(name => document.querySelector(`[data-testid="offer-${name}"]`)).filter(Boolean) as Element[]
+    watcher = new IntersectionObserver((entries) => entries.forEach(entry => entry.isIntersecting ? inView.add(entry.target) : inView.delete(entry.target)), { threshold: 0.25 })
+    sections.forEach(section => watcher!.observe(section))
 }), { immediate: true })
 
 onBeforeUnmount(() => watcher?.disconnect())
 
+/** Brings the accept (or pay) section into view; accepting starts at the terms box. */
 function goTo(action: 'accept' | 'pay') {
     const section = document.querySelector(`[data-testid="offer-${action}"]`) as HTMLElement | null
     section?.scrollIntoView({ behavior: 'smooth', block: 'center' })

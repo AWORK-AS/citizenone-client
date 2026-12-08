@@ -19,7 +19,7 @@
         </div>
 
         <template v-if="open">
-        <ol :id="bodyId" ref="list" class="px-5 py-4 space-y-3 overflow-y-auto" :class="docked ? 'max-h-[28rem] lg:max-h-[40vh]' : 'max-h-[28rem]'" aria-live="polite">
+        <ol :id="bodyId" ref="list" class="px-5 py-4 space-y-3 overflow-y-auto" :class="docked ? 'max-h-[28rem] lg:max-h-[35vh]' : 'max-h-[28rem]'" aria-live="polite">
             <li v-if="!messages.length" class="text-[13px] text-ink-muted">{{ $t('offers.messages.empty') }}</li>
             <li v-for="message in messages" :key="message.uuid" class="flex"
                 :class="message.side === mySide ? 'justify-end' : 'justify-start'">
