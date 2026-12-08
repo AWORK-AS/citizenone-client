@@ -11465,7 +11465,31 @@
             "useForceStatistics": "Brug af magt statistik"
         },
         "viewAll": "Se alle",
-        "statistics": "Statistik"
+        "statistics": "Statistik",
+        "arrange": {
+            "customize": "Tilpas layout",
+            "done": "Færdig",
+            "reset": "Nulstil layout",
+            "hint": "Træk boksene i håndtaget for at flytte dem, og træk i hjørnet for at ændre størrelsen.",
+            "locked": "Din administrator har låst den daglige oversigt, så boksene kan ikke flyttes eller ændres i størrelse.",
+            "moveHandle": "Flyt {box}",
+            "moveEarlier": "Flyt {box} tidligere",
+            "moveLater": "Flyt {box} senere",
+            "resizeHandle": "Træk for at ændre størrelse",
+            "width": "Bredde",
+            "height": "Højde",
+            "widths": {
+                "third": "1/3 bredde",
+                "half": "1/2 bredde",
+                "two_thirds": "2/3 bredde",
+                "full": "Fuld bredde"
+            },
+            "heights": {
+                "auto": "Automatisk højde",
+                "compact": "Lav",
+                "tall": "Høj"
+            }
+        }
     },
     "pageNotFound": "Side ikke fundet",
     "pagination": {

@@ -276,29 +276,57 @@
                 </div>
             </div>
 
-            <!-- Main content grid -->
-            <div class="mt-8 space-y-10">
-                <!-- Boxes the admin set up (custom Daily Overview boxes). First,
-                     because they are what the admin decided matters most here. -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5" v-if="visibleCustomBoxes.length > 0">
-                    <ModulesUserDailyOverviewCustomBox v-for="box in visibleCustomBoxes" :key="box.key" :box="box" />
-                </div>
-                <!-- When is my next shift, and who is on duty today? Above the rest: it is the
-                     first thing an employee checks. Both read the duty schedule. -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"
-                    v-if="isShown('showNextShift') || isShown('showOnDutyToday')">
-                    <ModulesUserDailyOverviewNextShift v-if="isShown('showNextShift')" />
-                    <ModulesUserDailyOverviewOnDutyToday v-if="isShown('showOnDutyToday')" />
-                </div>
-                <!-- Citizens' events + Latest journal notes row -->
-                <!-- Medication overview and Follow-up reminders row -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-6 stagger-children" v-if="isShown('showCitizensDailyEvents') ||
-                    isShown('showLatestJournal') ||
-                    isShown('showDailyMedicineOverview') ||
-                    isShown('showCitizensFollowUpReminders') ||
-                    isShown('showReminders')">
+            <!-- Main content grid. Roadmap #124: the boxes come in the user's own
+                 order and sizes; "Tilpas layout" lets them drag and resize them. -->
+            <div class="mt-8 mb-3 flex flex-wrap items-center justify-end gap-2" data-arrange-bar>
+                <template v-if="arrange.editing">
+                    <p class="mr-auto text-sm text-slate-500">{{ $t('overview.arrange.hint') }}</p>
+                    <button type="button" data-arrange-reset
+                        class="rounded-lg px-2.5 py-1.5 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                        @click="resetArrangement">
+                        {{ $t('overview.arrange.reset') }}
+                    </button>
+                    <button type="button" data-arrange-cancel
+                        class="rounded-lg px-2.5 py-1.5 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                        @click="cancelArranging">
+                        {{ $t('cancel') }}
+                    </button>
+                    <FormButton buttonStyle="primary" class="shadow-sm" data-arrange-done :disabled="arrange.isSaving"
+                        @click="saveArrangement">
+                        {{ $t('overview.arrange.done') }}
+                    </FormButton>
+                </template>
+                <Tooltip v-else-if="isLocked" :text="$t('overview.arrange.locked')" position="left">
+                    <span class="flex items-center gap-x-1.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-400">
+                        <Icon name="ph:lock-simple" class="size-4" aria-hidden="true" />
+                        {{ $t('overview.arrange.customize') }}
+                    </span>
+                </Tooltip>
+                <button v-else type="button" data-arrange-start
+                    class="flex items-center gap-x-1.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-500 transition-colors hover:bg-primary-25 hover:text-primary"
+                    @click="startArranging">
+                    <Icon name="ph:layout" class="size-4" aria-hidden="true" />
+                    {{ $t('overview.arrange.customize') }}
+                </button>
+            </div>
+            <div data-arrangement-grid class="grid grid-cols-1 items-start gap-x-5 gap-y-6 lg:grid-cols-6"
+                :class="arrange.editing ? 'gap-y-10' : ''">
+                <ModulesUserDailyOverviewArrangeableBox v-for="(key, index) in arrangedKeys" :key="key"
+                    :id="key === 'showTreatments' ? 'treatments-section' : undefined" :boxKey="key"
+                    :label="boxLabel(key)" :size="boxSize(key)" :editing="arrange.editing"
+                    :isFirst="index === 0" :isLast="index === arrangedKeys.length - 1"
+                    :draggingKey="arrange.draggingKey" @resize="(size: BoxSize) => resizeBox(key, size)"
+                    @shift="(step: -1 | 1) => shiftBox(key, step)" @dragstart="arrange.draggingKey = key"
+                    @dragend="arrange.draggingKey = null" @drop="(target: string) => dropBox(target)">
+                    <!-- Boxes the admin set up (custom Daily Overview boxes). -->
+                    <ModulesUserDailyOverviewCustomBox v-if="key.startsWith('custom:')" :box="customBoxFor(key)" />
+
+                    <!-- When is my next shift, and who is on duty today? Both read the duty schedule. -->
+                    <ModulesUserDailyOverviewNextShift v-else-if="key === 'showNextShift'" />
+                    <ModulesUserDailyOverviewOnDutyToday v-else-if="key === 'showOnDutyToday'" />
+
                     <!-- Citizens' events panel -->
-                    <div class="card" v-if="isShown('showCitizensDailyEvents')">
+                    <div class="card" v-else-if="key === 'showCitizensDailyEvents'">
                         <div class="card-header">
                             <div class="flex items-center gap-x-2">
                                 <Icon name="ph:check-circle" class="h-5 w-5 text-primary" />
@@ -324,7 +352,7 @@
                     <!-- Recent journal notes panel. Deliberately outside the
                          date navigator above: the feed always opens on the last
                          seven days, which is what staff read when they log in. -->
-                    <div class="card" v-if="isShown('showLatestJournal')">
+                    <div class="card" v-else-if="key === 'showLatestJournal'">
                         <div class="card-header">
                             <div class="flex items-center gap-x-2">
                                 <Icon name="ph:notebook" class="h-5 w-5 text-primary" />
@@ -352,8 +380,7 @@
                     </div>
 
                     <!-- Medication overview panel -->
-                    <div class="card"
-                        v-if="hasMedicineModule && isShown('showDailyMedicineOverview')">
+                    <div class="card" v-else-if="key === 'showDailyMedicineOverview'">
                         <div class="card-header">
                             <div class="flex items-center gap-x-2">
                                 <Icon name="ph:camera-plus" class="h-5 w-5 text-primary" />
@@ -369,7 +396,7 @@
                     </div>
 
                     <!-- User reminders panel -->
-                    <div class="card" v-if="isShown('showReminders')">
+                    <div class="card" v-else-if="key === 'showReminders'">
                         <div class="card-header">
                             <div class="flex items-center gap-x-2">
                                 <Icon name="ph:check-square" class="h-5 w-5 text-primary" />
@@ -394,7 +421,7 @@
                     </div>
 
                     <!-- Follow up reminders panel -->
-                    <div class="card" v-if="isShown('showCitizensFollowUpReminders')">
+                    <div class="card" v-else-if="key === 'showCitizensFollowUpReminders'">
                         <div class="card-header">
                             <div class="flex items-center gap-x-2">
                                 <Icon name="ph:notification" class="h-5 w-5 text-primary" />
@@ -408,32 +435,18 @@
                                 :dateRange="state.dateRange.formDateRange" />
                         </div>
                     </div>
-                </div>
 
-                <!-- Treatments, My Events, Bulletin -->
-                <div id="treatments-section" class="grid grid-cols-1 md:grid-cols-3 gap-5" v-if="isShown('showTreatments') ||
-                    isShown('showMyDailyEvents') ||
-                    isShown('showBulletBoard')">
-                    <div v-if="isShown('showTreatments')">
-                        <ModulesUserDailyOverviewTreatments :dateRange="state.dateRange.formDateRange" />
-                    </div>
-                    <div v-if="isShown('showMyDailyEvents')">
-                        <ModulesUserDailyOverviewMyEventToday :dateRange="state.dateRange.formDateRange" />
-                    </div>
-                    <ModulesUserDailyOverviewBulletBoard :dateRange="state.dateRange.formDateRange"
-                        v-if="isShown('showBulletBoard')" />
-                </div>
-
-                <!-- Schedule + Plans -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5"
-                    v-if="isShown('showScheduleSlots') || isShown('showPlansAndGoals')">
-                    <div v-if="isShown('showScheduleSlots')">
-                        <ModulesUserDailyOverviewScheduleSlots :dateRange="state.dateRange.formDateRange" />
-                    </div>
-                    <div v-if="isShown('showPlansAndGoals')">
-                        <ModulesUserDailyOverviewPlansAndGoals :dateRange="state.dateRange.formDateRange" />
-                    </div>
-                </div>
+                    <ModulesUserDailyOverviewTreatments v-else-if="key === 'showTreatments'"
+                        :dateRange="state.dateRange.formDateRange" />
+                    <ModulesUserDailyOverviewMyEventToday v-else-if="key === 'showMyDailyEvents'"
+                        :dateRange="state.dateRange.formDateRange" />
+                    <ModulesUserDailyOverviewBulletBoard v-else-if="key === 'showBulletBoard'"
+                        :dateRange="state.dateRange.formDateRange" />
+                    <ModulesUserDailyOverviewScheduleSlots v-else-if="key === 'showScheduleSlots'"
+                        :dateRange="state.dateRange.formDateRange" />
+                    <ModulesUserDailyOverviewPlansAndGoals v-else-if="key === 'showPlansAndGoals'"
+                        :dateRange="state.dateRange.formDateRange" />
+                </ModulesUserDailyOverviewArrangeableBox>
             </div>
 
             <!-- Modals -->
@@ -504,7 +517,17 @@ import { citizenService } from '@/components/api/user/CitizenService'
 import { continuityService } from '@/components/api/user/ContinuityService'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useDailyOverviewStore } from '@/store/daily-overview'
-import { useDailyOverviewLayout } from '@/composables/useDailyOverviewLayout'
+import { useDailyOverviewLayout, DAILY_OVERVIEW_BOXES } from '@/composables/useDailyOverviewLayout'
+import {
+    DEFAULT_ORDER,
+    buildArrangement,
+    moveKey,
+    orderedKeys,
+    shiftKey,
+    sizeOf,
+    type Arrangement,
+    type BoxSize,
+} from '@/composables/dailyOverviewArrangement'
 import { useDepartmentStore } from '@/store/department'
 import { useConfetti } from '@/composables/useConfetti'
 import { countEventsOnDay } from '@/composables/overviewToday'
@@ -516,7 +539,7 @@ const runtimeConfig = useRuntimeConfig()
 const overviewStore = useDailyOverviewStore()
 // Admin-set layout for the selected department; with none, isShown() is the
 // user's own show/hide choice, exactly as before.
-const { isShown, visibleCustomBoxes, refreshLayout } = useDailyOverviewLayout()
+const { isShown, isLocked, visibleCustomBoxes, refreshLayout } = useDailyOverviewLayout()
 const departmentStore = useDepartmentStore()
 
 /**
@@ -539,6 +562,94 @@ const hasMedicineModule = computed(() => {
 
     return hasPage && companyHasModule
 })
+
+/**
+ * Roadmap #124: the user's own order and box sizes. A locked admin layout
+ * means everyone in the department sees the same page, so it uses the default
+ * arrangement and cannot be customised. While "Tilpas layout" is on, changes
+ * are a draft: Done saves them, Cancel throws them away.
+ */
+const arrange = reactive({
+    editing: false,
+    isSaving: false,
+    draggingKey: null as string | null,
+    draft: null as { order: string[]; sizes: Record<string, BoxSize> } | null,
+})
+
+const savedArrangement = computed<Arrangement>(() =>
+    isLocked.value ? null : userStore.getUser?.daily_overview_arrangement ?? null)
+
+/** The boxes this user sees, in the default order: custom boxes first, then the built-in ones. */
+const visibleBoxKeys = computed(() => [
+    ...visibleCustomBoxes.value.map((box: any) => box.key as string),
+    ...DEFAULT_ORDER.filter((key) => isShown(key) && (key !== 'showDailyMedicineOverview' || hasMedicineModule.value)),
+])
+
+const arrangedKeys = computed(() => {
+    if (arrange.draft) return orderedKeys(visibleBoxKeys.value, { order: arrange.draft.order })
+    return orderedKeys(visibleBoxKeys.value, savedArrangement.value)
+})
+
+function boxSize(key: string): BoxSize {
+    return arrange.draft?.sizes[key] ?? sizeOf(savedArrangement.value, key)
+}
+
+function boxLabel(key: string): string {
+    if (key.startsWith('custom:')) return customBoxFor(key)?.title ?? ''
+    const box = DAILY_OVERVIEW_BOXES.find((entry) => entry.key === key)
+    return box ? t(box.label) : key
+}
+
+function customBoxFor(key: string) {
+    return visibleCustomBoxes.value.find((box: any) => box.key === key)
+}
+
+function startArranging() {
+    const sizes: Record<string, BoxSize> = {}
+    for (const key of arrangedKeys.value) sizes[key] = sizeOf(savedArrangement.value, key)
+    arrange.draft = { order: [...arrangedKeys.value], sizes }
+    arrange.editing = true
+}
+
+function cancelArranging() {
+    arrange.draft = null
+    arrange.editing = false
+    arrange.draggingKey = null
+}
+
+function resizeBox(key: string, size: BoxSize) {
+    if (arrange.draft) arrange.draft.sizes[key] = size
+}
+
+function shiftBox(key: string, step: -1 | 1) {
+    if (arrange.draft) arrange.draft.order = shiftKey(arrangedKeys.value, key, step)
+}
+
+function dropBox(target: string) {
+    if (arrange.draft && arrange.draggingKey) arrange.draft.order = moveKey(arrangedKeys.value, arrange.draggingKey, target)
+    arrange.draggingKey = null
+}
+
+async function persistArrangement(arrangement: object | null) {
+    arrange.isSaving = true
+    try {
+        const response = await dailyOverviewService.updateArrangement({ arrangement })
+        userStore.setUser({ ...userStore.getUser, daily_overview_arrangement: response?.data ?? null })
+        cancelArranging()
+    } catch (error: any) {
+        state.error = error
+    }
+    arrange.isSaving = false
+}
+
+function saveArrangement() {
+    if (!arrange.draft) return cancelArranging()
+    persistArrangement(buildArrangement(arrangedKeys.value, arrange.draft.sizes))
+}
+
+function resetArrangement() {
+    persistArrangement(null)
+}
 
 // True when any statistics widget is enabled — guards the collapsible Statistics
 // section so an empty header never shows.

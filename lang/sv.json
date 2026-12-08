@@ -11460,7 +11460,31 @@
             "useForceStatistics": "Använd av tvång statistik"
         },
         "viewAll": "Se alla",
-        "statistics": "Statistik"
+        "statistics": "Statistik",
+        "arrange": {
+            "customize": "Anpassa layout",
+            "done": "Klar",
+            "reset": "Återställ layout",
+            "hint": "Dra rutorna i handtaget för att flytta dem, och dra i hörnet för att ändra storleken.",
+            "locked": "Din administratör har låst den dagliga översikten, så rutorna kan inte flyttas eller ändras i storlek.",
+            "moveHandle": "Flytta {box}",
+            "moveEarlier": "Flytta {box} tidigare",
+            "moveLater": "Flytta {box} senare",
+            "resizeHandle": "Dra för att ändra storlek",
+            "width": "Bredd",
+            "height": "Höjd",
+            "widths": {
+                "third": "1/3 bredd",
+                "half": "1/2 bredd",
+                "two_thirds": "2/3 bredd",
+                "full": "Full bredd"
+            },
+            "heights": {
+                "auto": "Automatisk höjd",
+                "compact": "Låg",
+                "tall": "Hög"
+            }
+        }
     },
     "pageNotFound": "Sida inte hittad",
     "pagination": {
