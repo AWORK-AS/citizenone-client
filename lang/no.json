@@ -3324,6 +3324,12 @@
                 "contractHoursTotal": "hele oppholdet"
             },
             "dental": {
+                "payerWarning": {
+                    "title": "Sjekk hvem som betaler",
+                    "group4": "Gruppe 4: Pasienten betaler selv hele prisen uten tilskudd fra helsetrygden.",
+                    "but": "BUT (barne- og ungdomstannpleie): Pasienten betaler ikke på vanlig måte. Sjekk hvem som betaler før du fakturerer.",
+                    "foreign": "Utenlandsk pasient: Sjekk pasientens forsikring og hvem som betaler før du fakturerer."
+                },
                 "isMemberOfSygeforsikringDanmark": "Medlem av Sygeforsikringen \"danmark\"",
                 "sygesikringGroup": {
                     "label": "Sykeforsikringsgruppe",

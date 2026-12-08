@@ -3324,6 +3324,12 @@
                 "contractHoursTotal": "hela placeringen"
             },
             "dental": {
+                "payerWarning": {
+                    "title": "Kontrollera vem som betalar",
+                    "group4": "Grupp 4: Patienten betalar hela priset själv utan bidrag från sjukförsäkringen.",
+                    "but": "BUT (barn- och ungdomstandvård): Patienten betalar inte på vanligt sätt. Kontrollera vem som betalar innan du fakturerar.",
+                    "foreign": "Utländsk patient: Kontrollera patientens försäkring och vem som betalar innan du fakturerar."
+                },
                 "isMemberOfSygeforsikringDanmark": "Medlem i Sygeforsikringen \"danmark\"",
                 "sygesikringGroup": {
                     "label": "Sjukförsäkringsgrupp",

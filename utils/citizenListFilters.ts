@@ -15,6 +15,7 @@ export type CitizenListFilterType = 'select' | 'date' | 'number' | 'text' | 'che
 export type CitizenListFilterOptions =
     | 'employees' | 'municipalities' | 'regions' | 'sections' | 'spokenLanguages' | 'genders'
     | 'coordinatorRoles' | 'phases' | 'startupStatuses' | 'riskLevels' | 'yesNo'
+    | 'dentalRiskProfiles' | 'sygesikringGroups'
 
 export interface CitizenListFilter {
     key: string
@@ -24,6 +25,8 @@ export interface CitizenListFilter {
     /** Filters with the same group sit side by side, e.g. a from/to pair. */
     group?: string
     field?: string
+    /** Only for a company with the dental features (Roadmap #643). */
+    dental?: boolean
 }
 
 export const CITIZEN_LIST_FILTERS: CitizenListFilter[] = [
@@ -52,11 +55,18 @@ export const CITIZEN_LIST_FILTERS: CitizenListFilter[] = [
     { key: 'gender', label: 'citizens.form.gender', type: 'select', options: 'genders' },
     { key: 'spoken_language', label: 'citizens.filters.spokenLanguage', type: 'select', options: 'spokenLanguages' },
     { key: 'requires_interpreter', label: 'citizens.filters.requiresInterpreter', type: 'checkbox' },
+    // A dental patient's own risk profile, not the traffic lights behind risk_level.
+    { key: 'dental_risk_profile', label: 'citizens.form.dental.riskProfile.label', type: 'select', options: 'dentalRiskProfiles', dental: true },
+    { key: 'sygesikring_group', label: 'citizens.form.dental.sygesikringGroup.label', type: 'select', options: 'sygesikringGroups', dental: true },
 ]
 
-/** The filters this person may use. */
-export function availableCitizenListFilters(maySeeField: (field: string) => boolean): CitizenListFilter[] {
-    return CITIZEN_LIST_FILTERS.filter((filter) => !filter.field || maySeeField(filter.field))
+/**
+ * The filters this person may use. The dental filters only for a company with
+ * the dental features; everyone else's panel stays as it was.
+ */
+export function availableCitizenListFilters(maySeeField: (field: string) => boolean, isDental = false): CitizenListFilter[] {
+    return CITIZEN_LIST_FILTERS.filter((filter) =>
+        (!filter.field || maySeeField(filter.field)) && (!filter.dental || isDental))
 }
 
 /**

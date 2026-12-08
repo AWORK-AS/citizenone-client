@@ -157,6 +157,7 @@ import { toothChartService } from '@/components/api/user/ToothChartService'
 import { dentalRecallService } from '@/components/api/user/DentalRecallService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
+import { payerSummary, dentalRiskColor } from '@/utils/dentalPatientFacts'
 
 const props = defineProps<{
     patient: any | null
@@ -236,54 +237,15 @@ async function save() {
 
 watch(() => props.patient, () => fillForm(), { immediate: true, deep: true })
 
-const RISK_COLORS: Record<string, string> = {
-    green: '#16a34a',
-    yellow: '#eab308',
-    red: '#dc2626',
-}
-
-const riskColor = computed(() => RISK_COLORS[props.patient?.risk_profile] || '#d1d5db')
-
-/**
- * Who carries the bill is the first thing asked at the chair, so the insurance
- * details are collapsed into one line rather than three fields.
- */
-const payer = computed(() => {
-    const parts: string[] = []
-
-    if (props.patient?.sygesikring_group) {
-        parts.push(t(`citizens.form.dental.sygesikringGroup.${sygesikringKey(props.patient.sygesikring_group)}`))
-    }
-
-    if (props.patient?.is_member_of_sygeforsikring_danmark) {
-        const group = props.patient.danmark_group
-            ? ` ${t(`citizens.form.dental.danmarkGroup.${danmarkKey(props.patient.danmark_group)}`)}`
-            : ''
-
-        parts.push(`"danmark"${group}`)
-    }
-
-    if (props.patient?.municipal_subsidy) {
-        parts.push(t('citizens.form.dental.municipalSubsidy'))
-    }
-
-    return parts.join(' · ')
-})
+// Shared with the patient header, so both say the same thing (Roadmap #643).
+const riskColor = computed(() => dentalRiskColor(props.patient))
+const payer = computed(() => payerSummary(props.patient, t))
 
 const isOverdue = computed(() => {
     const due = props.patient?.next_checkup_due
 
     return due ? moment(due).isBefore(moment(), 'day') : false
 })
-
-// The stored values are snake_case; the translation keys are not.
-function sygesikringKey(value: string): string {
-    return { group_1: 'group1', group_2: 'group2', group_4: 'group4', but: 'but', foreign_insurance: 'foreignInsurance', other: 'other' }[value] || 'other'
-}
-
-function danmarkKey(value: string): string {
-    return { basis: 'basis', group_1: 'group1', group_2: 'group2', group_5: 'group5' }[value] || 'basis'
-}
 
 function formatDate(date: string): string {
     return date ? moment(date).format('DD.MM.YYYY') : ''
