@@ -38,11 +38,8 @@
                 </div>
 
                 <template v-else-if="state.offer">
-                    <div class="mb-3">
-                        <h1 class="text-2xl font-semibold text-slate-900">
-                            {{ $t('offers.start.greeting', { name: firstName }) }}
-                        </h1>
-                    </div>
+                    <!-- No greeting on the page: the seller's card says hello. The heading is for screen readers. -->
+                    <h1 class="sr-only">{{ $t('offers.start.title') }}</h1>
 
                     <ModulesOfferView ref="view" :offer="state.offer" :messages="state.messages"
                         :intro="$t(state.offer.status === 'awaiting_payment' ? 'offers.start.introPay' : 'offers.start.intro', { seller: state.offer.seller?.name || 'CitizenOne' })"
@@ -98,7 +95,6 @@ const { view, state, payment, startPayment, load, requestCode, accept, decline, 
 
 // Accepted and, for a card company, paid: nothing left to do here.
 const done = computed(() => state.offer?.status === 'accepted')
-const firstName = computed(() => String(state.offer?.viewer?.name ?? '').split(' ')[0] || '')
 
 /** The open offer; else the newest accepted one (the thank-you); else the list. */
 async function findOffer() {
