@@ -17910,6 +17910,10 @@
                 "daysLeft": "{days} dager igjen",
                 "viewed": "Sett av kunden",
                 "notViewed": "Ikke sett ennå",
+                "viewedOnce": "Åpnet 1 gang",
+                "viewedMany": "Åpnet {count} ganger, sist {date}",
+                "linkOpened": "Lenken åpnet {date}, men koden er ikke skrevet inn",
+                "unviewedReminded": "Kunden fikk en påminnelse {date}",
                 "declined": "Kunden avslo tilbudet {date}. Begrunnelse: {reason}",
                 "accepted": "Akseptert av {name} {date}",
                 "acceptedVersion": "versjon {version}",
@@ -18108,6 +18112,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Åpnet {count}×, sist {date}",
+            "stuckAtCode": "Lenken åpnet, koden ikke skrevet inn",
             "intro": "Alle tilbud sendt til kunden gjennom CitizenOne, med meldinger og aksept. Et nytt tilbud lager du som en ordre under Lisenser.",
             "new": "Nytt tilbud",
             "col": {

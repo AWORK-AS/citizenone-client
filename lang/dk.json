@@ -17995,6 +17995,10 @@
                 "daysLeft": "{days} dage tilbage",
                 "viewed": "Set af kunden",
                 "notViewed": "Ikke set endnu",
+                "viewedOnce": "Åbnet 1 gang",
+                "viewedMany": "Åbnet {count} gange, senest {date}",
+                "linkOpened": "Linket åbnet {date}, men koden er ikke indtastet",
+                "unviewedReminded": "Kunden fik en påmindelse {date}",
                 "declined": "Kunden afviste tilbuddet {date}. Begrundelse: {reason}",
                 "accepted": "Accepteret af {name} {date}",
                 "acceptedVersion": "version {version}",
@@ -18193,6 +18197,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Åbnet {count}×, senest {date}",
+            "stuckAtCode": "Linket åbnet, koden ikke indtastet",
             "intro": "Alle tilbud sendt til kunden gennem CitizenOne, med beskeder og accept. Et nyt tilbud laver du som en ordre under Licenser.",
             "new": "Nyt tilbud",
             "col": {

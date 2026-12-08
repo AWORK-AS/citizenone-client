@@ -17995,6 +17995,10 @@
                 "daysLeft": "{days} days left",
                 "viewed": "Seen by customer",
                 "notViewed": "Not seen yet",
+                "viewedOnce": "Opened once",
+                "viewedMany": "Opened {count} times, last {date}",
+                "linkOpened": "Link opened {date}, but the code was never entered",
+                "unviewedReminded": "Customer reminded {date}",
                 "declined": "The customer declined the offer on {date}. Reason: {reason}",
                 "accepted": "Accepted by {name} on {date}",
                 "acceptedVersion": "version {version}",
@@ -18193,6 +18197,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Opened {count}×, last {date}",
+            "stuckAtCode": "Link opened, code not entered",
             "intro": "Every offer sent to the customer through CitizenOne, with messages and acceptance. Create a new offer as an order under Licences.",
             "new": "New offer",
             "col": {
