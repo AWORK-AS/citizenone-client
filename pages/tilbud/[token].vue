@@ -7,7 +7,7 @@
     </Head>
 
     <div class="min-h-screen bg-gray-50">
-        <div class="mx-auto w-full max-w-4xl px-4 py-10">
+        <div class="mx-auto w-full max-w-4xl lg:max-w-6xl px-4 py-10">
             <div class="mb-6 flex items-center gap-x-2 text-primary">
                 <Icon name="ph:paper-plane-tilt" class="h-6 w-6" aria-hidden="true" />
                 <span class="text-sm font-semibold">CitizenOne · {{ $t('offers.link.title') }}</span>

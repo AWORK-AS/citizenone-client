@@ -24938,7 +24938,7 @@
             "title": "Jeres tilbud",
             "logout": "Log ud",
             "greeting": "Hej {name}",
-            "intro": "Her er jeres tilbud fra {seller}. Gennemgå det i ro og mag, stil spørgsmål nederst på siden, og acceptér, når I er klar.",
+            "intro": "Her er jeres tilbud fra {seller}. Gennemgå det i ro og mag, og acceptér, når I er klar. Har I spørgsmål, så skriv til {seller} i beskederne.",
             "doneTitle": "Tak! {company} er klar i CitizenOne",
             "donePaid": "Betalingen er gennemført, og licenserne er aktive. Kvitteringen ligger her og under Tilbud.",
             "doneAccepted": "Tilbuddet er accepteret, og licenserne er aktive. Fakturaen kommer på mail.",

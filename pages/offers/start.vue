@@ -4,7 +4,7 @@
     </Head>
 
     <div class="min-h-screen bg-gray-50" data-testid="offer-start">
-        <div class="mx-auto w-full max-w-4xl px-4 py-10">
+        <div class="mx-auto w-full max-w-4xl lg:max-w-6xl px-4 py-10">
             <div class="mb-6 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-x-3">
                     <img src="/img/logo.svg" alt="CitizenOne" class="h-7 w-auto" />

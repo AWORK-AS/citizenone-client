@@ -12,11 +12,11 @@
 
             <template #header>{{ $t('offers.title') }}</template>
 
-            <div class="max-w-4xl">
+            <div class="max-w-4xl xl:max-w-6xl">
                 <LoadingSpinner :isActive="state.loading && !state.offer">
                     <Alert v-if="state.error" type="danger" :text="state.error" />
 
-                    <ModulesOfferView v-if="state.offer" ref="view" :offer="state.offer" :messages="state.messages"
+                    <ModulesOfferView v-if="state.offer" ref="view" dock="xl" :offer="state.offer" :messages="state.messages"
                         :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
                         :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
                         @requestCode="requestCode" @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt"

@@ -1,5 +1,7 @@
 <template>
-    <div class="space-y-4" data-testid="offer-view">
+    <div :class="dock === 'xl' ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-5' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-5'"
+        data-testid="offer-view">
+    <div class="space-y-4 min-w-0">
         <!-- Who it is from and where it stands -->
         <section class="bg-white border border-line rounded-xl shadow-sm p-5">
             <div class="flex flex-wrap items-start justify-between gap-4">
@@ -215,9 +217,14 @@
             </div>
         </section>
 
-        <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting"
+    </div>
+
+    <!-- The conversation with the seller: beside the offer on a wide screen, under it on a phone -->
+    <aside class="mt-4" :class="dock === 'xl' ? 'xl:mt-0 xl:sticky xl:top-6' : 'lg:mt-0 lg:sticky lg:top-6'">
+        <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock"
             :hint="$t('offers.messages.customerHint', { seller: offer.seller?.name || 'CitizenOne' })"
             @send="(body: string) => emit('send', body)" />
+    </aside>
     </div>
 </template>
 
@@ -245,7 +252,10 @@ const props = withDefaults(defineProps<{
     paymentOpen?: boolean
     paymentBusy?: boolean
     paymentError?: string
+    /** From which width the messages sit beside the offer: 'lg' on the full-width pages, 'xl' inside the app. */
+    dock?: 'lg' | 'xl'
 }>(), {
+    dock: 'lg',
     needsCode: true,
     codeSentTo: '',
     busy: false,

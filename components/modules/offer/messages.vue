@@ -1,11 +1,11 @@
 <template>
-    <section class="bg-white border border-line rounded-xl shadow-sm" data-testid="offer-messages">
+    <section class="bg-white border border-line rounded-xl shadow-sm" :class="docked ? dockedClass : ''" data-testid="offer-messages">
         <div class="px-5 py-4 border-b border-line">
             <h3 class="text-[13px] font-semibold text-ink">{{ title || $t('offers.messages.title') }}</h3>
             <p class="text-[12px] text-ink-muted mt-0.5">{{ hint || $t('offers.messages.hint') }}</p>
         </div>
 
-        <ol class="px-5 py-4 space-y-3 max-h-[28rem] overflow-y-auto" aria-live="polite">
+        <ol ref="list" class="px-5 py-4 space-y-3 overflow-y-auto" :class="!docked ? 'max-h-[28rem]' : docked === 'xl' ? 'max-h-[28rem] xl:max-h-none xl:flex-1 xl:min-h-[8rem]' : 'max-h-[28rem] lg:max-h-none lg:flex-1 lg:min-h-[8rem]'" aria-live="polite">
             <li v-if="!messages.length" class="text-[13px] text-ink-muted">{{ $t('offers.messages.empty') }}</li>
             <li v-for="message in messages" :key="message.uuid" class="flex"
                 :class="message.side === mySide ? 'justify-end' : 'justify-start'">
@@ -49,7 +49,14 @@ const props = withDefaults(defineProps<{
     posting?: boolean
     title?: string
     hint?: string
+    /**
+     * Beside the offer on a wide screen (the customer's page): fills the window
+     * height and stays in view while the offer scrolls. 'lg' or 'xl' says from
+     * which width; below it the thread sits under the offer as before.
+     */
+    docked?: '' | 'lg' | 'xl'
 }>(), {
+    docked: '',
     canPost: true,
     posting: false,
     title: '',
@@ -60,6 +67,16 @@ const emit = defineEmits<{ (event: 'send', body: string): void }>()
 
 const { formatDateToReadable } = useDatetimeFormatter()
 const inputId = `offer_message_${Math.random().toString(36).slice(2, 8)}`
+const list = ref<HTMLElement | null>(null)
+
+const dockedClass = computed(() => props.docked === 'xl'
+    ? 'xl:flex xl:flex-col xl:max-h-[calc(100vh-3rem)]'
+    : 'lg:flex lg:flex-col lg:max-h-[calc(100vh-3rem)]')
+
+// The newest message in view, as in any chat.
+watch(() => props.messages.length, () => nextTick(() => {
+    if (list.value) list.value.scrollTop = list.value.scrollHeight
+}), { immediate: true })
 const draft = ref('')
 
 function formatTime(value: string | null) {
