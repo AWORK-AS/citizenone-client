@@ -83,6 +83,10 @@
                     <span>{{ $t('offers.total') }}</span>
                     <span class="tabular-nums" data-testid="offer-total">{{ dkk(offer.quote.total_amount) }}</span>
                 </li>
+                <li class="flex justify-between gap-3 pt-1 text-[12px] text-ink-body" data-testid="offer-payment">
+                    <span>{{ $t('offers.payment.label') }}</span>
+                    <span class="text-right">{{ paymentLabel }}</span>
+                </li>
             </ul>
             <p v-if="offer.quote.prorated && offer.status === 'sent'" class="px-5 pb-4 text-[12px] text-ink-muted">
                 {{ $t('offers.prorated') }}
@@ -101,7 +105,14 @@
             <p v-if="offer.acceptance.method === 'mitid_erhverv'" class="text-[12px] mt-1" data-testid="offer-acceptance-mitid">
                 {{ $t('offers.mitid.confirmed', { cvr: offer.acceptance.mitid_cvr || '' }) }}
             </p>
-            <p v-if="offer.status !== 'awaiting_payment'" class="text-[12px] mt-2">{{ $t('offers.acceptedNext') }}</p>
+            <template v-if="offer.status !== 'awaiting_payment'">
+                <p class="text-[12px] mt-2">{{ paymentMethod === 'card' ? $t('offers.payment.cardDone') : $t('offers.acceptedNext') }}</p>
+                <!-- What to do now: licences for apps are a pool the administrator hands out -->
+                <p class="text-[12px] mt-2 text-ink" data-testid="offer-next-steps">
+                    <span class="font-semibold">{{ $t('offers.nextSteps.title') }}:</span> {{ $t('offers.nextSteps.body') }}
+                    <NuxtLink v-if="!offer.recipient || offer.recipient.type !== 'signatory'" to="/employees" class="font-semibold text-secondary hover:underline">{{ $t('offers.nextSteps.link') }}</NuxtLink>
+                </p>
+            </template>
             <FormButton buttonStyle="action" class="mt-3" :disabled="busy" @click="emit('receipt')" data-testid="offer-receipt">
                 <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
                 {{ $t('offers.receipt') }}
@@ -134,8 +145,11 @@
                 <p class="text-[13px] text-ink-body mt-1">
                     {{ $t('offers.acceptOnBehalf', { name: offer.viewer?.name || offer.viewer?.email || '', company: offer.company?.name || '' }) }}
                 </p>
-                <p v-if="offer.setup?.pays_by_card" class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-card">
-                    {{ $t('offers.setupCard') }}
+                <!-- How it is paid: by card in the payment window right after accepting, or an invoice (Enterprise) -->
+                <p class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-card">
+                    {{ paymentMethod === 'card'
+                        ? $t('offers.payment.cardExplain')
+                        : (offer.payment?.installments ? $t('offers.payment.invoiceInstallmentsExplain', { count: offer.payment.installments }) : $t('offers.payment.invoiceExplain')) }}
                 </p>
             </div>
 
@@ -289,7 +303,7 @@ const emit = defineEmits<{
 }>()
 
 const { formatAmount } = useAmountFormatter()
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
 
 const thread = ref<{ clear: () => void; focus: () => void } | null>(null)
@@ -340,6 +354,12 @@ function goTo(action: 'accept' | 'pay') {
 const ready = computed(() => props.needsCode ? canSubmitAcceptance(acceptTerms.value, code.value) : acceptTerms.value)
 
 const dkk = (value: unknown) => formatAmount(Number(value ?? 0), 'DKK')
+
+/** Card right after accepting, or an invoice (Enterprise), as the offer says. */
+const paymentMethod = computed(() => props.offer?.payment?.method ?? (props.offer?.pays_by_card ? 'card' : 'invoice'))
+const paymentLabel = computed(() => paymentMethod.value === 'card'
+    ? t('offers.payment.card')
+    : (props.offer?.payment?.installments ? t('offers.payment.invoiceInstallments', { count: props.offer.payment.installments }) : t('offers.payment.invoice')))
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
 const percent = (value: unknown) => String(Number(value ?? 0)).replace('.', ',')
 

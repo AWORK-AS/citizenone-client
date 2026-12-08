@@ -17918,6 +17918,11 @@
                 "extend": "Forleng",
                 "withdraw": "Trekk tilbudet tilbake",
                 "withdrawConfirm": "Tilbudet blir et utkast igjen, og kundens lenke slutter å virke. Du kan endre det og sende en ny versjon.",
+                "installments": "Betaling",
+                "installmentsOne": "Én faktura",
+                "installmentsCount": "Faktura i {count} avdrag",
+                "installmentsHint": "Kun Enterprise på faktura. Økonomi deler opp fakturaen i e-conomic.",
+                "payment": "Betaling",
                 "messagesHint": "Meldingene lagres på tilbudet og på kundens profil. Kunden får beskjed på e-post.",
                 "sent": "Tilbudet er sendt til kunden",
                 "extended": "Tilbudet er forlenget",
@@ -24823,6 +24828,21 @@
             "write": "Skriv en melding",
             "send": "Send",
             "customerHint": "Spørsmål om tilbudet? Skriv til {seller} her."
+        },
+        "payment": {
+            "label": "Betaling",
+            "card": "Betalingskort etter godkjenning",
+            "invoice": "Faktura (Enterprise)",
+            "invoiceInstallments": "Faktura (Enterprise) i {count} avdrag",
+            "cardExplain": "Betalingen skjer etter at dere godtar: dere sendes videre til betalingsvinduet og betaler med kort. Lisensene starter når betalingen er gjennomført.",
+            "invoiceExplain": "Dere betaler med faktura, som sendes fra e-conomic etter at dere godtar. Lisensene starter når dere godtar.",
+            "invoiceInstallmentsExplain": "Dere betaler med faktura, som sendes fra e-conomic etter at dere godtar, fordelt på {count} avdrag. Lisensene starter når dere godtar.",
+            "cardDone": "Betalingen er gjennomført, og lisensene er aktive."
+        },
+        "nextSteps": {
+            "title": "Neste steg",
+            "body": "Legg til de ansatte og gi dem tilgang til det dere har kjøpt.",
+            "link": "Gå til Ansatte"
         },
         "mitid": {
             "accept": "Godta med MitID Erhverv",

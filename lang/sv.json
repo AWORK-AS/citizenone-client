@@ -17918,6 +17918,11 @@
                 "extend": "Förläng",
                 "withdraw": "Dra tillbaka offerten",
                 "withdrawConfirm": "Offerten blir ett utkast igen och kundens länk slutar fungera. Du kan ändra den och skicka en ny version.",
+                "installments": "Betalning",
+                "installmentsOne": "En faktura",
+                "installmentsCount": "Faktura i {count} delbetalningar",
+                "installmentsHint": "Endast Enterprise på faktura. Ekonomi delar upp fakturan i e-conomic.",
+                "payment": "Betalning",
                 "messagesHint": "Meddelandena sparas på offerten och på kundens profil. Kunden får besked via e-post.",
                 "sent": "Offerten har skickats till kunden",
                 "extended": "Offerten har förlängts",
@@ -24823,6 +24828,21 @@
             "write": "Skriv ett meddelande",
             "send": "Skicka",
             "customerHint": "Frågor om offerten? Skriv till {seller} här."
+        },
+        "payment": {
+            "label": "Betalning",
+            "card": "Betalkort efter accept",
+            "invoice": "Faktura (Enterprise)",
+            "invoiceInstallments": "Faktura (Enterprise) i {count} delbetalningar",
+            "cardExplain": "Betalningen sker efter accept: ni skickas vidare till betalningsfönstret och betalar med kort. Licenserna startar när betalningen är genomförd.",
+            "invoiceExplain": "Ni betalar via faktura som skickas från e-conomic efter accept. Licenserna startar när ni accepterar.",
+            "invoiceInstallmentsExplain": "Ni betalar via faktura som skickas från e-conomic efter accept, uppdelad på {count} delbetalningar. Licenserna startar när ni accepterar.",
+            "cardDone": "Betalningen är genomförd och licenserna är aktiva."
+        },
+        "nextSteps": {
+            "title": "Nästa steg",
+            "body": "Lägg till era medarbetare och ge dem tillgång till det ni har köpt.",
+            "link": "Gå till Medarbetare"
         },
         "mitid": {
             "accept": "Acceptera med MitID Erhverv",

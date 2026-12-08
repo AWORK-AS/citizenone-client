@@ -28,7 +28,16 @@
                     <p class="mx-auto mt-2 max-w-xl text-sm text-slate-600">
                         {{ $t(state.offer?.pays_by_card ? 'offers.start.donePaid' : 'offers.start.doneAccepted') }}
                     </p>
+                    <!-- What to do now: add staff and hand out what was bought -->
+                    <div class="mx-auto mt-6 max-w-xl rounded-lg border-l-4 border-[#2dbab2] bg-[#f0faf9] px-4 py-3 text-left text-sm text-slate-700" data-testid="offer-start-next">
+                        <p class="font-semibold text-[#0f4c75]">{{ $t('offers.nextSteps.title') }}</p>
+                        <p class="mt-1">{{ $t('offers.nextSteps.body') }}</p>
+                    </div>
                     <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <FormButton buttonStyle="action" @click="navigateTo('/employees')" data-testid="offer-start-employees">
+                            <Icon name="ph:users-three" class="h-4 w-4" aria-hidden="true" />
+                            {{ $t('offers.nextSteps.link') }}
+                        </FormButton>
                         <FormButton buttonStyle="primary" @click="enter" data-testid="offer-start-enter">
                             {{ $t('offers.start.enter') }}
                             <Icon name="ph:arrow-right" class="h-4 w-4" aria-hidden="true" />

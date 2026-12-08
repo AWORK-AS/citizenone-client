@@ -110,3 +110,12 @@ test('an accepted offer waiting for the card counts as open and has its own stat
     ])
     assert.equal(sorted[0].status, 'awaiting_payment')
 })
+
+test('instalments go along only as a whole number from 2 to 12', () => {
+    const form = { recipientType: 'admin', recipientUserUuid: 'u1', expiresOn: '2026-12-18' }
+    assert.equal(sendOfferPayload({ ...form, installments: '4' }, today).installments, '4')
+    assert.equal(sendOfferPayload({ ...form, installments: 12 }, today).installments, '12')
+    for (const none of ['', null, 1, 13, '2.5']) {
+        assert.equal('installments' in sendOfferPayload({ ...form, installments: none }, today), false)
+    }
+})

@@ -18003,6 +18003,11 @@
                 "extend": "Forlæng",
                 "withdraw": "Træk tilbuddet tilbage",
                 "withdrawConfirm": "Tilbuddet bliver til en kladde igen, og kundens link holder op med at virke. Du kan ændre det og sende en ny version.",
+                "installments": "Betaling",
+                "installmentsOne": "Én faktura",
+                "installmentsCount": "Faktura i {count} rater",
+                "installmentsHint": "Kun Enterprise på faktura. Økonomi deler fakturaen op i e-conomic.",
+                "payment": "Betaling",
                 "messagesHint": "Beskederne gemmes på tilbuddet og på kundens profil. Kunden får besked på mail.",
                 "sent": "Tilbuddet er sendt til kunden",
                 "extended": "Tilbuddet er forlænget",
@@ -24908,6 +24913,21 @@
             "write": "Skriv en besked",
             "send": "Send",
             "customerHint": "Spørgsmål til tilbuddet? Skriv til {seller} her."
+        },
+        "payment": {
+            "label": "Betaling",
+            "card": "Betalingskort efter accept",
+            "invoice": "Faktura (Enterprise)",
+            "invoiceInstallments": "Faktura (Enterprise) i {count} rater",
+            "cardExplain": "Betaling sker efter accept: I sendes videre til betalingsvinduet og betaler med kort. Licenserne starter, når betalingen er gennemført.",
+            "invoiceExplain": "I betaler på faktura, som sendes fra e-conomic efter accept. Licenserne starter, når I accepterer.",
+            "invoiceInstallmentsExplain": "I betaler på faktura, som sendes fra e-conomic efter accept, fordelt på {count} rater. Licenserne starter, når I accepterer.",
+            "cardDone": "Betalingen er gennemført, og licenserne er aktive."
+        },
+        "nextSteps": {
+            "title": "Næste skridt",
+            "body": "Opret jeres medarbejdere, og giv dem adgang til det, I har købt.",
+            "link": "Gå til Medarbejdere"
         },
         "mitid": {
             "accept": "Acceptér med MitID Erhverv",

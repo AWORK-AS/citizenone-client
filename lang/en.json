@@ -18003,6 +18003,11 @@
                 "extend": "Extend",
                 "withdraw": "Withdraw offer",
                 "withdrawConfirm": "The offer becomes a draft again and the customer's link stops working. You can change it and send a new version.",
+                "installments": "Payment",
+                "installmentsOne": "One invoice",
+                "installmentsCount": "Invoice in {count} instalments",
+                "installmentsHint": "Enterprise on invoice only. Finance splits the invoice in e-conomic.",
+                "payment": "Payment",
                 "messagesHint": "Messages are kept on the offer and on the customer's profile. The customer is told by email.",
                 "sent": "The offer was sent to the customer",
                 "extended": "The offer was extended",
@@ -24908,6 +24913,21 @@
             "write": "Write a message",
             "send": "Send",
             "customerHint": "Questions about the offer? Write to {seller} here."
+        },
+        "payment": {
+            "label": "Payment",
+            "card": "Payment card after accepting",
+            "invoice": "Invoice (Enterprise)",
+            "invoiceInstallments": "Invoice (Enterprise) in {count} instalments",
+            "cardExplain": "Payment happens after accepting: you go on to the payment window and pay by card. The licences start once the payment is through.",
+            "invoiceExplain": "You pay by invoice, sent from e-conomic after accepting. The licences start when you accept.",
+            "invoiceInstallmentsExplain": "You pay by invoice, sent from e-conomic after accepting, split into {count} instalments. The licences start when you accept.",
+            "cardDone": "The payment went through and the licences are active."
+        },
+        "nextSteps": {
+            "title": "Next steps",
+            "body": "Add your staff and give them access to what you bought.",
+            "link": "Go to Employees"
         },
         "mitid": {
             "accept": "Accept with MitID Erhverv",

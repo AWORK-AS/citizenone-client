@@ -64,6 +64,17 @@
                     <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.expiresHint', { days: MAX_EXPIRY_DAYS }) }}</p>
                 </div>
 
+                <!-- Enterprise pays by invoice: the seller may agree instalments. A card customer pays it all by card. -->
+                <div v-if="order.offer_setup && !order.offer_setup.pays_by_card" class="w-56">
+                    <FormLabel for="offer_installments" :label="$t('superadmin.companyOrders.offer.installments')" />
+                    <select id="offer_installments" v-model="state.form.installments" data-testid="offer-installments"
+                        class="w-full text-sm border border-line rounded-lg px-2 py-1.5 bg-white text-ink outline-none focus:border-accent">
+                        <option value="">{{ $t('superadmin.companyOrders.offer.installmentsOne') }}</option>
+                        <option v-for="count in 11" :key="count" :value="String(count + 1)">{{ $t('superadmin.companyOrders.offer.installmentsCount', { count: count + 1 }) }}</option>
+                    </select>
+                    <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.installmentsHint') }}</p>
+                </div>
+
                 <!-- The seller's face on the offer: the customer sees who they are dealing with -->
                 <div class="flex items-center gap-3 rounded-lg border border-line px-3 py-3" data-testid="offer-seller-card">
                     <img :src="sellerImage" :alt="me?.name || ''" @error="photoFailed = true"
@@ -122,6 +133,10 @@
                 <div>
                     <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.sentBy') }}</dt>
                     <dd class="text-ink">{{ offer.sent_by?.name || offer.sent_by?.email || '—' }} · {{ formatDate(offer.sent_at) }}</dd>
+                </div>
+                <div v-if="offer.installments" data-testid="offer-status-installments">
+                    <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.payment') }}</dt>
+                    <dd class="text-ink">{{ $t('superadmin.companyOrders.offer.installmentsCount', { count: offer.installments }) }}</dd>
                 </div>
                 <div>
                     <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.recipient') }}</dt>
@@ -249,6 +264,7 @@ const state = reactive({
         signatoryEmail: '',
         expiresOn: bounds.default,
         message: '',
+        installments: '',
     },
 })
 

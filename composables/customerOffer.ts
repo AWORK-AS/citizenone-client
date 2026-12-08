@@ -57,12 +57,16 @@ export function sendOfferPayload(form: {
     signatoryEmail?: string
     expiresOn: string
     message?: string
+    /** Enterprise (invoice) only: the invoice split in 2-12 instalments; empty is one invoice. */
+    installments?: number | string | null
 }, today: Date = new Date()): Record<string, string> | null {
     if (!expiryValid(form.expiresOn, today)) return null
 
     const message = (form.message ?? '').trim()
     const base: Record<string, string> = { recipient_type: form.recipientType, expires_on: form.expiresOn }
     if (message) base.message = message
+    const installments = Number(form.installments ?? 0)
+    if (Number.isInteger(installments) && installments >= 2 && installments <= 12) base.installments = String(installments)
 
     if (form.recipientType === 'admin') {
         return form.recipientUserUuid ? { ...base, recipient_user_uuid: form.recipientUserUuid } : null
