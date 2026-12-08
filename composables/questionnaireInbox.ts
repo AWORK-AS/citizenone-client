@@ -1,14 +1,20 @@
 import { useUserStore } from '@/store/user'
+import { companyHasModule } from '@/composables/pageAccess'
 import { questionnaireInboxService } from '@/components/api/user/QuestionnaireInboxService'
 
 /**
  * Who sees the questionnaire inbox, as one decision: the sidebar link, the
  * route guard and the pages all ask it, so they cannot drift apart. It is the
  * people who may send forms and surveys (an Admin, or the manage_status_reports
- * permission), the same rule the backend applies.
+ * permission), the same rule the backend applies. And only where something can
+ * come back: the company has Forms or surveys switched on, or answers are
+ * already waiting, so a switched-off app never hides what was sent before.
  */
 export function canUseQuestionnaireInbox(user: any, isAtLeast: (role: string) => boolean, can: (permission: string) => boolean): boolean {
-    return !!user && (isAtLeast('Admin') || can('manage_status_reports'))
+    if (!user || !(isAtLeast('Admin') || can('manage_status_reports'))) return false
+    return companyHasModule(user.company?.module_pages, 'Forms')
+        || !!user.is_surveys_active
+        || (user.questionnaire_inbox_to_review_count ?? 0) > 0
 }
 
 /** How a review status is drawn: the label key under `questionnaireInbox.status` and its colours. */

@@ -1871,6 +1871,7 @@
     },
     "back": "Back",
     "bellNotification": {
+        "allReminders": "See all reminders",
         "news": {
             "description": "New post from {author}"
         },
@@ -20486,7 +20487,7 @@
             "nothingToSend": "There is nothing you can send to this patient."
         },
         "title": "Questionnaire inbox",
-        "subtitle": "Forms and surveys that patients have sent back, for you to review",
+        "subtitle": "Forms and surveys that have been sent back, for you to review",
         "tabs": {
             "awaiting": "Awaiting response",
             "to_review": "To review",

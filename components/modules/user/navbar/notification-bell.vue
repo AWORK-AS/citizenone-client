@@ -143,6 +143,13 @@
                     </div>
                 </template>
             </div>
+            <!-- The reminders page lives here rather than in the sidebar: the bell
+                 already shows each reminder, this is the way to all of them. -->
+            <button v-if="hasReminders" @click="goToReminders" type="button" data-testid="bell-all-reminders"
+                class="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 border-t border-gray-100 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                <Icon name="ph:alarm" class="h-4 w-4" aria-hidden="true" />
+                {{ $t('bellNotification.allReminders') }}
+            </button>
         </div>
     </div>
 </template>
@@ -152,6 +159,7 @@ import { useI18n } from 'vue-i18n'
 import { notificationService } from '@/components/api/user/NotificationService'
 import { useUserStore } from '@/store/user'
 import { usePermissions } from '@/composables/usePermissions'
+import { companyHasModule } from '@/composables/pageAccess'
 
 const { t } = useI18n()
 const userStore = useUserStore() as any
@@ -271,7 +279,14 @@ const showPlanReminder = computed(() => planEligible.value && state.activeCatego
 const showCheckInReminder = computed(() => checkInEligible.value && state.activeCategory === 'all')
 
 const actionReminderCount = computed(() => (planEligible.value ? 1 : 0) + (checkInEligible.value ? 1 : 0))
-const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.value > 0)
+// With the Reminders app the bell is the only way to the reminders page, so it stays.
+const hasReminders = computed(() => companyHasModule(userStore.getUser?.company?.module_pages, 'Reminders'))
+const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.value > 0 || hasReminders.value)
+
+function goToReminders() {
+    state.isOpen = false
+    navigateTo('/reminders')
+}
 const totalBadge = computed(() => unreadCount.value + actionReminderCount.value)
 
 function goToPlanCompletions() {

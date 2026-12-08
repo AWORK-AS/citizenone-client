@@ -1871,6 +1871,7 @@
     },
     "back": "Tilbake",
     "bellNotification": {
+        "allReminders": "Se alle påminnelser",
         "news": {
             "description": "Nytt innlegg fra {author}"
         },
@@ -20401,7 +20402,7 @@
             "nothingToSend": "Det er ingenting du kan sende til denne pasienten."
         },
         "title": "Skjemainnboks",
-        "subtitle": "Skjemaer og spørreskjemaer som pasienter har sendt tilbake, til gjennomgang",
+        "subtitle": "Skjemaer og spørreskjemaer som er sendt tilbake, til gjennomgang",
         "tabs": {
             "awaiting": "Venter på svar",
             "to_review": "Til gjennomgang",
