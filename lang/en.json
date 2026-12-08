@@ -24946,6 +24946,8 @@
             "receipt": "Download receipt",
             "introPay": "Thank you for accepting. Pay by card below and the licences start straight away."
         },
-        "writeToMe": "Write to me"
+        "writeToMe": "Write to me",
+        "goToAccept": "Go to accept",
+        "goToPay": "Go to payment"
     }
 }

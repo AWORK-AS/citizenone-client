@@ -24861,6 +24861,8 @@
             "receipt": "Hämta kvitto",
             "introPay": "Tack för att ni accepterade. Betala med kort nedan så startar licenserna direkt."
         },
-        "writeToMe": "Skriv till mig"
+        "writeToMe": "Skriv till mig",
+        "goToAccept": "Gå till godkännande",
+        "goToPay": "Gå till betalning"
     }
 }

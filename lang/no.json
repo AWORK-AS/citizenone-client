@@ -24861,6 +24861,8 @@
             "receipt": "Last ned kvittering",
             "introPay": "Takk for at dere godtok. Betal med kort nedenfor, så starter lisensene med en gang."
         },
-        "writeToMe": "Skriv til meg"
+        "writeToMe": "Skriv til meg",
+        "goToAccept": "Gå til godkjenning",
+        "goToPay": "Gå til betaling"
     }
 }

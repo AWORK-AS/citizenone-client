@@ -206,9 +206,10 @@
             <p v-if="summaryAction === 'accept'" class="text-[12px] text-ink-muted mt-1">
                 {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
             </p>
-            <FormButton buttonStyle="primary" class="mt-3 w-full justify-center" @click="goTo(summaryAction)" data-testid="offer-summary-button">
+            <!-- Only while the real button is out of view: never two buttons on screen at once -->
+            <FormButton v-if="!actionInView" buttonStyle="action" class="mt-3 w-full justify-center" @click="goTo(summaryAction)" data-testid="offer-summary-button">
                 <Icon name="ph:arrow-down" class="h-4 w-4" aria-hidden="true" />
-                {{ summaryAction === 'pay' ? $t('offers.payButton') : $t('offers.accept') }}
+                {{ summaryAction === 'pay' ? $t('offers.goToPay') : $t('offers.goToAccept') }}
             </FormButton>
         </section>
     </aside>
@@ -281,6 +282,21 @@ const summaryAction = computed<'accept' | 'pay' | null>(() => {
 })
 
 /** Brings the accept (or pay) section into view; accepting starts at the terms box. */
+/** Whether the accept (or pay) section is on screen; then the box beside it shows only the price. */
+const actionInView = ref(false)
+let watcher: IntersectionObserver | null = null
+
+watch(summaryAction, (action) => nextTick(() => {
+    watcher?.disconnect()
+    actionInView.value = false
+    const section = action ? document.querySelector(`[data-testid="offer-${action}"]`) : null
+    if (!section || typeof IntersectionObserver === 'undefined') return
+    watcher = new IntersectionObserver(([entry]) => { actionInView.value = entry.isIntersecting }, { threshold: 0.25 })
+    watcher.observe(section)
+}), { immediate: true })
+
+onBeforeUnmount(() => watcher?.disconnect())
+
 function goTo(action: 'accept' | 'pay') {
     const section = document.querySelector(`[data-testid="offer-${action}"]`) as HTMLElement | null
     section?.scrollIntoView({ behavior: 'smooth', block: 'center' })
