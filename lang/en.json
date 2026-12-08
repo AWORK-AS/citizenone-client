@@ -15110,7 +15110,10 @@
                 "economicCustomerNumberSaveHelp": "Saves the customer number. Requires access to finance.",
                 "economicCustomerNumberSaved": "The customer number was saved.",
                 "economicCustomerNumberInvalid": "The customer number must be a whole number above 0.",
-                "economicCustomerNumberTaken": "The number is already used by another company."
+                "economicCustomerNumberTaken": "The number is already used by another company.",
+                "inviteAdmin": "The customer chooses their own password",
+                "inviteAdminDesc": "No password and no welcome mail now. When you send the offer, the admin gets a link to choose a password and open the offer.",
+                "fromInquiry": "New customer from the inquiry from {name}. The company is linked to the inquiry, which is won when the customer accepts an offer."
             },
             "importCompanies": {
                 "alert": {
@@ -17187,7 +17190,12 @@
                 "addNote": "Add note",
                 "noNotes": "Nothing written yet",
                 "receivedAt": "Received",
-                "referrer": "Came from"
+                "referrer": "Came from",
+                "noCustomer": "No customer account yet",
+                "customerCreated": "Customer account: {name}",
+                "customerHint": "Create the customer and send an offer. The inquiry is won when the offer is accepted.",
+                "createCustomer": "Create as customer",
+                "openCustomer": "Open the customer"
             },
             "colPage": "Page",
             "views": {

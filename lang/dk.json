@@ -15110,7 +15110,10 @@
                 "economicCustomerNumberSaveHelp": "Gemmer kundenummeret. Kræver adgang til økonomi.",
                 "economicCustomerNumberSaved": "Kundenummeret er gemt.",
                 "economicCustomerNumberInvalid": "Kundenummer skal være et helt tal over 0.",
-                "economicCustomerNumberTaken": "Nummeret bruges allerede af en anden virksomhed."
+                "economicCustomerNumberTaken": "Nummeret bruges allerede af en anden virksomhed.",
+                "inviteAdmin": "Kunden vælger selv adgangskode",
+                "inviteAdminDesc": "Ingen adgangskode og ingen velkomstmail nu. Når du sender tilbuddet, får admin et link til at vælge adgangskode og åbne tilbuddet.",
+                "fromInquiry": "Ny kunde fra henvendelsen fra {name}. Firmaet kobles til henvendelsen, som bliver vundet, når kunden accepterer et tilbud."
             },
             "importCompanies": {
                 "alert": {
@@ -17187,7 +17190,12 @@
                 "addNote": "Tilføj note",
                 "noNotes": "Der er ikke skrevet noget endnu",
                 "receivedAt": "Modtaget",
-                "referrer": "Kom fra"
+                "referrer": "Kom fra",
+                "noCustomer": "Ingen kundekonto endnu",
+                "customerCreated": "Kundekonto: {name}",
+                "customerHint": "Opret kunden, og send et tilbud. Henvendelsen bliver vundet, når tilbuddet accepteres.",
+                "createCustomer": "Opret som kunde",
+                "openCustomer": "Åbn kunden"
             },
             "colPage": "Side",
             "views": {

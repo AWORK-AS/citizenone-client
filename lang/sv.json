@@ -15102,7 +15102,10 @@
                 "economicCustomerNumberSaveHelp": "Sparar kundnumret. Kräver åtkomst till ekonomi.",
                 "economicCustomerNumberSaved": "Kundnumret har sparats.",
                 "economicCustomerNumberInvalid": "Kundnumret måste vara ett heltal över 0.",
-                "economicCustomerNumberTaken": "Numret används redan av ett annat företag."
+                "economicCustomerNumberTaken": "Numret används redan av ett annat företag.",
+                "inviteAdmin": "Kunden väljer själv lösenord",
+                "inviteAdminDesc": "Inget lösenord och inget välkomstmejl nu. När du skickar erbjudandet får admin en länk för att välja lösenord och öppna erbjudandet.",
+                "fromInquiry": "Ny kund från förfrågan från {name}. Företaget kopplas till förfrågan, som vinns när kunden accepterar ett erbjudande."
             },
             "importCompanies": {
                 "alert": {
@@ -17102,7 +17105,12 @@
                 "addNote": "Lägg till anteckning",
                 "noNotes": "Inget skrivet ännu",
                 "receivedAt": "Mottagen",
-                "referrer": "Kom från"
+                "referrer": "Kom från",
+                "noCustomer": "Inget kundkonto ännu",
+                "customerCreated": "Kundkonto: {name}",
+                "customerHint": "Skapa kunden och skicka ett erbjudande. Förfrågan vinns när erbjudandet accepteras.",
+                "createCustomer": "Skapa som kund",
+                "openCustomer": "Öppna kunden"
             },
             "colPage": "Sida",
             "views": {
