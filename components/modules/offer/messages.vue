@@ -89,10 +89,12 @@ const list = ref<HTMLElement | null>(null)
 const bodyId = `${inputId}_body`
 const open = ref(!props.collapsible)
 
-// Closed, the heading shows how many there are. A message that arrives while the page is open opens it.
+// Closed, the heading shows how many there are. A message that arrives while the page is open opens it,
+// and so does a page that opens on an unanswered message from the other side (a reply mail leads here).
 watch(() => props.messages.length, (count, before) => {
     if (before && count > before) open.value = true
-})
+    else if (!before && count && props.messages[count - 1]?.side !== props.mySide) open.value = true
+}, { immediate: true })
 
 // In the column beside the offer: keeps its height; the list scrolls inside, the column scrolls if it must.
 const dockedClass = computed(() => 'shrink-0')
