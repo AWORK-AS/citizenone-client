@@ -286,6 +286,12 @@ async function verifyPasswordResetToken() {
     state.isPageLoading = false
 }
 
+/** A new customer's offer mail lands on the offers after the password; nothing else may be asked for here. */
+function offerRedirect(): string | null {
+    const redirect = route.query.redirect
+    return typeof redirect === 'string' && /^\/offers(\/[0-9a-f-]{36})?$/.test(redirect) ? redirect : null
+}
+
 async function setPassword() {
     state.error = {}
     v$.value.$validate()
@@ -305,7 +311,8 @@ async function setPassword() {
             // ?redirect=/discover sent each of them to the admin's setup checklist.
             // The login itself lands an admin's first session on Discover and
             // everyone else on My day (staffLandingRoute in pages/index.vue).
-            navigateTo('/')
+            // Only a new customer's offer mail asks for more: its offers.
+            navigateTo(offerRedirect() ? { path: '/', query: { redirect: offerRedirect() } } : '/')
         } catch (error) {
             const err = error as Error
             state.error = err

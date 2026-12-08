@@ -119,8 +119,23 @@
                 <SuperadminFormError :error="error?.errors?.email?.[0]" />
             </div>
 
+            <!-- A new customer chooses their own password from the offer mail. -->
+            <div class="flex items-center justify-between py-3 mb-2 border-y border-surface-canvas">
+                <div>
+                    <p class="text-[13px] font-medium text-ink">{{ $t('superadmin.companies.form.inviteAdmin') }}</p>
+                    <p class="text-[11px] text-ink-muted mt-0.5">{{ $t('superadmin.companies.form.inviteAdminDesc') }}</p>
+                </div>
+                <button type="button" role="switch" :aria-checked="state.formCompany.invite_admin" data-testid="invite-admin"
+                    @click="state.formCompany.invite_admin = !state.formCompany.invite_admin"
+                    class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0"
+                    :class="state.formCompany.invite_admin ? 'bg-accent' : 'bg-line-strong'">
+                    <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform"
+                        :class="state.formCompany.invite_admin ? 'translate-x-6' : 'translate-x-1'"></span>
+                </button>
+            </div>
+
             <!-- Password + Confirm -->
-            <div class="grid grid-cols-2 gap-3">
+            <div v-if="!state.formCompany.invite_admin" class="grid grid-cols-2 gap-3">
                 <div>
                     <SuperadminFormLabel :label="$t('superadmin.companies.form.password')" :required="true" />
                     <SuperadminFormPasswordField v-model="state.formCompany.password"
@@ -147,7 +162,7 @@
                 $t('superadmin.companies.form.settings') }}</h2>
 
             <!-- Send welcome email (create only) -->
-            <div v-if="formType === 'create'" class="flex items-center justify-between py-3 border-b border-surface-canvas">
+            <div v-if="formType === 'create' && !state.formCompany.invite_admin" class="flex items-center justify-between py-3 border-b border-surface-canvas">
                 <div>
                     <p class="text-[13px] font-medium text-ink">
                         {{ $t('superadmin.companies.form.sendWelcomeEmail') }}
@@ -236,6 +251,11 @@ const props = defineProps({
         type: Object,
         required: false,
     },
+    // A new customer from a sales inquiry: name, contact and admin filled in.
+    initial: {
+        type: Object,
+        required: false,
+    },
 })
 
 const emit = defineEmits(['isPageLoading', 'submitForm'])
@@ -260,6 +280,7 @@ const state = reactive({
         password: '',
         password_confirmation: '',
         send_welcome_email: true,
+        invite_admin: false,
     },
 })
 
@@ -284,13 +305,15 @@ const rules = computed(() => ({
             email: {
                 required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
             },
-            password: {
-                required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
-                minLength: helpers.withMessage(() => `${t('superadmin.companies.form.passwordPlaceholder')}.`, minLength(8)),
-            },
-            password_confirmation: {
-                sameAs: helpers.withMessage(() => `${t('superadmin.companies.form.passwordMismatch')}.`, sameAs(computed(() => state.formCompany.password))),
-            },
+            ...(state.formCompany.invite_admin ? {} : {
+                password: {
+                    required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
+                    minLength: helpers.withMessage(() => `${t('superadmin.companies.form.passwordPlaceholder')}.`, minLength(8)),
+                },
+                password_confirmation: {
+                    sameAs: helpers.withMessage(() => `${t('superadmin.companies.form.passwordMismatch')}.`, sameAs(computed(() => state.formCompany.password))),
+                },
+            }),
         } : {}),
     },
 }))
@@ -321,6 +344,12 @@ watch(() => props.selectedCompany, (company: any) => {
         }
     }
 })
+
+watch(() => props.initial, (initial: any) => {
+    if (initial && props.formType === 'create') {
+        state.formCompany = { ...state.formCompany, ...initial }
+    }
+}, { immediate: true })
 
 onMounted(async () => {
     emit('isPageLoading', true)
@@ -385,9 +414,15 @@ function submitForm() {
             payload.firstname = state.formCompany.firstname
             payload.lastname = state.formCompany.lastname
             payload.email = state.formCompany.email
-            payload.password = state.formCompany.password
-            payload.password_confirmation = state.formCompany.password_confirmation
-            payload.send_welcome_email = state.formCompany.send_welcome_email
+            // Invited: no password and no welcome mail; the offer mail carries
+            // the link to choose a password.
+            if (state.formCompany.invite_admin) {
+                payload.send_welcome_email = false
+            } else {
+                payload.password = state.formCompany.password
+                payload.password_confirmation = state.formCompany.password_confirmation
+                payload.send_welcome_email = state.formCompany.send_welcome_email
+            }
         }
         emit('submitForm', payload)
     }

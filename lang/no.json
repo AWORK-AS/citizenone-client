@@ -15102,7 +15102,10 @@
                 "economicCustomerNumberSaveHelp": "Lagrer kundenummeret. Krever tilgang til økonomi.",
                 "economicCustomerNumberSaved": "Kundenummeret er lagret.",
                 "economicCustomerNumberInvalid": "Kundenummeret må være et helt tall over 0.",
-                "economicCustomerNumberTaken": "Nummeret brukes allerede av et annet selskap."
+                "economicCustomerNumberTaken": "Nummeret brukes allerede av et annet selskap.",
+                "inviteAdmin": "Kunden velger selv passord",
+                "inviteAdminDesc": "Ikke noe passord og ingen velkomstmail nå. Når du sender tilbudet, får admin en lenke for å velge passord og åpne tilbudet.",
+                "fromInquiry": "Ny kunde fra henvendelsen fra {name}. Firmaet kobles til henvendelsen, som blir vunnet når kunden godtar et tilbud."
             },
             "importCompanies": {
                 "alert": {
@@ -15153,7 +15156,8 @@
                         "total": "Totalt inkl. MVA",
                         "period": "Periode: {from} – {to}",
                         "periodProrated": "Periode: {from} – {to} (forholdsmessig til avtalens utløp)",
-                        "failed": "Prisen kunne ikke beregnes."
+                        "failed": "Prisen kunne ikke beregnes.",
+                        "cardFee": "Kortgebyr"
                     },
                     "billing": {
                         "economic_auto": "Fakturaen bokføres og sendes på e-post fra e-conomic til kunden med en gang (kundenr. {customer}).",
@@ -17102,7 +17106,12 @@
                 "addNote": "Legg til notat",
                 "noNotes": "Ingenting skrevet ennå",
                 "receivedAt": "Mottatt",
-                "referrer": "Kom fra"
+                "referrer": "Kom fra",
+                "noCustomer": "Ingen kundekonto ennå",
+                "customerCreated": "Kundekonto: {name}",
+                "customerHint": "Opprett kunden, og send et tilbud. Henvendelsen blir vunnet når tilbudet godtas.",
+                "createCustomer": "Opprett som kunde",
+                "openCustomer": "Åpne kunden"
             },
             "colPage": "Side",
             "views": {
@@ -17917,7 +17926,8 @@
             },
             "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
             "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
-            "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk."
+            "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk.",
+            "entryHintCard": "Kunden betaler med kort: bygg ordren, og send den som tilbud. Kunden betaler med kort når tilbudet godtas."
         },
         "teamMeetings": {
             "pageTitle": "Møter",
@@ -24786,6 +24796,7 @@
         "payStarting": "Åpner betaling …",
         "paymentFailed": "Betalingen gikk ikke gjennom. Prøv igjen, eventuelt med et annet kort.",
         "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
-        "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført."
+        "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
+        "cardFee": "Kortgebyr"
     }
 }

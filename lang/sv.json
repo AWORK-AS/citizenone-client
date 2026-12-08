@@ -15102,7 +15102,10 @@
                 "economicCustomerNumberSaveHelp": "Sparar kundnumret. Kräver åtkomst till ekonomi.",
                 "economicCustomerNumberSaved": "Kundnumret har sparats.",
                 "economicCustomerNumberInvalid": "Kundnumret måste vara ett heltal över 0.",
-                "economicCustomerNumberTaken": "Numret används redan av ett annat företag."
+                "economicCustomerNumberTaken": "Numret används redan av ett annat företag.",
+                "inviteAdmin": "Kunden väljer själv lösenord",
+                "inviteAdminDesc": "Inget lösenord och inget välkomstmejl nu. När du skickar erbjudandet får admin en länk för att välja lösenord och öppna erbjudandet.",
+                "fromInquiry": "Ny kund från förfrågan från {name}. Företaget kopplas till förfrågan, som vinns när kunden accepterar ett erbjudande."
             },
             "importCompanies": {
                 "alert": {
@@ -15153,7 +15156,8 @@
                         "total": "Totalt inkl. moms",
                         "period": "Period: {from} – {to}",
                         "periodProrated": "Period: {from} – {to} (proportionellt till avtalets slut)",
-                        "failed": "Priset kunde inte beräknas."
+                        "failed": "Priset kunde inte beräknas.",
+                        "cardFee": "Kortavgift"
                     },
                     "billing": {
                         "economic_auto": "Fakturan bokförs och skickas via e-post från e-conomic till kunden direkt (kundnr. {customer}).",
@@ -17102,7 +17106,12 @@
                 "addNote": "Lägg till anteckning",
                 "noNotes": "Inget skrivet ännu",
                 "receivedAt": "Mottagen",
-                "referrer": "Kom från"
+                "referrer": "Kom från",
+                "noCustomer": "Inget kundkonto ännu",
+                "customerCreated": "Kundkonto: {name}",
+                "customerHint": "Skapa kunden och skicka ett erbjudande. Förfrågan vinns när erbjudandet accepteras.",
+                "createCustomer": "Skapa som kund",
+                "openCustomer": "Öppna kunden"
             },
             "colPage": "Sida",
             "views": {
@@ -17917,7 +17926,8 @@
             },
             "offerOnly": "Kan bara säljas som offert: kunden betalar med kort vid accept (Enterprise skapas i e-conomic vid accept).",
             "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den.",
-            "billingCard": "Kunden betalar med kort vid accept. Kortet sparas, så förnyelser dras automatiskt."
+            "billingCard": "Kunden betalar med kort vid accept. Kortet sparas, så förnyelser dras automatiskt.",
+            "entryHintCard": "Kunden betalar med kort: bygg ordern och skicka den som erbjudande. Kunden betalar med kort när erbjudandet accepteras."
         },
         "teamMeetings": {
             "pageTitle": "Möten",
@@ -24786,6 +24796,7 @@
         "payStarting": "Öppnar betalning …",
         "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
-        "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd."
+        "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
+        "cardFee": "Kortavgift"
     }
 }
