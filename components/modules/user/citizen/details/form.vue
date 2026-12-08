@@ -398,6 +398,15 @@
                         v-model="state.formCitizen.secondary_case_worker_uuid" />
                     <FormError :error="props?.error?.errors?.secondary_case_worker_uuid?.[0]" />
                 </div>
+                <!-- Shelters set the share with the stay; everyone else next to the coordinators. -->
+                <div class="space-y-1" v-if="isFieldVisible('primary_case_worker') && showSplitWithCoordinators">
+                    <FormLabel for="primary_split_percentage_coordinators"
+                        :label="$t('citizens.form.stayData.primarySplitPercentage')" />
+                    <FormNumberField id="primary_split_percentage_coordinators" name="primary_split_percentage" :min="0" :max="100"
+                        placeholder="100" v-model="state.formCitizen.stayData.primary_split_percentage" />
+                    <p class="text-xs text-gray-500">{{ $t('citizens.form.stayData.primarySplitPercentageHelp') }}</p>
+                    <FormError :error="props?.error?.errors?.primary_split_percentage?.[0]" />
+                </div>
                 <div class="space-y-1" v-if="props.formType !== 'create' && citizenUuid">
                     <div class="flex justify-between items-center py-0.5">
                         <FormLabel for="own_doctor" :label="$t('citizens.doctor.ownDoctor')" />
@@ -1331,6 +1340,12 @@ const selectedSectionLabel = computed(() => {
 })
 
 const { parse: parseCpr } = useDanishCpr()
+
+// Social welfare companies split revenue between the primary and secondary
+// coordinator; shelters already have the field in their stay section.
+const showSplitWithCoordinators = computed(() =>
+    userStore.getUser?.company?.industry?.system_name === 'social_welfare'
+    && !['Crisis center', 'Shelter'].includes(userStore.getUser?.company?.facility_type?.en_name))
 
 const state = reactive({
     // The citizen's primary GP (a contact of type doctor flagged is_primary_gp), null when none.

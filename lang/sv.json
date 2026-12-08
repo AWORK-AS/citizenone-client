@@ -3321,7 +3321,8 @@
                 "contractHoursInterval": "Kontraktstimmar per",
                 "contractHoursWeekly": "vecka",
                 "contractHoursMonthly": "månad",
-                "contractHoursTotal": "hela placeringen"
+                "contractHoursTotal": "hela placeringen",
+                "primarySplitPercentageHelp": "Andelen av omsättningen som går till primär koordinator. Resten går till sekundär. Tomt = 100 %."
             },
             "dental": {
                 "payerWarning": {

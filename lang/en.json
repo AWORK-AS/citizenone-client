@@ -3321,7 +3321,8 @@
                 "contractHoursInterval": "Contracted hours per",
                 "contractHoursWeekly": "week",
                 "contractHoursMonthly": "month",
-                "contractHoursTotal": "whole placement"
+                "contractHoursTotal": "whole placement",
+                "primarySplitPercentageHelp": "The share of revenue that goes to the primary coordinator. The rest goes to the secondary. Empty = 100%."
             },
             "dental": {
                 "payerWarning": {
