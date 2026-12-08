@@ -3324,6 +3324,12 @@
                 "contractHoursTotal": "hela placeringen"
             },
             "dental": {
+                "payerWarning": {
+                    "title": "Kontrollera vem som betalar",
+                    "group4": "Grupp 4: Patienten betalar hela priset själv utan bidrag från sjukförsäkringen.",
+                    "but": "BUT (barn- och ungdomstandvård): Patienten betalar inte på vanligt sätt. Kontrollera vem som betalar innan du fakturerar.",
+                    "foreign": "Utländsk patient: Kontrollera patientens försäkring och vem som betalar innan du fakturerar."
+                },
                 "isMemberOfSygeforsikringDanmark": "Medlem i Sygeforsikringen \"danmark\"",
                 "sygesikringGroup": {
                     "label": "Sjukförsäkringsgrupp",
@@ -4636,9 +4642,11 @@
                 "hint": "Markera kolumnerna du vill se och dra dem i den ordning du vill ha dem."
             },
             "coordinator": "Koordinator",
+            "secondaryCoordinator": "Sekundär",
             "department": "Avdelning",
             "email": "E-post",
-            "municipality": "Kommun",
+            "municipality": "Handlekommun",
+            "payingMunicipality": "Betalande kommun",
             "name": "Namn",
             "phone": "Telefon",
             "section": "Paragraf / insatstyp",
@@ -6753,6 +6761,30 @@
                 }
             },
             "newRequest": "Ny begäran",
+            "pending": {
+                "button": "Väntande förfrågningar",
+                "buttonHint": "Begäran om tidsändring och passbyte som väntar på ditt beslut",
+                "title": "Väntande förfrågningar",
+                "changeTimeTab": "Begäran om tidsändring",
+                "swapTab": "Begäran om passbyte",
+                "employee": "Medarbetare",
+                "shift": "Pass",
+                "requestedTime": "Önskad tid",
+                "colleague": "Tar över passet",
+                "note": "Anteckning",
+                "sentAt": "Skickad",
+                "approve": "Godkänn",
+                "reject": "Avvisa",
+                "emptyChangeTime": "Ingen begäran om tidsändring väntar på beslut",
+                "emptySwap": "Ingen begäran om passbyte väntar på beslut",
+                "approveChangeTimeConfirm": "Godkänna denna begäran om tidsändring? Passet får de önskade tiderna",
+                "rejectChangeTimeConfirm": "Avvisa denna begäran om tidsändring? Passet behåller sina tider",
+                "approveSwapConfirm": "Godkänna denna begäran om passbyte? Passet flyttas till kollegan",
+                "rejectSwapConfirm": "Avvisa denna begäran om passbyte? Passet stannar hos medarbetaren",
+                "approved": "Begäran är godkänd",
+                "rejected": "Begäran är avvisad",
+                "unknownUser": "Okänd användare"
+            },
             "request": "Begäran",
             "requests": "Begäranden",
             "swapSchedule": {
@@ -12324,7 +12356,34 @@
                 "weekdays": "Vardagar",
                 "weekends": "Weekender",
                 "weekly": "Veckovis",
-                "yearly": "Årligen"
+                "yearly": "Årligen",
+                "custom": "Anpassad",
+                "frequency": "Frekvens",
+                "every": "Var",
+                "frequencies": {
+                    "hourly": "Varje timme",
+                    "daily": "Dagligen",
+                    "weekly": "Varje vecka",
+                    "monthly": "Varje månad",
+                    "yearly": "Varje år"
+                },
+                "everyN": {
+                    "hourly": "Varje timme | Var {n}:e timme",
+                    "daily": "Varje dag | Var {n}:e dag",
+                    "weekly": "Varje vecka | Var {n}:e vecka",
+                    "monthly": "Varje månad | Var {n}:e månad",
+                    "yearly": "Varje år | Vart {n}:e år"
+                },
+                "summary": "{rule} från kl. {time}",
+                "endRepeat": "Sluta upprepa",
+                "endNever": "Aldrig",
+                "endOnDate": "På datum",
+                "endDate": "Slutdatum",
+                "until": "till {date}",
+                "ended": "Avslutad",
+                "hideEnded": "Dölj avslutade",
+                "intervalInvalid": "Ange ett heltal från 1 till 365",
+                "untilBeforeStart": "Slutdatumet måste vara samma dag som startdatumet eller senare"
             },
             "title": "Titel",
             "citizen": "{Citizen} (valfri)",

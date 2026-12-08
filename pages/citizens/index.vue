@@ -446,12 +446,20 @@
                                         <td width="15%" v-else-if="column === 'municipality'">
                                             <span>{{ citizen?.responsible_municipality?.name }}</span>
                                         </td>
+                                        <td width="15%" v-else-if="column === 'paying_municipality'">
+                                            <span>{{ citizen?.paying_municipality?.name }}</span>
+                                        </td>
                                         <td width="15%" v-else-if="column === 'coordinator'">
                                             <span v-if="citizen?.coordinator_name">{{ citizen.coordinator_name }}</span>
                                             <span v-else-if="citizen?.primary_case_worker">
                                                 {{ citizen.primary_case_worker.firstname }}
                                                 {{ citizen.primary_case_worker.lastname }}
                                             </span>
+                                            <!-- The secondary coordinator under the primary, as the case number
+                                                 sits under the CPR, so a filter on one person reads at a glance. -->
+                                            <p v-if="citizen?.secondary_coordinator_name" class="text-xxs text-gray-500">
+                                                {{ $t('citizens.table.secondaryCoordinator') }}: {{ citizen.secondary_coordinator_name }}
+                                            </p>
                                         </td>
                                         <td width="15%" v-else-if="column === 'consultant'">
                                             <span>{{ citizen?.consultant?.name }}</span>
@@ -477,6 +485,17 @@
                                         </td>
                                         <td width="12%" v-else-if="column === 'admitted'">
                                             <span>{{ citizen?.date_admitted }}</span>
+                                        </td>
+                                        <td width="15%" v-else-if="column === 'dental_payer'">
+                                            <span>{{ payerSummary(citizen?.dental_profile, t) }}</span>
+                                        </td>
+                                        <td width="10%" v-else-if="column === 'dental_risk'">
+                                            <span v-if="citizen?.dental_profile?.risk_profile"
+                                                class="inline-flex items-center gap-1.5">
+                                                <span class="size-2.5 rounded-full" aria-hidden="true"
+                                                    :style="{ backgroundColor: dentalRiskColor(citizen.dental_profile) }" />
+                                                {{ $t(`citizens.form.dental.riskProfile.${citizen.dental_profile.risk_profile}`) }}
+                                            </span>
                                         </td>
                                     </template>
                                     <td width="20%">
@@ -610,6 +629,8 @@ import { saveAs } from 'file-saver'
 import { citizenInquiryService } from '@/components/api/user/CitizenInquiryService'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { useI18n } from 'vue-i18n'
+import { useIndustryFeatures } from '@/composables/useIndustryFeatures'
+import { dentalRiskColor, payerSummary } from '@/utils/dentalPatientFacts'
 import { usePermissions } from '@/composables/usePermissions'
 import { useCitizenFieldVisibility } from '@/composables/useCitizenFieldVisibility'
 import { useCitizenListFilterOptions } from '@/composables/useCitizenListFilterOptions'
@@ -622,6 +643,9 @@ const customPagesStore = useCustomPagesStore() as any
 const citizenStore = useCitizenStore() as any
 const userStore = useUserStore() as any
 const { t } = useI18n()
+// Roadmap #643: the dental columns and filters, for a dental clinic only.
+const { industryHasFeature } = useIndustryFeatures()
+const isDentalClinic = computed(() => industryHasFeature('toothChart'))
 const { isAtLeast, can } = usePermissions()
 const { isPinned, add: addPinned, remove: removePinned, ensureLoaded: ensurePinnedLoaded } = usePinnedCitizens()
 
@@ -722,6 +746,7 @@ const OPTIONAL_COLUMN_HEADERS: Record<string, any> = {
     // (CitizenListColumns), so the sort is on exactly what the column shows.
     section: { name: 'citizens.table.section', isTranslateName: true, sorter: true, key: 'section_name' },
     municipality: { name: 'citizens.table.municipality', isTranslateName: true, sorter: true, key: 'municipality_name' },
+    paying_municipality: { name: 'citizens.table.payingMunicipality', isTranslateName: true, sorter: true, key: 'paying_municipality_name' },
     coordinator: { name: 'citizens.table.coordinator', isTranslateName: true, sorter: true, key: 'coordinator_name' },
     consultant: { name: 'citizens.table.consultant', isTranslateName: true, sorter: true, key: 'consultant_name' },
     startup_status: { name: 'citizens.table.startupStatus', isTranslateName: true, sorter: true, key: 'startup_status' },
@@ -730,6 +755,10 @@ const OPTIONAL_COLUMN_HEADERS: Record<string, any> = {
     geography: { name: 'citizens.table.geography', isTranslateName: true, sorter: true, key: 'region_name' },
     department: { name: 'citizens.table.department', isTranslateName: true },
     admitted: { name: 'citizens.table.admitted', isTranslateName: true, sorter: true, key: 'date_admitted' },
+    // Roadmap #643: a dental clinic's columns, the same text as the patient
+    // header. Not sortable yet: the values live on the dental profile.
+    dental_payer: { name: 'citizens.toothChart.strip.payer', isTranslateName: true, dental: true },
+    dental_risk: { name: 'citizens.form.dental.riskProfile.label', isTranslateName: true, dental: true },
 }
 
 function startupStatusClass(status: string) {
@@ -759,7 +788,8 @@ function formatScope(citizen: any) {
 // The user's own order is kept; only keys this page no longer knows are
 // dropped. Headers and cells are both built from this list, so they line up.
 function normalizeColumns(columns: string[]): string[] {
-    return columns.filter((key, index) => key in OPTIONAL_COLUMN_HEADERS && columns.indexOf(key) === index)
+    return columns.filter((key, index) => key in OPTIONAL_COLUMN_HEADERS && columns.indexOf(key) === index
+        && (!OPTIONAL_COLUMN_HEADERS[key].dental || isDentalClinic.value))
 }
 
 function rebuildColumnHeaders() {
@@ -1068,7 +1098,7 @@ let savedFilterApplied = false
 // field this person may not see is left out (the server ignores it as well).
 const { mayRoleSeeField } = useCitizenFieldVisibility()
 const { load: loadFilterOptions, valueLabel } = useCitizenListFilterOptions()
-const offeredFilters = computed(() => availableCitizenListFilters(mayRoleSeeField))
+const offeredFilters = computed(() => availableCitizenListFilters(mayRoleSeeField, isDentalClinic.value))
 
 /**
  * Only the properties that are actually set are sent, so an untouched filter

@@ -3324,6 +3324,12 @@
                 "contractHoursTotal": "hele opholdet"
             },
             "dental": {
+                "payerWarning": {
+                    "title": "Tjek hvem der betaler",
+                    "group4": "Gruppe 4: Patienten betaler selv hele prisen uden tilskud fra sygesikringen.",
+                    "but": "BUT (børne- og ungdomstandpleje): Patienten betaler ikke på den almindelige måde. Tjek hvem der betaler, før du fakturerer.",
+                    "foreign": "Udenlandsk patient: Tjek patientens forsikring og hvem der betaler, før du fakturerer."
+                },
                 "isMemberOfSygeforsikringDanmark": "Medlem af Sygeforsikringen \"danmark\"",
                 "sygesikringGroup": {
                     "label": "Sygesikringsgruppe",
@@ -4636,9 +4642,11 @@
                 "hint": "Sæt flueben ved de kolonner, du vil se, og træk dem i den rækkefølge, du vil have dem."
             },
             "coordinator": "Koordinator",
+            "secondaryCoordinator": "Sekundær",
             "department": "Afdeling",
             "email": "E-mail",
-            "municipality": "Kommune",
+            "municipality": "Handlekommune",
+            "payingMunicipality": "Betalingskommune",
             "name": "Navn",
             "phone": "Telefon",
             "section": "Paragraf / indsatstype",
@@ -6808,6 +6816,30 @@
                 }
             },
             "newRequest": "Ny anmodning",
+            "pending": {
+                "button": "Ventende anmodninger",
+                "buttonHint": "Anmodninger om tidsændring og vagtbytte, der venter på din afgørelse",
+                "title": "Ventende anmodninger",
+                "changeTimeTab": "Anmodninger om tidsændring",
+                "swapTab": "Anmodninger om vagtbytte",
+                "employee": "Medarbejder",
+                "shift": "Vagt",
+                "requestedTime": "Ønsket tid",
+                "colleague": "Overtager vagten",
+                "note": "Note",
+                "sentAt": "Sendt",
+                "approve": "Godkend",
+                "reject": "Afvis",
+                "emptyChangeTime": "Ingen anmodninger om tidsændring venter på en afgørelse",
+                "emptySwap": "Ingen anmodninger om vagtbytte venter på en afgørelse",
+                "approveChangeTimeConfirm": "Godkend denne anmodning om tidsændring? Vagten får de ønskede tider",
+                "rejectChangeTimeConfirm": "Afvis denne anmodning om tidsændring? Vagten beholder sine tider",
+                "approveSwapConfirm": "Godkend denne anmodning om vagtbytte? Vagten flyttes til kollegaen",
+                "rejectSwapConfirm": "Afvis denne anmodning om vagtbytte? Vagten bliver hos medarbejderen",
+                "approved": "Anmodningen er godkendt",
+                "rejected": "Anmodningen er afvist",
+                "unknownUser": "Ukendt bruger"
+            },
             "request": "Anmodning",
             "requests": "Anmodninger",
             "swapSchedule": {
@@ -12329,7 +12361,34 @@
                 "weekdays": "Hverdage",
                 "weekends": "Weekender",
                 "weekly": "Ugentligt",
-                "yearly": "Årligt"
+                "yearly": "Årligt",
+                "custom": "Brugerdefineret",
+                "frequency": "Frekvens",
+                "every": "Hver",
+                "frequencies": {
+                    "hourly": "Hver time",
+                    "daily": "Dagligt",
+                    "weekly": "Ugentligt",
+                    "monthly": "Månedligt",
+                    "yearly": "Årligt"
+                },
+                "everyN": {
+                    "hourly": "Hver time | Hver {n}. time",
+                    "daily": "Hver dag | Hver {n}. dag",
+                    "weekly": "Hver uge | Hver {n}. uge",
+                    "monthly": "Hver måned | Hver {n}. måned",
+                    "yearly": "Hvert år | Hvert {n}. år"
+                },
+                "summary": "{rule} fra kl. {time}",
+                "endRepeat": "Stop gentagelse",
+                "endNever": "Aldrig",
+                "endOnDate": "På dato",
+                "endDate": "Slutdato",
+                "until": "til {date}",
+                "ended": "Afsluttet",
+                "hideEnded": "Skjul afsluttede",
+                "intervalInvalid": "Skriv et helt tal fra 1 til 365",
+                "untilBeforeStart": "Slutdatoen skal være samme dag som startdatoen eller senere"
             },
             "title": "Titel",
             "citizen": "{Citizen} (valgfri)",

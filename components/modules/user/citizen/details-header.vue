@@ -20,6 +20,20 @@
                     </button>
                 </div>
             </div>
+            <!-- Roadmap #643: a dental patient who is not billed the usual way.
+                 The header is on every patient tab, Invoices included, so the
+                 clinic sees it before it bills. -->
+            <div v-if="payerWarningKeys.length > 0" data-testid="payer-warning"
+                class="mb-4 flex gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3"
+                role="status">
+                <Icon name="ph:warning" class="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+                <div class="text-sm text-amber-900">
+                    <p class="font-semibold">{{ $t('citizens.form.dental.payerWarning.title') }}</p>
+                    <p v-for="key in payerWarningKeys" :key="key">
+                        {{ $t(`citizens.form.dental.payerWarning.${key}`) }}
+                    </p>
+                </div>
+            </div>
             <ModulesUserCitizenNursingAreasActiveProblems :citizenUuid="citizenUuid" />
             <div class="grid grid-cols-12 gap-6 relative">
                 <div :class="[
@@ -135,6 +149,25 @@
                                                 {{ $t('citizens.table.caseNumber') }}: {{ state.selectedCitizen.data.case_number }}
                                             </p>
                                         </Tooltip>
+                                        <!-- Roadmap #643: journal number, who pays and the risk
+                                             profile on every patient tab. Left out on the tooth
+                                             chart, whose own strip already shows them. -->
+                                        <template v-if="showDentalFacts">
+                                            <p v-if="dentalProfile.patient_number" data-testid="dental-patient-number"
+                                                class="text-sm text-slate-500 tabular-nums">
+                                                {{ $t('citizens.form.dental.patientNumber') }}: {{ dentalProfile.patient_number }}
+                                            </p>
+                                            <p v-if="dentalPayer" data-testid="dental-payer" class="text-sm text-slate-500">
+                                                {{ $t('citizens.toothChart.strip.payer') }}: {{ dentalPayer }}
+                                            </p>
+                                            <p v-if="dentalProfile.risk_profile" data-testid="dental-risk"
+                                                class="inline-flex items-center gap-1.5 text-sm text-slate-500">
+                                                <span class="size-2.5 rounded-full" aria-hidden="true"
+                                                    :style="{ backgroundColor: dentalRiskColor(dentalProfile) }" />
+                                                {{ $t('citizens.form.dental.riskProfile.label') }}:
+                                                {{ $t(`citizens.form.dental.riskProfile.${dentalProfile.risk_profile}`) }}
+                                            </p>
+                                        </template>
                                         </div>
                                     </div>
                                     <div>
@@ -480,6 +513,8 @@ import { useSpokenLanguages } from '@/composables/useSpokenLanguages'
 import { useAlert } from '@/composables/alert'
 import { formFieldConfigService } from '@/components/api/user/FormFieldConfigService'
 import { activeLight, filledLights, trafficLightsVisible } from '@/utils/trafficLights'
+import { payerWarnings } from '@/utils/payerWarning'
+import { dentalRiskColor, hasDentalFacts, payerSummary } from '@/utils/dentalPatientFacts'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
 
@@ -583,6 +618,17 @@ const primaryCaseworkerName = computed(() => {
 
 // The hint is remembered per citizen and discharge date, so a new discharge asks again.
 const epikriseHintKey = computed(() => `epikrise-hint-dismissed:${citizenUuid}:${state.selectedCitizen?.data?.date_discharged ?? ''}`)
+
+// Group 4, BUT or a foreign patient: who pays is not the usual (Roadmap #643).
+const payerWarningKeys = computed(() => payerWarnings(state.selectedCitizen?.data?.dental_profile))
+
+// Journal number, who pays and the risk profile under the name (Roadmap #643).
+// Not on the tooth chart: its strip shows the same, with more.
+const dentalProfile = computed(() => state.selectedCitizen?.data?.dental_profile ?? {})
+const dentalPayer = computed(() => payerSummary(state.selectedCitizen?.data?.dental_profile, t))
+const showDentalFacts = computed(() =>
+    hasDentalFacts(state.selectedCitizen?.data?.dental_profile)
+    && !String(router.currentRoute.value.name ?? '').startsWith('citizens-uuid-tooth-chart'))
 
 const showEpikriseHint = computed(() =>
     epikrise.canCreate.value

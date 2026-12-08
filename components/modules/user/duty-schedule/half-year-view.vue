@@ -54,6 +54,7 @@
                             <span class="hidden 2xl:inline group-hover:text-primary-700">{{ $t('dutySchedules.favorites.manageFavorites') }}</span>
                         </button>
                         </Tooltip>
+                        <ModulesUserDutySchedulePendingRequestsButton ref="pendingRequestsButton" @refreshDutySchedules="fetchHalfYear()" />
                         <button class="flex items-center gap-x-1 text-sm text-primary group"
                             @click="state.modal.isFilterDutyScheduleOpen = true">
                             <Icon name="ic:outline-filter-list"
@@ -940,6 +941,7 @@ const hasManageFavoritesAccess = computed(() => true)
 // Period anchor: start of the half-year (Jan or Jul of some year)
 const periodStart = ref(getHalfYearStart(moment()))
 const teleportReady = ref(false)
+const pendingRequestsButton = ref<{ refreshCount: () => void } | null>(null)
 
 function getHalfYearStart(m: moment.Moment): moment.Moment {
     const month = m.month() // 0-based
@@ -1216,6 +1218,9 @@ function setToday() {
 // ============================================================
 async function fetchHalfYear() {
     state.error = {}
+    // Roadmap #321: what changed the schedule can change what is pending (a deleted
+    // shift takes its change time and swap requests with it), so the badge re-counts too.
+    pendingRequestsButton.value?.refreshCount()
     state.progress.totalRequests++
     state.progress.pendingRequests++
     identifyTheProgressPercentage()
