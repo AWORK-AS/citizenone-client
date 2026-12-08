@@ -118,9 +118,6 @@
             </p>
         </section>
 
-        <!-- A new customer still deciding: what other care homes say (Danish quotes only) -->
-        <ModulesOfferTestimonials v-if="offer.new_customer && offer.status === 'sent' && locale === OFFER_TESTIMONIALS_LOCALE" />
-
         <!-- Accepted: who, when, the receipt -->
         <section v-if="offer.acceptance" class="rounded-xl border border-success-line bg-success-soft p-5 text-success-ink" data-testid="offer-acceptance">
             <p class="font-semibold flex items-center gap-2">
@@ -220,6 +217,8 @@
             </div>
         </section>
 
+        <!-- A new customer still deciding: what other care homes say (Danish quotes only) -->
+        <ModulesOfferTestimonials v-if="offer.new_customer && offer.status === 'sent' && locale === OFFER_TESTIMONIALS_LOCALE" />
     </div>
 
     <!-- The conversation with the seller: beside the offer on a wide screen, under it on a phone -->
