@@ -4636,9 +4636,11 @@
                 "hint": "Markera kolumnerna du vill se och dra dem i den ordning du vill ha dem."
             },
             "coordinator": "Koordinator",
+            "secondaryCoordinator": "Sekundär",
             "department": "Avdelning",
             "email": "E-post",
-            "municipality": "Kommun",
+            "municipality": "Handlekommun",
+            "payingMunicipality": "Betalande kommun",
             "name": "Namn",
             "phone": "Telefon",
             "section": "Paragraf / insatstyp",

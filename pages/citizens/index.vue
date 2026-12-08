@@ -446,12 +446,20 @@
                                         <td width="15%" v-else-if="column === 'municipality'">
                                             <span>{{ citizen?.responsible_municipality?.name }}</span>
                                         </td>
+                                        <td width="15%" v-else-if="column === 'paying_municipality'">
+                                            <span>{{ citizen?.paying_municipality?.name }}</span>
+                                        </td>
                                         <td width="15%" v-else-if="column === 'coordinator'">
                                             <span v-if="citizen?.coordinator_name">{{ citizen.coordinator_name }}</span>
                                             <span v-else-if="citizen?.primary_case_worker">
                                                 {{ citizen.primary_case_worker.firstname }}
                                                 {{ citizen.primary_case_worker.lastname }}
                                             </span>
+                                            <!-- The secondary coordinator under the primary, as the case number
+                                                 sits under the CPR, so a filter on one person reads at a glance. -->
+                                            <p v-if="citizen?.secondary_coordinator_name" class="text-xxs text-gray-500">
+                                                {{ $t('citizens.table.secondaryCoordinator') }}: {{ citizen.secondary_coordinator_name }}
+                                            </p>
                                         </td>
                                         <td width="15%" v-else-if="column === 'consultant'">
                                             <span>{{ citizen?.consultant?.name }}</span>
@@ -722,6 +730,7 @@ const OPTIONAL_COLUMN_HEADERS: Record<string, any> = {
     // (CitizenListColumns), so the sort is on exactly what the column shows.
     section: { name: 'citizens.table.section', isTranslateName: true, sorter: true, key: 'section_name' },
     municipality: { name: 'citizens.table.municipality', isTranslateName: true, sorter: true, key: 'municipality_name' },
+    paying_municipality: { name: 'citizens.table.payingMunicipality', isTranslateName: true, sorter: true, key: 'paying_municipality_name' },
     coordinator: { name: 'citizens.table.coordinator', isTranslateName: true, sorter: true, key: 'coordinator_name' },
     consultant: { name: 'citizens.table.consultant', isTranslateName: true, sorter: true, key: 'consultant_name' },
     startup_status: { name: 'citizens.table.startupStatus', isTranslateName: true, sorter: true, key: 'startup_status' },
