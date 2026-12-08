@@ -27,6 +27,15 @@ test('the bell links to all reminders and stays visible with the Reminders app',
     }
 })
 
+test('a reminder, personal or not, can be made from the bell', () => {
+    const bell = read('components/modules/user/navbar/notification-bell.vue')
+    assert.ok(bell.includes('data-testid="bell-new-reminder"'))
+    assert.match(bell, /<ModulesUserRemindersModalNew v-if="hasReminders && newReminderMounted"/)
+    // The modal sits outside the panel, which closes when the form opens.
+    assert.ok(bell.indexOf('<ModulesUserRemindersModalNew') > bell.indexOf('data-testid="bell-all-reminders"'))
+    assert.ok(read('pages/reminders/index.vue').includes("watch(useState('reminders-version'"))
+})
+
 test('the questionnaire inbox sits under documentation', () => {
     const layout = read('layouts/user.vue')
     const item = layout.slice(layout.indexOf("name: 'Questionnaire inbox'"), layout.indexOf("name: 'Questionnaire inbox'") + 200)

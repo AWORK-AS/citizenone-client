@@ -143,14 +143,26 @@
                     </div>
                 </template>
             </div>
-            <!-- The reminders page lives here rather than in the sidebar: the bell
-                 already shows each reminder, this is the way to all of them. -->
-            <button v-if="hasReminders" @click="goToReminders" type="button" data-testid="bell-all-reminders"
-                class="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 border-t border-gray-100 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
-                <Icon name="ph:alarm" class="h-4 w-4" aria-hidden="true" />
-                {{ $t('bellNotification.allReminders') }}
-            </button>
+            <!-- Reminders live here rather than in the sidebar: the bell already
+                 shows each one, so it is also where they are made and listed. -->
+            <div v-if="hasReminders" class="flex border-t border-gray-100 divide-x divide-gray-100">
+                <button @click="openNewReminder" type="button" data-testid="bell-new-reminder"
+                    class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                    <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('reminders.newReminder') }}
+                </button>
+                <button @click="goToReminders" type="button" data-testid="bell-all-reminders"
+                    class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                    <Icon name="ph:alarm" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('bellNotification.allReminders') }}
+                </button>
+            </div>
         </div>
+
+        <!-- Outside the panel, so closing the panel does not take the form with it.
+             Mounted on first use: the form loads employees and citizens. -->
+        <ModulesUserRemindersModalNew v-if="hasReminders && newReminderMounted" :isModalOpen="isNewReminderOpen"
+            @close="isNewReminderOpen = false" @refreshReminders="remindersChanged" />
     </div>
 </template>
 
@@ -286,6 +298,21 @@ const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.
 function goToReminders() {
     state.isOpen = false
     navigateTo('/reminders')
+}
+
+const isNewReminderOpen = ref(false)
+const newReminderMounted = ref(false)
+// Bumped when a reminder is made from the bell, so an open reminders page reloads its list.
+const remindersVersion = useState('reminders-version', () => 0)
+
+function openNewReminder() {
+    state.isOpen = false
+    newReminderMounted.value = true
+    isNewReminderOpen.value = true
+}
+
+function remindersChanged() {
+    remindersVersion.value++
 }
 const totalBadge = computed(() => unreadCount.value + actionReminderCount.value)
 
