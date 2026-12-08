@@ -24824,6 +24824,15 @@
             "send": "Skicka",
             "customerHint": "Frågor om offerten? Skriv till {seller} här."
         },
+        "changes": {
+            "title": "Ändrat sedan version {version}",
+            "intro": "Detta skiljer sig från erbjudandet som skickades {date}.",
+            "added": "Ny",
+            "removed": "Borttagen",
+            "changed": "Ändrad",
+            "to": "till",
+            "total": "Totalt inkl. moms"
+        },
         "banner": {
             "one": "{seller} har satt ihop en offert till er",
             "many": "Ni har {count} offerter från CitizenOne",

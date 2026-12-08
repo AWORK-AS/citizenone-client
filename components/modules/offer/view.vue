@@ -89,6 +89,8 @@
             </p>
         </section>
 
+        <ModulesOfferChanges v-if="offer.previous" :previous="offer.previous" />
+
         <!-- Accepted: who, when, the receipt -->
         <section v-if="offer.acceptance" class="rounded-xl border border-success-line bg-success-soft p-5 text-success-ink" data-testid="offer-acceptance">
             <p class="font-semibold flex items-center gap-2">

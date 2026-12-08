@@ -183,6 +183,8 @@
             </div>
         </section>
 
+        <ModulesOfferChanges v-if="order.previous" :previous="order.previous" />
+
         <ModulesOfferMessages v-if="offer" ref="thread" :messages="state.messages" mySide="seller" :canPost="canManage"
             :posting="state.posting" :hint="$t('superadmin.companyOrders.offer.messagesHint')" @send="postMessage" />
 

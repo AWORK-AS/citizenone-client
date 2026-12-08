@@ -24909,6 +24909,15 @@
             "send": "Send",
             "customerHint": "Questions about the offer? Write to {seller} here."
         },
+        "changes": {
+            "title": "Changed since version {version}",
+            "intro": "This is what differs from the offer sent {date}.",
+            "added": "New",
+            "removed": "Removed",
+            "changed": "Changed",
+            "to": "to",
+            "total": "Total incl. VAT"
+        },
         "banner": {
             "one": "{seller} has put together an offer for you",
             "many": "You have {count} offers from CitizenOne",

@@ -24824,6 +24824,15 @@
             "send": "Send",
             "customerHint": "Spørsmål om tilbudet? Skriv til {seller} her."
         },
+        "changes": {
+            "title": "Endret siden versjon {version}",
+            "intro": "Dette er annerledes enn tilbudet sendt {date}.",
+            "added": "Ny",
+            "removed": "Fjernet",
+            "changed": "Endret",
+            "to": "til",
+            "total": "Totalt inkl. mva."
+        },
         "banner": {
             "one": "{seller} har satt sammen et tilbud til dere",
             "many": "Dere har {count} tilbud fra CitizenOne",
