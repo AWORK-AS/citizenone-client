@@ -37,6 +37,10 @@
                                             <span>
                                                 {{ $t(item.label) }}
                                             </span>
+                                            <Tooltip v-if="item.badge === 'offerMessages' && offerMessageCount > 0"
+                                                :text="$t('superadmin.offersPage.badgeHint')" position="right" wrap class="ml-auto">
+                                                <span class="co-nav-badge" data-testid="nav-offer-badge">{{ offerMessageCount }}</span>
+                                            </Tooltip>
                                         </div>
                                     </div>
 
@@ -118,6 +122,10 @@
                             <span>
                                 {{ $t(item.label) }}
                             </span>
+                            <Tooltip v-if="item.badge === 'offerMessages' && offerMessageCount > 0"
+                                :text="$t('superadmin.offersPage.badgeHint')" position="right" wrap class="ml-auto">
+                                <span class="co-nav-badge" data-testid="nav-offer-badge">{{ offerMessageCount }}</span>
+                            </Tooltip>
                         </div>
                     </div>
 
@@ -197,8 +205,8 @@
                     <Menu as="div" class="relative">
                         <MenuButton
                             class="-m-1.5 flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-lg transition-colors">
-                            <img v-if="userStore.getUser?.profile_image" :src="userStore.getUser.profile_image" alt=""
-                                class="w-8 h-8 rounded-full object-cover border border-gray-200" />
+                            <img v-if="userStore.getUser?.profile_image && !avatarFailed" :src="userStore.getUser.profile_image" alt=""
+                                @error="avatarFailed = true" class="w-8 h-8 rounded-full object-cover border border-gray-200" />
                             <div v-else
                                 class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
                                 {{ userInitials }}
@@ -315,6 +323,11 @@ const state = reactive({
  */
 const { visible: groupedNav, currentHub } = useSuperadminNav()
 const { count: billingProblemCount, refresh: refreshBillingProblemCount } = useBillingProblemCount()
+const avatarFailed = ref(false)
+watch(() => userStore.getUser?.profile_image, () => { avatarFailed.value = false })
+const { count: offerMessageCount, refresh: refreshOfferMessageCount } = useOfferMessageCount()
+// A customer may write while the seller is in the panel: the number follows each page change.
+watch(() => route.path, () => refreshOfferMessageCount())
 
 /*
  * Hvad der står under navnet i sidefoden.
@@ -351,7 +364,7 @@ const userInitials = computed(() => {
     return ((f[0] || '') + (l[0] || '')).toUpperCase() || 'SA'
 })
 
-onMounted(() => { fetchUser(); refreshBillingProblemCount() })
+onMounted(async () => { await fetchUser(); refreshBillingProblemCount(); refreshOfferMessageCount() })
 
 async function fetchUser() {
     try {

@@ -16179,7 +16179,8 @@
             "campaigns": "Campaigns",
             "announcements": "Messages",
             "today": "Today",
-            "meetings": "Meetings"
+            "meetings": "Meetings",
+            "offers": "Offers"
         },
         "teamRoles": {
             "pageTitle": "Roles",
@@ -18254,6 +18255,29 @@
             "save": "Save",
             "saved": "Your profile is saved.",
             "saveFailed": "Your profile could not be saved."
+        },
+        "offersPage": {
+            "title": "Offers",
+            "intro": "Your offers across customers. Offers with unread customer messages come first.",
+            "badgeHint": "Unread customer messages on your offers",
+            "whose": "Whose offers",
+            "which": "Which offers",
+            "mine": "Mine",
+            "everyone": "All sellers",
+            "open": "Open",
+            "unread": "Unread messages",
+            "all": "All",
+            "col": {
+                "customer": "Customer"
+            },
+            "lastMessage": "Last message {date}",
+            "answer": "Reply",
+            "more": "Showing the {count} newest.",
+            "empty": {
+                "open": "No open offers.",
+                "unread": "No unread messages. Nice work.",
+                "all": "No offers yet."
+            }
         }
     },
     "support": {

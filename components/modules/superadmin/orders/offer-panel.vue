@@ -227,6 +227,7 @@ const { t } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
 const { successAlert, errorAlert } = useAlert()
 
+const { refresh: refreshOfferMessageCount } = useOfferMessageCount()
 const bounds = expiryBounds()
 const thread = ref<{ clear: () => void } | null>(null)
 
@@ -335,6 +336,7 @@ async function loadMessages() {
     try {
         const response = await companyOrderService.offerMessages(props.order.uuid)
         state.messages = response?.data ?? []
+        refreshOfferMessageCount()
     } catch {
         // The thread is secondary to the order; the page still works without it.
     }

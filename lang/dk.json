@@ -16179,7 +16179,8 @@
             "campaigns": "Kampagner",
             "announcements": "Beskeder",
             "today": "I dag",
-            "meetings": "Møder"
+            "meetings": "Møder",
+            "offers": "Tilbud"
         },
         "teamRoles": {
             "pageTitle": "Roller",
@@ -18254,6 +18255,29 @@
             "save": "Gem",
             "saved": "Din profil er gemt.",
             "saveFailed": "Din profil kunne ikke gemmes."
+        },
+        "offersPage": {
+            "title": "Tilbud",
+            "intro": "Dine tilbud på tværs af kunder. Tilbud med ulæste beskeder fra kunden står øverst.",
+            "badgeHint": "Ulæste beskeder fra kunder på dine tilbud",
+            "whose": "Hvis tilbud",
+            "which": "Hvilke tilbud",
+            "mine": "Mine",
+            "everyone": "Alle sælgere",
+            "open": "Åbne",
+            "unread": "Ulæste beskeder",
+            "all": "Alle",
+            "col": {
+                "customer": "Kunde"
+            },
+            "lastMessage": "Seneste besked {date}",
+            "answer": "Svar",
+            "more": "Viser de {count} nyeste.",
+            "empty": {
+                "open": "Ingen åbne tilbud.",
+                "unread": "Ingen ulæste beskeder. Godt gået.",
+                "all": "Ingen tilbud endnu."
+            }
         }
     },
     "support": {

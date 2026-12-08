@@ -16169,7 +16169,8 @@
             "campaigns": "Kampanjer",
             "announcements": "Meldinger",
             "today": "I dag",
-            "meetings": "Møter"
+            "meetings": "Møter",
+            "offers": "Tilbud"
         },
         "emailTemplates": {
             "title": "E-postmaler",
@@ -18169,6 +18170,29 @@
             "save": "Lagre",
             "saved": "Profilen din er lagret.",
             "saveFailed": "Profilen din kunne ikke lagres."
+        },
+        "offersPage": {
+            "title": "Tilbud",
+            "intro": "Tilbudene dine på tvers av kunder. Tilbud med uleste meldinger fra kunden står øverst.",
+            "badgeHint": "Uleste meldinger fra kunder på tilbudene dine",
+            "whose": "Hvem sine tilbud",
+            "which": "Hvilke tilbud",
+            "mine": "Mine",
+            "everyone": "Alle selgere",
+            "open": "Åpne",
+            "unread": "Uleste meldinger",
+            "all": "Alle",
+            "col": {
+                "customer": "Kunde"
+            },
+            "lastMessage": "Siste melding {date}",
+            "answer": "Svar",
+            "more": "Viser de {count} nyeste.",
+            "empty": {
+                "open": "Ingen åpne tilbud.",
+                "unread": "Ingen uleste meldinger. Godt jobbet.",
+                "all": "Ingen tilbud ennå."
+            }
         }
     },
     "support": {

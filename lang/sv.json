@@ -16169,7 +16169,8 @@
             "campaigns": "Kampanjer",
             "announcements": "Meddelanden",
             "today": "Idag",
-            "meetings": "Möten"
+            "meetings": "Möten",
+            "offers": "Offerter"
         },
         "emailTemplates": {
             "title": "E-postmallar",
@@ -18169,6 +18170,29 @@
             "save": "Spara",
             "saved": "Din profil är sparad.",
             "saveFailed": "Din profil kunde inte sparas."
+        },
+        "offersPage": {
+            "title": "Offerter",
+            "intro": "Dina offerter för alla kunder. Offerter med olästa meddelanden från kunden visas först.",
+            "badgeHint": "Olästa meddelanden från kunder på dina offerter",
+            "whose": "Vems offerter",
+            "which": "Vilka offerter",
+            "mine": "Mina",
+            "everyone": "Alla säljare",
+            "open": "Öppna",
+            "unread": "Olästa meddelanden",
+            "all": "Alla",
+            "col": {
+                "customer": "Kund"
+            },
+            "lastMessage": "Senaste meddelande {date}",
+            "answer": "Svara",
+            "more": "Visar de {count} senaste.",
+            "empty": {
+                "open": "Inga öppna offerter.",
+                "unread": "Inga olästa meddelanden. Bra jobbat.",
+                "all": "Inga offerter ännu."
+            }
         }
     },
     "support": {
