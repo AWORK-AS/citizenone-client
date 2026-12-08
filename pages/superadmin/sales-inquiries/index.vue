@@ -380,6 +380,28 @@
                             </div>
                         </div>
 
+                        <!-- Tilbud i CitizenOne: the customer account made from the inquiry. -->
+                        <div class="rounded-lg border border-line bg-surface-subtle px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                            data-testid="inquiry-customer">
+                            <div class="min-w-0">
+                                <p class="text-[13px] font-medium text-ink">
+                                    {{ selected.company ? $t('superadmin.salesInquiries.detail.customerCreated', { name: selected.company.name })
+                                        : $t('superadmin.salesInquiries.detail.noCustomer') }}
+                                </p>
+                                <p class="text-[11px] text-ink-muted mt-0.5">{{ $t('superadmin.salesInquiries.detail.customerHint') }}</p>
+                            </div>
+                            <NuxtLink v-if="selected.company" :to="`/superadmin/companies/${selected.company.uuid}/license-overview`"
+                                class="text-[13px] font-semibold text-secondary hover:underline whitespace-nowrap">
+                                {{ $t('superadmin.salesInquiries.detail.openCustomer') }}
+                            </NuxtLink>
+                            <NuxtLink v-else-if="canCreateCustomer" :to="`/superadmin/companies/new?inquiry=${selected.uuid}`"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold text-white bg-tertiary whitespace-nowrap"
+                                data-testid="inquiry-create-customer">
+                                <Icon name="ph:buildings" class="w-4 h-4" aria-hidden="true" />
+                                {{ $t('superadmin.salesInquiries.detail.createCustomer') }}
+                            </NuxtLink>
+                        </div>
+
                         <!-- A demo as an online meeting: the prospect gets the link. -->
                         <ModulesSuperadminSalesMeetingsPanel :inquiryUuid="selected.uuid"
                             :inquiryGuest="[selected.name, selected.email].filter(Boolean).join(' · ')"
@@ -853,6 +875,7 @@ async function dropOn(status: string) {
 // timeline, so the open inquiry is read again.
 const { can } = usePermissions()
 const canPlanMeetings = computed(() => can('manage_sales_inquiries'))
+const canCreateCustomer = computed(() => can('manage_companies'))
 
 async function refreshSelected() {
     if (!state.selected) return
