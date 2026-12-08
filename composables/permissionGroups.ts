@@ -26,6 +26,8 @@ const GROUP_LABELS: Record<string, Record<string, string>> = {
     other: { dk: 'Andet', en: 'Other', no: 'Annet', sv: 'Övrigt' },
 }
 const CITIZEN_LEVEL = new Set(['create_citizen', 'update_citizen', 'link_citizen', 'manage_citizen_period', 'manage_employer_info'])
+// Calendar permissions whose names don't contain "schedule". Roadmap #321 added the two approve permissions.
+const CALENDAR_LEVEL = new Set(['delete_calendar', 'manage_colleague_calendar_events', 'approve_change_time_request', 'approve_shift_swap_request'])
 
 function upperFirst(value: string): string {
     return value ? value.charAt(0).toUpperCase() + value.slice(1) : value
@@ -35,7 +37,7 @@ export function permissionGroup(name: string): string {
     if (/citizen_journal|citizen_document|citizen_care_hours|citizen_emails/.test(name) || name === 'download_documents') return 'journal'
     if (/citizen_health|citizen_medicine|nursing_professional_record_template|treatment_template/.test(name)) return 'health'
     if (/citizen_plan/.test(name)) return 'plan'
-    if (/citizen_calendar|schedule/.test(name) || name === 'delete_calendar' || name === 'manage_colleague_calendar_events') return 'calendar'
+    if (/citizen_calendar|schedule/.test(name) || CALENDAR_LEVEL.has(name)) return 'calendar'
     if (/citizen_economy/.test(name)) return 'economy'
     if (/citizen_contact|citizen_children/.test(name)) return 'contact'
     if (/referral|report|epikrise/.test(name)) return 'reports'
