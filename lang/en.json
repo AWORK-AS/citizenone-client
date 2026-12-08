@@ -24882,6 +24882,18 @@
         "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
         "paidToast": "The payment is through and the licences have started.",
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
-        "cardFee": "Card fee"
+        "cardFee": "Card fee",
+        "start": {
+            "title": "Your offer",
+            "logout": "Sign out",
+            "greeting": "Hi {name}",
+            "intro": "Here is your offer from {seller}. Take your time to review it, ask questions at the bottom of the page, and accept when you are ready.",
+            "doneTitle": "Thank you! {company} is ready in CitizenOne",
+            "donePaid": "The payment went through and the licences are active. The receipt is here and under Offers.",
+            "doneAccepted": "The offer is accepted and the licences are active. The invoice comes by email.",
+            "enter": "Go to CitizenOne",
+            "receipt": "Download receipt",
+            "introPay": "Thank you for accepting. Pay by card below and the licences start straight away."
+        }
     }
 }

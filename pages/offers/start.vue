@@ -1,0 +1,137 @@
+<template>
+    <Head>
+        <Title>{{ $t('offers.start.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
+    </Head>
+
+    <div class="min-h-screen bg-gray-50" data-testid="offer-start">
+        <div class="mx-auto w-full max-w-4xl px-4 py-10">
+            <div class="mb-6 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-x-2 text-primary">
+                    <Icon name="ph:paper-plane-tilt" class="h-6 w-6" aria-hidden="true" />
+                    <span class="text-sm font-semibold">CitizenOne · {{ $t('offers.start.title') }}</span>
+                </div>
+                <button type="button" class="text-[13px] text-ink-muted hover:text-ink hover:underline" @click="logout"
+                    data-testid="offer-start-logout">
+                    {{ $t('offers.start.logout') }}
+                </button>
+            </div>
+
+            <LoadingSpinner :isActive="state.loading && !state.offer">
+                <Alert v-if="state.error" type="danger" :text="state.error" />
+
+                <!-- Bought: the way into CitizenOne, and only now. -->
+                <div v-if="done" class="rounded-xl border border-gray-200 bg-white p-8 text-center" data-testid="offer-start-done">
+                    <Icon name="ph:check-circle" class="mx-auto h-12 w-12 text-success" aria-hidden="true" />
+                    <h1 class="mt-3 text-2xl font-semibold text-slate-900">
+                        {{ $t('offers.start.doneTitle', { company: state.offer?.company?.name || '' }) }}
+                    </h1>
+                    <p class="mx-auto mt-2 max-w-xl text-sm text-slate-600">
+                        {{ $t(state.offer?.pays_by_card ? 'offers.start.donePaid' : 'offers.start.doneAccepted') }}
+                    </p>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <FormButton buttonStyle="primary" @click="enter" data-testid="offer-start-enter">
+                            {{ $t('offers.start.enter') }}
+                            <Icon name="ph:arrow-right" class="h-4 w-4" aria-hidden="true" />
+                        </FormButton>
+                        <FormButton buttonStyle="link" @click="receipt">{{ $t('offers.start.receipt') }}</FormButton>
+                    </div>
+                </div>
+
+                <template v-else-if="state.offer">
+                    <div class="mb-5">
+                        <h1 class="text-2xl font-semibold text-slate-900">
+                            {{ $t('offers.start.greeting', { name: firstName }) }}
+                        </h1>
+                        <p class="mt-2 text-sm text-slate-600">
+                            {{ $t(state.offer.status === 'awaiting_payment' ? 'offers.start.introPay' : 'offers.start.intro', { seller: state.offer.seller?.name || 'CitizenOne' }) }}
+                        </p>
+                    </div>
+
+                    <ModulesOfferView ref="view" :offer="state.offer" :messages="state.messages"
+                        :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
+                        :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
+                        @requestCode="requestCode" @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt"
+                        @pay="startPayment" />
+                </template>
+            </LoadingSpinner>
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+/**
+ * Tilbud i CitizenOne for a new customer: the page the offer mail opens. Only
+ * the offer - no menu, no setup checklist, no upgrade button - until it is
+ * accepted (and, for a card company, paid). Then one way into CitizenOne.
+ *
+ * The mail carries no offer id, so the page finds the company's open offer
+ * itself; with none open it shows the one just bought, or the offer list.
+ */
+import { useI18n } from 'vue-i18n'
+import { useUserStore } from '@/store/user'
+import { customerOfferService } from '@/components/api/user/CustomerOfferService'
+import { authService } from '@/components/api/user/AuthService'
+import { signOutRevoking } from '@/composables/signOutRevoking'
+import { sortOffers } from '@/composables/customerOffer'
+import { useCustomerOfferPage } from '@/composables/customerOfferPage'
+
+definePageMeta({
+    layout: false,
+    middleware: [
+        // Signed out (an old mail, a closed browser): sign in and come back here.
+        (to) => {
+            if (!localStorage.getItem('_token')) return navigateTo({ path: '/', query: { redirect: to.path } })
+        },
+        'require-admin',
+    ],
+})
+
+const runtimeConfig = useRuntimeConfig()
+const { locale } = useI18n()
+const userStore = useUserStore() as any
+
+// No app layout here, so the user's own language is set by the page.
+watchEffect(() => {
+    const code = userStore.getUser?.language?.code
+    if (code) locale.value = code
+})
+
+const { view, state, payment, startPayment, load, requestCode, accept, decline, postMessage, receipt } = useCustomerOfferPage()
+
+// Accepted and, for a card company, paid: nothing left to do here.
+const done = computed(() => state.offer?.status === 'accepted')
+const firstName = computed(() => String(state.offer?.viewer?.name ?? '').split(' ')[0] || '')
+
+/** The open offer; else the newest accepted one (the thank-you); else the list. */
+async function findOffer() {
+    try {
+        const response = await customerOfferService.list()
+        const offers = sortOffers(response?.data ?? [])
+        const chosen = offers.find((offer: any) => ['sent', 'awaiting_payment'].includes(offer.status))
+            ?? offers.find((offer: any) => offer.status === 'accepted')
+        if (!chosen) return navigateTo('/offers')
+        await load(chosen.uuid)
+    } catch (error: any) {
+        state.error = error?.message || ''
+        state.loading = false
+    }
+}
+
+// An admin's first session starts on Discover, as after any first sign-in.
+function enter() {
+    navigateTo('/discover')
+}
+
+async function logout() {
+    await signOutRevoking({
+        logout: () => authService.logout(),
+        clearLocal: () => clearSessionToken(),
+        done: () => {
+            localStorage.removeItem('rememberMe')
+            navigateTo('/')
+        },
+    })
+}
+
+onMounted(findOffer)
+</script>

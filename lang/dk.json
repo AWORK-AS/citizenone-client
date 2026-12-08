@@ -24882,6 +24882,18 @@
         "paymentFailed": "Betalingen gik ikke igennem. Prøv igen, evt. med et andet kort.",
         "paidToast": "Betalingen er gennemført, og licenserne er startet.",
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
-        "cardFee": "Kortgebyr"
+        "cardFee": "Kortgebyr",
+        "start": {
+            "title": "Jeres tilbud",
+            "logout": "Log ud",
+            "greeting": "Hej {name}",
+            "intro": "Her er jeres tilbud fra {seller}. Gennemgå det i ro og mag, stil spørgsmål nederst på siden, og acceptér, når I er klar.",
+            "doneTitle": "Tak! {company} er klar i CitizenOne",
+            "donePaid": "Betalingen er gennemført, og licenserne er aktive. Kvitteringen ligger her og under Tilbud.",
+            "doneAccepted": "Tilbuddet er accepteret, og licenserne er aktive. Fakturaen kommer på mail.",
+            "enter": "Gå til CitizenOne",
+            "receipt": "Hent kvittering",
+            "introPay": "Tak for jeres accept. Betal med kort herunder, så starter licenserne med det samme."
+        }
     }
 }

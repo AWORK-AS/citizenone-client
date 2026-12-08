@@ -24797,6 +24797,18 @@
         "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
         "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
-        "cardFee": "Kortavgift"
+        "cardFee": "Kortavgift",
+        "start": {
+            "title": "Ert erbjudande",
+            "logout": "Logga ut",
+            "greeting": "Hej {name}",
+            "intro": "Här är ert erbjudande från {seller}. Gå igenom det i lugn och ro, ställ frågor längst ner på sidan och acceptera när ni är redo.",
+            "doneTitle": "Tack! {company} är redo i CitizenOne",
+            "donePaid": "Betalningen är genomförd och licenserna är aktiva. Kvittot finns här och under Erbjudanden.",
+            "doneAccepted": "Erbjudandet är accepterat och licenserna är aktiva. Fakturan kommer via mejl.",
+            "enter": "Gå till CitizenOne",
+            "receipt": "Hämta kvitto",
+            "introPay": "Tack för att ni accepterade. Betala med kort nedan så startar licenserna direkt."
+        }
     }
 }
