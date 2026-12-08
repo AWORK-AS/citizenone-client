@@ -24884,7 +24884,6 @@
         "resendCode": "Send a new code",
         "accept": "Accept offer",
         "decline": "Decline offer",
-        "mitidLater": "Acceptance with MitID is coming later. Until then you confirm with a code by email.",
         "declineReason": "Reason (optional)",
         "declineConfirm": "Decline the offer",
         "cancel": "Cancel",
@@ -24913,7 +24912,7 @@
         "banner": {
             "one": "{seller} has put together an offer for you",
             "many": "You have {count} offers from CitizenOne",
-            "cta": "Review it now and accept directly in CitizenOne.",
+            "cta": "Review it when it suits you, and accept directly in CitizenOne.",
             "open": "View offer"
         },
         "link": {

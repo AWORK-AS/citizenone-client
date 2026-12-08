@@ -170,7 +170,6 @@
                     {{ $t('offers.decline') }}
                 </FormButton>
             </div>
-            <p class="text-[11px] text-ink-muted">{{ $t('offers.mitidLater') }}</p>
 
             <div v-if="declining" class="pt-3 border-t border-line space-y-2">
                 <FormLabel for="offer_decline_reason" :label="$t('offers.declineReason')" />

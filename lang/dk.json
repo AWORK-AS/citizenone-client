@@ -24884,7 +24884,6 @@
         "resendCode": "Send ny kode",
         "accept": "Accepter tilbud",
         "decline": "Afvis tilbud",
-        "mitidLater": "Accept med MitID kommer senere. Indtil da bekræfter du med en kode på mail.",
         "declineReason": "Begrundelse (valgfri)",
         "declineConfirm": "Afvis tilbuddet",
         "cancel": "Annuller",
@@ -24913,7 +24912,7 @@
         "banner": {
             "one": "{seller} har sammensat et tilbud til jer",
             "many": "I har {count} tilbud fra CitizenOne",
-            "cta": "Gennemgå det nu, og accepter direkte i CitizenOne.",
+            "cta": "Gennemgå det, når det passer jer, og acceptér direkte i CitizenOne.",
             "open": "Se tilbud"
         },
         "link": {

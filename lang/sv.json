@@ -24799,7 +24799,6 @@
         "resendCode": "Skicka ny kod",
         "accept": "Acceptera offert",
         "decline": "Avböj offert",
-        "mitidLater": "Accept med MitID kommer senare. Till dess bekräftar du med en kod via e-post.",
         "declineReason": "Motivering (valfri)",
         "declineConfirm": "Avböj offerten",
         "cancel": "Avbryt",
@@ -24828,7 +24827,7 @@
         "banner": {
             "one": "{seller} har satt ihop en offert till er",
             "many": "Ni har {count} offerter från CitizenOne",
-            "cta": "Granska den nu och acceptera direkt i CitizenOne.",
+            "cta": "Gå igenom det när det passar er och acceptera direkt i CitizenOne.",
             "open": "Se offert"
         },
         "link": {
