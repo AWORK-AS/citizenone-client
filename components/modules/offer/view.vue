@@ -2,50 +2,18 @@
     <div :class="dock === 'xl' ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-5' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-5'"
         data-testid="offer-view">
     <div class="space-y-4 min-w-0">
-        <!-- Who it is from and where it stands -->
-        <section class="bg-white border border-line rounded-xl shadow-sm p-5">
-            <div class="flex flex-wrap items-start justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <img :src="sellerImage" :alt="offer.seller?.name || ''" @error="imageFailed = true"
-                        class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full object-cover ring-4 ring-[#f0faf9] border border-[#2dbab2]/40"
-                        data-testid="offer-seller-photo" />
-                    <div>
-                        <p class="text-[17px] font-semibold text-ink leading-tight">
-                            {{ offer.seller?.name || 'CitizenOne' }}
-                        </p>
-                        <p class="text-[12px] text-ink-muted">{{ $t('offers.sellerRole') }}</p>
-                        <p class="text-[12px] mt-0.5 flex flex-wrap gap-x-3">
-                            <a v-if="offer.seller?.phone" :href="`tel:${offer.seller.phone}`" class="text-secondary hover:underline">
-                                <Icon name="ph:phone" class="w-3.5 h-3.5 inline -mt-px" aria-hidden="true" /> {{ offer.seller.phone }}
-                            </a>
-                            <a v-if="offer.seller?.email" :href="`mailto:${offer.seller.email}`" class="text-secondary hover:underline">
-                                <Icon name="ph:envelope-simple" class="w-3.5 h-3.5 inline -mt-px" aria-hidden="true" /> {{ offer.seller.email }}
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <div class="sm:text-right space-y-1">
-                    <div class="flex flex-wrap items-center gap-2 sm:justify-end">
-                        <ModulesSuperadminStatusPill :variant="offerStatusVariant(offer.status)" :label="$t(offerStatusKey(offer.status))"
-                            data-testid="offer-status" />
-                        <button type="button" @click="thread?.focus()" data-testid="offer-write-to-seller"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-[#2dbab2] bg-[#f0faf9] px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-[#2dbab2] hover:text-white transition-colors">
-                            <Icon name="ph:chat-circle-text" class="w-4 h-4" aria-hidden="true" />
-                            {{ $t('offers.writeToMe') }}
-                        </button>
-                    </div>
-                    <p class="text-[12px] text-ink-muted">{{ $t('offers.sentOn', { date: formatDate(offer.sent_at) }) }}</p>
-                    <p v-if="offer.status === 'sent'" class="text-[12px] text-ink-muted">
-                        {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
-                    </p>
-                </div>
-            </div>
+        <!-- Who it is from: here on a phone; beside the offer, above the messages, on a wide screen -->
+        <ModulesOfferSeller :offer="offer" write :class="dock === 'xl' ? 'xl:hidden' : 'lg:hidden'" @write="thread?.focus()" />
 
-            <figure v-if="offer.message" class="mt-4 rounded-lg bg-[#f0faf9] border-l-4 border-[#2dbab2] px-4 py-3" data-testid="offer-message">
-                <blockquote class="text-[14px] leading-relaxed text-ink-body whitespace-pre-line">{{ offer.message }}</blockquote>
-                <figcaption class="mt-2 text-[12px] font-semibold text-ink">— {{ firstName }}</figcaption>
-            </figure>
-        </section>
+        <!-- Where it stands -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-muted" data-testid="offer-standing">
+            <ModulesSuperadminStatusPill :variant="offerStatusVariant(offer.status)" :label="$t(offerStatusKey(offer.status))"
+                data-testid="offer-status" />
+            <span>{{ $t('offers.sentOn', { date: formatDate(offer.sent_at) }) }}</span>
+            <span v-if="offer.status === 'sent'">
+                {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
+            </span>
+        </div>
 
         <Alert v-if="offer.status === 'expired'" type="warning" :text="$t('offers.expired')" />
         <Alert v-if="offer.changed" type="warning" :text="$t('offers.changed')" />
@@ -223,9 +191,10 @@
 
     <!-- The conversation with the seller: beside the offer on a wide screen, under it on a phone -->
     <aside class="mt-4 space-y-4" :class="dock === 'xl'
-        ? 'xl:mt-0 xl:sticky xl:top-6 xl:flex xl:flex-col xl:space-y-0 xl:gap-4 xl:max-h-[calc(100vh-3rem)]'
-        : 'lg:mt-0 lg:sticky lg:top-6 lg:flex lg:flex-col lg:space-y-0 lg:gap-4 lg:max-h-[calc(100vh-3rem)]'">
-        <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock"
+        ? 'xl:mt-0 xl:sticky xl:top-6 xl:flex xl:flex-col xl:space-y-0 xl:gap-4 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto xl:overscroll-contain'
+        : 'lg:mt-0 lg:sticky lg:top-6 lg:flex lg:flex-col lg:space-y-0 lg:gap-4 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain'">
+        <ModulesOfferSeller :offer="offer" class="hidden shrink-0" :class="dock === 'xl' ? 'xl:block' : 'lg:block'" />
+        <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock" collapsible
             :hint="$t('offers.messages.customerHint', { seller: offer.seller?.name || 'CitizenOne' })"
             @send="(body: string) => emit('send', body)" />
 
@@ -256,7 +225,6 @@
 import { useAmountFormatter } from '@/composables/amountFormatter'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { canSubmitAcceptance, daysLeft, offerStatusKey, offerStatusVariant } from '@/composables/customerOffer'
-import { avatarUrl } from '@/utils/avatar'
 import { useI18n } from 'vue-i18n'
 import { OFFER_TESTIMONIALS_LOCALE } from '@/composables/offerTestimonials'
 
@@ -303,11 +271,7 @@ const acceptTerms = ref(false)
 const code = ref('')
 const declining = ref(false)
 const declineReason = ref('')
-const imageFailed = ref(false)
 
-const sellerImage = computed(() => !imageFailed.value && props.offer?.seller?.profile_image
-    ? props.offer.seller.profile_image
-    : avatarUrl(props.offer?.seller?.name || 'CitizenOne'))
 
 /** What the box beside the offer leads to: accepting it, or paying for an accepted one. */
 const summaryAction = computed<'accept' | 'pay' | null>(() => {
@@ -324,7 +288,6 @@ function goTo(action: 'accept' | 'pay') {
     target?.focus({ preventScroll: true })
 }
 
-const firstName = computed(() => String(props.offer?.seller?.name || 'CitizenOne').trim().split(/\s+/)[0])
 
 const ready = computed(() => props.needsCode ? canSubmitAcceptance(acceptTerms.value, code.value) : acceptTerms.value)
 
