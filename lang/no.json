@@ -15156,7 +15156,8 @@
                         "total": "Totalt inkl. MVA",
                         "period": "Periode: {from} – {to}",
                         "periodProrated": "Periode: {from} – {to} (forholdsmessig til avtalens utløp)",
-                        "failed": "Prisen kunne ikke beregnes."
+                        "failed": "Prisen kunne ikke beregnes.",
+                        "cardFee": "Kortgebyr"
                     },
                     "billing": {
                         "economic_auto": "Fakturaen bokføres og sendes på e-post fra e-conomic til kunden med en gang (kundenr. {customer}).",
@@ -17925,7 +17926,8 @@
             },
             "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
             "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
-            "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk."
+            "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk.",
+            "entryHintCard": "Kunden betaler med kort: bygg ordren, og send den som tilbud. Kunden betaler med kort når tilbudet godtas."
         },
         "teamMeetings": {
             "pageTitle": "Møter",
@@ -24794,6 +24796,7 @@
         "payStarting": "Åpner betaling …",
         "paymentFailed": "Betalingen gikk ikke gjennom. Prøv igjen, eventuelt med et annet kort.",
         "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
-        "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført."
+        "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
+        "cardFee": "Kortgebyr"
     }
 }

@@ -1,7 +1,7 @@
 <template>
     <div>
         <LoadingSpinner :isActive="state.isPageLoading">
-            <Alert v-if="state.inquiry" type="info" class="mb-4" data-testid="from-inquiry"
+            <Alert v-if="state.inquiry" type="default" class="mb-4" data-testid="from-inquiry"
                 :text="$t('superadmin.companies.form.fromInquiry', { name: state.inquiry.company_name || state.inquiry.name || state.inquiry.email })" />
             <ModulesSuperadminCompanyForm formType="create" :error="state.error" :initial="initial"
                 @isPageLoading="(value: boolean) => state.isPageLoading = value" @submitForm="saveCompany" />

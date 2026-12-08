@@ -15164,7 +15164,8 @@
                         "total": "Total incl. VAT",
                         "period": "Period: {from} – {to}",
                         "periodProrated": "Period: {from} – {to} (pro rata to the agreement end)",
-                        "failed": "The price could not be calculated."
+                        "failed": "The price could not be calculated.",
+                        "cardFee": "Card fee"
                     },
                     "billing": {
                         "economic_auto": "The invoice is booked and emailed from e-conomic to the customer right away (customer no. {customer}).",
@@ -18010,7 +18011,8 @@
             },
             "offerOnly": "Can only be sold as an offer: the customer pays by card on acceptance (Enterprise is created in e-conomic on acceptance).",
             "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it.",
-            "billingCard": "The customer pays by card on acceptance. The card is kept, so renewals are charged automatically."
+            "billingCard": "The customer pays by card on acceptance. The card is kept, so renewals are charged automatically.",
+            "entryHintCard": "The customer pays by card: build the order and send it as an offer. The customer pays by card when they accept it."
         },
         "teamMeetings": {
             "pageTitle": "Meetings",
@@ -24879,6 +24881,7 @@
         "payStarting": "Opening payment …",
         "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
         "paidToast": "The payment is through and the licences have started.",
-        "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through."
+        "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
+        "cardFee": "Card fee"
     }
 }

@@ -80,7 +80,7 @@
             </div>
             <ul class="px-5 py-4 border-t border-line space-y-1 text-[13px] sm:ml-auto sm:max-w-sm">
                 <li v-if="offer.quote.fee > 0" class="flex justify-between gap-3">
-                    <span class="text-ink-body">{{ $t('offers.fee') }}</span>
+                    <span class="text-ink-body">{{ $t(offer.pays_by_card ? 'offers.cardFee' : 'offers.fee') }}</span>
                     <span class="tabular-nums">{{ dkk(offer.quote.fee) }}</span>
                 </li>
                 <li v-if="offer.quote.discount_total > 0" class="flex justify-between gap-3 text-ink-body">

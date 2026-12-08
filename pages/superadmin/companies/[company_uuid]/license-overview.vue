@@ -13,9 +13,10 @@
 
 
                 <div v-if="canManageLicenses || canCreateOrder" class="flex flex-wrap items-center justify-end gap-2 mb-4">
-                    <!-- An invoice customer gets one order: one invoice, one fee, one e-conomic draft. -->
+                    <!-- An invoice customer gets one order: one invoice, one fee, one e-conomic draft.
+                         A card customer's order goes out as an offer, paid by card on acceptance. -->
                     <p v-if="canCreateOrder" class="text-[12px] text-ink-muted mr-auto">
-                        {{ $t('superadmin.companyOrders.entryHint') }}
+                        {{ $t(billing?.billing_method === 'invoice' ? 'superadmin.companyOrders.entryHint' : 'superadmin.companyOrders.entryHintCard') }}
                     </p>
                     <FormButton v-if="canCreateOrder" buttonStyle="primary" :disabled="state.creatingOrder"
                         @click="createOrder" data-testid="new-order">
