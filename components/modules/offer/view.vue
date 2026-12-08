@@ -32,8 +32,8 @@
                     <thead>
                         <tr class="text-left text-[11px] uppercase tracking-wide text-ink-muted">
                             <th class="px-5 py-2 font-semibold">{{ $t('offers.col.product') }}</th>
-                            <th class="px-3 py-2 font-semibold text-right">{{ $t('offers.col.quantity') }}</th>
-                            <th class="px-3 py-2 font-semibold text-right">{{ $t('offers.col.unitPrice') }}</th>
+                            <th class="hidden sm:table-cell px-3 py-2 font-semibold text-right">{{ $t('offers.col.quantity') }}</th>
+                            <th class="hidden sm:table-cell px-3 py-2 font-semibold text-right">{{ $t('offers.col.unitPrice') }}</th>
                             <th class="px-5 py-2 font-semibold text-right">{{ $t('offers.col.amount') }}</th>
                         </tr>
                     </thead>
@@ -42,10 +42,12 @@
                             <td class="px-5 py-2.5">
                                 <p class="font-medium text-ink">{{ line.name }}</p>
                                 <p v-if="line.free" class="text-[11px] text-ink-muted">{{ $t('offers.included', { count: line.free }) }}</p>
-                                <p v-if="line.period_to" class="text-[11px] text-ink-muted">{{ formatDate(line.period_from) }} – {{ formatDate(line.period_to) }}</p>
+                                <p v-if="line.period_to" class="text-[11px] text-ink-muted"><span class="whitespace-nowrap">{{ formatDate(line.period_from) }} –</span> <span class="whitespace-nowrap">{{ formatDate(line.period_to) }}</span></p>
+                                <!-- On a phone, quantity and unit price sit under the name instead of in their own columns -->
+                                <p class="sm:hidden text-[12px] text-ink-muted tabular-nums">{{ line.quantity }} × {{ dkk(line.unit_price) }}<template v-if="line.discount_percent > 0 && line.paid > 0"> (−{{ percent(line.discount_percent) }} %)</template></p>
                             </td>
-                            <td class="px-3 py-2.5 text-right tabular-nums">{{ line.quantity }}</td>
-                            <td class="px-3 py-2.5 text-right tabular-nums">
+                            <td class="hidden sm:table-cell px-3 py-2.5 text-right tabular-nums">{{ line.quantity }}</td>
+                            <td class="hidden sm:table-cell px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
                                 <template v-if="line.discount_percent > 0 && line.paid > 0">
                                     <span class="block text-[11px] text-ink-muted line-through">{{ dkk(line.list_unit_price) }}</span>
                                     <span class="block">
@@ -55,7 +57,7 @@
                                 </template>
                                 <template v-else>{{ dkk(line.unit_price) }}</template>
                             </td>
-                            <td class="px-5 py-2.5 text-right tabular-nums">{{ dkk(line.amount) }}</td>
+                            <td class="px-5 py-2.5 text-right tabular-nums whitespace-nowrap align-top sm:align-middle">{{ dkk(line.amount) }}</td>
                         </tr>
                     </tbody>
                 </table>
