@@ -12353,7 +12353,34 @@
                 "weekdays": "Hverdage",
                 "weekends": "Weekender",
                 "weekly": "Ugentligt",
-                "yearly": "Årligt"
+                "yearly": "Årligt",
+                "custom": "Brugerdefineret",
+                "frequency": "Frekvens",
+                "every": "Hver",
+                "frequencies": {
+                    "hourly": "Hver time",
+                    "daily": "Dagligt",
+                    "weekly": "Ugentligt",
+                    "monthly": "Månedligt",
+                    "yearly": "Årligt"
+                },
+                "everyN": {
+                    "hourly": "Hver time | Hver {n}. time",
+                    "daily": "Hver dag | Hver {n}. dag",
+                    "weekly": "Hver uge | Hver {n}. uge",
+                    "monthly": "Hver måned | Hver {n}. måned",
+                    "yearly": "Hvert år | Hvert {n}. år"
+                },
+                "summary": "{rule} fra kl. {time}",
+                "endRepeat": "Stop gentagelse",
+                "endNever": "Aldrig",
+                "endOnDate": "På dato",
+                "endDate": "Slutdato",
+                "until": "til {date}",
+                "ended": "Afsluttet",
+                "hideEnded": "Skjul afsluttede",
+                "intervalInvalid": "Skriv et helt tal fra 1 til 365",
+                "untilBeforeStart": "Slutdatoen skal være samme dag som startdatoen eller senere"
             },
             "title": "Titel",
             "citizen": "{Citizen} (valgfri)",

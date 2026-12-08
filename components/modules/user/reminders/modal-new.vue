@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import { repeatPayload } from '@/utils/reminderRepeat'
 import { reminderService } from '@/components/api/user/ReminderService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from "vue-i18n"
@@ -58,8 +59,9 @@ async function saveReminder(reminderDetails: any) {
             employee_uuid: reminderDetails.employee,
             title: reminderDetails.title,
             date_time: reminderDetails.date_time,
-            repeat: reminderDetails.repeat,
             notes: reminderDetails.notes,
+            // Roadmap #443: the repeat, a custom rule and the end date.
+            ...repeatPayload(reminderDetails),
             // Left out when the user may not see the linked citizen, so the
             // link is kept rather than cleared.
             ...(reminderDetails.citizenHidden ? {} : { citizen_uuid: reminderDetails.citizen_uuid || null }),

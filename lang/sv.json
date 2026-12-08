@@ -12348,7 +12348,34 @@
                 "weekdays": "Vardagar",
                 "weekends": "Weekender",
                 "weekly": "Veckovis",
-                "yearly": "Årligen"
+                "yearly": "Årligen",
+                "custom": "Anpassad",
+                "frequency": "Frekvens",
+                "every": "Var",
+                "frequencies": {
+                    "hourly": "Varje timme",
+                    "daily": "Dagligen",
+                    "weekly": "Varje vecka",
+                    "monthly": "Varje månad",
+                    "yearly": "Varje år"
+                },
+                "everyN": {
+                    "hourly": "Varje timme | Var {n}:e timme",
+                    "daily": "Varje dag | Var {n}:e dag",
+                    "weekly": "Varje vecka | Var {n}:e vecka",
+                    "monthly": "Varje månad | Var {n}:e månad",
+                    "yearly": "Varje år | Vart {n}:e år"
+                },
+                "summary": "{rule} från kl. {time}",
+                "endRepeat": "Sluta upprepa",
+                "endNever": "Aldrig",
+                "endOnDate": "På datum",
+                "endDate": "Slutdatum",
+                "until": "till {date}",
+                "ended": "Avslutad",
+                "hideEnded": "Dölj avslutade",
+                "intervalInvalid": "Ange ett heltal från 1 till 365",
+                "untilBeforeStart": "Slutdatumet måste vara samma dag som startdatumet eller senare"
             },
             "title": "Titel",
             "citizen": "{Citizen} (valfri)",
