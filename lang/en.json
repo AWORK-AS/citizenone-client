@@ -418,7 +418,29 @@
         "unassigned": "No coordinator",
         "noDepartment": "No department",
         "departmentSplit": "Revenue per department",
-        "departmentHint": "An intervention in several departments counts in each, with its revenue shared evenly between them. Click a department to see its coordinators."
+        "departmentHint": "An intervention in several departments counts in each, with its revenue shared evenly between them. Click a department to see its coordinators.",
+        "exportCases": "Export interventions",
+        "statusFilter": "Status:",
+        "colourBy": "Colour by:",
+        "colourByRole": "Primary/secondary",
+        "colourByStatus": "Status",
+        "clickHint": "Click a bar or a number to see the interventions",
+        "cases": "Interventions",
+        "showAllCases": "Show all interventions",
+        "case": "Intervention",
+        "caseNumber": "Case no.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "End",
+        "primaryShare": "Primary share",
+        "primaryRevenue": "Primary revenue",
+        "secondaryRevenue": "Secondary revenue",
+        "statuses": {
+            "not_started": "Not started",
+            "active": "Active",
+            "ending": "Ending in period",
+            "ended": "Ended"
+        }
     },
     "citizenRelations": {
         "addFirst": "Add first relation",

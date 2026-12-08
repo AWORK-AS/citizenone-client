@@ -418,7 +418,29 @@
         "unassigned": "Uten koordinator",
         "noDepartment": "Uten avdeling",
         "departmentSplit": "Omsetning per avdeling",
-        "departmentHint": "En innsats i flere avdelinger teller med i hver, og omsetningen deles likt mellom dem. Klikk på en avdeling for å se koordinatorene."
+        "departmentHint": "En innsats i flere avdelinger teller med i hver, og omsetningen deles likt mellom dem. Klikk på en avdeling for å se koordinatorene.",
+        "exportCases": "Eksporter innsatser",
+        "statusFilter": "Status:",
+        "colourBy": "Farge etter:",
+        "colourByRole": "Primær/sekundær",
+        "colourByStatus": "Status",
+        "clickHint": "Klikk på en søyle eller et tall for å se innsatsene",
+        "cases": "Innsatser",
+        "showAllCases": "Vis alle innsatser",
+        "case": "Innsats",
+        "caseNumber": "Saksnr.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "Slutt",
+        "primaryShare": "Primær andel",
+        "primaryRevenue": "Primær omsetning",
+        "secondaryRevenue": "Sekundær omsetning",
+        "statuses": {
+            "not_started": "Ikke startet",
+            "active": "I drift",
+            "ending": "Opphører i perioden",
+            "ended": "Avsluttet"
+        }
     },
     "citizenRelations": {
         "addFirst": "Legg til første relasjon",
