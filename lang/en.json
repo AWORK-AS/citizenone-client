@@ -24938,7 +24938,7 @@
             "title": "Your offer",
             "logout": "Sign out",
             "greeting": "Hi {name}",
-            "intro": "Here is your offer from {seller}. Take your time to review it, and accept when you are ready. If you have questions, write to {seller} in the messages.",
+            "intro": "Your offer is ready. Take your time to review it, and accept when you are ready.",
             "doneTitle": "Thank you! {company} is ready in CitizenOne",
             "donePaid": "The payment went through and the licences are active. The receipt is here and under Offers.",
             "doneAccepted": "The offer is accepted and the licences are active. The invoice comes by email.",

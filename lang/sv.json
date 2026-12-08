@@ -24853,7 +24853,7 @@
             "title": "Ert erbjudande",
             "logout": "Logga ut",
             "greeting": "Hej {name}",
-            "intro": "Här är ert erbjudande från {seller}. Gå igenom det i lugn och ro och acceptera när ni är redo. Har ni frågor, skriv till {seller} i meddelandena.",
+            "intro": "Ert erbjudande är klart. Gå igenom det i lugn och ro och acceptera när ni är redo.",
             "doneTitle": "Tack! {company} är redo i CitizenOne",
             "donePaid": "Betalningen är genomförd och licenserna är aktiva. Kvittot finns här och under Erbjudanden.",
             "doneAccepted": "Erbjudandet är accepterat och licenserna är aktiva. Fakturan kommer via mejl.",
