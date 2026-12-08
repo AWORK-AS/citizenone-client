@@ -23,8 +23,15 @@
                     </div>
                 </div>
                 <div class="sm:text-right space-y-1">
-                    <ModulesSuperadminStatusPill :variant="offerStatusVariant(offer.status)" :label="$t(offerStatusKey(offer.status))"
-                        data-testid="offer-status" />
+                    <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                        <ModulesSuperadminStatusPill :variant="offerStatusVariant(offer.status)" :label="$t(offerStatusKey(offer.status))"
+                            data-testid="offer-status" />
+                        <button type="button" @click="thread?.focus()" data-testid="offer-write-to-seller"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-[#2dbab2] bg-[#f0faf9] px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-[#2dbab2] hover:text-white transition-colors">
+                            <Icon name="ph:chat-circle-text" class="w-4 h-4" aria-hidden="true" />
+                            {{ $t('offers.writeToMe') }}
+                        </button>
+                    </div>
                     <p class="text-[12px] text-ink-muted">{{ $t('offers.sentOn', { date: formatDate(offer.sent_at) }) }}</p>
                     <p v-if="offer.status === 'sent'" class="text-[12px] text-ink-muted">
                         {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
@@ -260,7 +267,7 @@ const emit = defineEmits<{
 const { formatAmount } = useAmountFormatter()
 const { formatDateToReadable } = useDatetimeFormatter()
 
-const thread = ref<{ clear: () => void } | null>(null)
+const thread = ref<{ clear: () => void; focus: () => void } | null>(null)
 const acceptTerms = ref(false)
 const code = ref('')
 const declining = ref(false)

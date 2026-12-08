@@ -197,7 +197,9 @@
                     <Menu as="div" class="relative">
                         <MenuButton
                             class="-m-1.5 flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-lg transition-colors">
-                            <div
+                            <img v-if="userStore.getUser?.profile_image" :src="userStore.getUser.profile_image" alt=""
+                                class="w-8 h-8 rounded-full object-cover border border-gray-200" />
+                            <div v-else
                                 class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
                                 {{ userInitials }}
                             </div>
@@ -223,6 +225,13 @@
                                         {{ roleLabel }}
                                     </p>
                                 </div>
+                                <MenuItem>
+                                    <NuxtLink to="/superadmin/profile" data-testid="superadmin-my-profile"
+                                        class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center gap-2">
+                                        <Icon name="ph:user-circle" class="w-4 h-4" />
+                                        {{ $t('superadmin.profile.menu') }}
+                                    </NuxtLink>
+                                </MenuItem>
                                 <MenuItem>
                                     <div class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center gap-2"
                                         @click="selectLanguage">

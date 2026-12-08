@@ -18009,12 +18009,9 @@
                 "setupCustomer": "Enterprise: when the customer accepts, it is found or created in our e-conomic by CVR, with {'support@citizenone.dk'} as invoice email.",
                 "setupCard": "The customer pays by card when accepting. The licences start once the payment is through.",
                 "photoTitle": "Your photo on the offer",
-                "photoHint": "The customer sees your photo and name at the top of the offer. A face builds trust.",
+                "photoHint": "The customer sees your photo and name at the top of the offer. The photo comes from your profile.",
                 "photoUpload": "Upload photo",
-                "photoChange": "Change photo",
-                "photoUploading": "Uploading …",
-                "photoSaved": "Your photo is saved.",
-                "photoFailed": "The photo could not be saved. Use JPG, PNG or WebP under 5 MB."
+                "photoChange": "Change photo"
             },
             "offerOnly": "Can only be sold as an offer: the customer pays by card on acceptance (Enterprise is created in e-conomic on acceptance).",
             "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it.",
@@ -18234,6 +18231,29 @@
             "value": "Accepted value",
             "days": "Days to accept",
             "daysHint": "Average days from sending to acceptance"
+        },
+        "profile": {
+            "menu": "My profile",
+            "title": "My profile",
+            "photoTitle": "Photo",
+            "photoText": "Customers see your photo, name and phone at the top of the offers you send. A face builds trust.",
+            "colleaguePhotoText": "Shown in the team list and at the top of the offers this colleague sends to customers.",
+            "photoUpload": "Upload photo",
+            "photoChange": "Change photo",
+            "photoUploading": "Uploading …",
+            "photoRules": "JPG, PNG or WebP, at least 96 × 96 pixels, at most 5 MB.",
+            "photoSaved": "The photo is saved.",
+            "photoFailed": "The photo could not be saved. Use JPG, PNG or WebP under 5 MB.",
+            "detailsTitle": "Details",
+            "firstname": "First name",
+            "lastname": "Last name",
+            "phone": "Phone",
+            "phoneHint": "Shown to the customer on your offers.",
+            "email": "Email",
+            "emailHint": "Email is changed by someone who manages the team.",
+            "save": "Save",
+            "saved": "Your profile is saved.",
+            "saveFailed": "Your profile could not be saved."
         }
     },
     "support": {
@@ -24901,6 +24921,7 @@
             "enter": "Go to CitizenOne",
             "receipt": "Download receipt",
             "introPay": "Thank you for accepting. Pay by card below and the licences start straight away."
-        }
+        },
+        "writeToMe": "Write to me"
     }
 }

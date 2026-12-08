@@ -17924,12 +17924,9 @@
                 "setupCustomer": "Enterprise: når kunden aksepterer, finnes eller opprettes de i vår e-conomic på CVR, med {'support@citizenone.dk'} som fakturaepost.",
                 "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført.",
                 "photoTitle": "Ditt bilde på tilbudet",
-                "photoHint": "Kunden ser bildet og navnet ditt øverst i tilbudet. Et ansikt gir trygghet.",
+                "photoHint": "Kunden ser bildet og navnet ditt øverst i tilbudet. Bildet hentes fra profilen din.",
                 "photoUpload": "Last opp bilde",
-                "photoChange": "Bytt bilde",
-                "photoUploading": "Laster opp …",
-                "photoSaved": "Bildet ditt er lagret.",
-                "photoFailed": "Bildet kunne ikke lagres. Bruk JPG, PNG eller WebP under 5 MB."
+                "photoChange": "Bytt bilde"
             },
             "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
             "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
@@ -18149,6 +18146,29 @@
             "value": "Godtatt verdi",
             "days": "Dager til godkjenning",
             "daysHint": "Gjennomsnittlig antall dager fra sending til godkjenning"
+        },
+        "profile": {
+            "menu": "Min profil",
+            "title": "Min profil",
+            "photoTitle": "Bilde",
+            "photoText": "Kundene ser bildet, navnet og telefonnummeret ditt øverst i tilbudene du sender. Et ansikt gir trygghet.",
+            "colleaguePhotoText": "Vises i brukerlisten og øverst i tilbudene kollegaen sender til kunder.",
+            "photoUpload": "Last opp bilde",
+            "photoChange": "Bytt bilde",
+            "photoUploading": "Laster opp …",
+            "photoRules": "JPG, PNG eller WebP, minst 96 × 96 piksler, maks 5 MB.",
+            "photoSaved": "Bildet er lagret.",
+            "photoFailed": "Bildet kunne ikke lagres. Bruk JPG, PNG eller WebP under 5 MB.",
+            "detailsTitle": "Opplysninger",
+            "firstname": "Fornavn",
+            "lastname": "Etternavn",
+            "phone": "Telefon",
+            "phoneHint": "Vises for kunden på tilbudene dine.",
+            "email": "E-post",
+            "emailHint": "E-post endres av en som administrerer teamet.",
+            "save": "Lagre",
+            "saved": "Profilen din er lagret.",
+            "saveFailed": "Profilen din kunne ikke lagres."
         }
     },
     "support": {
@@ -24816,6 +24836,7 @@
             "enter": "Gå til CitizenOne",
             "receipt": "Last ned kvittering",
             "introPay": "Takk for at dere godtok. Betal med kort nedenfor, så starter lisensene med en gang."
-        }
+        },
+        "writeToMe": "Skriv til meg"
     }
 }

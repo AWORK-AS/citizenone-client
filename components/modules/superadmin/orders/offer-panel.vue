@@ -72,13 +72,11 @@
                         <p class="text-[13px] font-semibold text-ink">{{ $t('superadmin.companyOrders.offer.photoTitle') }}</p>
                         <p class="text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.photoHint') }}</p>
                     </div>
-                    <label class="shrink-0 cursor-pointer text-[12px] font-semibold text-secondary hover:underline">
-                        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="state.uploading"
-                            @change="uploadPhoto" data-testid="offer-seller-photo-input" />
+                    <NuxtLink to="/superadmin/profile" class="shrink-0 text-[12px] font-semibold text-secondary hover:underline"
+                        data-testid="offer-seller-profile-link">
                         <Icon name="ph:camera" class="w-4 h-4 inline -mt-px" aria-hidden="true" />
-                        {{ state.uploading ? $t('superadmin.companyOrders.offer.photoUploading')
-                            : $t(me?.profile_image ? 'superadmin.companyOrders.offer.photoChange' : 'superadmin.companyOrders.offer.photoUpload') }}
-                    </label>
+                        {{ $t(me?.profile_image ? 'superadmin.companyOrders.offer.photoChange' : 'superadmin.companyOrders.offer.photoUpload') }}
+                    </NuxtLink>
                 </div>
 
                 <div>
@@ -235,7 +233,6 @@ const thread = ref<{ clear: () => void } | null>(null)
 const state = reactive({
     saving: false,
     posting: false,
-    uploading: false,
     withdrawOpen: false,
     recipients: [] as { uuid: string; name: string; email: string }[],
     recipientsLoaded: false,
@@ -258,25 +255,6 @@ const photoFailed = ref(false)
 const sellerImage = computed(() => !photoFailed.value && me.value?.profile_image
     ? me.value.profile_image
     : avatarUrl(me.value?.name || 'CitizenOne'))
-
-/** Puts the seller's photo on their offers; the customer sees it next to their name. */
-async function uploadPhoto(event: Event) {
-    const input = event.target as HTMLInputElement
-    const photo = input.files?.[0]
-    input.value = ''
-    if (!photo) return
-    state.uploading = true
-    try {
-        const response = await companyOrderService.uploadSellerPhoto(photo)
-        userStore.setUser({ ...userStore.getUser, profile_image: response?.data?.profile_image })
-        photoFailed.value = false
-        successAlert(t('alert.success'), t('superadmin.companyOrders.offer.photoSaved'))
-    } catch (error: any) {
-        errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.offer.photoFailed'))
-    } finally {
-        state.uploading = false
-    }
-}
 
 const offer = computed(() => props.order?.offer ?? null)
 const setupKey = computed(() => offerSetupKey(props.order?.offer_setup))

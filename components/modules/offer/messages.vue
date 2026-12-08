@@ -79,5 +79,12 @@ function clear() {
     draft.value = ''
 }
 
-defineExpose({ clear })
+/** Brings the write box into view with the cursor in it ("Skriv til mig"). */
+function focus() {
+    const input = document.getElementById(inputId) as HTMLTextAreaElement | null
+    input?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    input?.focus({ preventScroll: true })
+}
+
+defineExpose({ clear, focus })
 </script>

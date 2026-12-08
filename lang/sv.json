@@ -17924,12 +17924,9 @@
                 "setupCustomer": "Enterprise: när kunden accepterar hittas eller skapas de i vår e-conomic på CVR, med {'support@citizenone.dk'} som fakturamejl.",
                 "setupCard": "Kunden betalar med kort när de accepterar. Licenserna startar när betalningen är genomförd.",
                 "photoTitle": "Din bild på offerten",
-                "photoHint": "Kunden ser din bild och ditt namn överst i offerten. Ett ansikte skapar trygghet.",
+                "photoHint": "Kunden ser din bild och ditt namn överst i offerten. Bilden hämtas från din profil.",
                 "photoUpload": "Ladda upp bild",
-                "photoChange": "Byt bild",
-                "photoUploading": "Laddar upp …",
-                "photoSaved": "Din bild är sparad.",
-                "photoFailed": "Bilden kunde inte sparas. Använd JPG, PNG eller WebP under 5 MB."
+                "photoChange": "Byt bild"
             },
             "offerOnly": "Kan bara säljas som offert: kunden betalar med kort vid accept (Enterprise skapas i e-conomic vid accept).",
             "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den.",
@@ -18149,6 +18146,29 @@
             "value": "Accepterat värde",
             "days": "Dagar till accept",
             "daysHint": "Genomsnittligt antal dagar från utskick till accept"
+        },
+        "profile": {
+            "menu": "Min profil",
+            "title": "Min profil",
+            "photoTitle": "Bild",
+            "photoText": "Kunderna ser din bild, ditt namn och telefonnummer överst i offerterna du skickar. Ett ansikte skapar trygghet.",
+            "colleaguePhotoText": "Visas i användarlistan och överst i offerterna som kollegan skickar till kunder.",
+            "photoUpload": "Ladda upp bild",
+            "photoChange": "Byt bild",
+            "photoUploading": "Laddar upp …",
+            "photoRules": "JPG, PNG eller WebP, minst 96 × 96 pixlar, högst 5 MB.",
+            "photoSaved": "Bilden är sparad.",
+            "photoFailed": "Bilden kunde inte sparas. Använd JPG, PNG eller WebP under 5 MB.",
+            "detailsTitle": "Uppgifter",
+            "firstname": "Förnamn",
+            "lastname": "Efternamn",
+            "phone": "Telefon",
+            "phoneHint": "Visas för kunden på dina offerter.",
+            "email": "E-post",
+            "emailHint": "E-post ändras av någon som administrerar teamet.",
+            "save": "Spara",
+            "saved": "Din profil är sparad.",
+            "saveFailed": "Din profil kunde inte sparas."
         }
     },
     "support": {
@@ -24816,6 +24836,7 @@
             "enter": "Gå till CitizenOne",
             "receipt": "Hämta kvitto",
             "introPay": "Tack för att ni accepterade. Betala med kort nedan så startar licenserna direkt."
-        }
+        },
+        "writeToMe": "Skriv till mig"
     }
 }
