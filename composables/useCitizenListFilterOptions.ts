@@ -6,6 +6,7 @@ import { userService } from '@/components/api/user/UserService'
 import { useGenders } from '@/composables/genders'
 import { useSpokenLanguages } from '@/composables/useSpokenLanguages'
 import type { CitizenListFilter, CitizenListFilterOptions } from '@/utils/citizenListFilters'
+import { sygesikringKey } from '@/utils/dentalPatientFacts'
 
 type Option = { value: string, label: string }
 type FetchedList = 'employees' | 'municipalities' | 'regions' | 'sections' | 'spokenLanguages'
@@ -41,6 +42,11 @@ export function useCitizenListFilterOptions() {
         riskLevels: ['green', 'yellow', 'red']
             .map((value) => ({ value, label: t(`citizens.filters.risk.${value}`) })),
         yesNo: [{ value: 'true', label: t('yes') }, { value: 'false', label: t('no') }],
+        // Roadmap #643: the dental patient's own values (CitizenDentalProfile).
+        dentalRiskProfiles: ['green', 'yellow', 'red']
+            .map((value) => ({ value, label: t(`citizens.form.dental.riskProfile.${value}`) })),
+        sygesikringGroups: ['group_1', 'group_2', 'group_4', 'but', 'foreign_insurance', 'other']
+            .map((value) => ({ value, label: t(`citizens.form.dental.sygesikringGroup.${sygesikringKey(value)}`) })),
     }))
 
     function optionsFor(source?: CitizenListFilterOptions): Option[] {
