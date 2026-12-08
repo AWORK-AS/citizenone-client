@@ -118,6 +118,9 @@
             </p>
         </section>
 
+        <!-- A new customer still deciding: what other care homes say (Danish quotes only) -->
+        <ModulesOfferTestimonials v-if="offer.new_customer && offer.status === 'sent' && locale === OFFER_TESTIMONIALS_LOCALE" />
+
         <!-- Accepted: who, when, the receipt -->
         <section v-if="offer.acceptance" class="rounded-xl border border-success-line bg-success-soft p-5 text-success-ink" data-testid="offer-acceptance">
             <p class="font-semibold flex items-center gap-2">
@@ -239,6 +242,8 @@ import { useAmountFormatter } from '@/composables/amountFormatter'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { canSubmitAcceptance, daysLeft, offerStatusKey, offerStatusVariant } from '@/composables/customerOffer'
 import { avatarUrl } from '@/utils/avatar'
+import { useI18n } from 'vue-i18n'
+import { OFFER_TESTIMONIALS_LOCALE } from '@/composables/offerTestimonials'
 
 const props = withDefaults(defineProps<{
     offer: any
@@ -275,6 +280,7 @@ const emit = defineEmits<{
 }>()
 
 const { formatAmount } = useAmountFormatter()
+const { locale } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
 
 const thread = ref<{ clear: () => void; focus: () => void } | null>(null)
