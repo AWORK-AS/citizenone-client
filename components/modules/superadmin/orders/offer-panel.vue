@@ -64,6 +64,23 @@
                     <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.expiresHint', { days: MAX_EXPIRY_DAYS }) }}</p>
                 </div>
 
+                <!-- The seller's face on the offer: the customer sees who they are dealing with -->
+                <div class="flex items-center gap-3 rounded-lg border border-line px-3 py-3" data-testid="offer-seller-card">
+                    <img :src="sellerImage" :alt="me?.name || ''" @error="photoFailed = true"
+                        class="w-14 h-14 shrink-0 rounded-full object-cover ring-4 ring-[#f0faf9] border border-[#2dbab2]/40" />
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[13px] font-semibold text-ink">{{ $t('superadmin.companyOrders.offer.photoTitle') }}</p>
+                        <p class="text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.photoHint') }}</p>
+                    </div>
+                    <label class="shrink-0 cursor-pointer text-[12px] font-semibold text-secondary hover:underline">
+                        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="state.uploading"
+                            @change="uploadPhoto" data-testid="offer-seller-photo-input" />
+                        <Icon name="ph:camera" class="w-4 h-4 inline -mt-px" aria-hidden="true" />
+                        {{ state.uploading ? $t('superadmin.companyOrders.offer.photoUploading')
+                            : $t(me?.profile_image ? 'superadmin.companyOrders.offer.photoChange' : 'superadmin.companyOrders.offer.photoUpload') }}
+                    </label>
+                </div>
+
                 <div>
                     <FormLabel for="offer_message" :label="$t('superadmin.companyOrders.offer.message')" />
                     <textarea id="offer_message" v-model="state.form.message" rows="4" maxlength="5000"
@@ -197,6 +214,8 @@ import {
     sendOfferPayload,
     type RecipientType,
 } from '@/composables/customerOffer'
+import { useUserStore } from '@/store/user'
+import { avatarUrl } from '@/utils/avatar'
 
 const props = defineProps<{
     order: any
@@ -216,6 +235,7 @@ const thread = ref<{ clear: () => void } | null>(null)
 const state = reactive({
     saving: false,
     posting: false,
+    uploading: false,
     withdrawOpen: false,
     recipients: [] as { uuid: string; name: string; email: string }[],
     recipientsLoaded: false,
@@ -231,6 +251,32 @@ const state = reactive({
         message: '',
     },
 })
+
+const userStore = useUserStore()
+const me = computed<any>(() => userStore.getUser)
+const photoFailed = ref(false)
+const sellerImage = computed(() => !photoFailed.value && me.value?.profile_image
+    ? me.value.profile_image
+    : avatarUrl(me.value?.name || 'CitizenOne'))
+
+/** Puts the seller's photo on their offers; the customer sees it next to their name. */
+async function uploadPhoto(event: Event) {
+    const input = event.target as HTMLInputElement
+    const photo = input.files?.[0]
+    input.value = ''
+    if (!photo) return
+    state.uploading = true
+    try {
+        const response = await companyOrderService.uploadSellerPhoto(photo)
+        userStore.setUser({ ...userStore.getUser, profile_image: response?.data?.profile_image })
+        photoFailed.value = false
+        successAlert(t('alert.success'), t('superadmin.companyOrders.offer.photoSaved'))
+    } catch (error: any) {
+        errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.offer.photoFailed'))
+    } finally {
+        state.uploading = false
+    }
+}
 
 const offer = computed(() => props.order?.offer ?? null)
 const setupKey = computed(() => offerSetupKey(props.order?.offer_setup))

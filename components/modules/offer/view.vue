@@ -3,12 +3,13 @@
         <!-- Who it is from and where it stands -->
         <section class="bg-white border border-line rounded-xl shadow-sm p-5">
             <div class="flex flex-wrap items-start justify-between gap-4">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-4">
                     <img :src="sellerImage" :alt="offer.seller?.name || ''" @error="imageFailed = true"
-                        class="w-12 h-12 rounded-full object-cover border border-line" />
+                        class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full object-cover ring-4 ring-[#f0faf9] border border-[#2dbab2]/40"
+                        data-testid="offer-seller-photo" />
                     <div>
-                        <p class="text-[15px] font-semibold text-ink">
-                            {{ $t('offers.from', { seller: offer.seller?.name || 'CitizenOne' }) }}
+                        <p class="text-[17px] font-semibold text-ink leading-tight">
+                            {{ offer.seller?.name || 'CitizenOne' }}
                         </p>
                         <p class="text-[12px] text-ink-muted">{{ $t('offers.sellerRole') }}</p>
                         <p class="text-[12px] mt-0.5 flex flex-wrap gap-x-3">
@@ -21,7 +22,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="text-right space-y-1">
+                <div class="sm:text-right space-y-1">
                     <ModulesSuperadminStatusPill :variant="offerStatusVariant(offer.status)" :label="$t(offerStatusKey(offer.status))"
                         data-testid="offer-status" />
                     <p class="text-[12px] text-ink-muted">{{ $t('offers.sentOn', { date: formatDate(offer.sent_at) }) }}</p>
@@ -31,7 +32,10 @@
                 </div>
             </div>
 
-            <p v-if="offer.message" class="mt-4 rounded-lg bg-surface-canvas px-4 py-3 text-[13px] text-ink-body whitespace-pre-line">{{ offer.message }}</p>
+            <figure v-if="offer.message" class="mt-4 rounded-lg bg-[#f0faf9] border-l-4 border-[#2dbab2] px-4 py-3" data-testid="offer-message">
+                <blockquote class="text-[14px] leading-relaxed text-ink-body whitespace-pre-line">{{ offer.message }}</blockquote>
+                <figcaption class="mt-2 text-[12px] font-semibold text-ink">— {{ firstName }}</figcaption>
+            </figure>
         </section>
 
         <Alert v-if="offer.status === 'expired'" type="warning" :text="$t('offers.expired')" />
@@ -266,6 +270,8 @@ const imageFailed = ref(false)
 const sellerImage = computed(() => !imageFailed.value && props.offer?.seller?.profile_image
     ? props.offer.seller.profile_image
     : avatarUrl(props.offer?.seller?.name || 'CitizenOne'))
+
+const firstName = computed(() => String(props.offer?.seller?.name || 'CitizenOne').trim().split(/\s+/)[0])
 
 const ready = computed(() => props.needsCode ? canSubmitAcceptance(acceptTerms.value, code.value) : acceptTerms.value)
 

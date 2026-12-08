@@ -85,6 +85,13 @@ class CompanyOrderService extends BaseAPIService {
     async offerReceipt(orderUuid: string): Promise<Blob | null> {
         return await this.requestBlob(`/superadmin/company-orders/${orderUuid}/offer/receipt`, 'GET')
     }
+
+    /** The seller's own photo, shown to the customer on every offer they send. */
+    async uploadSellerPhoto(photo: File): Promise<any> {
+        const form = new FormData()
+        form.append('photo', photo)
+        return await this.requestFormData('/superadmin/offer-seller/photo', form)
+    }
 }
 
 export const companyOrderService = new CompanyOrderService()

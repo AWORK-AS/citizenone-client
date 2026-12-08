@@ -17922,7 +17922,14 @@
                 "extended": "Tilbudet er forlenget",
                 "withdrawn": "Tilbudet er trukket tilbake",
                 "setupCustomer": "Enterprise: når kunden aksepterer, finnes eller opprettes de i vår e-conomic på CVR, med {'support@citizenone.dk'} som fakturaepost.",
-                "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført."
+                "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført.",
+                "photoTitle": "Ditt bilde på tilbudet",
+                "photoHint": "Kunden ser bildet og navnet ditt øverst i tilbudet. Et ansikt gir trygghet.",
+                "photoUpload": "Last opp bilde",
+                "photoChange": "Bytt bilde",
+                "photoUploading": "Laster opp …",
+                "photoSaved": "Bildet ditt er lagret.",
+                "photoFailed": "Bildet kunne ikke lagres. Bruk JPG, PNG eller WebP under 5 MB."
             },
             "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
             "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",

@@ -6,9 +6,9 @@
     <div class="min-h-screen bg-gray-50" data-testid="offer-start">
         <div class="mx-auto w-full max-w-4xl px-4 py-10">
             <div class="mb-6 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-x-2 text-primary">
-                    <Icon name="ph:paper-plane-tilt" class="h-6 w-6" aria-hidden="true" />
-                    <span class="text-sm font-semibold">CitizenOne · {{ $t('offers.start.title') }}</span>
+                <div class="flex items-center gap-x-3">
+                    <img src="/img/logo.svg" alt="CitizenOne" class="h-7 w-auto" />
+                    <span class="hidden sm:inline border-l border-line pl-3 text-sm font-semibold text-primary">{{ $t('offers.start.title') }}</span>
                 </div>
                 <button type="button" class="text-[13px] text-ink-muted hover:text-ink hover:underline" @click="logout"
                     data-testid="offer-start-logout">
