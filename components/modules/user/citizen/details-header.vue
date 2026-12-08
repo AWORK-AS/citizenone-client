@@ -20,6 +20,20 @@
                     </button>
                 </div>
             </div>
+            <!-- Roadmap #643: a dental patient who is not billed the usual way.
+                 The header is on every patient tab, Invoices included, so the
+                 clinic sees it before it bills. -->
+            <div v-if="payerWarningKeys.length > 0" data-testid="payer-warning"
+                class="mb-4 flex gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3"
+                role="status">
+                <Icon name="ph:warning" class="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+                <div class="text-sm text-amber-900">
+                    <p class="font-semibold">{{ $t('citizens.form.dental.payerWarning.title') }}</p>
+                    <p v-for="key in payerWarningKeys" :key="key">
+                        {{ $t(`citizens.form.dental.payerWarning.${key}`) }}
+                    </p>
+                </div>
+            </div>
             <ModulesUserCitizenNursingAreasActiveProblems :citizenUuid="citizenUuid" />
             <div class="grid grid-cols-12 gap-6 relative">
                 <div :class="[
@@ -480,6 +494,7 @@ import { useSpokenLanguages } from '@/composables/useSpokenLanguages'
 import { useAlert } from '@/composables/alert'
 import { formFieldConfigService } from '@/components/api/user/FormFieldConfigService'
 import { activeLight, filledLights, trafficLightsVisible } from '@/utils/trafficLights'
+import { payerWarnings } from '@/utils/payerWarning'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
 
@@ -583,6 +598,9 @@ const primaryCaseworkerName = computed(() => {
 
 // The hint is remembered per citizen and discharge date, so a new discharge asks again.
 const epikriseHintKey = computed(() => `epikrise-hint-dismissed:${citizenUuid}:${state.selectedCitizen?.data?.date_discharged ?? ''}`)
+
+// Group 4, BUT or a foreign patient: who pays is not the usual (Roadmap #643).
+const payerWarningKeys = computed(() => payerWarnings(state.selectedCitizen?.data?.dental_profile))
 
 const showEpikriseHint = computed(() =>
     epikrise.canCreate.value
