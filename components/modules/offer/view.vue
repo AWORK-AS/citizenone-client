@@ -1,19 +1,19 @@
 <template>
-    <div :class="dock === 'xl' ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-5' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-5'"
-        data-testid="offer-view">
-    <div class="space-y-4 min-w-0">
-        <!-- Who it is from: here on a phone; beside the offer, above the messages, on a wide screen -->
-        <ModulesOfferSeller :offer="offer" write :class="dock === 'xl' ? 'xl:hidden' : 'lg:hidden'" @write="thread?.focus()" />
-
-        <!-- Where it stands -->
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-muted" data-testid="offer-standing">
-            <ModulesSuperadminStatusPill :variant="offerStatusVariant(offer.status)" :label="$t(offerStatusKey(offer.status))"
-                data-testid="offer-status" />
+    <div>
+        <!-- Where it stands: above both columns, so the offer and the seller start level -->
+        <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-muted" data-testid="offer-standing">
+            <ModulesSuperadminStatusPill :variant="offer.status === 'sent' ? 'warning' : offerStatusVariant(offer.status)"
+                :label="$t(offerStatusKey(offer.status))" :pulse="offer.status === 'sent'" data-testid="offer-status" />
             <span>{{ $t('offers.sentOn', { date: formatDate(offer.sent_at) }) }}</span>
             <span v-if="offer.status === 'sent'">
                 {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
             </span>
         </div>
+    <div :class="dock === 'xl' ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-5' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-5'"
+        data-testid="offer-view">
+    <div class="flex flex-col gap-4 min-w-0">
+        <!-- Who it is from: here on a phone; beside the offer, above the messages, on a wide screen -->
+        <ModulesOfferSeller :offer="offer" write :class="dock === 'xl' ? 'xl:hidden' : 'lg:hidden'" @write="thread?.focus()" />
 
         <Alert v-if="offer.status === 'expired'" type="warning" :text="$t('offers.expired')" />
         <Alert v-if="offer.changed" type="warning" :text="$t('offers.changed')" />
@@ -24,6 +24,7 @@
         <section v-if="offer.quote" class="bg-white border border-line rounded-xl shadow-sm" data-testid="offer-quote">
             <div class="px-5 py-4 border-b border-line">
                 <h2 class="text-[13px] font-semibold text-ink">{{ $t('offers.quoteTitle', { company: offer.company?.name || '' }) }}</h2>
+                <p v-if="intro" class="text-[12px] text-ink-muted" data-testid="offer-intro">{{ intro }}</p>
                 <p v-if="offer.company?.cvr" class="text-[12px] text-ink-muted">{{ $t('offers.cvr', { cvr: offer.company.cvr }) }}</p>
             </div>
             <div class="overflow-x-auto">
@@ -213,6 +214,7 @@
         </div>
     </aside>
     </div>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -231,6 +233,8 @@ import { OFFER_TESTIMONIALS_LOCALE } from '@/composables/offerTestimonials'
 const props = withDefaults(defineProps<{
     offer: any
     messages: any[]
+    /** A line for the reader under the offer's title, e.g. how to go about it. */
+    intro?: string
     /** An Admin confirms with a code at acceptance; the signatory did so on opening. */
     needsCode?: boolean
     codeSentTo?: string

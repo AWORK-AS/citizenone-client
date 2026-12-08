@@ -38,16 +38,14 @@
                 </div>
 
                 <template v-else-if="state.offer">
-                    <div class="mb-5">
+                    <div class="mb-3">
                         <h1 class="text-2xl font-semibold text-slate-900">
                             {{ $t('offers.start.greeting', { name: firstName }) }}
                         </h1>
-                        <p class="mt-2 text-sm text-slate-600">
-                            {{ $t(state.offer.status === 'awaiting_payment' ? 'offers.start.introPay' : 'offers.start.intro', { seller: state.offer.seller?.name || 'CitizenOne' }) }}
-                        </p>
                     </div>
 
                     <ModulesOfferView ref="view" :offer="state.offer" :messages="state.messages"
+                        :intro="$t(state.offer.status === 'awaiting_payment' ? 'offers.start.introPay' : 'offers.start.intro', { seller: state.offer.seller?.name || 'CitizenOne' })"
                         :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
                         :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
                         @requestCode="requestCode" @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt"

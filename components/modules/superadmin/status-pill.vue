@@ -1,7 +1,7 @@
 <template>
     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap"
         :class="tone.pill">
-        <span v-if="dot" class="w-1.5 h-1.5 rounded-full shrink-0" :class="tone.dot" aria-hidden="true" />
+        <span v-if="dot" class="w-1.5 h-1.5 rounded-full shrink-0" :class="[tone.dot, { 'motion-safe:animate-[pill-pulse_2.4s_ease-in-out_infinite]': pulse }]" aria-hidden="true" />
         <slot>{{ label }}</slot>
     </span>
 </template>
@@ -18,10 +18,13 @@ const props = withDefaults(defineProps<{
     variant?: StatusPillVariant
     label?: string
     dot?: boolean
+    /** A slow, calm blink on the dot: something is waiting for an answer. Off for anyone who asks for less motion. */
+    pulse?: boolean
 }>(), {
     variant: 'neutral',
     label: '',
     dot: true,
+    pulse: false,
 })
 
 const VARIANTS: Record<StatusPillVariant, { pill: string; dot: string }> = {
@@ -34,3 +37,10 @@ const VARIANTS: Record<StatusPillVariant, { pill: string; dot: string }> = {
 
 const tone = computed(() => VARIANTS[props.variant] ?? VARIANTS.neutral)
 </script>
+
+<style>
+@keyframes pill-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+}
+</style>
