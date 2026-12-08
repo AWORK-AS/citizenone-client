@@ -223,10 +223,26 @@
     </div>
 
     <!-- The conversation with the seller: beside the offer on a wide screen, under it on a phone -->
-    <aside class="mt-4" :class="dock === 'xl' ? 'xl:mt-0 xl:sticky xl:top-6' : 'lg:mt-0 lg:sticky lg:top-6'">
+    <aside class="mt-4 space-y-4" :class="dock === 'xl'
+        ? 'xl:mt-0 xl:sticky xl:top-6 xl:flex xl:flex-col xl:space-y-0 xl:gap-4 xl:max-h-[calc(100vh-3rem)]'
+        : 'lg:mt-0 lg:sticky lg:top-6 lg:flex lg:flex-col lg:space-y-0 lg:gap-4 lg:max-h-[calc(100vh-3rem)]'">
         <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock"
             :hint="$t('offers.messages.customerHint', { seller: offer.seller?.name || 'CitizenOne' })"
             @send="(body: string) => emit('send', body)" />
+
+        <!-- The price and the way to say yes, in view while the offer scrolls (wide screens only) -->
+        <section v-if="summaryAction" class="hidden shrink-0 bg-white border border-line rounded-xl shadow-sm p-5"
+            :class="dock === 'xl' ? 'xl:block' : 'lg:block'" data-testid="offer-summary">
+            <p class="text-[12px] text-ink-muted">{{ $t('offers.total') }}</p>
+            <p class="text-[22px] font-semibold text-ink tabular-nums leading-tight">{{ dkk(summaryAction === 'pay' ? offer.payment_amount : offer.quote?.total_amount) }}</p>
+            <p v-if="summaryAction === 'accept'" class="text-[12px] text-ink-muted mt-1">
+                {{ $t('offers.expiresOn', { date: formatDate(offer.expires_at), days: daysLeft(offer.expires_at) }) }}
+            </p>
+            <FormButton buttonStyle="primary" class="mt-3 w-full justify-center" @click="goTo(summaryAction)" data-testid="offer-summary-button">
+                <Icon name="ph:arrow-down" class="h-4 w-4" aria-hidden="true" />
+                {{ summaryAction === 'pay' ? $t('offers.payButton') : $t('offers.accept') }}
+            </FormButton>
+        </section>
     </aside>
     </div>
 </template>
@@ -293,6 +309,21 @@ const imageFailed = ref(false)
 const sellerImage = computed(() => !imageFailed.value && props.offer?.seller?.profile_image
     ? props.offer.seller.profile_image
     : avatarUrl(props.offer?.seller?.name || 'CitizenOne'))
+
+/** What the box beside the offer leads to: accepting it, or paying for an accepted one. */
+const summaryAction = computed<'accept' | 'pay' | null>(() => {
+    if (props.offer?.can_accept && !props.offer?.changed && props.offer?.quote) return 'accept'
+    if (props.offer?.status === 'awaiting_payment' && props.offer?.can_pay && !props.paymentOpen) return 'pay'
+    return null
+})
+
+/** Brings the accept (or pay) section into view; accepting starts at the terms box. */
+function goTo(action: 'accept' | 'pay') {
+    const section = document.querySelector(`[data-testid="offer-${action}"]`) as HTMLElement | null
+    section?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const target = section?.querySelector(action === 'accept' ? '[data-testid="offer-terms"]' : '[data-testid="offer-pay-start"]') as HTMLElement | null
+    target?.focus({ preventScroll: true })
+}
 
 const firstName = computed(() => String(props.offer?.seller?.name || 'CitizenOne').trim().split(/\s+/)[0])
 

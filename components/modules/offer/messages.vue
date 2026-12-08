@@ -69,9 +69,10 @@ const { formatDateToReadable } = useDatetimeFormatter()
 const inputId = `offer_message_${Math.random().toString(36).slice(2, 8)}`
 const list = ref<HTMLElement | null>(null)
 
+// The parent column sets the height; the thread takes what is left and scrolls inside.
 const dockedClass = computed(() => props.docked === 'xl'
-    ? 'xl:flex xl:flex-col xl:max-h-[calc(100vh-3rem)]'
-    : 'lg:flex lg:flex-col lg:max-h-[calc(100vh-3rem)]')
+    ? 'xl:flex xl:flex-col xl:min-h-0'
+    : 'lg:flex lg:flex-col lg:min-h-0')
 
 // The newest message in view, as in any chat.
 watch(() => props.messages.length, () => nextTick(() => {
