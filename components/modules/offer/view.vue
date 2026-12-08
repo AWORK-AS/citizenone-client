@@ -98,6 +98,9 @@
                 {{ $t('offers.acceptedBy', { name: offer.acceptance.name, date: formatDate(offer.acceptance.accepted_at) }) }}
             </p>
             <p class="text-[12px] mt-1">{{ offer.acceptance.email }} · {{ $t(`offers.role.${offer.acceptance.role}`) }}</p>
+            <p v-if="offer.acceptance.method === 'mitid_erhverv'" class="text-[12px] mt-1" data-testid="offer-acceptance-mitid">
+                {{ $t('offers.mitid.confirmed', { cvr: offer.acceptance.mitid_cvr || '' }) }}
+            </p>
             <p v-if="offer.status !== 'awaiting_payment'" class="text-[12px] mt-2">{{ $t('offers.acceptedNext') }}</p>
             <FormButton buttonStyle="action" class="mt-3" :disabled="busy" @click="emit('receipt')" data-testid="offer-receipt">
                 <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
@@ -144,7 +147,12 @@
                 </span>
             </label>
 
-            <template v-if="needsCode">
+            <!-- MitID Erhverv when it is set up; the code by email stays as the way around it -->
+            <p v-if="mitIdMode" class="text-[12px] text-ink-muted" data-testid="offer-mitid-hint">
+                {{ $t('offers.mitid.hint', { company: offer.company?.name || '' }) }}
+            </p>
+
+            <template v-if="needsCode && !mitIdMode">
                 <div v-if="!codeSentTo" class="flex flex-wrap items-center gap-3">
                     <FormButton buttonStyle="action" :disabled="busy" @click="emit('requestCode')" data-testid="offer-request-code">
                         <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
@@ -167,7 +175,12 @@
             </template>
 
             <div class="flex flex-wrap gap-2 pt-1">
-                <FormButton buttonStyle="primary" :disabled="!ready || busy" @click="accept" data-testid="offer-accept-button">
+                <FormButton v-if="mitIdMode" buttonStyle="primary" :disabled="!acceptTerms || busy"
+                    @click="emit('mitid', { acceptTerms, version: Number(offer.version) })" data-testid="offer-mitid">
+                    <Icon name="ph:identification-card" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('offers.mitid.accept') }}
+                </FormButton>
+                <FormButton v-else buttonStyle="primary" :disabled="!ready || busy" @click="accept" data-testid="offer-accept-button">
                     <Icon name="ph:check-circle" class="h-4 w-4" aria-hidden="true" />
                     {{ $t('offers.accept') }}
                 </FormButton>
@@ -175,6 +188,9 @@
                     {{ $t('offers.decline') }}
                 </FormButton>
             </div>
+            <FormButton v-if="offer.mitid" buttonStyle="link" class="text-[12px]" @click="useCode = !useCode" data-testid="offer-mitid-switch">
+                {{ useCode ? $t('offers.mitid.useMitId') : $t('offers.mitid.useCode') }}
+            </FormButton>
 
             <div v-if="declining" class="pt-3 border-t border-line space-y-2">
                 <FormLabel for="offer_decline_reason" :label="$t('offers.declineReason')" />
@@ -264,6 +280,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
     (event: 'requestCode'): void
     (event: 'accept', payload: { code: string; acceptTerms: boolean; version: number }): void
+    /** Accept with MitID Erhverv instead of the code: the page goes to the broker. */
+    (event: 'mitid', payload: { acceptTerms: boolean; version: number }): void
     (event: 'decline', reason: string | null): void
     (event: 'send', body: string): void
     (event: 'receipt'): void
@@ -276,6 +294,9 @@ const { formatDateToReadable } = useDatetimeFormatter()
 
 const thread = ref<{ clear: () => void; focus: () => void } | null>(null)
 const acceptTerms = ref(false)
+/** MitID Erhverv is the way to accept when it is set up, unless the person chose the code by email. */
+const useCode = ref(false)
+const mitIdMode = computed(() => !!props.offer?.mitid && !useCode.value)
 const code = ref('')
 const declining = ref(false)
 const declineReason = ref('')

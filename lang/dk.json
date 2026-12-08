@@ -24909,6 +24909,22 @@
             "send": "Send",
             "customerHint": "Spørgsmål til tilbuddet? Skriv til {seller} her."
         },
+        "mitid": {
+            "accept": "Acceptér med MitID Erhverv",
+            "hint": "Du bekræfter med MitID Erhverv for {company}. Vi tjekker, at CVR-nummeret passer.",
+            "useCode": "Har du ikke MitID Erhverv? Bekræft med en kode på mail i stedet",
+            "useMitId": "Brug MitID Erhverv i stedet",
+            "accepted": "Tilbuddet er accepteret med MitID Erhverv.",
+            "confirmed": "Bekræftet med MitID Erhverv for CVR {cvr}",
+            "errors": {
+                "customer_offer_mitid_failed": "MitID Erhverv blev ikke gennemført. Prøv igen, eller bekræft med en kode på mail.",
+                "customer_offer_mitid_cvr_mismatch": "Du loggede ind med MitID Erhverv for et andet CVR-nummer end virksomhedens. Log ind for den rigtige virksomhed, eller bekræft med en kode på mail.",
+                "customer_offer_mitid_unavailable": "Accept med MitID Erhverv er ikke muligt lige nu. Bekræft med en kode på mail i stedet.",
+                "customer_offer_changed": "Tilbuddet er ændret, mens du var hos MitID. Gennemgå den nye version.",
+                "customer_offer_expired": "Tilbuddet er udløbet. Skriv til din kontakt hos CitizenOne.",
+                "customer_offer_closed": "Tilbuddet kan ikke længere accepteres."
+            }
+        },
         "changes": {
             "title": "Ændret siden version {version}",
             "intro": "Det her er anderledes end tilbuddet sendt {date}.",

@@ -24824,6 +24824,22 @@
             "send": "Send",
             "customerHint": "Spørsmål om tilbudet? Skriv til {seller} her."
         },
+        "mitid": {
+            "accept": "Godta med MitID Erhverv",
+            "hint": "Du bekrefter med MitID Erhverv for {company}. Vi sjekker at CVR-nummeret stemmer.",
+            "useCode": "Har du ikke MitID Erhverv? Bekreft med en kode på e-post i stedet",
+            "useMitId": "Bruk MitID Erhverv i stedet",
+            "accepted": "Tilbudet er godtatt med MitID Erhverv.",
+            "confirmed": "Bekreftet med MitID Erhverv for CVR {cvr}",
+            "errors": {
+                "customer_offer_mitid_failed": "MitID Erhverv ble ikke fullført. Prøv igjen, eller bekreft med en kode på e-post.",
+                "customer_offer_mitid_cvr_mismatch": "Du logget inn med MitID Erhverv for et annet CVR-nummer enn virksomhetens. Logg inn for riktig virksomhet, eller bekreft med en kode på e-post.",
+                "customer_offer_mitid_unavailable": "Det er ikke mulig å godta med MitID Erhverv akkurat nå. Bekreft med en kode på e-post i stedet.",
+                "customer_offer_changed": "Tilbudet ble endret mens du var hos MitID. Gå gjennom den nye versjonen.",
+                "customer_offer_expired": "Tilbudet er utløpt. Skriv til kontakten din hos CitizenOne.",
+                "customer_offer_closed": "Tilbudet kan ikke lenger godtas."
+            }
+        },
         "changes": {
             "title": "Endret siden versjon {version}",
             "intro": "Dette er annerledes enn tilbudet sendt {date}.",

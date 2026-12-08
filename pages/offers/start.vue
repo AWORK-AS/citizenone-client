@@ -45,7 +45,7 @@
                         :intro="$t(state.offer.status === 'awaiting_payment' ? 'offers.start.introPay' : 'offers.start.intro', { seller: state.offer.seller?.name || 'CitizenOne' })"
                         :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
                         :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
-                        @requestCode="requestCode" @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt"
+                        @requestCode="requestCode" @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt"
                         @pay="startPayment" />
                 </template>
             </LoadingSpinner>
@@ -91,7 +91,7 @@ watchEffect(() => {
     if (code) locale.value = code
 })
 
-const { view, state, payment, startPayment, load, requestCode, accept, decline, postMessage, receipt } = useCustomerOfferPage()
+const { view, state, payment, startPayment, load, requestCode, accept, startMitId, afterMitId, decline, postMessage, receipt } = useCustomerOfferPage()
 
 // Accepted and, for a card company, paid: nothing left to do here.
 const done = computed(() => state.offer?.status === 'accepted')
@@ -105,6 +105,7 @@ async function findOffer() {
             ?? offers.find((offer: any) => offer.status === 'accepted')
         if (!chosen) return navigateTo('/offers')
         await load(chosen.uuid)
+        await afterMitId()
     } catch (error: any) {
         state.error = error?.message || ''
         state.loading = false

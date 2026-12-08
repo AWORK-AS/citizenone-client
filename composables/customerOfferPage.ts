@@ -8,11 +8,14 @@ import { useI18n } from 'vue-i18n'
 import { customerOfferService } from '@/components/api/user/CustomerOfferService'
 import { downloadBlob } from '@/composables/customerOffer'
 import { useOfferCardPayment } from '@/composables/offerCardPayment'
+import { goToMitId, useOfferMitIdReturn } from '@/composables/offerMitId'
 
 export function useCustomerOfferPage() {
     const { t } = useI18n()
     const { successAlert, errorAlert } = useAlert()
 
+    const route = useRoute()
+    const mitIdReturn = useOfferMitIdReturn()
     const uuid = ref('')
     const view = ref<{ clearMessage: () => void } | null>(null)
 
@@ -85,6 +88,20 @@ export function useCustomerOfferPage() {
         if (state.offer?.status === 'awaiting_payment' && state.offer?.can_pay) await startPayment()
     }
 
+    /** To MitID Erhverv; the broker sends the person back to this page. */
+    async function startMitId(payload: { acceptTerms: boolean; version: number }) {
+        const response = await act(() => customerOfferService.mitid(uuid.value, { version: payload.version, accept_terms: payload.acceptTerms, return_path: route.path }))
+        if (response?.data?.url) {
+            state.saving = true
+            goToMitId(response.data.url)
+        }
+    }
+
+    /** Back from MitID: say how it went; a card company pays now. */
+    async function afterMitId() {
+        if (mitIdReturn.consume() === 'accepted' && state.offer?.status === 'awaiting_payment' && state.offer?.can_pay) await startPayment()
+    }
+
     async function decline(reason: string | null) {
         const response = await act(() => customerOfferService.decline(uuid.value, reason), t('offers.declinedToast'))
         if (response?.data) state.offer = response.data
@@ -107,5 +124,5 @@ export function useCustomerOfferPage() {
         await act(async () => downloadBlob(await customerOfferService.receipt(uuid.value), `citizenone-tilbud-${uuid.value.slice(0, 8)}.pdf`))
     }
 
-    return { uuid, view, state, payment, startPayment, load, requestCode, accept, decline, postMessage, receipt }
+    return { uuid, view, state, payment, startPayment, load, requestCode, accept, startMitId, afterMitId, decline, postMessage, receipt }
 }
