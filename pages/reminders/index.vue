@@ -9,7 +9,13 @@
             <template #header>{{ $t('reminders.reminders') }}</template>
 
             <div class="mt-8">
-                <div class="flex justify-end items-center mb-5">
+                <div class="flex justify-end items-center gap-4 mb-5">
+                    <!-- Roadmap #443: a reminder past its end date stays, marked "Afsluttet"; this hides them. -->
+                    <label v-if="hasEndedReminders" class="inline-flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                        <input type="checkbox" v-model="state.hideEnded" data-testid="reminders-hide-ended"
+                            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                        {{ $t('reminders.form.repeat.hideEnded') }}
+                    </label>
                     <FormButton buttonStyle="action" @click="state.modal.isNewTaskOpen = !state.modal.isNewTaskOpen">
                         <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
                         {{ $t('reminders.newReminder') }}
@@ -46,8 +52,13 @@
                                         <Icon name="ph:clock" class="h-3 w-3" />
                                         {{ formatTimeToReadable(reminder?.date_time) }}
                                         <template v-if="reminder?.repeat && reminder.repeat !== 'never'">
-                                            · {{ repeatLabel(reminder.repeat) }}
+                                            · <span data-testid="reminder-repeat-label">{{ repeatLabel(reminder) }}</span>
                                         </template>
+                                    </span>
+                                    <span v-if="reminder?.is_ended" data-testid="reminder-ended"
+                                        class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                                        <Icon name="ph:flag-checkered" class="h-3 w-3" />
+                                        {{ $t('reminders.form.repeat.ended') }}
                                     </span>
                                     <NuxtLink v-if="reminder?.citizen?.uuid" :to="`/citizens/${reminder.citizen.uuid}/journals`"
                                         class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20">
@@ -111,6 +122,11 @@
                                                 <Icon name="ph:calendar" class="h-3 w-3" />
                                                 {{ formatDateToReadable(reminder?.date_time) }}
                                             </span>
+                                            <span v-if="reminder?.is_ended"
+                                                class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+                                                <Icon name="ph:flag-checkered" class="h-3 w-3" />
+                                                {{ $t('reminders.form.repeat.ended') }}
+                                            </span>
                                             <NuxtLink v-if="reminder?.citizen?.uuid" :to="`/citizens/${reminder.citizen.uuid}/journals`"
                                                 class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 hover:text-primary">
                                                 <Icon name="ph:user" class="h-3 w-3" />
@@ -162,6 +178,7 @@ import { useRuntimeConfig } from "#imports"
 import { reminderService } from '@/components/api/user/ReminderService'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
+import { currentOccurrence } from '@/utils/reminderRepeat'
 
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
@@ -173,6 +190,7 @@ const state = reactive({
     isPageLoading: false,
     isToggling: null as number | null,
     showCompleted: false,
+    hideEnded: false,
     reminders: [] as any,
     modal: {
         isNewTaskOpen: false,
@@ -183,20 +201,27 @@ const state = reactive({
     selectedReminder: {} as any,
 })
 
+const shownReminders = computed(() =>
+    (state.reminders?.data || []).filter((r: any) => !(state.hideEnded && r?.is_ended))
+)
+const hasEndedReminders = computed(() => (state.reminders?.data || []).some((r: any) => r?.is_ended))
+
 const activeReminders = computed(() =>
-    (state.reminders?.data || []).filter((r: any) => !isReminderComplete(r))
+    shownReminders.value.filter((r: any) => !isReminderComplete(r))
 )
 
 const completedReminders = computed(() =>
-    (state.reminders?.data || []).filter((r: any) => isReminderComplete(r))
+    shownReminders.value.filter((r: any) => isReminderComplete(r))
 )
 
+// Today's occurrence of a repeating reminder (or its latest), not due_dates[0] -
+// the earliest in the list, weeks back. Ticking used to mark that one done.
 function isReminderComplete(reminder: any): boolean {
-    return reminder?.due_dates?.[0]?.is_complete ?? false
+    return currentOccurrence(reminder?.due_dates)?.is_complete ?? false
 }
 
 function getCompletedByName(reminder: any): string | null {
-    const completedBy = reminder?.due_dates?.[0]?.completed_by
+    const completedBy = currentOccurrence(reminder?.due_dates)?.completed_by
     if (!completedBy) return null
     if (typeof completedBy === 'string') return completedBy
     const name = [completedBy?.firstname, completedBy?.lastname].filter(Boolean).join(' ')
@@ -206,15 +231,16 @@ function getCompletedByName(reminder: any): string | null {
 async function toggleComplete(reminder: any) {
     state.isToggling = reminder.id
     try {
-        const dueDate = reminder?.due_dates?.[0]
+        const dueDate = currentOccurrence(reminder?.due_dates)
         await reminderService.toggleReminderCompleteIncomplete({
             reminder_uuid: reminder?.uuid,
             due_date_time: dueDate?.date || reminder?.date_time,
         })
         const target = (state.reminders?.data || []).find((r: any) => r.id === reminder.id)
         if (target) {
-            if (!target.due_dates?.[0]) target.due_dates = [{ is_complete: true }]
-            else target.due_dates[0].is_complete = !target.due_dates[0].is_complete
+            const current = currentOccurrence(target.due_dates)
+            if (!current) target.due_dates = [{ date: reminder?.date_time, is_complete: true }]
+            else current.is_complete = !current.is_complete
         }
     } catch (error: any) {
         state.error = error

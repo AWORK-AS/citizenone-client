@@ -83,6 +83,7 @@
                                 <span class="hidden 2xl:inline">{{ $t('dutySchedules.favorites.manageFavorites') }}</span>
                             </button>
                         </Tooltip>
+                        <ModulesUserDutySchedulePendingRequestsButton ref="pendingRequestsButton" variant="boxed" @refreshDutySchedules="fetchDutySchedule()" />
                         <Tooltip
                             :text="state.sortData.sortOrder === 'ascend' ? $t('dutySchedules.sort.sortNamesInDescendingOrder') : $t('dutySchedules.sort.sortNamesInAscendingOrder')"
                             position="left">
@@ -1698,6 +1699,7 @@ const { errorAlert } = useAlert()
 const { announceCopyResult } = useScheduleCopyAnnounce()
 const currentDate = ref(moment())
 const teleportReady = ref(false)
+const pendingRequestsButton = ref<{ refreshCount: () => void } | null>(null)
 const route = useRoute()
 const hasHandledSwapDeepLink = ref(false)
 const hasHandledShiftRequestDeepLink = ref(false)
@@ -2364,6 +2366,9 @@ function getMultiDayShift(shifts: any) {
 
 async function fetchDutySchedule() {
     state.error = {}
+    // Roadmap #321: what changed the schedule can change what is pending (a deleted
+    // shift takes its change time and swap requests with it), so the badge re-counts too.
+    pendingRequestsButton.value?.refreshCount()
     state.progress.totalRequests = state.progress.totalRequests + 1
     state.progress.pendingRequests = state.progress.pendingRequests + 1
     identifyTheProgressPercentage()

@@ -3324,6 +3324,12 @@
                 "contractHoursTotal": "whole placement"
             },
             "dental": {
+                "payerWarning": {
+                    "title": "Check who pays",
+                    "group4": "Group 4: the patient pays the full price themselves, with no subsidy from the public health insurance.",
+                    "but": "BUT (child and youth dental care): the patient does not pay the usual way. Check who pays before invoicing.",
+                    "foreign": "Foreign patient: check the patient's insurance and who pays before invoicing."
+                },
                 "isMemberOfSygeforsikringDanmark": "Member of Sygeforsikringen \"danmark\"",
                 "sygesikringGroup": {
                     "label": "Public health insurance group",
@@ -4636,9 +4642,11 @@
                 "hint": "Tick the columns you want to see and drag them into the order you want."
             },
             "coordinator": "Coordinator",
+            "secondaryCoordinator": "Secondary",
             "department": "Department",
             "email": "Email",
-            "municipality": "Municipality",
+            "municipality": "Responsible municipality",
+            "payingMunicipality": "Paying municipality",
             "name": "Name",
             "phone": "Phone",
             "section": "Paragraph / service type",
@@ -6808,6 +6816,30 @@
                 }
             },
             "newRequest": "New request",
+            "pending": {
+                "button": "Pending requests",
+                "buttonHint": "Change time and shift swap requests waiting for your decision",
+                "title": "Pending requests",
+                "changeTimeTab": "Change time requests",
+                "swapTab": "Shift swap requests",
+                "employee": "Employee",
+                "shift": "Shift",
+                "requestedTime": "Requested time",
+                "colleague": "Takes over the shift",
+                "note": "Note",
+                "sentAt": "Sent",
+                "approve": "Approve",
+                "reject": "Reject",
+                "emptyChangeTime": "No change time requests are waiting for a decision",
+                "emptySwap": "No shift swap requests are waiting for a decision",
+                "approveChangeTimeConfirm": "Approve this change time request? The shift gets the requested times",
+                "rejectChangeTimeConfirm": "Reject this change time request? The shift keeps its times",
+                "approveSwapConfirm": "Approve this shift swap request? The shift moves to the colleague",
+                "rejectSwapConfirm": "Reject this shift swap request? The shift stays with the employee",
+                "approved": "Request approved",
+                "rejected": "Request rejected",
+                "unknownUser": "Unknown user"
+            },
             "request": "Request",
             "requests": "Requests",
             "swapSchedule": {
@@ -12329,7 +12361,34 @@
                 "weekdays": "Weekdays",
                 "weekends": "Weekends",
                 "weekly": "Weekly",
-                "yearly": "Yearly"
+                "yearly": "Yearly",
+                "custom": "Custom",
+                "frequency": "Frequency",
+                "every": "Every",
+                "frequencies": {
+                    "hourly": "Hourly",
+                    "daily": "Daily",
+                    "weekly": "Weekly",
+                    "monthly": "Monthly",
+                    "yearly": "Yearly"
+                },
+                "everyN": {
+                    "hourly": "Every hour | Every {n} hours",
+                    "daily": "Every day | Every {n} days",
+                    "weekly": "Every week | Every {n} weeks",
+                    "monthly": "Every month | Every {n} months",
+                    "yearly": "Every year | Every {n} years"
+                },
+                "summary": "{rule} from {time}",
+                "endRepeat": "End repeat",
+                "endNever": "Never",
+                "endOnDate": "On date",
+                "endDate": "End date",
+                "until": "until {date}",
+                "ended": "Ended",
+                "hideEnded": "Hide ended",
+                "intervalInvalid": "Enter a whole number from 1 to 365",
+                "untilBeforeStart": "The end date must be on or after the start date"
             },
             "title": "Title",
             "citizen": "{Citizen} (optional)",

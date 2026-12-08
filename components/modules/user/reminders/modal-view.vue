@@ -52,7 +52,12 @@
                             <div class="flex items-center gap-2">
                                 <Icon name="ph:arrows-clockwise" class="h-4 w-4 text-gray-400 flex-shrink-0" />
                                 <span class="text-gray-500">{{ $t('reminders.form.repeat.repeat') }}:</span>
-                                <span class="font-medium text-gray-700">{{ repeatLabel(state.reminder.repeat) }}</span>
+                                <span class="font-medium text-gray-700" data-testid="reminder-view-repeat">{{ repeatLabel(state.reminder) }}</span>
+                                <span v-if="state.reminder?.is_ended"
+                                    class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                                    <Icon name="ph:flag-checkered" class="h-3 w-3" />
+                                    {{ $t('reminders.form.repeat.ended') }}
+                                </span>
                             </div>
                         </div>
 
