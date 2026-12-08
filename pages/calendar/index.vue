@@ -26,6 +26,11 @@
                 userStore.getUser?.has_booking_app_access && 'mt-8',
                 'flex flex-wrap justify-end items-center mb-5 gap-x-2 gap-y-2'
             ]">
+                <!-- Roadmap #190: the calendar for a period as PDF (print), Excel or a calendar file. -->
+                <FormButton buttonStyle="action" data-testid="calendar-export-open" @click="state.modal.isExportOpen = true">
+                    <Icon name="ph:printer" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('calendar.export.button') }}
+                </FormButton>
                 <FormButton buttonStyle="action" @click="state.modal.isCompletionStatisticsOpen = true">
                     <Icon name="ph:chart-bar" class="h-4 w-4" aria-hidden="true" />
                     {{ $t('events.completionStatistics.title') }}
@@ -281,6 +286,8 @@
 
             <ModulesUserMyCalendarModalCompletionStatistics :isModalOpen="state.modal.isCompletionStatisticsOpen"
                 @close="state.modal.isCompletionStatisticsOpen = false" />
+            <ModulesUserMyCalendarModalExport :isModalOpen="state.modal.isExportOpen" :filters="calendarFilterParams()"
+                :chips="exportChips" :defaultPeriod="exportPeriod" @close="state.modal.isExportOpen = false" />
         </NuxtLayout>
     </div>
 </template>
@@ -301,6 +308,7 @@ import { employeeGroupService } from '~/components/api/user/EmployeeGroupService
 import { calendarTagService } from '@/components/api/user/CalendarTagService'
 import { unitService } from '@/components/api/user/UnitService'
 import { duplicateFields } from '@/composables/calendarEventPresentation'
+import { defaultExportPeriod, isAllDepartments } from '@/utils/calendarExport'
 import { panelSpan, panelWeekDate } from '@/composables/citizenWeeklyHours'
 import { isCalendarNoteRequiredOn, isNoteRequiredError, needsNoteBeforeDone } from '@/composables/calendarNoteRequired'
 // import { saveAs } from 'file-saver'
@@ -352,6 +360,7 @@ const state = reactive({
         isEventJournalPromptOpen: false,
         isCreateEventJournalOpen: false,
         isCompletionStatisticsOpen: false,
+        isExportOpen: false,
     },
     // The note form was opened by "done" and its save marks the booking done.
     completeJournalOnSave: false,
@@ -653,14 +662,55 @@ function planForCitizen(citizenUuid: string) {
     state.modal.isAddEventForCitizenOpen = true
 }
 
+// The calendar's filters as the list request sends them. The export (Roadmap #190)
+// sends the same, so the file holds what the calendar shows.
+function calendarFilterParams(): Record<string, any> {
+    const params = {} as any
+    params.department = departmentStore.getSelectedDepartmentName
+    if (state.formCalendar.citizens_uuid) {
+        params.citizen_uuid = Array(state.formCalendar.citizens_uuid)
+    }
+    if (state.formCalendar.users_uuid) {
+        params.employee_uuid = Array(state.formCalendar.users_uuid)
+    }
+    if (state.formCalendar.employee_group_uuid) {
+        params.employee_group_uuid = Array(state.formCalendar.employee_group_uuid)
+    }
+
+    // Roadmap #499: only events with one of the chosen units (remembered on this device).
+    if ((calendarStore.getUnitUuids ?? []).length) {
+        params.unit_uuids = JSON.stringify(calendarStore.getUnitUuids)
+    }
+    if (state.filter.tags_uuid) {
+        params.tags_uuid = JSON.stringify(state.filter.tags_uuid)
+    }
+    return params
+}
+
+// Roadmap #190: the export opens on the period on screen, with the filters that are on.
+const exportPeriod = computed(() => defaultExportPeriod({
+    view: state.calendarView,
+    selectedDate: state.selectedDate,
+    year: state.selectedYear,
+    month: state.selectedMonth,
+}))
+
+const exportChips = computed(() => {
+    const chips: { label: string, icon: string }[] = []
+    const department = departmentStore.getSelectedDepartmentName
+    if (!isAllDepartments(department, departmentStore.getSelectedDepartment)) {
+        chips.push({ label: department, icon: 'ph:buildings' })
+    }
+    return [...chips, ...activeFilterChips.value.map(chip => ({ label: chip.label, icon: chip.icon }))]
+})
+
 async function fetchMyCalendarEvents() {
     // A booking saved, moved or deleted changes the hours booked too.
     state.hoursPanelRefresh++
     const requestId = ++eventsRequestId
     state.isEventsLoading = true
     try {
-        const params = {} as any
-        params.department = departmentStore.getSelectedDepartmentName
+        const params = calendarFilterParams()
         if (state.selectedDate.start_date && state.selectedDate.end_date) {
             params.date = JSON.stringify(state.selectedDate)
         } else {
@@ -668,23 +718,6 @@ async function fetchMyCalendarEvents() {
                 start_date: moment().format('Y-M-D'),
                 end_date: moment().format('Y-M-D'),
             })
-        }
-        if (state.formCalendar.citizens_uuid) {
-            params.citizen_uuid = Array(state.formCalendar.citizens_uuid)
-        }
-        if (state.formCalendar.users_uuid) {
-            params.employee_uuid = Array(state.formCalendar.users_uuid)
-        }
-        if (state.formCalendar.employee_group_uuid) {
-            params.employee_group_uuid = Array(state.formCalendar.employee_group_uuid)
-        }
-
-        // Roadmap #499: only events with one of the chosen units (remembered on this device).
-        if ((calendarStore.getUnitUuids ?? []).length) {
-            params.unit_uuids = JSON.stringify(calendarStore.getUnitUuids)
-        }
-        if (state.filter.tags_uuid) {
-            params.tags_uuid = JSON.stringify(state.filter.tags_uuid)
         }
 
         const [response, shiftsResponse] = await Promise.all([

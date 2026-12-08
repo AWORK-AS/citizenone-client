@@ -2380,6 +2380,34 @@
         },
         "filter": {
             "units": "Enhet"
+        },
+        "export": {
+            "button": "Ladda ner / Skriv ut",
+            "title": "Ladda ner eller skriv ut kalendern",
+            "from": "Från",
+            "to": "Till",
+            "whichEvents": "Händelser i filen",
+            "allVisible": "Alla händelser du kan se i kalendern",
+            "thisCitizen": "Brukarens kalender",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Skriv ut",
+                "pdfHelp": "En lista per dag, redo att skriva ut",
+                "xlsx": "Excel",
+                "xlsxHelp": "En rad per händelse",
+                "ics": "Kalenderfil (.ics)",
+                "icsHelp": "För Outlook eller Google"
+            },
+            "includeDescription": "Ta med beskrivning",
+            "print": "Skriv ut",
+            "download": "Ladda ner",
+            "personalData": "Filen innehåller personuppgifter. Dela den bara med dem som behöver den.",
+            "periodRequired": "Välj en period.",
+            "endBeforeStart": "Till-datumet måste vara samma dag som från-datumet eller senare.",
+            "tooLong": "Perioden är för lång. Välj högst {days} dagar.",
+            "tooLongPdf": "En PDF kan omfatta högst {days} dagar. Välj en kortare period, eller välj Excel.",
+            "error": "Filen kunde inte laddas ner. Försök igen.",
+            "tooManyRequests": "Du har laddat ner många filer på kort tid. Försök igen om en minut."
         }
     },
     "calendarTags": {

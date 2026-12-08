@@ -2380,6 +2380,34 @@
         },
         "filter": {
             "units": "Unit"
+        },
+        "export": {
+            "button": "Download / Print",
+            "title": "Download or print the calendar",
+            "from": "From",
+            "to": "To",
+            "whichEvents": "Events in the file",
+            "allVisible": "All events you can see in the calendar",
+            "thisCitizen": "The citizen's calendar",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Print",
+                "pdfHelp": "A list per day, ready to print",
+                "xlsx": "Excel",
+                "xlsxHelp": "One row per event",
+                "ics": "Calendar file (.ics)",
+                "icsHelp": "For Outlook or Google"
+            },
+            "includeDescription": "Include description",
+            "print": "Print",
+            "download": "Download",
+            "personalData": "The file contains personal data. Only share it with those who need it.",
+            "periodRequired": "Choose a period.",
+            "endBeforeStart": "The to date must be the same day as the from date or later.",
+            "tooLong": "The period is too long. Choose at most {days} days.",
+            "tooLongPdf": "A PDF can cover at most {days} days. Choose a shorter period, or choose Excel.",
+            "error": "The file could not be downloaded. Please try again.",
+            "tooManyRequests": "You have downloaded many files in a short time. Try again in a minute."
         }
     },
     "calendarTags": {

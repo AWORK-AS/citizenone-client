@@ -2380,6 +2380,34 @@
         },
         "filter": {
             "units": "Enhed"
+        },
+        "export": {
+            "button": "Download / Print",
+            "title": "Download eller print kalenderen",
+            "from": "Fra",
+            "to": "Til",
+            "whichEvents": "Aftaler med i filen",
+            "allVisible": "Alle aftaler, du kan se i kalenderen",
+            "thisCitizen": "Borgerens kalender",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Print",
+                "pdfHelp": "En liste pr. dag, klar til print",
+                "xlsx": "Excel",
+                "xlsxHelp": "Én række pr. aftale",
+                "ics": "Kalenderfil (.ics)",
+                "icsHelp": "Til Outlook eller Google"
+            },
+            "includeDescription": "Inkludér beskrivelse",
+            "print": "Print",
+            "download": "Download",
+            "personalData": "Filen indeholder personoplysninger. Del den kun med dem, der skal bruge den.",
+            "periodRequired": "Vælg en periode.",
+            "endBeforeStart": "Til-datoen skal være samme dag som fra-datoen eller senere.",
+            "tooLong": "Perioden er for lang. Vælg højst {days} dage.",
+            "tooLongPdf": "En PDF kan højst dække {days} dage. Vælg en kortere periode, eller vælg Excel.",
+            "error": "Filen kunne ikke hentes. Prøv igen.",
+            "tooManyRequests": "Du har hentet mange filer på kort tid. Prøv igen om et minut."
         }
     },
     "calendarTags": {

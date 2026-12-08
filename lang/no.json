@@ -2380,6 +2380,34 @@
         },
         "filter": {
             "units": "Enhet"
+        },
+        "export": {
+            "button": "Last ned / Skriv ut",
+            "title": "Last ned eller skriv ut kalenderen",
+            "from": "Fra",
+            "to": "Til",
+            "whichEvents": "Avtaler i filen",
+            "allVisible": "Alle avtaler du kan se i kalenderen",
+            "thisCitizen": "Brukerens kalender",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Skriv ut",
+                "pdfHelp": "En liste per dag, klar til utskrift",
+                "xlsx": "Excel",
+                "xlsxHelp": "Én rad per avtale",
+                "ics": "Kalenderfil (.ics)",
+                "icsHelp": "Til Outlook eller Google"
+            },
+            "includeDescription": "Ta med beskrivelse",
+            "print": "Skriv ut",
+            "download": "Last ned",
+            "personalData": "Filen inneholder personopplysninger. Del den bare med dem som trenger den.",
+            "periodRequired": "Velg en periode.",
+            "endBeforeStart": "Til-datoen må være samme dag som fra-datoen eller senere.",
+            "tooLong": "Perioden er for lang. Velg høyst {days} dager.",
+            "tooLongPdf": "En PDF kan dekke høyst {days} dager. Velg en kortere periode, eller velg Excel.",
+            "error": "Filen kunne ikke lastes ned. Prøv igjen.",
+            "tooManyRequests": "Du har lastet ned mange filer på kort tid. Prøv igjen om et minutt."
         }
     },
     "calendarTags": {
