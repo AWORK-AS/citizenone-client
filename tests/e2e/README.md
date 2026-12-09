@@ -995,3 +995,15 @@ URLs only.
 ```bash
 CO_BASE_URL=http://localhost:3000 CO_API_URL=http://127.0.0.1:8000 npm run test:shift-warning-triangle
 ```
+
+### `citizen-list-hidden-hints` — TKT-000254
+
+A search for an archived citizen names them under "Fundet i arkivet" (date and
+who archived), a banner says how many citizens the search hides, "Genaktivér"
+puts them back on the list, and the archive confirmation names the citizen and
+where they go. Needs an Admin token and an archived citizen; the script
+reactivates that citizen, so archive them again before a rerun.
+
+```bash
+CO_TOKEN='<token>' CO_ARCHIVED_CITIZEN='<uuid>' CO_ARCHIVED_NAME='<first name>' node tests/e2e/citizen-list-hidden-hints.mjs
+```

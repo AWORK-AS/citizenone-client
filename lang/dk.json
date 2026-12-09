@@ -2828,7 +2828,8 @@
         },
         "citizens": "@.capitalize:terms.citizens{''}",
         "confirmation": {
-            "archiveConfirmation": "Er du sikker på, at du vil arkivere denne @:terms.citizen{''}"
+            "archiveConfirmation": "Er du sikker på, at du vil arkivere denne @:terms.citizen{''}",
+            "archiveConfirmationNamed": "{name} fjernes fra listen og flyttes til Indstillinger > Arkiveret > Arkiverede {citizens}. Du kan genaktivere {theCitizen} derfra."
         },
         "contacts": {
             "alert": {
@@ -5485,6 +5486,16 @@
             "empty": "Der er ikke skrevet noget i trafiklysene.",
             "edit": "Rediger",
             "current": "Nuværende risiko"
+        },
+        "hidden": {
+            "filtersHide": "Viser {shown} af {total} {citizens}. Dine filtre eller din søgning skjuler {hidden}.",
+            "archivedTitle": "Fundet i arkivet",
+            "archivedOn": "Arkiveret {date}",
+            "archivedOnBy": "Arkiveret {date} af {by}",
+            "unarchive": "Genaktivér",
+            "openArchive": "Åbn arkivet",
+            "more": "{count} mere i arkivet",
+            "unarchived": "{name} er tilbage på listen."
         }
     },
     "dischargeReasons": {
