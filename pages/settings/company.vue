@@ -1141,6 +1141,17 @@
                                 </div>
                                 <p class="text-xs text-gray-500">{{ $t('settings.company.form.careHourTypesHint') }}.</p>
                             </div>
+                            <!-- Hours are only rejected, never deleted: Slet is gone everywhere (AW-2026-10319). -->
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-x-2">
+                                    <FormSwitch :value="state.formCompany.care_hours_delete_disabled"
+                                        @toggleSwitch="state.formCompany.care_hours_delete_disabled = !state.formCompany.care_hours_delete_disabled" :label="$t('settings.company.form.careHoursDeleteDisabled')" />
+                                    <p>
+                                        {{ $t('settings.company.form.careHoursDeleteDisabled') }}
+                                    </p>
+                                </div>
+                                <p class="text-xs text-gray-500">{{ $t('settings.company.form.careHoursDeleteDisabledHint') }}</p>
+                            </div>
                             <div class="space-y-1">
                                 <div class="flex items-center gap-x-2">
                                     <FormSwitch :value="state.formCompany.contact_weekly_hours_enabled"
@@ -1519,7 +1530,7 @@ function toggleMatchDocument(type: string) {
     state.formCompany.match_required_documents = chosen.includes(type) ? chosen.filter((t: string) => t !== type) : [...chosen, type]
 }
 
-const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.auto_ai_for_new_employees, state.formCompany.assign_citizens_include_archived])
+const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.care_hours_delete_disabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.auto_ai_for_new_employees, state.formCompany.assign_citizens_include_archived])
 const otherCount = computed(() => otherSwitches.value.filter(Boolean).length)
 // Out of every switch counted above plus the two note switches (was a fixed 9).
 const otherTotal = computed(() => otherSwitches.value.length + 2)
@@ -1600,6 +1611,7 @@ const state = reactive({
         medicine_fields_optional: false,
         medicine_reminders_citizen_shifts_only: false,
         care_hour_types_enabled: false,
+        care_hours_delete_disabled: false,
         contact_weekly_hours_enabled: false,
         registration_mileage_requires_transport_enabled: false,
         registration_mileage_per_indsats_enabled: false,
@@ -1830,6 +1842,7 @@ watch(() => userStore.getUser, (newValue: any) => {
             medicine_fields_optional: newValue?.company?.medicine_fields_optional === true,
             medicine_reminders_citizen_shifts_only: newValue?.company?.medicine_reminders_citizen_shifts_only === true,
             care_hour_types_enabled: newValue?.company?.care_hour_types_enabled === true,
+            care_hours_delete_disabled: newValue?.company?.care_hours_delete_disabled === true,
             contact_weekly_hours_enabled: newValue?.company?.contact_weekly_hours_enabled === true,
             registration_mileage_requires_transport_enabled: newValue?.company?.registration_mileage_requires_transport_enabled === true,
             registration_mileage_per_indsats_enabled: newValue?.company?.registration_mileage_per_indsats_enabled === true,
@@ -2142,6 +2155,7 @@ async function submitForm() {
                 medicine_fields_optional: state.formCompany.medicine_fields_optional,
                 medicine_reminders_citizen_shifts_only: state.formCompany.medicine_reminders_citizen_shifts_only,
                 care_hour_types_enabled: state.formCompany.care_hour_types_enabled,
+                care_hours_delete_disabled: state.formCompany.care_hours_delete_disabled,
                 contact_weekly_hours_enabled: state.formCompany.contact_weekly_hours_enabled,
                 registration_mileage_requires_transport_enabled: state.formCompany.registration_mileage_requires_transport_enabled,
                 registration_mileage_per_indsats_enabled: state.formCompany.registration_mileage_per_indsats_enabled,

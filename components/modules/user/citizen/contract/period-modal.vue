@@ -158,8 +158,15 @@
                                         <option value="total">{{ $t('socialWelfare.contract.intervals.total') }}</option>
                                     </select>
                                 </div>
+                                <!-- Invoiced hours apart from the ones the consultant may register (AW-2026-11657). -->
                                 <p class="text-sm text-slate-600 pb-2">
-                                    {{ $t('socialWelfare.contract.grantedTotal') }}: <strong>{{ formatHours(grantedTotal) }}</strong>
+                                    {{ $t('socialWelfare.contract.billableTotal') }}: <strong>{{ formatHours(billableTotal) }}</strong>
+                                    <template v-if="billableTotal !== grantedTotal">
+                                        <span class="mx-1 text-slate-300">·</span>
+                                        <Tooltip :text="$t('socialWelfare.contract.allocatedTotalHelp')" wrap position="top">
+                                            <span>{{ $t('socialWelfare.contract.allocatedTotal') }}: <strong>{{ formatHours(grantedTotal) }}</strong></span>
+                                        </Tooltip>
+                                    </template>
                                 </p>
                             </div>
 
@@ -226,6 +233,7 @@
                                 <label class="flex items-center gap-2 text-sm text-slate-700">
                                     <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary" v-model="state.form.show_cpr_on_invoice" />
                                     {{ $t('socialWelfare.contract.showCpr') }}
+                                    <span v-if="cprShown" class="font-medium text-slate-900">{{ citizen.social_security_number }}</span>
                                 </label>
                             </Tooltip>
                             <Tooltip :text="$t('socialWelfare.contract.showCaseNumberHelp')" wrap position="top">
@@ -388,6 +396,7 @@
 import { localDateString, addDaysToLocalDate } from '@/composables/localDate'
 import { socialWelfareService } from '@/components/api/user/SocialWelfareService'
 import { useAlert } from '@/composables/alert'
+import { useCitizenFieldVisibility } from '@/composables/useCitizenFieldVisibility'
 import { useAmountFormatter } from '@/composables/amountFormatter'
 import {
     PRESET_KINDS, blankPresets, customFieldValues, customFieldsPayload, departmentChoices, grantedTotal as sumGranted,
@@ -445,7 +454,7 @@ const blank = () => ({
     payment_terms_days: '' as any,
     economic_customer_number: '',
     economic_product_number: '',
-    show_cpr_on_invoice: false,
+    show_cpr_on_invoice: true,
     show_case_number_on_invoice: false,
     is_cancelled: false,
     cancelled_at: '',
@@ -527,6 +536,12 @@ const paymentTermOptions = computed(() => {
 })
 
 const grantedTotal = computed(() => sumGranted(state.hours))
+// Hour types billed as "included" are the consultant's to register but never invoiced.
+const billableTotal = computed(() => sumGranted(state.hours.filter(entry =>
+    hourTypeOptions.value.find(option => option.uuid === entry.hour_type_uuid)?.billing_basis !== 'included')))
+
+const { showsCitizenField } = useCitizenFieldVisibility()
+const cprShown = computed(() => !!props.citizen?.social_security_number && showsCitizenField('Social security number'))
 
 function entryOf(uuid: string): HourEntry | undefined {
     return state.hours.find(entry => entry.hour_type_uuid === uuid)
@@ -582,7 +597,9 @@ function fromPeriod(source: any, asNew: boolean) {
     form.payment_terms_days = source.payment_terms_days ?? ''
     form.economic_customer_number = source.economic_customer_number ?? ''
     form.economic_product_number = source.economic_product_number ?? ''
-    form.show_cpr_on_invoice = !!source.show_cpr_on_invoice
+    // The municipalities want the CPR number on the invoice, so a contract
+    // starts with it unless an earlier period of the citizen turned it off.
+    form.show_cpr_on_invoice = source.is_fallback ? true : !!source.show_cpr_on_invoice
     form.show_case_number_on_invoice = !!source.show_case_number_on_invoice
     form.note = asNew ? '' : (source.note ?? '')
     // Notice belongs to the period it was given on, never to the next one.

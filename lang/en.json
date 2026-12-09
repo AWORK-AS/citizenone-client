@@ -418,7 +418,29 @@
         "unassigned": "No coordinator",
         "noDepartment": "No department",
         "departmentSplit": "Revenue per department",
-        "departmentHint": "An intervention in several departments counts in each, with its revenue shared evenly between them. Click a department to see its coordinators."
+        "departmentHint": "An intervention in several departments counts in each, with its revenue shared evenly between them. Click a department to see its coordinators.",
+        "exportCases": "Export interventions",
+        "statusFilter": "Status:",
+        "colourBy": "Colour by:",
+        "colourByRole": "Primary/secondary",
+        "colourByStatus": "Status",
+        "clickHint": "Click a bar or a number to see the interventions",
+        "cases": "Interventions",
+        "showAllCases": "Show all interventions",
+        "case": "Intervention",
+        "caseNumber": "Case no.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "End",
+        "primaryShare": "Primary share",
+        "primaryRevenue": "Primary revenue",
+        "secondaryRevenue": "Secondary revenue",
+        "statuses": {
+            "not_started": "Not started",
+            "active": "Active",
+            "ending": "Ending in period",
+            "ended": "Ended"
+        }
     },
     "citizenRelations": {
         "addFirst": "Add first relation",
@@ -1497,7 +1519,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Employee",
                 "type": "Type"
-            }
+            },
+            "archivedBy": "Archived by"
         },
         "tabs": {
             "archivedCitizens": "Archived @:terms.citizens{''}",
@@ -1871,6 +1894,7 @@
     },
     "back": "Back",
     "bellNotification": {
+        "allReminders": "See all reminders",
         "news": {
             "description": "New post from {author}"
         },
@@ -2380,6 +2404,34 @@
         },
         "filter": {
             "units": "Unit"
+        },
+        "export": {
+            "button": "Download / Print",
+            "title": "Download or print the calendar",
+            "from": "From",
+            "to": "To",
+            "whichEvents": "Events in the file",
+            "allVisible": "All events you can see in the calendar",
+            "thisCitizen": "The citizen's calendar",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Print",
+                "pdfHelp": "A list per day, ready to print",
+                "xlsx": "Excel",
+                "xlsxHelp": "One row per event",
+                "ics": "Calendar file (.ics)",
+                "icsHelp": "For Outlook or Google"
+            },
+            "includeDescription": "Include description",
+            "print": "Print",
+            "download": "Download",
+            "personalData": "The file contains personal data. Only share it with those who need it.",
+            "periodRequired": "Choose a period.",
+            "endBeforeStart": "The to date must be the same day as the from date or later.",
+            "tooLong": "The period is too long. Choose at most {days} days.",
+            "tooLongPdf": "A PDF can cover at most {days} days. Choose a shorter period, or choose Excel.",
+            "error": "The file could not be downloaded. Please try again.",
+            "tooManyRequests": "You have downloaded many files in a short time. Try again in a minute."
         }
     },
     "calendarTags": {
@@ -2828,7 +2880,8 @@
         },
         "citizens": "@.capitalize:terms.citizens{''}",
         "confirmation": {
-            "archiveConfirmation": "Are you sure you want to archive this @:terms.citizen{''}"
+            "archiveConfirmation": "Are you sure you want to archive this @:terms.citizen{''}",
+            "archiveConfirmationNamed": "{name} will be removed from the list and moved to Settings > Archived > Archived {citizens}. You can reactivate {theCitizen} from there."
         },
         "contacts": {
             "alert": {
@@ -3321,7 +3374,8 @@
                 "contractHoursInterval": "Contracted hours per",
                 "contractHoursWeekly": "week",
                 "contractHoursMonthly": "month",
-                "contractHoursTotal": "whole placement"
+                "contractHoursTotal": "whole placement",
+                "primarySplitPercentageHelp": "The share of revenue that goes to the primary coordinator. The rest goes to the secondary. Empty = 100%."
             },
             "dental": {
                 "payerWarning": {
@@ -4301,7 +4355,9 @@
                 "openTreatments": "{count} open treatment | {count} open treatments",
                 "medicalJournals": "{count} medical record note | {count} medical record notes",
                 "moreMedicalJournals": "+ {count} older",
-                "loadFailed": "The areas could not be loaded. Please try again."
+                "loadFailed": "The areas could not be loaded. Please try again.",
+                "viewTreatments": "See treatments",
+                "newTreatment": "New treatment"
             },
             "checklists": {
                 "addItem": "Add item",
@@ -4943,6 +4999,16 @@
                 "assessment": "Assessment",
                 "plan": "Plan",
                 "followUp": "Follow-up"
+            },
+            "status": {
+                "active": "Active",
+                "overdue": "Overdue",
+                "completed": "Completed"
+            },
+            "filter": {
+                "all": "All",
+                "area": "Area",
+                "clearArea": "Clear area filter"
             }
         },
         "useOfForce": {
@@ -5485,6 +5551,16 @@
             "empty": "Nothing has been written in the traffic lights.",
             "edit": "Edit",
             "current": "Current risk"
+        },
+        "hidden": {
+            "filtersHide": "Showing {shown} of {total} {citizens}. Your filters or search hide {hidden}.",
+            "archivedTitle": "Found in the archive",
+            "archivedOn": "Archived {date}",
+            "archivedOnBy": "Archived {date} by {by}",
+            "unarchive": "Reactivate",
+            "openArchive": "Open the archive",
+            "more": "{count} more in the archive",
+            "unarchived": "{name} is back on the list."
         }
     },
     "dischargeReasons": {
@@ -11435,7 +11511,8 @@
             "staffCheckedIn": "staff checked in",
             "tasksToday": "Tasks today",
             "upcoming": "Upcoming",
-            "viewAll": "View all"
+            "viewAll": "View all",
+            "overdueTreatments": "overdue"
         },
         "tasks": "Tasks",
         "treatments": {
@@ -11465,7 +11542,31 @@
             "useForceStatistics": "Use of force statistics"
         },
         "viewAll": "View all",
-        "statistics": "Statistics"
+        "statistics": "Statistics",
+        "arrange": {
+            "customize": "Customize layout",
+            "done": "Done",
+            "reset": "Reset layout",
+            "hint": "Drag a box by its handle to move it, and drag its corner to resize it.",
+            "locked": "Your administrator has locked the daily overview, so its boxes cannot be moved or resized.",
+            "moveHandle": "Move {box}",
+            "moveEarlier": "Move {box} earlier",
+            "moveLater": "Move {box} later",
+            "resizeHandle": "Drag to resize",
+            "width": "Width",
+            "height": "Height",
+            "widths": {
+                "third": "1/3 width",
+                "half": "1/2 width",
+                "two_thirds": "2/3 width",
+                "full": "Full width"
+            },
+            "heights": {
+                "auto": "Automatic height",
+                "compact": "Short",
+                "tall": "Tall"
+            }
+        }
     },
     "pageNotFound": "Page not found",
     "pagination": {
@@ -12959,6 +13060,8 @@
                 "hideAppStatisticsHint": "Removes \"Statistics\" from the app's menu",
                 "careHourTypes": "Choose an hour type on intervention hours",
                 "careHourTypesHint": "Visit, transport or administration time on each registration, also from a booking (Register time)",
+                "careHoursDeleteDisabled": "Intervention hours can only be rejected, not deleted",
+                "careHoursDeleteDisabledHint": "The Delete button is removed from intervention hours for everyone, administrators too. Wrong hours are rejected with a reason instead, so they stay in the history, no longer count on the intervention, and the person who registered them is told.",
                 "mileagePerIndsats": "Mileage only on interventions where it is switched on",
                 "mileagePerIndsatsHint": "Mileage must be linked to an intervention and can only be registered when mileage is switched on for it. Mileage is registered as kilometres and gives no hours",
                 "mileageRequiresTransport": "Mileage only where transport is granted",
@@ -17996,6 +18099,10 @@
                 "daysLeft": "{days} days left",
                 "viewed": "Seen by customer",
                 "notViewed": "Not seen yet",
+                "viewedOnce": "Opened once",
+                "viewedMany": "Opened {count} times, last {date}",
+                "linkOpened": "Link opened {date}, but the code was never entered",
+                "unviewedReminded": "Customer reminded {date}",
                 "declined": "The customer declined the offer on {date}. Reason: {reason}",
                 "accepted": "Accepted by {name} on {date}",
                 "acceptedVersion": "version {version}",
@@ -18203,6 +18310,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Opened {count}×, last {date}",
+            "stuckAtCode": "Link opened, code not entered",
             "intro": "Every offer sent to the customer through CitizenOne, with messages and acceptance. Create a new offer as an order under Licences.",
             "new": "New offer",
             "col": {
@@ -18808,7 +18917,10 @@
             "descriptionTemplate": "Health case description template",
             "descriptionTemplateHint": "Pre-filled in the description when a health case is created with this template.",
             "statusTemplate": "Status update template",
-            "statusTemplateHint": "Pre-filled when a status update is created on a health case with this template."
+            "statusTemplateHint": "Pre-filled when a status update is created on a health case with this template.",
+            "defaultValues": "Default values",
+            "defaultValuesHint": "Filled in automatically when a treatment is created with this template. Can be changed on the treatment.",
+            "noDefault": "No default"
         },
         "table": {
             "name": "Name",
@@ -20542,7 +20654,7 @@
             "nothingToSend": "There is nothing you can send to this patient."
         },
         "title": "Questionnaire inbox",
-        "subtitle": "Forms and surveys that patients have sent back, for you to review",
+        "subtitle": "Forms and surveys that have been sent back, for you to review",
         "tabs": {
             "awaiting": "Awaiting response",
             "to_review": "To review",
@@ -20989,6 +21101,10 @@
             "adminHours": "Administration time",
             "transportHours": "Transport time",
             "grantedTotal": "Granted in total",
+            "billableTotal": "Granted, invoiced",
+            "allocatedTotal": "Allocated in total",
+            "allocatedTotalHelp": "Every hour on the contract, including the ones that are included and not invoiced. This is the time consultants can register on the intervention.",
+            "cprNumber": "CPR number",
             "fromDepartment": "{days} days (from the department)",
             "economicCustomerNumber": "Customer number in e-conomic",
             "economicProductNumber": "Item number in e-conomic",
@@ -24919,6 +25035,7 @@
             "card": "Payment card after accepting",
             "invoice": "Invoice (Enterprise)",
             "invoiceInstallments": "Invoice (Enterprise) in {count} instalments",
+            "cardPaid": "Payment card",
             "cardExplain": "Payment happens after accepting: you go on to the payment window and pay by card. The licences start once the payment is through.",
             "invoiceExplain": "You pay by invoice, sent from e-conomic after accepting. The licences start when you accept.",
             "invoiceInstallmentsExplain": "You pay by invoice, sent from e-conomic after accepting, split into {count} instalments. The licences start when you accept.",
@@ -24993,5 +25110,15 @@
         "writeToMe": "Write to me",
         "goToAccept": "Go to accept",
         "goToPay": "Go to payment"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Treatments",
+        "showAll": "Show all",
+        "allAreas": "All areas",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Treatment"
+        }
     }
 }

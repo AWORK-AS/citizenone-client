@@ -212,8 +212,12 @@ const state = reactive({
     },
 })
 
+const route = useRoute()
+
 onMounted(() => {
     fetchTimeLogs()
+    // From the bell ("Indsatstime afvist"): open the hours list straight away.
+    if (route.query.open === 'intervention-hours') state.modal.isInterventionHoursOpen = true
 })
 
 async function fetchTimeLogs() {

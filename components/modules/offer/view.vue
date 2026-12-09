@@ -357,8 +357,9 @@ const dkk = (value: unknown) => formatAmount(Number(value ?? 0), 'DKK')
 
 /** Card right after accepting, or an invoice (Enterprise), as the offer says. */
 const paymentMethod = computed(() => props.offer?.payment?.method ?? (props.offer?.pays_by_card ? 'card' : 'invoice'))
+// Once paid by card, the timing ("after accepting") no longer matters: just the method
 const paymentLabel = computed(() => paymentMethod.value === 'card'
-    ? t('offers.payment.card')
+    ? t(props.offer?.acceptance && props.offer?.status !== 'awaiting_payment' ? 'offers.payment.cardPaid' : 'offers.payment.card')
     : (props.offer?.payment?.installments ? t('offers.payment.invoiceInstallments', { count: props.offer.payment.installments }) : t('offers.payment.invoice')))
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
 const percent = (value: unknown) => String(Number(value ?? 0)).replace('.', ',')

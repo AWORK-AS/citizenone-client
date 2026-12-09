@@ -143,7 +143,26 @@
                     </div>
                 </template>
             </div>
+            <!-- Reminders live here rather than in the sidebar: the bell already
+                 shows each one, so it is also where they are made and listed. -->
+            <div v-if="hasReminders" class="flex border-t border-gray-100 divide-x divide-gray-100">
+                <button @click="openNewReminder" type="button" data-testid="bell-new-reminder"
+                    class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                    <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('reminders.newReminder') }}
+                </button>
+                <button @click="goToReminders" type="button" data-testid="bell-all-reminders"
+                    class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                    <Icon name="ph:alarm" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('bellNotification.allReminders') }}
+                </button>
+            </div>
         </div>
+
+        <!-- Outside the panel, so closing the panel does not take the form with it.
+             Mounted on first use: the form loads employees and citizens. -->
+        <ModulesUserRemindersModalNew v-if="hasReminders && newReminderMounted" :isModalOpen="isNewReminderOpen"
+            @close="isNewReminderOpen = false" @refreshReminders="remindersChanged" />
     </div>
 </template>
 
@@ -152,6 +171,7 @@ import { useI18n } from 'vue-i18n'
 import { notificationService } from '@/components/api/user/NotificationService'
 import { useUserStore } from '@/store/user'
 import { usePermissions } from '@/composables/usePermissions'
+import { companyHasModule } from '@/composables/pageAccess'
 
 const { t } = useI18n()
 const userStore = useUserStore() as any
@@ -199,6 +219,7 @@ function getCategory(type: string): string {
     if (type.toLowerCase().includes('formreturned')) return 'form'
     if (type.toLowerCase().includes('prescriptionrenewal')) return 'prescription_renewal'
     if (type.toLowerCase().includes('journalmention')) return 'journal_mention'
+    if (type.toLowerCase().includes('carehourrejected')) return 'care_hour_rejected'
     if (type.toLowerCase().includes('shiftrequest')) return 'shift_request'
     if (type.toLowerCase().includes('inquiryrecruitment')) return 'inquiry_recruitment'
     if (type.toLowerCase().includes('certificateexpiry')) return 'certificate_expiry'
@@ -233,6 +254,7 @@ const categoryStyles: Record<string, { bg: string; icon: string; color: string }
     form: { bg: 'bg-primary/10', icon: 'ph:note-pencil', color: 'text-primary' },
     prescription_renewal: { bg: 'bg-secondary/10', icon: 'ph:prescription', color: 'text-secondary' },
     journal_mention: { bg: 'bg-secondary/10', icon: 'ph:at', color: 'text-secondary' },
+    care_hour_rejected: { bg: 'bg-accent-orange/10', icon: 'ph:prohibit', color: 'text-accent-orange' },
     shift_request: { bg: 'bg-primary/10', icon: 'mdi:calendar-plus', color: 'text-primary' },
     inquiry_recruitment: { bg: 'bg-secondary/10', icon: 'ph:user-plus', color: 'text-secondary' },
     certificate_expiry: { bg: 'bg-accent-orange/10', icon: 'ph:certificate', color: 'text-accent-orange' },
@@ -271,7 +293,29 @@ const showPlanReminder = computed(() => planEligible.value && state.activeCatego
 const showCheckInReminder = computed(() => checkInEligible.value && state.activeCategory === 'all')
 
 const actionReminderCount = computed(() => (planEligible.value ? 1 : 0) + (checkInEligible.value ? 1 : 0))
-const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.value > 0)
+// With the Reminders app the bell is the only way to the reminders page, so it stays.
+const hasReminders = computed(() => companyHasModule(userStore.getUser?.company?.module_pages, 'Reminders'))
+const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.value > 0 || hasReminders.value)
+
+function goToReminders() {
+    state.isOpen = false
+    navigateTo('/reminders')
+}
+
+const isNewReminderOpen = ref(false)
+const newReminderMounted = ref(false)
+// Bumped when a reminder is made from the bell, so an open reminders page reloads its list.
+const remindersVersion = useState('reminders-version', () => 0)
+
+function openNewReminder() {
+    state.isOpen = false
+    newReminderMounted.value = true
+    isNewReminderOpen.value = true
+}
+
+function remindersChanged() {
+    remindersVersion.value++
+}
 const totalBadge = computed(() => unreadCount.value + actionReminderCount.value)
 
 function goToPlanCompletions() {
@@ -510,6 +554,25 @@ async function handleNotifClick(notif: any) {
         state.isOpen = false
         const appUuid = notif.data?.content?.application?.uuid
         navigateTo(appUuid ? `/apps/${appUuid}` : '/apps')
+        return
+    }
+    // A rejected intervention hour (AW-2026-10319): the consultant's own hours
+    // in Tidslogge, where the rejected row shows its reason and is corrected.
+    if (getCategory(notif.type) === 'care_hour_rejected') {
+        if (!notif.read_at) {
+            try {
+                const response = await notificationService.markSystemNotificationAsRead(notif.id)
+                if (response) {
+                    const index = state.notifications.findIndex((n: any) => n.id === notif.id)
+                    if (index !== -1) state.notifications[index].read_at = new Date().toISOString()
+                    await refreshUnreadCount()
+                }
+            } catch (error: any) {
+                state.error = error
+            }
+        }
+        state.isOpen = false
+        navigateTo('/settings/time-logs?open=intervention-hours')
         return
     }
     if (getCategory(notif.type) === 'duty_shift') {

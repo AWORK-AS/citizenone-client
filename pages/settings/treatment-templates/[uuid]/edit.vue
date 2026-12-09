@@ -89,6 +89,9 @@ async function fetchTemplate() {
                 area_type: d.area_type ?? 'optional',
                 score: d.score ?? 'optional',
                 description: d.description ?? 'optional',
+                default_name: d.default_name ?? '',
+                default_area_type: d.default_area_type ?? '',
+                default_score: d.default_score ?? '',
                 description_template: d.description_template ?? '',
                 status_template: d.status_template ?? '',
             }
@@ -110,6 +113,9 @@ async function updateTemplate(templateDetails: any) {
             area_type: templateDetails.area_type,
             score: templateDetails.score,
             description: templateDetails.description,
+            default_name: templateDetails.default_name || null,
+            default_area_type: templateDetails.default_area_type || null,
+            default_score: templateDetails.default_score || null,
             description_template: templateDetails.description_template,
             status_template: templateDetails.status_template,
         }

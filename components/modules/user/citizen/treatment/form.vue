@@ -248,7 +248,33 @@ function applyDescriptionTemplate() {
     }
 }
 
-watch(activeTemplate, () => applyDescriptionTemplate())
+// Roadmap #626: a template can also carry default title, care area and score.
+// Same rule as the description: only fill a field that is empty or still holds
+// the previous template's default, never something the user typed or picked.
+const lastAppliedDefaults: Record<string, any> = { name: '', area_type: '', score: '' }
+function applyTemplateDefaults() {
+    if (props.formType !== 'create') return
+    const tpl = activeTemplate.value
+    const defaults: Record<string, any> = {
+        name: tpl?.default_name ?? '',
+        area_type: tpl?.default_area_type ?? '',
+        score: tpl?.default_score ? Number(tpl.default_score) : '',
+    }
+    for (const field of Object.keys(defaults)) {
+        const current = state.formTreatment[field] ?? ''
+        if (current === '' || current === lastAppliedDefaults[field]) {
+            if (defaults[field] !== '' || current === lastAppliedDefaults[field]) {
+                state.formTreatment[field] = defaults[field]
+                lastAppliedDefaults[field] = defaults[field]
+            }
+        }
+    }
+}
+
+watch(activeTemplate, () => {
+    applyDescriptionTemplate()
+    applyTemplateDefaults()
+})
 
 // Returns 'required' | 'optional' | null for a given field key
 function getFieldConfig(field: string): string | null {
