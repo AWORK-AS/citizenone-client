@@ -174,7 +174,8 @@ async function acknowledge(identifier: string) {
     }
 }
 
-const loginNotice = shallowRef<{ tone: 'ok' | 'error', text: string } | null>(null)
+// The key, not the text: back from SEB the page reloads before the user's language is set.
+const loginNotice = shallowRef<{ tone: 'ok' | 'error', key: string } | null>(null)
 const choices = computed(() => fmkLogin.session.value?.choices ?? null)
 const loggedIn = computed(() => fmkLogin.session.value?.logged_in === true)
 const sessionUntil = computed(() => {
@@ -202,10 +203,10 @@ function readLoginReturn() {
     const status = route.query.fmk_login as string | undefined
     if (!status) return
     const reason = (route.query.fmk_error as string | undefined) ?? 'login'
-    if (status === 'ok') loginNotice.value = { tone: 'ok', text: t('fmk.login.ok') }
+    if (status === 'ok') loginNotice.value = { tone: 'ok', key: 'fmk.login.ok' }
     if (status === 'error') {
         const known = ['expired', 'login', 'organisation', 'sts'].includes(reason) ? reason : 'login'
-        loginNotice.value = { tone: 'error', text: t(`fmk.login.error.${known}`) }
+        loginNotice.value = { tone: 'error', key: `fmk.login.error.${known}` }
     }
     router.replace({ query: {} })
 }
@@ -351,7 +352,7 @@ watch(() => route.query.fmk_login, (status) => {
 
                 <div v-if="loginNotice" role="status" class="rounded-xl border px-4 py-3 text-sm"
                     :class="loginNotice.tone === 'ok' ? 'border-[#2dbab2]/40 bg-[#f0faf9] text-[#1a2332]' : 'border-[#fecaca] bg-[#fef2f2] text-[#991b1b]'">
-                    {{ loginNotice.text }}
+                    {{ t(loginNotice.key) }}
                 </div>
                 <p v-if="fmkLogin.error.value" role="alert" class="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">{{ fmkLogin.error.value }}</p>
 

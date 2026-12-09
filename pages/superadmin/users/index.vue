@@ -48,7 +48,7 @@
 
                     <template #cell-firstname="{ row: user }">
                         <div class="flex items-center gap-3">
-                            <img :src="user?.image ?? avatarUrl(`${(user?.firstname || '?') + '+' + (user?.lastname || '')}`)"
+                            <img :src="user?.profile_image || user?.image || avatarUrl(`${(user?.firstname || '?') + '+' + (user?.lastname || '')}`)"
                                 class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
                             <p class="text-[13px] font-semibold text-ink">
                                 {{ user?.firstname }} {{ user?.lastname }}

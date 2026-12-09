@@ -16282,7 +16282,8 @@
             "campaigns": "Campaigns",
             "announcements": "Messages",
             "today": "Today",
-            "meetings": "Meetings"
+            "meetings": "Meetings",
+            "offers": "Offers"
         },
         "teamRoles": {
             "pageTitle": "Roles",
@@ -17968,6 +17969,8 @@
             "dismiss": "Close"
         },
         "companyOrders": {
+            "listPriceMonthly": "{price} per month",
+            "searchProduct": "Search or pick a product",
             "title": "Order",
             "new": "New order",
             "back": "Back to licences",
@@ -18001,6 +18004,10 @@
             "retry": "Try again",
             "cancel": "Cancel draft",
             "open": "Open",
+            "scheduledNote": "The offer is accepted and starts on {date}. Licences and invoice are created automatically that morning.",
+            "startNow": "Start now",
+            "cancelScheduled": "Cancel order",
+            "cancelScheduledConfirm": "The offer is accepted but has not started. No licences or invoice have been created. Cancel the order?",
             "cancelConfirm": "The draft is cancelled. The customer gets nothing and nothing is invoiced.",
             "confirm": {
                 "title": "Complete order?",
@@ -18021,6 +18028,7 @@
                 "sent": "Sent as offer",
                 "expired": "Offer expired",
                 "declined": "Offer declined",
+                "scheduled": "Accepted, starts later",
                 "awaiting_payment": "Awaiting payment"
             },
             "economic": {
@@ -18072,6 +18080,7 @@
                 }
             },
             "offer": {
+                "startsOnHintCard": "The customer accepts now and pays by card on this day. The licences start once it is paid.",
                 "title": "Offers in CitizenOne",
                 "sendHint": "Send the order to the customer as an offer. The customer reviews and accepts it in CitizenOne.",
                 "send": "Send as offer",
@@ -18109,14 +18118,25 @@
                 "extend": "Extend",
                 "withdraw": "Withdraw offer",
                 "withdrawConfirm": "The offer becomes a draft again and the customer's link stops working. You can change it and send a new version.",
+                "startsOn": "Start (optional)",
+                "startsOnHint": "The customer accepts now. The licences and the period start on this day.",
+                "installments": "Payment",
+                "installmentsOne": "One invoice",
+                "installmentsCount": "Invoice in {count} instalments",
+                "installmentsHint": "Enterprise on invoice only. Finance splits the invoice in e-conomic.",
+                "payment": "Payment",
                 "messagesHint": "Messages are kept on the offer and on the customer's profile. The customer is told by email.",
                 "sent": "The offer was sent to the customer",
                 "extended": "The offer was extended",
                 "withdrawn": "The offer was withdrawn",
                 "setupCustomer": "Enterprise: when the customer accepts, it is found or created in our e-conomic by CVR, with {'support@citizenone.dk'} as invoice email.",
-                "setupCard": "The customer pays by card when accepting. The licences start once the payment is through."
+                "setupCard": "The customer pays by card when accepting. The licences start once the payment is through.",
+                "photoTitle": "Your photo on the offer",
+                "photoHint": "The customer sees your photo and name at the top of the offer. The photo comes from your profile.",
+                "photoUpload": "Upload photo",
+                "photoChange": "Change photo"
             },
-            "offerOnly": "Can only be sold as an offer: the customer pays by card on acceptance (Enterprise is created in e-conomic on acceptance).",
+            "offerOnly": "The customer pays by card: send the order as an offer below. The customer accepts and pays by card.",
             "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it.",
             "billingCard": "The customer pays by card on acceptance. The card is kept, so renewals are charged automatically.",
             "entryHintCard": "The customer pays by card: build the order and send it as an offer. The customer pays by card when they accept it."
@@ -18336,6 +18356,52 @@
             "value": "Accepted value",
             "days": "Days to accept",
             "daysHint": "Average days from sending to acceptance"
+        },
+        "profile": {
+            "menu": "My profile",
+            "title": "My profile",
+            "photoTitle": "Photo",
+            "photoText": "Customers see your photo, name and phone at the top of the offers you send. A face builds trust.",
+            "colleaguePhotoText": "Shown in the team list and at the top of the offers this colleague sends to customers.",
+            "photoUpload": "Upload photo",
+            "photoChange": "Change photo",
+            "photoUploading": "Uploading …",
+            "photoRules": "JPG, PNG or WebP, at least 96 × 96 pixels, at most 5 MB.",
+            "photoSaved": "The photo is saved.",
+            "photoFailed": "The photo could not be saved. Use JPG, PNG or WebP under 5 MB.",
+            "detailsTitle": "Details",
+            "firstname": "First name",
+            "lastname": "Last name",
+            "phone": "Phone",
+            "phoneHint": "Shown to the customer on your offers.",
+            "email": "Email",
+            "emailHint": "Email is changed by someone who manages the team.",
+            "save": "Save",
+            "saved": "Your profile is saved.",
+            "saveFailed": "Your profile could not be saved."
+        },
+        "offersPage": {
+            "title": "Offers",
+            "intro": "Your offers across customers. Offers with unread customer messages come first.",
+            "badgeHint": "Unread customer messages on your offers",
+            "whose": "Whose offers",
+            "which": "Which offers",
+            "mine": "Mine",
+            "everyone": "All sellers",
+            "open": "Open",
+            "unread": "Unread messages",
+            "all": "All",
+            "col": {
+                "customer": "Customer"
+            },
+            "lastMessage": "Last message {date}",
+            "answer": "Reply",
+            "more": "Showing the {count} newest.",
+            "empty": {
+                "open": "No open offers.",
+                "unread": "No unread messages. Nice work.",
+                "all": "No offers yet."
+            }
         }
     },
     "support": {
@@ -24949,7 +25015,6 @@
         "resendCode": "Send a new code",
         "accept": "Accept offer",
         "decline": "Decline offer",
-        "mitidLater": "Acceptance with MitID is coming later. Until then you confirm with a code by email.",
         "declineReason": "Reason (optional)",
         "declineConfirm": "Decline the offer",
         "cancel": "Cancel",
@@ -24961,6 +25026,7 @@
             "expired": "Expired",
             "declined": "Declined",
             "accepted": "Accepted",
+            "scheduled": "Accepted, starts later",
             "awaiting_payment": "Awaiting payment"
         },
         "role": {
@@ -24975,10 +25041,58 @@
             "send": "Send",
             "customerHint": "Questions about the offer? Write to {seller} here."
         },
+        "payment": {
+            "scheduledDoneCard": "The offer starts on {date}. That day you get an email with a link to pay by card, and the licences start once it is paid.",
+            "cardStartExplain": "You pay at the start on {date}: that day you get an email with a link to the payment window and pay by card. The licences start once the payment is through.",
+            "cardStart": "Payment card at the start",
+            "start": "Start",
+            "invoiceStartExplain": "You pay by invoice from e-conomic. The offer starts on {date}: the licences become active that day, and the invoice is due at the start.",
+            "invoiceInstallmentsStartExplain": "You pay by invoice from e-conomic, split into {count} instalments. The offer starts on {date}: the licences become active that day, and the first instalment is due at the start.",
+            "scheduledDone": "The offer starts on {date}. The licences become active that day, and the invoice is sent from e-conomic.",
+            "label": "Payment",
+            "card": "Payment card after accepting",
+            "invoice": "Invoice (Enterprise)",
+            "invoiceInstallments": "Invoice (Enterprise) in {count} instalments",
+            "cardPaid": "Payment card",
+            "cardExplain": "Payment happens after accepting: you go on to the payment window and pay by card. The licences start once the payment is through.",
+            "invoiceExplain": "You pay by invoice, sent from e-conomic after accepting. The licences start when you accept.",
+            "invoiceInstallmentsExplain": "You pay by invoice, sent from e-conomic after accepting, split into {count} instalments. The licences start when you accept.",
+            "cardDone": "The payment went through and the licences are active."
+        },
+        "nextSteps": {
+            "title": "Next steps",
+            "body": "Add your staff and give them access to what you bought.",
+            "link": "Go to Employees"
+        },
+        "mitid": {
+            "accept": "Accept with MitID Erhverv",
+            "hint": "You confirm with MitID Erhverv for {company}. We check that the CVR number matches.",
+            "useCode": "No MitID Erhverv? Confirm with a code by email instead",
+            "useMitId": "Use MitID Erhverv instead",
+            "accepted": "The offer is accepted with MitID Erhverv.",
+            "confirmed": "Confirmed with MitID Erhverv for CVR {cvr}",
+            "errors": {
+                "customer_offer_mitid_failed": "MitID Erhverv was not completed. Try again, or confirm with a code by email.",
+                "customer_offer_mitid_cvr_mismatch": "You signed in with MitID Erhverv for another CVR number than the company's. Sign in for the right company, or confirm with a code by email.",
+                "customer_offer_mitid_unavailable": "Accepting with MitID Erhverv is not possible right now. Confirm with a code by email instead.",
+                "customer_offer_changed": "The offer changed while you were at MitID. Review the new version.",
+                "customer_offer_expired": "The offer has expired. Write to your contact at CitizenOne.",
+                "customer_offer_closed": "The offer can no longer be accepted."
+            }
+        },
+        "changes": {
+            "title": "Changed since version {version}",
+            "intro": "This is what differs from the offer sent {date}.",
+            "added": "New",
+            "removed": "Removed",
+            "changed": "Changed",
+            "to": "to",
+            "total": "Total incl. VAT"
+        },
         "banner": {
             "one": "{seller} has put together an offer for you",
             "many": "You have {count} offers from CitizenOne",
-            "cta": "Review it now and accept directly in CitizenOne.",
+            "cta": "Review it when it suits you, and accept directly in CitizenOne.",
             "open": "View offer"
         },
         "link": {
@@ -24998,7 +25112,24 @@
         "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
         "paidToast": "The payment is through and the licences have started.",
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
-        "cardFee": "Card fee"
+        "cardFee": "Card fee",
+        "start": {
+            "doneScheduledCard": "The offer is accepted and starts on {date}. That day you get an email with a link to pay by card.",
+            "doneScheduled": "The offer is accepted and starts on {date}. The licences become active that day, and the invoice comes by email.",
+            "title": "Your offer",
+            "logout": "Sign out",
+            "greeting": "Hi {name}",
+            "intro": "Your offer is ready. Take your time to review it, and accept when you are ready.",
+            "doneTitle": "Thank you! {company} is ready in CitizenOne",
+            "donePaid": "The payment went through and the licences are active. The receipt is here and under Offers.",
+            "doneAccepted": "The offer is accepted and the licences are active. The invoice comes by email.",
+            "enter": "Go to CitizenOne",
+            "receipt": "Download receipt",
+            "introPay": "Thank you for accepting. Pay by card below and the licences start straight away."
+        },
+        "writeToMe": "Write to me",
+        "goToAccept": "Go to accept",
+        "goToPay": "Go to payment"
     },
     "treatmentsOverview": {
         "pageTitle": "Treatments",

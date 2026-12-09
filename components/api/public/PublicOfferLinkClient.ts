@@ -40,6 +40,11 @@ export class PublicOfferLinkClient {
         return this.request(`${this.base}/accept`, 'POST', { version, accept_terms: acceptTerms })
     }
 
+    /** MitID Erhverv instead of the code: answers `{ url }`, the broker's page. */
+    async mitid(version: number, acceptTerms: boolean, returnPath: string): Promise<any> {
+        return this.request(`${this.base}/mitid`, 'POST', { version, accept_terms: acceptTerms, return_path: returnPath })
+    }
+
     async decline(reason: string | null): Promise<any> {
         return this.request(`${this.base}/decline`, 'POST', { reason })
     }

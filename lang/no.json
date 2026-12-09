@@ -16272,7 +16272,8 @@
             "campaigns": "Kampanjer",
             "announcements": "Meldinger",
             "today": "I dag",
-            "meetings": "Møter"
+            "meetings": "Møter",
+            "offers": "Tilbud"
         },
         "emailTemplates": {
             "title": "E-postmaler",
@@ -17883,6 +17884,8 @@
             "dismiss": "Lukk"
         },
         "companyOrders": {
+            "listPriceMonthly": "{price} per mnd.",
+            "searchProduct": "Søk eller velg produkt",
             "title": "Ordre",
             "new": "Ny ordre",
             "back": "Tilbake til lisenser",
@@ -17916,6 +17919,10 @@
             "retry": "Prøv igjen",
             "cancel": "Kanseller utkast",
             "open": "Åpne",
+            "scheduledNote": "Tilbudet er godtatt og starter {date}. Lisenser og faktura opprettes automatisk den morgenen.",
+            "startNow": "Start nå",
+            "cancelScheduled": "Avbryt ordren",
+            "cancelScheduledConfirm": "Tilbudet er godtatt, men ikke startet. Ingen lisenser eller faktura er opprettet. Avbryte ordren?",
             "cancelConfirm": "Utkastet kanselleres. Kunden får ingenting, og ingenting faktureres.",
             "confirm": {
                 "title": "Gjennomføre ordre?",
@@ -17936,6 +17943,7 @@
                 "sent": "Sendt som tilbud",
                 "expired": "Tilbud utløpt",
                 "declined": "Tilbud avslått",
+                "scheduled": "Godtatt, starter senere",
                 "awaiting_payment": "Venter på betaling"
             },
             "economic": {
@@ -17987,6 +17995,7 @@
                 }
             },
             "offer": {
+                "startsOnHintCard": "Kunden godtar nå og betaler med kort denne dagen. Lisensene starter når det er betalt.",
                 "title": "Tilbud i CitizenOne",
                 "sendHint": "Send ordren til kunden som et tilbud. Kunden går gjennom og aksepterer det i CitizenOne.",
                 "send": "Send som tilbud",
@@ -18024,14 +18033,25 @@
                 "extend": "Forleng",
                 "withdraw": "Trekk tilbudet tilbake",
                 "withdrawConfirm": "Tilbudet blir et utkast igjen, og kundens lenke slutter å virke. Du kan endre det og sende en ny versjon.",
+                "startsOn": "Oppstart (valgfri)",
+                "startsOnHint": "Kunden godtar nå. Lisensene og perioden starter denne dagen.",
+                "installments": "Betaling",
+                "installmentsOne": "Én faktura",
+                "installmentsCount": "Faktura i {count} avdrag",
+                "installmentsHint": "Kun Enterprise på faktura. Økonomi deler opp fakturaen i e-conomic.",
+                "payment": "Betaling",
                 "messagesHint": "Meldingene lagres på tilbudet og på kundens profil. Kunden får beskjed på e-post.",
                 "sent": "Tilbudet er sendt til kunden",
                 "extended": "Tilbudet er forlenget",
                 "withdrawn": "Tilbudet er trukket tilbake",
                 "setupCustomer": "Enterprise: når kunden aksepterer, finnes eller opprettes de i vår e-conomic på CVR, med {'support@citizenone.dk'} som fakturaepost.",
-                "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført."
+                "setupCard": "Kunden betaler med kort når de aksepterer. Lisensene starter når betalingen er gjennomført.",
+                "photoTitle": "Ditt bilde på tilbudet",
+                "photoHint": "Kunden ser bildet og navnet ditt øverst i tilbudet. Bildet hentes fra profilen din.",
+                "photoUpload": "Last opp bilde",
+                "photoChange": "Bytt bilde"
             },
-            "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
+            "offerOnly": "Kunden betaler med kort: send ordren som tilbud nedenfor. Kunden godtar og betaler med kort.",
             "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
             "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk.",
             "entryHintCard": "Kunden betaler med kort: bygg ordren, og send den som tilbud. Kunden betaler med kort når tilbudet godtas."
@@ -18251,6 +18271,52 @@
             "value": "Godtatt verdi",
             "days": "Dager til godkjenning",
             "daysHint": "Gjennomsnittlig antall dager fra sending til godkjenning"
+        },
+        "profile": {
+            "menu": "Min profil",
+            "title": "Min profil",
+            "photoTitle": "Bilde",
+            "photoText": "Kundene ser bildet, navnet og telefonnummeret ditt øverst i tilbudene du sender. Et ansikt gir trygghet.",
+            "colleaguePhotoText": "Vises i brukerlisten og øverst i tilbudene kollegaen sender til kunder.",
+            "photoUpload": "Last opp bilde",
+            "photoChange": "Bytt bilde",
+            "photoUploading": "Laster opp …",
+            "photoRules": "JPG, PNG eller WebP, minst 96 × 96 piksler, maks 5 MB.",
+            "photoSaved": "Bildet er lagret.",
+            "photoFailed": "Bildet kunne ikke lagres. Bruk JPG, PNG eller WebP under 5 MB.",
+            "detailsTitle": "Opplysninger",
+            "firstname": "Fornavn",
+            "lastname": "Etternavn",
+            "phone": "Telefon",
+            "phoneHint": "Vises for kunden på tilbudene dine.",
+            "email": "E-post",
+            "emailHint": "E-post endres av en som administrerer teamet.",
+            "save": "Lagre",
+            "saved": "Profilen din er lagret.",
+            "saveFailed": "Profilen din kunne ikke lagres."
+        },
+        "offersPage": {
+            "title": "Tilbud",
+            "intro": "Tilbudene dine på tvers av kunder. Tilbud med uleste meldinger fra kunden står øverst.",
+            "badgeHint": "Uleste meldinger fra kunder på tilbudene dine",
+            "whose": "Hvem sine tilbud",
+            "which": "Hvilke tilbud",
+            "mine": "Mine",
+            "everyone": "Alle selgere",
+            "open": "Åpne",
+            "unread": "Uleste meldinger",
+            "all": "Alle",
+            "col": {
+                "customer": "Kunde"
+            },
+            "lastMessage": "Siste melding {date}",
+            "answer": "Svar",
+            "more": "Viser de {count} nyeste.",
+            "empty": {
+                "open": "Ingen åpne tilbud.",
+                "unread": "Ingen uleste meldinger. Godt jobbet.",
+                "all": "Ingen tilbud ennå."
+            }
         }
     },
     "support": {
@@ -24864,7 +24930,6 @@
         "resendCode": "Send ny kode",
         "accept": "Aksepter tilbud",
         "decline": "Avslå tilbud",
-        "mitidLater": "Aksept med MitID kommer senere. Inntil da bekrefter du med en kode på e-post.",
         "declineReason": "Begrunnelse (valgfri)",
         "declineConfirm": "Avslå tilbudet",
         "cancel": "Avbryt",
@@ -24876,6 +24941,7 @@
             "expired": "Utløpt",
             "declined": "Avslått",
             "accepted": "Akseptert",
+            "scheduled": "Godtatt, starter senere",
             "awaiting_payment": "Venter på betaling"
         },
         "role": {
@@ -24890,10 +24956,58 @@
             "send": "Send",
             "customerHint": "Spørsmål om tilbudet? Skriv til {seller} her."
         },
+        "payment": {
+            "scheduledDoneCard": "Tilbudet starter {date}. Den dagen får dere en e-post med lenke til betaling med kort, og lisensene starter når det er betalt.",
+            "cardStartExplain": "Betaling skjer ved oppstart {date}: Den dagen får dere en e-post med lenke til betalingsvinduet og betaler med kort. Lisensene starter når betalingen er gjennomført.",
+            "cardStart": "Betalingskort ved oppstart",
+            "start": "Oppstart",
+            "invoiceStartExplain": "Dere betaler med faktura fra e-conomic. Tilbudet starter {date}: Lisensene blir aktive den dagen, og fakturaen forfaller ved oppstart.",
+            "invoiceInstallmentsStartExplain": "Dere betaler med faktura fra e-conomic, fordelt på {count} avdrag. Tilbudet starter {date}: Lisensene blir aktive den dagen, og første avdrag forfaller ved oppstart.",
+            "scheduledDone": "Tilbudet starter {date}. Lisensene blir aktive den dagen, og fakturaen sendes fra e-conomic.",
+            "label": "Betaling",
+            "card": "Betalingskort etter godkjenning",
+            "invoice": "Faktura (Enterprise)",
+            "invoiceInstallments": "Faktura (Enterprise) i {count} avdrag",
+            "cardPaid": "Betalingskort",
+            "cardExplain": "Betalingen skjer etter at dere godtar: dere sendes videre til betalingsvinduet og betaler med kort. Lisensene starter når betalingen er gjennomført.",
+            "invoiceExplain": "Dere betaler med faktura, som sendes fra e-conomic etter at dere godtar. Lisensene starter når dere godtar.",
+            "invoiceInstallmentsExplain": "Dere betaler med faktura, som sendes fra e-conomic etter at dere godtar, fordelt på {count} avdrag. Lisensene starter når dere godtar.",
+            "cardDone": "Betalingen er gjennomført, og lisensene er aktive."
+        },
+        "nextSteps": {
+            "title": "Neste steg",
+            "body": "Legg til de ansatte og gi dem tilgang til det dere har kjøpt.",
+            "link": "Gå til Ansatte"
+        },
+        "mitid": {
+            "accept": "Godta med MitID Erhverv",
+            "hint": "Du bekrefter med MitID Erhverv for {company}. Vi sjekker at CVR-nummeret stemmer.",
+            "useCode": "Har du ikke MitID Erhverv? Bekreft med en kode på e-post i stedet",
+            "useMitId": "Bruk MitID Erhverv i stedet",
+            "accepted": "Tilbudet er godtatt med MitID Erhverv.",
+            "confirmed": "Bekreftet med MitID Erhverv for CVR {cvr}",
+            "errors": {
+                "customer_offer_mitid_failed": "MitID Erhverv ble ikke fullført. Prøv igjen, eller bekreft med en kode på e-post.",
+                "customer_offer_mitid_cvr_mismatch": "Du logget inn med MitID Erhverv for et annet CVR-nummer enn virksomhetens. Logg inn for riktig virksomhet, eller bekreft med en kode på e-post.",
+                "customer_offer_mitid_unavailable": "Det er ikke mulig å godta med MitID Erhverv akkurat nå. Bekreft med en kode på e-post i stedet.",
+                "customer_offer_changed": "Tilbudet ble endret mens du var hos MitID. Gå gjennom den nye versjonen.",
+                "customer_offer_expired": "Tilbudet er utløpt. Skriv til kontakten din hos CitizenOne.",
+                "customer_offer_closed": "Tilbudet kan ikke lenger godtas."
+            }
+        },
+        "changes": {
+            "title": "Endret siden versjon {version}",
+            "intro": "Dette er annerledes enn tilbudet sendt {date}.",
+            "added": "Ny",
+            "removed": "Fjernet",
+            "changed": "Endret",
+            "to": "til",
+            "total": "Totalt inkl. mva."
+        },
         "banner": {
             "one": "{seller} har satt sammen et tilbud til dere",
             "many": "Dere har {count} tilbud fra CitizenOne",
-            "cta": "Gå gjennom det nå, og aksepter direkte i CitizenOne.",
+            "cta": "Gå gjennom det når det passer dere, og godta direkte i CitizenOne.",
             "open": "Se tilbud"
         },
         "link": {
@@ -24913,7 +25027,24 @@
         "paymentFailed": "Betalingen gikk ikke gjennom. Prøv igjen, eventuelt med et annet kort.",
         "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
         "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
-        "cardFee": "Kortgebyr"
+        "cardFee": "Kortgebyr",
+        "start": {
+            "doneScheduledCard": "Tilbudet er godtatt og starter {date}. Den dagen får dere en e-post med lenke til betaling med kort.",
+            "doneScheduled": "Tilbudet er godtatt og starter {date}. Lisensene blir aktive den dagen, og fakturaen kommer på e-post.",
+            "title": "Tilbudet deres",
+            "logout": "Logg ut",
+            "greeting": "Hei {name}",
+            "intro": "Tilbudet deres er klart. Gå gjennom det i ro og mak, og godta når dere er klare.",
+            "doneTitle": "Takk! {company} er klar i CitizenOne",
+            "donePaid": "Betalingen er gjennomført, og lisensene er aktive. Kvitteringen ligger her og under Tilbud.",
+            "doneAccepted": "Tilbudet er godtatt, og lisensene er aktive. Fakturaen kommer på e-post.",
+            "enter": "Gå til CitizenOne",
+            "receipt": "Last ned kvittering",
+            "introPay": "Takk for at dere godtok. Betal med kort nedenfor, så starter lisensene med en gang."
+        },
+        "writeToMe": "Skriv til meg",
+        "goToAccept": "Gå til godkjenning",
+        "goToPay": "Gå til betaling"
     },
     "treatmentsOverview": {
         "pageTitle": "Behandlinger",

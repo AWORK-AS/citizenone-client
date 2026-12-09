@@ -93,7 +93,7 @@ test('e-conomic label follows the status', () => {
 })
 
 test('every status has its own key and pill variant', () => {
-    const variants = { draft: 'info', sent: 'info', expired: 'warning', declined: 'danger', awaiting_payment: 'warning', completed: 'warning', transferred: 'success', failed: 'danger', cancelled: 'neutral' }
+    const variants = { draft: 'info', sent: 'info', expired: 'warning', declined: 'danger', awaiting_payment: 'warning', scheduled: 'info', completed: 'warning', transferred: 'success', failed: 'danger', cancelled: 'neutral' }
     for (const status of ORDER_STATUSES) {
         assert.equal(orderStatusKey(status), `superadmin.companyOrders.status.${status}`)
         assert.equal(orderStatusVariant(status), variants[status])
