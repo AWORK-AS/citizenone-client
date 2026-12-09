@@ -45,7 +45,8 @@
                                     </td>
                                     <td width="20%">
                                         <div class="flex items-end gap-2">
-                                            <FormButton type="button" buttonStyle="action"
+                                            <!-- Only for Admins and roles with "Archive and reopen citizen" (AW-2026-11672). -->
+                                            <FormButton v-if="canArchive" type="button" buttonStyle="action"
                                                 @click="confirmCitizenUnarchiving(citizen)">
                                                 <Icon name="mdi:archive-cancel-outline" class="size-4" />
                                                 {{ $t('archived.table.actions.unarchive') }}
@@ -79,13 +80,17 @@ import { citizenService } from '@/components/api/user/CitizenService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
+import { usePermissions } from '@/composables/usePermissions'
+import { canArchiveCitizen } from '@/composables/citizenArchive'
 import { useDepartmentStore } from '@/store/department'
 import type { Error } from '@/types'
 
 const runtimeConfig = useRuntimeConfig()
 const departmentStore = useDepartmentStore()
 const { formatDateToReadable } = useDatetimeFormatter()
-const { successAlert } = useAlert()
+const { successAlert, errorAlert } = useAlert()
+const { isAtLeast, can } = usePermissions()
+const canArchive = computed(() => canArchiveCitizen(isAtLeast, can))
 const { t } = useI18n()
 let currentTablePage = 1
 const breadcrumbLinks = [
@@ -193,7 +198,9 @@ async function unarchiveCitizen() {
             fetchArchivedCitizens()
         }
     } catch (error: any) {
-        state.error = error
+        // A refusal (e.g. a 403 from a tab opened before the permission was
+        // taken away) is a toast, like on the citizen edit pages.
+        errorAlert(`${t('alert.somethingWentWrong')}!`, error?.message ?? '')
     }
     state.isTableLoading = false
 }
