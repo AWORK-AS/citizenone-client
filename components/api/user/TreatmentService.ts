@@ -5,6 +5,11 @@ class TreatmentService extends BaseAPIService {
         return await this.request(`/user/treatments`, 'GET', params)
     }
 
+    // Roadmap #626: treatments across all the company's citizens, plus active/overdue/completed counts.
+    async getCompanyTreatments(params: object): Promise<any> {
+        return await this.request(`/user/treatments/company/list`, 'GET', params)
+    }
+
     async saveTreatment(params: object): Promise<any> {
         return await this.request(`/user/treatments`, 'POST', params)
     }

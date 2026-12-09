@@ -33,7 +33,12 @@
                                 {{ $t(opt.label) }}
                             </button>
                         </div>
-                        <div class="flex justify-end">
+                        <div class="flex justify-end gap-2">
+                            <!-- Roadmap #190: this citizen's calendar for a period as PDF, Excel or a calendar file. -->
+                            <FormButton buttonStyle="action" data-testid="calendar-export-open" @click="state.modal.isExportOpen = true">
+                                <Icon name="ph:printer" class="h-4 w-4" aria-hidden="true" />
+                                {{ $t('calendar.export.button') }}
+                            </FormButton>
                             <FormButton buttonStyle="action" @click="openCreateEventModal('')"
                                 v-if="isAtLeast('Admin') || can('create_citizen_calendar')">
                                 <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
@@ -84,6 +89,10 @@
                     :selectedEvent="state.selectedSchedule" :completeOnSave="state.completeJournalOnSave"
                     @close="state.modal.isCreateEventJournalOpen = false"
                     @journalCreated="fetchMyCalendarEvents" />
+                <ModulesUserMyCalendarModalExport :isModalOpen="state.modal.isExportOpen"
+                    :filters="{ scope: 'citizen', citizen_uuid: citizenUuid }"
+                    :chips="[{ label: $t('calendar.export.thisCitizen'), icon: 'heroicons:user' }]"
+                    :defaultPeriod="exportPeriod" @close="state.modal.isExportOpen = false" />
             </div>
         </NuxtLayout>
     </div>
@@ -100,6 +109,7 @@ import { usePermissions } from '@/composables/usePermissions'
 import { isCalendarNoteRequiredOn, isNoteRequiredError, needsNoteBeforeDone } from '@/composables/calendarNoteRequired'
 import { useUserStore } from '@/store/user'
 import type { Error } from '@/types'
+import { defaultExportPeriod } from '@/utils/calendarExport'
 
 const runtimeConfig = useRuntimeConfig()
 const router = useRouter()
@@ -127,6 +137,7 @@ const state = reactive({
         isViewEventOpen: false,
         isEventJournalPromptOpen: false,
         isCreateEventJournalOpen: false,
+        isExportOpen: false,
     },
     // The note form was opened by "done" and its save marks the booking done.
     completeJournalOnSave: false,
@@ -166,6 +177,14 @@ onMounted(() => {
 
     fetchMyCalendarEvents()
 })
+
+// Roadmap #190: the export opens on the period on screen.
+const exportPeriod = computed(() => defaultExportPeriod({
+    view: state.calendarView,
+    selectedDate: state.selectedDate,
+    year: state.selectedYear,
+    month: state.selectedMonth,
+}))
 
 async function fetchMyCalendarEvents() {
     state.error = {}

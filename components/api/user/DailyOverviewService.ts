@@ -144,6 +144,11 @@ class DailyOverviewService extends BaseAPIService {
         return await this.request(`/user/daily-overview/layout`, 'GET')
     }
 
+    /** Roadmap #124: the user's own box order and sizes; `arrangement: null` resets them. */
+    async updateArrangement(params: { arrangement: object | null }): Promise<any> {
+        return await this.request(`/user/daily-overview/arrangement`, 'PUT', params)
+    }
+
     async getLayouts(): Promise<any> {
         return await this.request(`/user/daily-overview/layouts`, 'GET')
     }

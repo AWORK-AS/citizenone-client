@@ -1473,17 +1473,7 @@ function generateSidebarLinks(user: any) {
             ]
         })
     }
-    if (companyHasModule('Reminders')) {
-        nav.push({
-            name: 'Reminders',
-            href: '/reminders',
-            icon: 'ph:bell',
-            group: 'daily',
-            activeRouteNames: [
-                'reminders'
-            ]
-        })
-    }
+    // Reminders are reached from the bell in the top bar, not the sidebar.
     // Same module the app's Mails item and the citizen's Emails tab already use.
     if (userHasSecuredMailAccess && companyHasModule('Emails')) {
         nav.push({ name: 'Mail', href: '/mail/inbox', icon: 'ph:envelope-open', group: 'daily', activeRouteNames: ['mail-inbox', 'mail-sent', 'mail-secured-mail'] })
@@ -1595,15 +1585,14 @@ function generateSidebarLinks(user: any) {
         })
     }
 
-    // Forms and surveys the patients have sent back, waiting for someone to
-    // approve or decline them. They come back through the patient portal, so a
-    // company without the patient app has nothing to review.
+    // Forms and surveys sent back, waiting for someone to approve or decline
+    // them. Beside Forms, and only for a company that sends forms or surveys.
     if (canUseQuestionnaireInbox(user, isAtLeast, can)) {
         nav.push({
             name: 'Questionnaire inbox',
             href: '/questionnaire-inbox',
             icon: 'ph:tray',
-            group: 'daily',
+            group: 'documentation',
             activeRouteNames: [
                 'questionnaire-inbox',
                 'questionnaire-inbox-type-uuid',

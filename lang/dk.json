@@ -418,7 +418,29 @@
         "unassigned": "Uden koordinator",
         "noDepartment": "Uden afdeling",
         "departmentSplit": "Omsætning pr. afdeling",
-        "departmentHint": "En indsats i flere afdelinger tæller med i hver, og omsætningen deles ligeligt mellem dem. Klik på en afdeling for at se dens koordinatorer."
+        "departmentHint": "En indsats i flere afdelinger tæller med i hver, og omsætningen deles ligeligt mellem dem. Klik på en afdeling for at se dens koordinatorer.",
+        "exportCases": "Eksportér indsatser",
+        "statusFilter": "Status:",
+        "colourBy": "Farv efter:",
+        "colourByRole": "Primær/sekundær",
+        "colourByStatus": "Status",
+        "clickHint": "Klik på en søjle eller et tal for at se indsatserne",
+        "cases": "Indsatser",
+        "showAllCases": "Vis alle indsatser",
+        "case": "Indsats",
+        "caseNumber": "Sagsnr.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "Slut",
+        "primaryShare": "Primær andel",
+        "primaryRevenue": "Primær omsætning",
+        "secondaryRevenue": "Sekundær omsætning",
+        "statuses": {
+            "not_started": "Ikke startet",
+            "active": "I drift",
+            "ending": "Ophører i perioden",
+            "ended": "Afsluttet"
+        }
     },
     "citizenRelations": {
         "addFirst": "Tilføj første relation",
@@ -1872,6 +1894,7 @@
     },
     "back": "Tilbage",
     "bellNotification": {
+        "allReminders": "Se alle påmindelser",
         "news": {
             "description": "Nyt opslag fra {author}"
         },
@@ -2381,6 +2404,34 @@
         },
         "filter": {
             "units": "Enhed"
+        },
+        "export": {
+            "button": "Download / Print",
+            "title": "Download eller print kalenderen",
+            "from": "Fra",
+            "to": "Til",
+            "whichEvents": "Aftaler med i filen",
+            "allVisible": "Alle aftaler, du kan se i kalenderen",
+            "thisCitizen": "Borgerens kalender",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Print",
+                "pdfHelp": "En liste pr. dag, klar til print",
+                "xlsx": "Excel",
+                "xlsxHelp": "Én række pr. aftale",
+                "ics": "Kalenderfil (.ics)",
+                "icsHelp": "Til Outlook eller Google"
+            },
+            "includeDescription": "Inkludér beskrivelse",
+            "print": "Print",
+            "download": "Download",
+            "personalData": "Filen indeholder personoplysninger. Del den kun med dem, der skal bruge den.",
+            "periodRequired": "Vælg en periode.",
+            "endBeforeStart": "Til-datoen skal være samme dag som fra-datoen eller senere.",
+            "tooLong": "Perioden er for lang. Vælg højst {days} dage.",
+            "tooLongPdf": "En PDF kan højst dække {days} dage. Vælg en kortere periode, eller vælg Excel.",
+            "error": "Filen kunne ikke hentes. Prøv igen.",
+            "tooManyRequests": "Du har hentet mange filer på kort tid. Prøv igen om et minut."
         }
     },
     "calendarTags": {
@@ -3323,7 +3374,8 @@
                 "contractHoursInterval": "Kontrakttimer pr.",
                 "contractHoursWeekly": "uge",
                 "contractHoursMonthly": "måned",
-                "contractHoursTotal": "hele opholdet"
+                "contractHoursTotal": "hele opholdet",
+                "primarySplitPercentageHelp": "Den del af omsætningen, der går til primær koordinator. Resten går til sekundær. Tomt = 100 %."
             },
             "dental": {
                 "payerWarning": {
@@ -4303,7 +4355,9 @@
                 "openTreatments": "{count} åben behandling | {count} åbne behandlinger",
                 "medicalJournals": "{count} lægejournalnotat | {count} lægejournalnotater",
                 "moreMedicalJournals": "+ {count} ældre",
-                "loadFailed": "Områderne kunne ikke hentes. Prøv igen."
+                "loadFailed": "Områderne kunne ikke hentes. Prøv igen.",
+                "viewTreatments": "Se behandlinger",
+                "newTreatment": "Ny behandling"
             },
             "checklists": {
                 "addItem": "Tilføj punkt",
@@ -4945,6 +4999,16 @@
                 "assessment": "Vurdering",
                 "plan": "Plan",
                 "followUp": "Opfølgning"
+            },
+            "status": {
+                "active": "Aktiv",
+                "overdue": "Overskredet",
+                "completed": "Afsluttet"
+            },
+            "filter": {
+                "all": "Alle",
+                "area": "Område",
+                "clearArea": "Fjern områdefilter"
             }
         },
         "useOfForce": {
@@ -11447,7 +11511,8 @@
             "staffCheckedIn": "personale tjekket ind",
             "tasksToday": "Opgaver i dag",
             "upcoming": "Kommende",
-            "viewAll": "Se alle"
+            "viewAll": "Se alle",
+            "overdueTreatments": "overskredet"
         },
         "tasks": "Opgaver",
         "treatments": {
@@ -11477,7 +11542,31 @@
             "useForceStatistics": "Brug af magt statistik"
         },
         "viewAll": "Se alle",
-        "statistics": "Statistik"
+        "statistics": "Statistik",
+        "arrange": {
+            "customize": "Tilpas layout",
+            "done": "Færdig",
+            "reset": "Nulstil layout",
+            "hint": "Træk boksene i håndtaget for at flytte dem, og træk i hjørnet for at ændre størrelsen.",
+            "locked": "Din administrator har låst den daglige oversigt, så boksene kan ikke flyttes eller ændres i størrelse.",
+            "moveHandle": "Flyt {box}",
+            "moveEarlier": "Flyt {box} tidligere",
+            "moveLater": "Flyt {box} senere",
+            "resizeHandle": "Træk for at ændre størrelse",
+            "width": "Bredde",
+            "height": "Højde",
+            "widths": {
+                "third": "1/3 bredde",
+                "half": "1/2 bredde",
+                "two_thirds": "2/3 bredde",
+                "full": "Fuld bredde"
+            },
+            "heights": {
+                "auto": "Automatisk højde",
+                "compact": "Lav",
+                "tall": "Høj"
+            }
+        }
     },
     "pageNotFound": "Side ikke fundet",
     "pagination": {
@@ -18007,6 +18096,10 @@
                 "daysLeft": "{days} dage tilbage",
                 "viewed": "Set af kunden",
                 "notViewed": "Ikke set endnu",
+                "viewedOnce": "Åbnet 1 gang",
+                "viewedMany": "Åbnet {count} gange, senest {date}",
+                "linkOpened": "Linket åbnet {date}, men koden er ikke indtastet",
+                "unviewedReminded": "Kunden fik en påmindelse {date}",
                 "declined": "Kunden afviste tilbuddet {date}. Begrundelse: {reason}",
                 "accepted": "Accepteret af {name} {date}",
                 "acceptedVersion": "version {version}",
@@ -18205,6 +18298,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Åbnet {count}×, senest {date}",
+            "stuckAtCode": "Linket åbnet, koden ikke indtastet",
             "intro": "Alle tilbud sendt til kunden gennem CitizenOne, med beskeder og accept. Et nyt tilbud laver du som en ordre under Licenser.",
             "new": "Nyt tilbud",
             "col": {
@@ -18764,7 +18859,10 @@
             "descriptionTemplate": "Skabelon til sagsbeskrivelse",
             "descriptionTemplateHint": "Udfyldes i beskrivelsen, når en sundhedssag oprettes med denne skabelon.",
             "statusTemplate": "Skabelon til statusopdatering",
-            "statusTemplateHint": "Udfyldes, når der oprettes en statusopdatering på en sundhedssag med denne skabelon."
+            "statusTemplateHint": "Udfyldes, når der oprettes en statusopdatering på en sundhedssag med denne skabelon.",
+            "defaultValues": "Standardværdier",
+            "defaultValuesHint": "Udfyldes automatisk, når en behandling oprettes med denne skabelon. Kan ændres i behandlingen.",
+            "noDefault": "Ingen standardværdi"
         },
         "table": {
             "name": "Navn",
@@ -20498,7 +20596,7 @@
             "nothingToSend": "Der er intet, du kan sende til denne patient."
         },
         "title": "Spørgeskema-indbakke",
-        "subtitle": "Formularer og spørgeskemaer som patienter har sendt tilbage, til gennemsyn",
+        "subtitle": "Formularer og spørgeskemaer, der er sendt tilbage, til gennemsyn",
         "tabs": {
             "awaiting": "Afventer svar",
             "to_review": "Til gennemsyn",
@@ -24895,5 +24993,15 @@
         "paidToast": "Betalingen er gennemført, og licenserne er startet.",
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
         "cardFee": "Kortgebyr"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Behandlinger",
+        "showAll": "Vis alle",
+        "allAreas": "Alle områder",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Behandling"
+        }
     }
 }
