@@ -544,6 +544,30 @@ const workTimeTracking = useWorkTimeTracking()
 
 const noteContentRef = ref<HTMLElement | null>(null)
 
+// "Show more" depends on whether the clamped note overflows, which can only be
+// measured while the note is on screen. The note lives inside the details, so
+// with details collapsed at load there is nothing to measure: measure again
+// whenever the note element appears and when its width changes.
+function measureNoteOverflow() {
+    const el = noteContentRef.value
+    if (!el) return
+    // Expanded, the note never overflows; keep the button so it can collapse again.
+    if (state.showExpandedNote) return
+    state.noteOverflows = el.scrollHeight > el.clientHeight + 2
+}
+let noteResizeObserver: ResizeObserver | null = null
+watch(noteContentRef, (el) => {
+    noteResizeObserver?.disconnect()
+    noteResizeObserver = null
+    if (!el) return
+    measureNoteOverflow()
+    if (typeof ResizeObserver !== 'undefined') {
+        noteResizeObserver = new ResizeObserver(() => measureNoteOverflow())
+        noteResizeObserver.observe(el)
+    }
+}, { flush: 'post' })
+onBeforeUnmount(() => noteResizeObserver?.disconnect())
+
 const DETAILS_KEY = 'citizenHeader.showDetails'
 
 function readShowDetails() {
@@ -891,9 +915,7 @@ async function fetchCitizen() {
             }
             celebrateBirthdayIfToday(response?.data?.birthday)
             await nextTick()
-            state.noteOverflows = noteContentRef.value
-                ? noteContentRef.value.scrollHeight > noteContentRef.value.clientHeight + 2
-                : false
+            measureNoteOverflow()
         }
     } catch (error: any) {
         state.error = error
