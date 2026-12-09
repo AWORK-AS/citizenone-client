@@ -1497,7 +1497,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Medarbeider",
                 "type": "Type"
-            }
+            },
+            "archivedBy": "Arkivert av"
         },
         "tabs": {
             "archivedCitizens": "Arkiverte @:terms.citizens{''}",

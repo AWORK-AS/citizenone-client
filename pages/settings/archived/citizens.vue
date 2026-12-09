@@ -37,10 +37,14 @@
                                             <span>{{ citizen?.firstname }} {{ citizen?.lastname }}</span>
                                         </div>
                                     </td>
-                                    <td width="25%">
+                                    <!-- TKT-000254: who archived the citizen. -->
+                                    <td width="15%" data-testid="archived-by">
+                                        <span>{{ citizen?.archived_by || '–' }}</span>
+                                    </td>
+                                    <td width="20%">
                                         <span>{{ citizen?.email }}</span>
                                     </td>
-                                    <td width="15%">
+                                    <td width="10%">
                                         <span>{{ citizen?.phone }}</span>
                                     </td>
                                     <td width="20%">
@@ -100,6 +104,7 @@ const state = reactive({
     columnHeaders: [
         { name: 'archived.table.date', isTranslateName: true, },
         { name: 'citizens.table.name', isTranslateName: true, sorter: true, key: 'firstname' },
+        { name: 'archived.table.archivedBy', isTranslateName: true },
         { name: 'citizens.table.email', isTranslateName: true, sorter: true, key: 'email' },
         { name: 'citizens.table.phone', isTranslateName: true, sorter: true, key: 'phone' },
         { name: '' },

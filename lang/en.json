@@ -1497,7 +1497,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Employee",
                 "type": "Type"
-            }
+            },
+            "archivedBy": "Archived by"
         },
         "tabs": {
             "archivedCitizens": "Archived @:terms.citizens{''}",
