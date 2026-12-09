@@ -219,6 +219,7 @@ function getCategory(type: string): string {
     if (type.toLowerCase().includes('formreturned')) return 'form'
     if (type.toLowerCase().includes('prescriptionrenewal')) return 'prescription_renewal'
     if (type.toLowerCase().includes('journalmention')) return 'journal_mention'
+    if (type.toLowerCase().includes('carehourrejected')) return 'care_hour_rejected'
     if (type.toLowerCase().includes('shiftrequest')) return 'shift_request'
     if (type.toLowerCase().includes('inquiryrecruitment')) return 'inquiry_recruitment'
     if (type.toLowerCase().includes('certificateexpiry')) return 'certificate_expiry'
@@ -253,6 +254,7 @@ const categoryStyles: Record<string, { bg: string; icon: string; color: string }
     form: { bg: 'bg-primary/10', icon: 'ph:note-pencil', color: 'text-primary' },
     prescription_renewal: { bg: 'bg-secondary/10', icon: 'ph:prescription', color: 'text-secondary' },
     journal_mention: { bg: 'bg-secondary/10', icon: 'ph:at', color: 'text-secondary' },
+    care_hour_rejected: { bg: 'bg-accent-orange/10', icon: 'ph:prohibit', color: 'text-accent-orange' },
     shift_request: { bg: 'bg-primary/10', icon: 'mdi:calendar-plus', color: 'text-primary' },
     inquiry_recruitment: { bg: 'bg-secondary/10', icon: 'ph:user-plus', color: 'text-secondary' },
     certificate_expiry: { bg: 'bg-accent-orange/10', icon: 'ph:certificate', color: 'text-accent-orange' },
@@ -552,6 +554,25 @@ async function handleNotifClick(notif: any) {
         state.isOpen = false
         const appUuid = notif.data?.content?.application?.uuid
         navigateTo(appUuid ? `/apps/${appUuid}` : '/apps')
+        return
+    }
+    // A rejected intervention hour (AW-2026-10319): the consultant's own hours
+    // in Tidslogge, where the rejected row shows its reason and is corrected.
+    if (getCategory(notif.type) === 'care_hour_rejected') {
+        if (!notif.read_at) {
+            try {
+                const response = await notificationService.markSystemNotificationAsRead(notif.id)
+                if (response) {
+                    const index = state.notifications.findIndex((n: any) => n.id === notif.id)
+                    if (index !== -1) state.notifications[index].read_at = new Date().toISOString()
+                    await refreshUnreadCount()
+                }
+            } catch (error: any) {
+                state.error = error
+            }
+        }
+        state.isOpen = false
+        navigateTo('/settings/time-logs?open=intervention-hours')
         return
     }
     if (getCategory(notif.type) === 'duty_shift') {

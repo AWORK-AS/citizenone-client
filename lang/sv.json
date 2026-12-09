@@ -13055,6 +13055,8 @@
                 "hideAppStatisticsHint": "Tar bort \"Statistik\" från appens meny",
                 "careHourTypes": "Välj timtyp på insatstimmar",
                 "careHourTypesHint": "Besöks-, transport- eller administrationstid på varje registrering, även från en bokning (Registrera tid)",
+                "careHoursDeleteDisabled": "Insatstimmar kan bara avvisas, inte raderas",
+                "careHoursDeleteDisabledHint": "Knappen Radera tas bort från insatstimmar för alla, även administratörer. Felaktiga timmar avvisas i stället med en orsak, så att de finns kvar i historiken, inte räknas på insatsen och den som registrerade dem får besked.",
                 "mileagePerIndsats": "Körning endast på insatser där det är påslaget",
                 "mileagePerIndsatsHint": "Körning måste kopplas till en insats och kan bara registreras när körning är påslaget för insatsen. Körning registreras som kilometer och ger inga timmar",
                 "mileageRequiresTransport": "Körning bara där transport är beviljad",
