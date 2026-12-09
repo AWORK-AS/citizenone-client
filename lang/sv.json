@@ -418,7 +418,29 @@
         "unassigned": "Utan koordinator",
         "noDepartment": "Utan avdelning",
         "departmentSplit": "Intäkt per avdelning",
-        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer."
+        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer.",
+        "exportCases": "Exportera insatser",
+        "statusFilter": "Status:",
+        "colourBy": "Färg efter:",
+        "colourByRole": "Primär/sekundär",
+        "colourByStatus": "Status",
+        "clickHint": "Klicka på en stapel eller en siffra för att se insatserna",
+        "cases": "Insatser",
+        "showAllCases": "Visa alla insatser",
+        "case": "Insats",
+        "caseNumber": "Ärendenr.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "Slut",
+        "primaryShare": "Primär andel",
+        "primaryRevenue": "Primär omsättning",
+        "secondaryRevenue": "Sekundär omsättning",
+        "statuses": {
+            "not_started": "Inte startad",
+            "active": "Pågående",
+            "ending": "Upphör i perioden",
+            "ended": "Avslutad"
+        }
     },
     "citizenRelations": {
         "addFirst": "Lägg till första relation",
