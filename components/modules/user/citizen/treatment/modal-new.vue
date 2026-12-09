@@ -32,7 +32,12 @@ const props = defineProps({
     selectedTreatment: {
         type: Object,
         required: true,
-    }
+    },
+    // Roadmap #626: "New treatment" started from a nursing area preselects it.
+    initialAreaType: {
+        type: String,
+        default: '',
+    },
 })
 const emit = defineEmits(['close', 'refreshTreatments'])
 
@@ -51,6 +56,25 @@ const state = reactive({
         date_completed: '',
         enable_reminder: false,
     },
+})
+
+function emptyTreatment() {
+    return {
+        template_uuid: '',
+        id: '',
+        uuid: '',
+        area_type: props.initialAreaType || '',
+        title: '',
+        description: '',
+        score: '',
+        completion_date: '',
+        date_completed: '',
+        enable_reminder: false,
+    }
+}
+
+watch(() => props.isModalOpen, (open) => {
+    if (open) state.formTreatment = emptyTreatment()
 })
 
 function closeModal() {

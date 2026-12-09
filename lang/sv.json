@@ -4353,7 +4353,9 @@
                 "openTreatments": "{count} öppen behandling | {count} öppna behandlingar",
                 "medicalJournals": "{count} läkarjournalanteckning | {count} läkarjournalanteckningar",
                 "moreMedicalJournals": "+ {count} äldre",
-                "loadFailed": "Områdena kunde inte hämtas. Försök igen."
+                "loadFailed": "Områdena kunde inte hämtas. Försök igen.",
+                "viewTreatments": "Se behandlingar",
+                "newTreatment": "Ny behandling"
             },
             "checklists": {
                 "addItem": "Lägg till punkt",
@@ -4995,6 +4997,16 @@
                 "assessment": "Bedömning",
                 "plan": "Plan",
                 "followUp": "Uppföljning"
+            },
+            "status": {
+                "active": "Aktiv",
+                "overdue": "Försenad",
+                "completed": "Avslutad"
+            },
+            "filter": {
+                "all": "Alla",
+                "area": "Område",
+                "clearArea": "Ta bort områdesfilter"
             }
         },
         "useOfForce": {
@@ -11482,7 +11494,8 @@
             "staffCheckedIn": "personal kontrollerad in",
             "tasksToday": "Opgaver idag",
             "upcoming": "Kommende",
-            "viewAll": "Se alla"
+            "viewAll": "Se alla",
+            "overdueTreatments": "försenade"
         },
         "tasks": "Opgaver",
         "treatments": {
@@ -18749,7 +18762,10 @@
             "descriptionTemplate": "Mall för ärendebeskrivning",
             "descriptionTemplateHint": "Fylls i beskrivningen när ett hälsoärende skapas med denna mall.",
             "statusTemplate": "Mall för statusuppdatering",
-            "statusTemplateHint": "Fylls i när en statusuppdatering skapas på ett hälsoärende med denna mall."
+            "statusTemplateHint": "Fylls i när en statusuppdatering skapas på ett hälsoärende med denna mall.",
+            "defaultValues": "Standardvärden",
+            "defaultValuesHint": "Fylls i automatiskt när en behandling skapas med den här mallen. Kan ändras i behandlingen.",
+            "noDefault": "Inget standardvärde"
         },
         "table": {
             "name": "Namn",
@@ -24880,5 +24896,15 @@
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
         "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
         "cardFee": "Kortavgift"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Behandlingar",
+        "showAll": "Visa alla",
+        "allAreas": "Alla områden",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Behandling"
+        }
     }
 }
