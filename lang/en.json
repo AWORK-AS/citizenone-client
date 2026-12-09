@@ -21731,11 +21731,15 @@
             "drivingWillingnessPlaceholder": "E.g. happy to, only locally",
             "profileText": "Consultant profile text",
             "profileTextPlaceholder": "A short description of the consultant: experience, competences, languages...",
-            "profileTextHint": "Shown in the consultant search and with the invited consultants, and put in the offer when the consultant is chosen."
+            "profileTextHint": "Shown in the consultant search and with the invited consultants, and put in the offer when the consultant is chosen.",
+            "comment": "Comment",
+            "commentPlaceholder": "E.g. on holiday until 6 January",
+            "commentHint": "For the team. Shown in the consultant search."
         },
         "statuses": {
             "available": "Available",
             "partially_available": "Partly available",
+            "on_vacation": "On holiday",
             "unavailable": "Unavailable",
             "inactive": "Inactive"
         },
@@ -22012,7 +22016,11 @@
             "needsDriversLicense": "Must have a driving licence",
             "drivingWillingness": "Willingness to drive",
             "secondaryHint": "A plus. Never counts against the consultant.",
-            "withinTravelRangeOnly": "Only consultants within their travel distance"
+            "withinTravelRangeOnly": "Only consultants within their travel distance",
+            "distanceFrom": "Distance from",
+            "distanceFromPlaceholder": "Address, town or postal code",
+            "distanceFromHint": "Fill in to see the distance to the consultants and sort by Nearest.",
+            "distanceFromNotFound": "The place was not found. Try an address with a house number or a postal code."
         },
         "criteriaNames": {
             "skill_uuids": "Skills",
