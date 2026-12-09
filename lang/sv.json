@@ -17935,6 +17935,10 @@
                 "daysLeft": "{days} dagar kvar",
                 "viewed": "Sedd av kunden",
                 "notViewed": "Inte sedd ännu",
+                "viewedOnce": "Öppnat 1 gång",
+                "viewedMany": "Öppnat {count} gånger, senast {date}",
+                "linkOpened": "Länken öppnad {date}, men koden har inte angetts",
+                "unviewedReminded": "Kunden fick en påminnelse {date}",
                 "declined": "Kunden avböjde offerten {date}. Motivering: {reason}",
                 "accepted": "Accepterad av {name} {date}",
                 "acceptedVersion": "version {version}",
@@ -18133,6 +18137,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Öppnat {count}×, senast {date}",
+            "stuckAtCode": "Länken öppnad, koden inte angiven",
             "intro": "Alla offerter som skickats till kunden via CitizenOne, med meddelanden och accept. En ny offert skapar du som en order under Licenser.",
             "new": "Ny offert",
             "col": {
