@@ -11465,7 +11465,31 @@
             "useForceStatistics": "Use of force statistics"
         },
         "viewAll": "View all",
-        "statistics": "Statistics"
+        "statistics": "Statistics",
+        "arrange": {
+            "customize": "Customize layout",
+            "done": "Done",
+            "reset": "Reset layout",
+            "hint": "Drag a box by its handle to move it, and drag its corner to resize it.",
+            "locked": "Your administrator has locked the daily overview, so its boxes cannot be moved or resized.",
+            "moveHandle": "Move {box}",
+            "moveEarlier": "Move {box} earlier",
+            "moveLater": "Move {box} later",
+            "resizeHandle": "Drag to resize",
+            "width": "Width",
+            "height": "Height",
+            "widths": {
+                "third": "1/3 width",
+                "half": "1/2 width",
+                "two_thirds": "2/3 width",
+                "full": "Full width"
+            },
+            "heights": {
+                "auto": "Automatic height",
+                "compact": "Short",
+                "tall": "Tall"
+            }
+        }
     },
     "pageNotFound": "Page not found",
     "pagination": {

@@ -11460,7 +11460,31 @@
             "useForceStatistics": "Bruk av makt statistikk"
         },
         "viewAll": "Se alle",
-        "statistics": "Statistikk"
+        "statistics": "Statistikk",
+        "arrange": {
+            "customize": "Tilpass oppsett",
+            "done": "Ferdig",
+            "reset": "Tilbakestill oppsett",
+            "hint": "Dra boksene i håndtaket for å flytte dem, og dra i hjørnet for å endre størrelsen.",
+            "locked": "Administratoren din har låst den daglige oversikten, så boksene kan ikke flyttes eller endres i størrelse.",
+            "moveHandle": "Flytt {box}",
+            "moveEarlier": "Flytt {box} tidligere",
+            "moveLater": "Flytt {box} senere",
+            "resizeHandle": "Dra for å endre størrelse",
+            "width": "Bredde",
+            "height": "Høyde",
+            "widths": {
+                "third": "1/3 bredde",
+                "half": "1/2 bredde",
+                "two_thirds": "2/3 bredde",
+                "full": "Full bredde"
+            },
+            "heights": {
+                "auto": "Automatisk høyde",
+                "compact": "Lav",
+                "tall": "Høy"
+            }
+        }
     },
     "pageNotFound": "Side ikke funnet",
     "pagination": {
