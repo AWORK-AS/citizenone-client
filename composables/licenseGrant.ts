@@ -74,6 +74,24 @@ export function grantTermOptions(args: {
 }
 
 /**
+ * The order's contract lengths: the company's agreements, then years (or
+ * monthly for a company on a monthly plan). A company on a yearly plan may
+ * also be sold month by month, the seller's choice ('monthly').
+ */
+export function orderTermOptions(
+    order: { agreements?: GrantAgreement[]; yearly?: boolean; term?: string | null } | null | undefined,
+    formatDate: (date: string) => string,
+): TermOption[] {
+    const companyYearly = order?.yearly !== false || order?.term === 'monthly'
+    const options = grantTermOptions({ agreements: order?.agreements ?? [], yearly: companyYearly, formatDate })
+        .filter(option => option.value !== CREATE_AGREEMENT)
+
+    return companyYearly
+        ? [...options, { value: 'monthly', labelKey: 'superadmin.companies.licenseOverview.grant.term.monthly', params: {} }]
+        : options
+}
+
+/**
  * The agreement when the company has a running one and its licences follow
  * it (invoice companies only), otherwise 1 year.
  */

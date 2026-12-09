@@ -307,7 +307,7 @@ import { companyOrderService } from '@/components/api/superadmin/CompanyOrderSer
 import { useAmountFormatter } from '@/composables/amountFormatter'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { usePermissions } from '@/composables/usePermissions'
-import { CREATE_AGREEMENT, grantTermOptions } from '@/composables/licenseGrant'
+import { orderTermOptions } from '@/composables/licenseGrant'
 import {
     DEFAULT_MAX_DISCOUNT_PERCENT,
     availableProducts,
@@ -359,16 +359,7 @@ const canManage = computed(() => can('manage_financials'))
 const dkk = (value: unknown) => formatAmount(Number(value ?? 0), 'DKK')
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
 
-// A company on a yearly plan may also be sold month by month (the seller's choice).
-const companyYearly = computed(() => order.value?.yearly !== false || order.value?.term === 'monthly')
-const termOptions = computed(() => [
-    ...grantTermOptions({
-        agreements: order.value?.agreements ?? [],
-        yearly: companyYearly.value,
-        formatDate: (date: string) => formatDateToReadable(date),
-    }).filter(option => option.value !== CREATE_AGREEMENT),
-    ...(companyYearly.value ? [{ value: 'monthly', labelKey: 'superadmin.companies.licenseOverview.grant.term.monthly', params: {} }] : []),
-])
+const termOptions = computed(() => orderTermOptions(order.value, (date: string) => formatDateToReadable(date)))
 
 const pickable = computed(() => availableProducts(state.products, order.value?.lines ?? []))
 // The price as the order bills it: per month when sold month by month.
