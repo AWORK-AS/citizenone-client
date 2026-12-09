@@ -7,7 +7,7 @@
     </Head>
 
     <div class="min-h-screen bg-gray-50">
-        <div class="mx-auto w-full max-w-4xl px-4 py-10">
+        <div class="mx-auto w-full max-w-4xl lg:max-w-6xl px-4 py-10">
             <div class="mb-6 flex items-center gap-x-2 text-primary">
                 <Icon name="ph:paper-plane-tilt" class="h-6 w-6" aria-hidden="true" />
                 <span class="text-sm font-semibold">CitizenOne · {{ $t('offers.link.title') }}</span>
@@ -62,7 +62,7 @@
                 <ModulesOfferView v-else-if="state.step === 'offer' && state.offer" ref="view" :offer="state.offer"
                     :messages="state.messages" :needsCode="false" :busy="state.sending" :posting="state.posting"
                     :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
-                    @accept="accept" @decline="decline" @send="postMessage" @receipt="receipt" @pay="startPayment" />
+                    @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt" @pay="startPayment" />
             </LoadingSpinner>
         </div>
     </div>
@@ -79,6 +79,7 @@ import { useI18n } from 'vue-i18n'
 import { PublicOfferLinkClient } from '@/components/api/public/PublicOfferLinkClient'
 import { downloadBlob } from '@/composables/customerOffer'
 import { useOfferCardPayment } from '@/composables/offerCardPayment'
+import { goToMitId, useOfferMitIdReturn } from '@/composables/offerMitId'
 
 definePageMeta({ layout: false })
 
@@ -88,6 +89,7 @@ const { t } = useI18n()
 const { successAlert, errorAlert } = useAlert()
 
 const token = String(route.params.token ?? '')
+const mitIdReturn = useOfferMitIdReturn()
 const client = new PublicOfferLinkClient(runtimeConfig.public.apiBaseURL as string, token)
 const storageKey = `offer-session:${token.slice(0, 12)}`
 const view = ref<{ clearMessage: () => void } | null>(null)
@@ -197,6 +199,12 @@ async function accept(payload: { acceptTerms: boolean; version: number }) {
     if (state.offer?.status === 'awaiting_payment' && state.offer?.can_pay) await startPayment()
 }
 
+/** To MitID Erhverv; the broker sends the signatory back here, where the session is kept. */
+async function startMitId(payload: { acceptTerms: boolean; version: number }) {
+    const response = await act(() => client.mitid(payload.version, payload.acceptTerms, route.path))
+    if (response?.data?.url) goToMitId(response.data.url)
+}
+
 async function decline(reason: string | null) {
     const response = await act(() => client.decline(reason), t('offers.declinedToast'))
     if (response?.data) state.offer = response.data
@@ -224,5 +232,7 @@ onMounted(async () => {
         client.session = saved
         await open()
     }
+    // Back from MitID Erhverv: say how it went; a card company pays now.
+    if (mitIdReturn.consume() === 'accepted' && state.offer?.status === 'awaiting_payment' && state.offer?.can_pay) await startPayment()
 })
 </script>

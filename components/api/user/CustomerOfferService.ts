@@ -22,6 +22,11 @@ class CustomerOfferService extends BaseAPIService {
         return await this.request(`/user/offers/${uuid}/accept`, 'POST', params)
     }
 
+    /** MitID Erhverv instead of the code: answers `{ url }`, the broker's page; it sends the person back to return_path. */
+    async mitid(uuid: string, params: { version: number; accept_terms: boolean; return_path: string }): Promise<any> {
+        return await this.request(`/user/offers/${uuid}/mitid`, 'POST', params)
+    }
+
     async decline(uuid: string, reason: string | null): Promise<any> {
         return await this.request(`/user/offers/${uuid}/decline`, 'POST', { reason })
     }

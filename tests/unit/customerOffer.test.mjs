@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
     canSubmitAcceptance,
+    offerStartBounds,
     daysLeft,
     emailLooksValid,
     expiryBounds,
@@ -110,3 +111,28 @@ test('an accepted offer waiting for the card counts as open and has its own stat
     ])
     assert.equal(sorted[0].status, 'awaiting_payment')
 })
+
+test('instalments go along only as a whole number from 2 to 12', () => {
+    const form = { recipientType: 'admin', recipientUserUuid: 'u1', expiresOn: '2026-12-18' }
+    assert.equal(sendOfferPayload({ ...form, installments: '4' }, today).installments, '4')
+    assert.equal(sendOfferPayload({ ...form, installments: 12 }, today).installments, '12')
+    for (const none of ['', null, 1, 13, '2.5']) {
+        assert.equal('installments' in sendOfferPayload({ ...form, installments: none }, today), false)
+    }
+})
+
+test('a later start goes along only from tomorrow to a year ahead; a bad date holds the form back', () => {
+    const form = { recipientType: 'admin', recipientUserUuid: 'u1', expiresOn: '2026-12-18' }
+    const { min, max } = offerStartBounds(today)
+    assert.equal(sendOfferPayload({ ...form, startsOn: min }, today).starts_on, min)
+    assert.equal(sendOfferPayload({ ...form, startsOn: max }, today).starts_on, max)
+    assert.equal('starts_on' in sendOfferPayload({ ...form, startsOn: '' }, today), false)
+    assert.equal(sendOfferPayload({ ...form, startsOn: isoDay(today) }, today), null)
+    assert.equal(sendOfferPayload({ ...form, startsOn: '2099-01-01' }, today), null)
+    assert.equal(offerStatusKey('scheduled'), 'offers.status.scheduled')
+    assert.equal(offerStatusVariant('scheduled'), 'success')
+})
+
+function isoDay(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}

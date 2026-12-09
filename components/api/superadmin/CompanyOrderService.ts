@@ -82,6 +82,11 @@ class CompanyOrderService extends BaseAPIService {
         return await this.request(`/superadmin/company-orders/${orderUuid}/offer/messages`, 'POST', { body })
     }
 
+    /** Customer messages not read yet on the offers I sent. */
+    async offerUnreadCount(): Promise<any> {
+        return await this.request(`/superadmin/offers/unread-count`, 'GET')
+    }
+
     async offerReceipt(orderUuid: string): Promise<Blob | null> {
         return await this.requestBlob(`/superadmin/company-orders/${orderUuid}/offer/receipt`, 'GET')
     }

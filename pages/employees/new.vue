@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import { isNoUserLicense } from '@/utils/licenseError'
 import { employeeService } from '@/components/api/user/EmployeeService'
+import { salaryIdDuplicateMessage } from '@/utils/salaryIdDuplicate'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { EmployeeForm, Error } from '@/types'
@@ -125,6 +126,7 @@ async function saveEmployee(employeeDetails: any) {
         params.append('city', employeeDetails.city)
         params.append('post_code', employeeDetails.post_code)
         params.append('salary_id', employeeDetails.employment.salary_id)
+        if (employeeDetails.salary_id_confirmed) params.append('salary_id_confirmed', '1')
         params.append('employment_date', employeeDetails.employment.employment_date)
         params.append('termination_date', employeeDetails.employment.termination_date)
         params.append('job_titles_uuid', JSON.stringify(employeeDetails.employment.job_titles_uuid ?? []))
@@ -145,6 +147,14 @@ async function saveEmployee(employeeDetails: any) {
             navigateTo('/employees')
         }
     } catch (error: any) {
+        const duplicate = salaryIdDuplicateMessage(error)
+        if (duplicate) {
+            state.isPageLoading = false
+            if (window.confirm(duplicate)) {
+                return saveEmployee({ ...employeeDetails, salary_id_confirmed: true })
+            }
+            return
+        }
         state.error = error
         // All user licenses are taken: straight to where more are bought, with a
         // message that says so instead of the bare error.

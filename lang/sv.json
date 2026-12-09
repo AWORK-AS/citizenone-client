@@ -16272,7 +16272,8 @@
             "campaigns": "Kampanjer",
             "announcements": "Meddelanden",
             "today": "Idag",
-            "meetings": "Möten"
+            "meetings": "Möten",
+            "offers": "Offerter"
         },
         "emailTemplates": {
             "title": "E-postmallar",
@@ -17883,6 +17884,8 @@
             "dismiss": "Stäng"
         },
         "companyOrders": {
+            "listPriceMonthly": "{price} per månad",
+            "searchProduct": "Sök eller välj produkt",
             "title": "Order",
             "new": "Ny order",
             "back": "Tillbaka till licenser",
@@ -17916,6 +17919,10 @@
             "retry": "Försök igen",
             "cancel": "Annullera utkast",
             "open": "Öppna",
+            "scheduledNote": "Erbjudandet är accepterat och startar {date}. Licenser och faktura skapas automatiskt den morgonen.",
+            "startNow": "Starta nu",
+            "cancelScheduled": "Avbryt ordern",
+            "cancelScheduledConfirm": "Erbjudandet är accepterat men har inte startat. Inga licenser eller faktura har skapats. Avbryta ordern?",
             "cancelConfirm": "Utkastet annulleras. Kunden får inget och inget faktureras.",
             "confirm": {
                 "title": "Genomföra order?",
@@ -17936,6 +17943,7 @@
                 "sent": "Skickad som offert",
                 "expired": "Offert utgången",
                 "declined": "Offert avböjd",
+                "scheduled": "Accepterat, startar senare",
                 "awaiting_payment": "Väntar på betalning"
             },
             "economic": {
@@ -17987,6 +17995,7 @@
                 }
             },
             "offer": {
+                "startsOnHintCard": "Kunden accepterar nu och betalar med kort denna dag. Licenserna startar när det är betalt.",
                 "title": "Offerter i CitizenOne",
                 "sendHint": "Skicka ordern till kunden som en offert. Kunden granskar och accepterar den i CitizenOne.",
                 "send": "Skicka som offert",
@@ -18024,14 +18033,25 @@
                 "extend": "Förläng",
                 "withdraw": "Dra tillbaka offerten",
                 "withdrawConfirm": "Offerten blir ett utkast igen och kundens länk slutar fungera. Du kan ändra den och skicka en ny version.",
+                "startsOn": "Start (valfritt)",
+                "startsOnHint": "Kunden accepterar nu. Licenserna och perioden startar denna dag.",
+                "installments": "Betalning",
+                "installmentsOne": "En faktura",
+                "installmentsCount": "Faktura i {count} delbetalningar",
+                "installmentsHint": "Endast Enterprise på faktura. Ekonomi delar upp fakturan i e-conomic.",
+                "payment": "Betalning",
                 "messagesHint": "Meddelandena sparas på offerten och på kundens profil. Kunden får besked via e-post.",
                 "sent": "Offerten har skickats till kunden",
                 "extended": "Offerten har förlängts",
                 "withdrawn": "Offerten har dragits tillbaka",
                 "setupCustomer": "Enterprise: när kunden accepterar hittas eller skapas de i vår e-conomic på CVR, med {'support@citizenone.dk'} som fakturamejl.",
-                "setupCard": "Kunden betalar med kort när de accepterar. Licenserna startar när betalningen är genomförd."
+                "setupCard": "Kunden betalar med kort när de accepterar. Licenserna startar när betalningen är genomförd.",
+                "photoTitle": "Din bild på offerten",
+                "photoHint": "Kunden ser din bild och ditt namn överst i offerten. Bilden hämtas från din profil.",
+                "photoUpload": "Ladda upp bild",
+                "photoChange": "Byt bild"
             },
-            "offerOnly": "Kan bara säljas som offert: kunden betalar med kort vid accept (Enterprise skapas i e-conomic vid accept).",
+            "offerOnly": "Kunden betalar med kort: skicka ordern som erbjudande nedan. Kunden accepterar och betalar med kort.",
             "billingDraftNewCustomer": "En order skickas till e-conomic på kundnumret kunden får vid accept. Ekonomi fakturerar, bokför och skickar den.",
             "billingCard": "Kunden betalar med kort vid accept. Kortet sparas, så förnyelser dras automatiskt.",
             "entryHintCard": "Kunden betalar med kort: bygg ordern och skicka den som erbjudande. Kunden betalar med kort när erbjudandet accepteras."
@@ -18251,6 +18271,52 @@
             "value": "Accepterat värde",
             "days": "Dagar till accept",
             "daysHint": "Genomsnittligt antal dagar från utskick till accept"
+        },
+        "profile": {
+            "menu": "Min profil",
+            "title": "Min profil",
+            "photoTitle": "Bild",
+            "photoText": "Kunderna ser din bild, ditt namn och telefonnummer överst i offerterna du skickar. Ett ansikte skapar trygghet.",
+            "colleaguePhotoText": "Visas i användarlistan och överst i offerterna som kollegan skickar till kunder.",
+            "photoUpload": "Ladda upp bild",
+            "photoChange": "Byt bild",
+            "photoUploading": "Laddar upp …",
+            "photoRules": "JPG, PNG eller WebP, minst 96 × 96 pixlar, högst 5 MB.",
+            "photoSaved": "Bilden är sparad.",
+            "photoFailed": "Bilden kunde inte sparas. Använd JPG, PNG eller WebP under 5 MB.",
+            "detailsTitle": "Uppgifter",
+            "firstname": "Förnamn",
+            "lastname": "Efternamn",
+            "phone": "Telefon",
+            "phoneHint": "Visas för kunden på dina offerter.",
+            "email": "E-post",
+            "emailHint": "E-post ändras av någon som administrerar teamet.",
+            "save": "Spara",
+            "saved": "Din profil är sparad.",
+            "saveFailed": "Din profil kunde inte sparas."
+        },
+        "offersPage": {
+            "title": "Offerter",
+            "intro": "Dina offerter för alla kunder. Offerter med olästa meddelanden från kunden visas först.",
+            "badgeHint": "Olästa meddelanden från kunder på dina offerter",
+            "whose": "Vems offerter",
+            "which": "Vilka offerter",
+            "mine": "Mina",
+            "everyone": "Alla säljare",
+            "open": "Öppna",
+            "unread": "Olästa meddelanden",
+            "all": "Alla",
+            "col": {
+                "customer": "Kund"
+            },
+            "lastMessage": "Senaste meddelande {date}",
+            "answer": "Svara",
+            "more": "Visar de {count} senaste.",
+            "empty": {
+                "open": "Inga öppna offerter.",
+                "unread": "Inga olästa meddelanden. Bra jobbat.",
+                "all": "Inga offerter ännu."
+            }
         }
     },
     "support": {
@@ -20960,6 +21026,9 @@
             "adminHours": "Administrationstid",
             "transportHours": "Transporttid",
             "grantedTotal": "Beviljat totalt",
+            "advisor": "Handläggare",
+            "advisorHelp": "Kommunens handläggare från insatsens kontakter. Kommer med i kontraktsexporten som fakturareferens.",
+            "noAdvisor": "Ingen handläggare under Kontakter",
             "billableTotal": "Beviljat, faktureras",
             "allocatedTotal": "Allokerat totalt",
             "allocatedTotalHelp": "Alla timmar i kontraktet, även de som ingår och inte faktureras. Det är den tid konsulterna kan registrera på insatsen.",
@@ -24864,7 +24933,6 @@
         "resendCode": "Skicka ny kod",
         "accept": "Acceptera offert",
         "decline": "Avböj offert",
-        "mitidLater": "Accept med MitID kommer senare. Till dess bekräftar du med en kod via e-post.",
         "declineReason": "Motivering (valfri)",
         "declineConfirm": "Avböj offerten",
         "cancel": "Avbryt",
@@ -24876,6 +24944,7 @@
             "expired": "Utgången",
             "declined": "Avböjd",
             "accepted": "Accepterad",
+            "scheduled": "Accepterat, startar senare",
             "awaiting_payment": "Väntar på betalning"
         },
         "role": {
@@ -24890,10 +24959,58 @@
             "send": "Skicka",
             "customerHint": "Frågor om offerten? Skriv till {seller} här."
         },
+        "payment": {
+            "scheduledDoneCard": "Erbjudandet startar {date}. Den dagen får ni ett mejl med en länk för att betala med kort, och licenserna startar när det är betalt.",
+            "cardStartExplain": "Betalningen sker vid start {date}: den dagen får ni ett mejl med en länk till betalningsfönstret och betalar med kort. Licenserna startar när betalningen är genomförd.",
+            "cardStart": "Betalkort vid start",
+            "start": "Start",
+            "invoiceStartExplain": "Ni betalar via faktura från e-conomic. Erbjudandet startar {date}: licenserna blir aktiva den dagen och fakturan förfaller vid start.",
+            "invoiceInstallmentsStartExplain": "Ni betalar via faktura från e-conomic, uppdelat på {count} delbetalningar. Erbjudandet startar {date}: licenserna blir aktiva den dagen och den första delbetalningen förfaller vid start.",
+            "scheduledDone": "Erbjudandet startar {date}. Licenserna blir aktiva den dagen och fakturan skickas från e-conomic.",
+            "label": "Betalning",
+            "card": "Betalkort efter accept",
+            "invoice": "Faktura (Enterprise)",
+            "invoiceInstallments": "Faktura (Enterprise) i {count} delbetalningar",
+            "cardPaid": "Betalkort",
+            "cardExplain": "Betalningen sker efter accept: ni skickas vidare till betalningsfönstret och betalar med kort. Licenserna startar när betalningen är genomförd.",
+            "invoiceExplain": "Ni betalar via faktura som skickas från e-conomic efter accept. Licenserna startar när ni accepterar.",
+            "invoiceInstallmentsExplain": "Ni betalar via faktura som skickas från e-conomic efter accept, uppdelad på {count} delbetalningar. Licenserna startar när ni accepterar.",
+            "cardDone": "Betalningen är genomförd och licenserna är aktiva."
+        },
+        "nextSteps": {
+            "title": "Nästa steg",
+            "body": "Lägg till era medarbetare och ge dem tillgång till det ni har köpt.",
+            "link": "Gå till Medarbetare"
+        },
+        "mitid": {
+            "accept": "Acceptera med MitID Erhverv",
+            "hint": "Du bekräftar med MitID Erhverv för {company}. Vi kontrollerar att CVR-numret stämmer.",
+            "useCode": "Har du inte MitID Erhverv? Bekräfta med en kod via mejl i stället",
+            "useMitId": "Använd MitID Erhverv i stället",
+            "accepted": "Erbjudandet är accepterat med MitID Erhverv.",
+            "confirmed": "Bekräftat med MitID Erhverv för CVR {cvr}",
+            "errors": {
+                "customer_offer_mitid_failed": "MitID Erhverv slutfördes inte. Försök igen, eller bekräfta med en kod via mejl.",
+                "customer_offer_mitid_cvr_mismatch": "Du loggade in med MitID Erhverv för ett annat CVR-nummer än företagets. Logga in för rätt företag, eller bekräfta med en kod via mejl.",
+                "customer_offer_mitid_unavailable": "Det går inte att acceptera med MitID Erhverv just nu. Bekräfta med en kod via mejl i stället.",
+                "customer_offer_changed": "Erbjudandet ändrades medan du var hos MitID. Gå igenom den nya versionen.",
+                "customer_offer_expired": "Erbjudandet har gått ut. Skriv till din kontakt på CitizenOne.",
+                "customer_offer_closed": "Erbjudandet kan inte längre accepteras."
+            }
+        },
+        "changes": {
+            "title": "Ändrat sedan version {version}",
+            "intro": "Detta skiljer sig från erbjudandet som skickades {date}.",
+            "added": "Ny",
+            "removed": "Borttagen",
+            "changed": "Ändrad",
+            "to": "till",
+            "total": "Totalt inkl. moms"
+        },
         "banner": {
             "one": "{seller} har satt ihop en offert till er",
             "many": "Ni har {count} offerter från CitizenOne",
-            "cta": "Granska den nu och acceptera direkt i CitizenOne.",
+            "cta": "Gå igenom det när det passar er och acceptera direkt i CitizenOne.",
             "open": "Se offert"
         },
         "link": {
@@ -24913,7 +25030,24 @@
         "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
         "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
-        "cardFee": "Kortavgift"
+        "cardFee": "Kortavgift",
+        "start": {
+            "doneScheduledCard": "Erbjudandet är accepterat och startar {date}. Den dagen får ni ett mejl med en länk för att betala med kort.",
+            "doneScheduled": "Erbjudandet är accepterat och startar {date}. Licenserna blir aktiva den dagen och fakturan kommer via e-post.",
+            "title": "Ert erbjudande",
+            "logout": "Logga ut",
+            "greeting": "Hej {name}",
+            "intro": "Ert erbjudande är klart. Gå igenom det i lugn och ro och acceptera när ni är redo.",
+            "doneTitle": "Tack! {company} är redo i CitizenOne",
+            "donePaid": "Betalningen är genomförd och licenserna är aktiva. Kvittot finns här och under Erbjudanden.",
+            "doneAccepted": "Erbjudandet är accepterat och licenserna är aktiva. Fakturan kommer via mejl.",
+            "enter": "Gå till CitizenOne",
+            "receipt": "Hämta kvitto",
+            "introPay": "Tack för att ni accepterade. Betala med kort nedan så startar licenserna direkt."
+        },
+        "writeToMe": "Skriv till mig",
+        "goToAccept": "Gå till godkännande",
+        "goToPay": "Gå till betalning"
     },
     "treatmentsOverview": {
         "pageTitle": "Behandlingar",

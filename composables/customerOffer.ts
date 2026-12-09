@@ -11,7 +11,7 @@
 export const DEFAULT_EXPIRY_DAYS = 14
 export const MAX_EXPIRY_DAYS = 90
 
-export type CustomerOfferStatus = 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'accepted'
+export type CustomerOfferStatus = 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'scheduled' | 'accepted'
 
 export type RecipientType = 'admin' | 'signatory'
 
@@ -37,6 +37,19 @@ export function expiryBounds(today: Date = new Date()): { min: string; max: stri
     }
 }
 
+/** An Enterprise offer may start later: from tomorrow, within a year. */
+export function offerStartBounds(today: Date = new Date()): { min: string; max: string } {
+    const max = new Date(today)
+    max.setFullYear(max.getFullYear() + 1)
+    return { min: isoDate(addDays(today, 1)), max: isoDate(max) }
+}
+
+export function startValid(value: unknown, today: Date = new Date()): boolean {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+    const { min, max } = offerStartBounds(today)
+    return value >= min && value <= max
+}
+
 /** Y-m-d strings compare as text. */
 export function expiryValid(value: unknown, today: Date = new Date()): boolean {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -57,12 +70,23 @@ export function sendOfferPayload(form: {
     signatoryEmail?: string
     expiresOn: string
     message?: string
+    /** Enterprise (invoice) only: the invoice split in 2-12 instalments; empty is one invoice. */
+    installments?: number | string | null
+    /** Enterprise (invoice) only: a later start, Y-m-d; empty starts when accepted. */
+    startsOn?: string | null
 }, today: Date = new Date()): Record<string, string> | null {
     if (!expiryValid(form.expiresOn, today)) return null
 
     const message = (form.message ?? '').trim()
     const base: Record<string, string> = { recipient_type: form.recipientType, expires_on: form.expiresOn }
     if (message) base.message = message
+    const installments = Number(form.installments ?? 0)
+    if (Number.isInteger(installments) && installments >= 2 && installments <= 12) base.installments = String(installments)
+    // A date picked outside the window is not sent quietly: the form waits for a valid one.
+    if (form.startsOn) {
+        if (!startValid(form.startsOn, today)) return null
+        base.starts_on = form.startsOn
+    }
 
     if (form.recipientType === 'admin') {
         return form.recipientUserUuid ? { ...base, recipient_user_uuid: form.recipientUserUuid } : null
@@ -84,12 +108,13 @@ export function offerStatusVariant(status: unknown): 'success' | 'info' | 'warni
         expired: 'warning',
         declined: 'danger',
         awaiting_payment: 'warning',
+        scheduled: 'success',
         accepted: 'success',
     } as const)[status as CustomerOfferStatus] ?? 'neutral'
 }
 
 export function offerStatusKey(status: unknown): string {
-    return ['sent', 'expired', 'declined', 'awaiting_payment', 'accepted'].includes(status as string)
+    return ['sent', 'expired', 'declined', 'awaiting_payment', 'scheduled', 'accepted'].includes(status as string)
         ? `offers.status.${status}`
         : 'offers.status.sent'
 }

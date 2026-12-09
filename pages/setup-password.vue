@@ -289,7 +289,7 @@ async function verifyPasswordResetToken() {
 /** A new customer's offer mail lands on the offers after the password; nothing else may be asked for here. */
 function offerRedirect(): string | null {
     const redirect = route.query.redirect
-    return typeof redirect === 'string' && /^\/offers(\/[0-9a-f-]{36})?$/.test(redirect) ? redirect : null
+    return typeof redirect === 'string' && /^\/offers(\/start|\/[0-9a-f-]{36})?$/.test(redirect) ? redirect : null
 }
 
 async function setPassword() {

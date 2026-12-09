@@ -20,8 +20,8 @@ export type SuperadminNavItem = {
     icon: string
     routes?: string[]
     permission?: string | null
-    /** Names a live count shown beside the label; see useBillingProblemCount. */
-    badge?: 'billingProblems'
+    /** Names a live count shown beside the label; see useBillingProblemCount and useOfferMessageCount. */
+    badge?: 'billingProblems' | 'offerMessages'
     /**
      * Et samlepunkt: én linje i menuen, og siderne under det som faner øverst på siden.
      *
@@ -48,6 +48,7 @@ export const superadminNav: SuperadminNavGroups = {
         { name: 'Users', label: 'superadmin.sidebar.users', href: '/superadmin/users', icon: 'ph:users-three', permission: 'view_team', routes: ['superadmin-users', 'superadmin-users-new', 'superadmin-users-edit-uuid'] },
         { name: 'TeamRoles', label: 'superadmin.sidebar.teamRoles', href: '/superadmin/team-roles', icon: 'ph:shield-check', permission: 'view_team', routes: ['superadmin-team-roles'] },
         { name: 'SalesInquiries', label: 'superadmin.sidebar.salesInquiries', href: '/superadmin/sales-inquiries', icon: 'ph:tray', permission: 'view_sales_inquiries', routes: ['superadmin-sales-inquiries', 'superadmin-sales-inquiries-stats'] },
+        { name: 'Offers', label: 'superadmin.sidebar.offers', href: '/superadmin/offers', icon: 'ph:paper-plane-tilt', permission: 'view_financials', badge: 'offerMessages', routes: ['superadmin-offers'] },
         { name: 'Meetings', label: 'superadmin.sidebar.meetings', href: '/superadmin/meetings', icon: 'ph:video-camera', permission: null, routes: ['superadmin-meetings', 'superadmin-meetings-uuid'] },
         { name: 'Nps', label: 'superadmin.sidebar.nps', href: '/superadmin/nps', icon: 'ph:smiley', permission: 'view_companies', routes: ['superadmin-nps'] },
         { name: 'SupportAccess', label: 'superadmin.sidebar.supportAccess', href: '/superadmin/support-access', icon: 'ph:lock-key', permission: 'impersonate_users', routes: ['superadmin-support-access'] },
