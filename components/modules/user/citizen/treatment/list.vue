@@ -20,31 +20,38 @@
                     {{ $t('citizens.treatments.newTreatment') }}
                 </FormButton>
             </div>
+            <!-- Roadmap #626: see at a glance which treatments are active, overdue or completed. -->
+            <div class="flex flex-wrap items-center gap-2" data-testid="treatment-status-tabs">
+                <button v-for="tab in statusTabs" :key="tab.value" type="button" @click="setStatus(tab.value)"
+                    :data-status="tab.value"
+                    :class="[
+                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ring-1 transition-colors',
+                        state.status === tab.value ? tab.activeClass : 'bg-white text-gray-600 ring-gray-200 hover:bg-gray-50',
+                    ]">
+                    <Icon :name="tab.icon" class="size-4" aria-hidden="true" />
+                    {{ tab.label }}
+                    <span v-if="tab.count !== null" class="rounded-full bg-white/70 px-1.5 text-xs">{{ tab.count }}</span>
+                </button>
+                <span v-if="state.areaType" data-testid="treatment-area-filter"
+                    class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
+                    {{ $t('citizens.treatments.filter.area') }}: {{ careAreaLabel(state.areaType, t) }}
+                    <button type="button" class="ml-1" :aria-label="$t('citizens.treatments.filter.clearArea')"
+                        @click="clearArea">
+                        <Icon name="ph:x" class="size-3.5" />
+                    </button>
+                </span>
+            </div>
             <div class="space-y-5">
                 <div :class="[
                     'ring-1 ring-gray-200 rounded-md p-5 border-l-4 transition-colors',
                     treatment?.is_completed
                         ? 'bg-gray-50 border-gray-300'
-                        : 'bg-white border-secondary',
-                ]" v-for="(treatment, index) in state.treatments?.data" :key="index">
+                        : isOverdue(treatment) ? 'bg-white border-red-500' : 'bg-white border-green-500',
+                ]" v-for="(treatment, index) in state.treatments?.data" :key="index" :data-treatment-uuid="treatment?.uuid">
                     <div class="flex flex-col md:flex-row gap-3 md:gap-10">
                         <div class="grow">
                             <div class="flex items-center gap-2 mb-1">
-                                <span :class="[
-                                    'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium',
-                                    treatment?.is_completed
-                                        ? 'bg-gray-200 text-gray-600'
-                                        : 'bg-green-100 text-green-700',
-                                ]">
-                                    <Icon :name="treatment?.is_completed ? 'ph:check-circle-fill' : 'ph:circle-dashed'"
-                                        class="size-3.5" />
-                                    {{ treatment?.is_completed
-                                        ? $t('citizens.treatments.table.completed')
-                                        : $t('citizens.treatments.table.inProgress') }}
-                                    <template v-if="treatment?.is_completed && treatment?.date_completed">
-                                        · {{ formatDateToReadable(treatment?.date_completed) }}
-                                    </template>
-                                </span>
+                                <ModulesUserCitizenTreatmentStateBadge :treatment="treatment" />
                             </div>
                             <p class="text-sm">
                                 <span>{{ formatDateToReadable(treatment?.date) }}</span>
@@ -186,7 +193,7 @@
         <ModulesUserCitizenTreatmentModalDownload :isModalOpen="state.modal.isDownloadOpen"
             @close="state.modal.isDownloadOpen = false" />
         <ModulesUserCitizenTreatmentModalNew :isModalOpen="state.modal.isAddTreatmentOpen"
-            :selectedTreatment="state.selectedTreatment" @close="state.modal.isAddTreatmentOpen = false"
+            :selectedTreatment="state.selectedTreatment" :initialAreaType="state.newAreaType" @close="closeNewTreatment"
             @refreshTreatments="fetchTreatments" />
         <ModulesUserCitizenTreatmentModalEdit :isModalOpen="state.modal.isEditTreatmentOpen"
             :selectedTreatment="state.selectedTreatment" @close="state.modal.isEditTreatmentOpen = false"
@@ -200,9 +207,14 @@
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { treatmentService } from '@/components/api/user/TreatmentService'
 import { usePermissions } from '@/composables/usePermissions'
+import { careAreaLabel } from '@/composables/careAreaOptions'
+import { isTreatmentOverdue } from '@/composables/treatmentStatus'
+import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
 
 const router = useRouter()
+const route = useRoute()
+const { t } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
 const { isAtLeast, can } = usePermissions()
 const citizenUuid = router?.currentRoute?.value?.params?.uuid as any
@@ -224,6 +236,11 @@ const state = reactive({
     },
     selectedTreatment: {},
     search: '',
+    // Roadmap #626: status tab + care-area filter (?area=<key> from the area overview).
+    status: 'all' as 'all' | 'active' | 'overdue' | 'completed',
+    areaType: (route.query.area as string) || '',
+    counts: null as null | { active: number, overdue: number, completed: number },
+    newAreaType: '',
     sortData: {
         sortField: 'id',
         sortOrder: 'descend',
@@ -232,7 +249,66 @@ const state = reactive({
 
 onMounted(() => {
     fetchTreatments()
+    openNewFromQuery()
 })
+
+const statusTabs = computed(() => [
+    { value: 'all', label: t('citizens.treatments.filter.all'), icon: 'ph:list-bullets', activeClass: 'bg-gray-800 text-white ring-gray-800',
+        count: state.counts ? state.counts.active + state.counts.completed : null },
+    { value: 'active', label: t('citizens.treatments.status.active'), icon: 'ph:circle-dashed', activeClass: 'bg-green-100 text-green-800 ring-green-300',
+        count: state.counts?.active ?? null },
+    { value: 'overdue', label: t('citizens.treatments.status.overdue'), icon: 'ph:warning-circle', activeClass: 'bg-red-100 text-red-800 ring-red-300',
+        count: state.counts?.overdue ?? null },
+    { value: 'completed', label: t('citizens.treatments.status.completed'), icon: 'ph:check-circle-fill', activeClass: 'bg-gray-200 text-gray-800 ring-gray-300',
+        count: state.counts?.completed ?? null },
+])
+
+function isOverdue(treatment: any) {
+    return isTreatmentOverdue(treatment)
+}
+
+function setStatus(status: any) {
+    state.status = status
+    currentTablePage = 1
+    fetchTreatments()
+}
+
+function clearArea() {
+    const query = { ...route.query }
+    delete query.area
+    router.replace({ query })
+}
+
+// The nursing-area overview links here with ?area=, ?treatment= or ?new=1 while
+// this list is already on screen, so follow the query, not just the first load.
+watch(() => route.query.area, (area) => {
+    state.areaType = (area as string) || ''
+    currentTablePage = 1
+    fetchTreatments()
+})
+
+watch(() => route.query.treatment, (uuid) => {
+    if (!uuid) return
+    pendingTreatmentUuid = uuid as string
+    fetchTreatments()
+})
+
+watch(() => route.query.new, () => openNewFromQuery())
+
+function openNewFromQuery() {
+    if (route.query.new !== '1') return
+    if (!(isAtLeast('Admin') || can('create_citizen_health'))) return
+    state.newAreaType = (route.query.area as string) || ''
+    state.modal.isAddTreatmentOpen = true
+    const query = { ...route.query }
+    delete query.new
+    router.replace({ query })
+}
+
+function closeNewTreatment() {
+    state.modal.isAddTreatmentOpen = false
+    state.newAreaType = ''
+}
 
 // Wait for a pause in typing, then search from the first page.
 let searchTimer: ReturnType<typeof setTimeout> | undefined
@@ -255,10 +331,13 @@ async function fetchTreatments() {
             sortOrder: state.sortData.sortOrder,
             // The API takes a JSON list of words and matches name and area.
             ...(state.search.trim() ? { search: JSON.stringify([state.search.trim()]) } : {}),
+            ...(state.status !== 'all' ? { status: state.status } : {}),
+            ...(state.areaType ? { area_type: state.areaType } : {}),
         }
         const response = await treatmentService.getTreatments(params)
         if (response) {
             state.treatments = response
+            state.counts = response.counts ?? null
             openPendingTreatment()
         }
     } catch (error: any) {

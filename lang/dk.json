@@ -4301,7 +4301,9 @@
                 "openTreatments": "{count} åben behandling | {count} åbne behandlinger",
                 "medicalJournals": "{count} lægejournalnotat | {count} lægejournalnotater",
                 "moreMedicalJournals": "+ {count} ældre",
-                "loadFailed": "Områderne kunne ikke hentes. Prøv igen."
+                "loadFailed": "Områderne kunne ikke hentes. Prøv igen.",
+                "viewTreatments": "Se behandlinger",
+                "newTreatment": "Ny behandling"
             },
             "checklists": {
                 "addItem": "Tilføj punkt",
@@ -4943,6 +4945,16 @@
                 "assessment": "Vurdering",
                 "plan": "Plan",
                 "followUp": "Opfølgning"
+            },
+            "status": {
+                "active": "Aktiv",
+                "overdue": "Overskredet",
+                "completed": "Afsluttet"
+            },
+            "filter": {
+                "all": "Alle",
+                "area": "Område",
+                "clearArea": "Fjern områdefilter"
             }
         },
         "useOfForce": {
@@ -11435,7 +11447,8 @@
             "staffCheckedIn": "personale tjekket ind",
             "tasksToday": "Opgaver i dag",
             "upcoming": "Kommende",
-            "viewAll": "Se alle"
+            "viewAll": "Se alle",
+            "overdueTreatments": "overskredet"
         },
         "tasks": "Opgaver",
         "treatments": {
@@ -18752,7 +18765,10 @@
             "descriptionTemplate": "Skabelon til sagsbeskrivelse",
             "descriptionTemplateHint": "Udfyldes i beskrivelsen, når en sundhedssag oprettes med denne skabelon.",
             "statusTemplate": "Skabelon til statusopdatering",
-            "statusTemplateHint": "Udfyldes, når der oprettes en statusopdatering på en sundhedssag med denne skabelon."
+            "statusTemplateHint": "Udfyldes, når der oprettes en statusopdatering på en sundhedssag med denne skabelon.",
+            "defaultValues": "Standardværdier",
+            "defaultValuesHint": "Udfyldes automatisk, når en behandling oprettes med denne skabelon. Kan ændres i behandlingen.",
+            "noDefault": "Ingen standardværdi"
         },
         "table": {
             "name": "Navn",
@@ -24883,5 +24899,15 @@
         "paidToast": "Betalingen er gennemført, og licenserne er startet.",
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
         "cardFee": "Kortgebyr"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Behandlinger",
+        "showAll": "Vis alle",
+        "allAreas": "Alle områder",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Behandling"
+        }
     }
 }

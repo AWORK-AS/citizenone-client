@@ -4301,7 +4301,9 @@
                 "openTreatments": "{count} open treatment | {count} open treatments",
                 "medicalJournals": "{count} medical record note | {count} medical record notes",
                 "moreMedicalJournals": "+ {count} older",
-                "loadFailed": "The areas could not be loaded. Please try again."
+                "loadFailed": "The areas could not be loaded. Please try again.",
+                "viewTreatments": "See treatments",
+                "newTreatment": "New treatment"
             },
             "checklists": {
                 "addItem": "Add item",
@@ -4943,6 +4945,16 @@
                 "assessment": "Assessment",
                 "plan": "Plan",
                 "followUp": "Follow-up"
+            },
+            "status": {
+                "active": "Active",
+                "overdue": "Overdue",
+                "completed": "Completed"
+            },
+            "filter": {
+                "all": "All",
+                "area": "Area",
+                "clearArea": "Clear area filter"
             }
         },
         "useOfForce": {
@@ -11435,7 +11447,8 @@
             "staffCheckedIn": "staff checked in",
             "tasksToday": "Tasks today",
             "upcoming": "Upcoming",
-            "viewAll": "View all"
+            "viewAll": "View all",
+            "overdueTreatments": "overdue"
         },
         "tasks": "Tasks",
         "treatments": {
@@ -18752,7 +18765,10 @@
             "descriptionTemplate": "Health case description template",
             "descriptionTemplateHint": "Pre-filled in the description when a health case is created with this template.",
             "statusTemplate": "Status update template",
-            "statusTemplateHint": "Pre-filled when a status update is created on a health case with this template."
+            "statusTemplateHint": "Pre-filled when a status update is created on a health case with this template.",
+            "defaultValues": "Default values",
+            "defaultValuesHint": "Filled in automatically when a treatment is created with this template. Can be changed on the treatment.",
+            "noDefault": "No default"
         },
         "table": {
             "name": "Name",
@@ -24883,5 +24899,15 @@
         "paidToast": "The payment is through and the licences have started.",
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
         "cardFee": "Card fee"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Treatments",
+        "showAll": "Show all",
+        "allAreas": "All areas",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Treatment"
+        }
     }
 }

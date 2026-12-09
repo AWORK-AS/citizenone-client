@@ -178,7 +178,8 @@
                     </div>
                 </div>
                 <div class="stat-card cursor-pointer hover:ring-secondary hover:ring-2 transition-all"
-                    @click="scrollToTreatments" v-if="isShown('showTreatments')">
+                    @click="navigateTo('/treatments?status=active')" v-if="isShown('showTreatments')"
+                    data-testid="active-treatments-card">
                     <div class="stat-label">
                         <span class="w-2 h-2 rounded-full bg-green-500"></span>
                         {{ $t('overview.stats.activeTreatments') }}
@@ -187,6 +188,9 @@
                         <CountUp :value="Number(state.stats.activeTreatmentsCount ?? 0)" />
                     </div>
                     <div class="stat-sublabel flex items-center gap-1">
+                        <span v-if="state.stats.overdueTreatmentsCount > 0" class="text-red-600">
+                            {{ state.stats.overdueTreatmentsCount }} {{ $t('overview.stats.overdueTreatments') }} ·
+                        </span>
                         {{ $t('overview.stats.viewAll') }}
                         <Icon name="ph:arrow-right" class="size-3" />
                     </div>
@@ -506,6 +510,7 @@ import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useDailyOverviewStore } from '@/store/daily-overview'
 import { useDailyOverviewLayout } from '@/composables/useDailyOverviewLayout'
 import { useDepartmentStore } from '@/store/department'
+import { treatmentService } from '@/components/api/user/TreatmentService'
 import { useConfetti } from '@/composables/useConfetti'
 import { countEventsOnDay } from '@/composables/overviewToday'
 import { useAlert } from '@/composables/alert'
@@ -589,6 +594,7 @@ const state = reactive({
         medicinesGivenCount: 0,
         medicinesPendingCount: 0,
         activeTreatmentsCount: 0,
+        overdueTreatmentsCount: 0,
         birthdays: [],
     } as any,
 })
@@ -774,15 +780,6 @@ watch(() => userStore.getUser, (user: any) => {
     }
 }, { immediate: true })
 
-function scrollToTreatments() {
-    const el = document.getElementById('treatments-section')
-    if (el) {
-        const offset = 80 // compensate for fixed navbar height
-        const top = el.getBoundingClientRect().top + window.scrollY - offset
-        window.scrollTo({ top, behavior: 'smooth' })
-    }
-}
-
 // Month names come from the app's own `months.*` keys: moment's locale files
 // are not reliably bundled, so `format('MMMM')` printed "September - October"
 // in a Danish interface (see the same note in pages/my-day/index.vue).
@@ -967,15 +964,17 @@ function maybeCelebrateMedicines() {
 }
 
 async function fetchActiveTreatmentsCount() {
+    // Roadmap #626: the same counts the /treatments page shows, so the card
+    // and the list it opens always agree.
     try {
-        const params: any = {
-            is_completed: 0,
+        const response = await treatmentService.getCompanyTreatments({
+            status: 'active',
             department: departmentStore.getSelectedDepartmentName,
             per_page: 1,
-        }
-        const response = await dailyOverviewService.getTreatments(params)
-        if (response) {
-            state.stats.activeTreatmentsCount = response.total ?? response.data?.length ?? 0
+        })
+        if (response?.counts) {
+            state.stats.activeTreatmentsCount = response.counts.active ?? 0
+            state.stats.overdueTreatmentsCount = response.counts.overdue ?? 0
         }
     } catch {
         // silently fail — widget shows 0

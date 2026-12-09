@@ -80,6 +80,9 @@ async function saveTemplate(templateDetails: any) {
             area_type: templateDetails.area_type,
             score: templateDetails.score,
             description: templateDetails.description,
+            default_name: templateDetails.default_name || null,
+            default_area_type: templateDetails.default_area_type || null,
+            default_score: templateDetails.default_score || null,
             description_template: templateDetails.description_template,
             status_template: templateDetails.status_template,
         }

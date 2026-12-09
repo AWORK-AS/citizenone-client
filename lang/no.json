@@ -4301,7 +4301,9 @@
                 "openTreatments": "{count} åpen behandling | {count} åpne behandlinger",
                 "medicalJournals": "{count} legejournalnotat | {count} legejournalnotater",
                 "moreMedicalJournals": "+ {count} eldre",
-                "loadFailed": "Områdene kunne ikke hentes. Prøv igjen."
+                "loadFailed": "Områdene kunne ikke hentes. Prøv igjen.",
+                "viewTreatments": "Se behandlinger",
+                "newTreatment": "Ny behandling"
             },
             "checklists": {
                 "addItem": "Legg til punkt",
@@ -4943,6 +4945,16 @@
                 "assessment": "Vurdering",
                 "plan": "Plan",
                 "followUp": "Oppfølging"
+            },
+            "status": {
+                "active": "Aktiv",
+                "overdue": "Forfalt",
+                "completed": "Avsluttet"
+            },
+            "filter": {
+                "all": "Alle",
+                "area": "Område",
+                "clearArea": "Fjern områdefilter"
             }
         },
         "useOfForce": {
@@ -11430,7 +11442,8 @@
             "staffCheckedIn": "personale sjekket inn",
             "tasksToday": "Oppgaver i dag",
             "upcoming": "Kommende",
-            "viewAll": "Se alle"
+            "viewAll": "Se alle",
+            "overdueTreatments": "forfalt"
         },
         "tasks": "Oppgaver",
         "treatments": {
@@ -18667,7 +18680,10 @@
             "descriptionTemplate": "Mal for saksbeskrivelse",
             "descriptionTemplateHint": "Fylles inn i beskrivelsen når en helsesak opprettes med denne malen.",
             "statusTemplate": "Mal for statusoppdatering",
-            "statusTemplateHint": "Fylles inn når en statusoppdatering opprettes på en helsesak med denne malen."
+            "statusTemplateHint": "Fylles inn når en statusoppdatering opprettes på en helsesak med denne malen.",
+            "defaultValues": "Standardverdier",
+            "defaultValuesHint": "Fylles ut automatisk når en behandling opprettes med denne malen. Kan endres i behandlingen.",
+            "noDefault": "Ingen standardverdi"
         },
         "table": {
             "name": "Navn",
@@ -24798,5 +24814,15 @@
         "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
         "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
         "cardFee": "Kortgebyr"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Behandlinger",
+        "showAll": "Vis alle",
+        "allAreas": "Alle områder",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Behandling"
+        }
     }
 }

@@ -23,10 +23,12 @@
 
         <ul v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <li v-for="area in visibleAreas" :key="area.area">
-                <button type="button" :aria-expanded="isExpanded(area.area)"
-                    class="w-full h-full text-left rounded-md ring-1 ring-gray-200 hover:ring-primary px-4 py-3 transition"
+                <!-- A div, not a button: the card holds links to its treatments (Roadmap #626). -->
+                <div role="button" tabindex="0" :aria-expanded="isExpanded(area.area)" :data-area="area.area"
+                    class="w-full h-full text-left rounded-md ring-1 ring-gray-200 hover:ring-primary px-4 py-3 transition cursor-pointer"
                     :class="hasContent(area) ? 'bg-white' : 'bg-gray-50'"
-                    @click="toggle(area.area)">
+                    @click="toggle(area.area)" @keydown.enter.self.prevent="toggle(area.area)"
+                    @keydown.space.self.prevent="toggle(area.area)">
                     <div class="flex items-start justify-between gap-2">
                         <p class="text-sm font-semibold text-gray-900">{{ careAreaLabel(area.area, t) }}</p>
                         <span v-if="area.status?.problem_status" :class="problemStatusClass(area.status.problem_status)"
@@ -70,8 +72,12 @@
                                 {{ $t('citizens.nursingAreas.areaOverview.openTreatments', { count: area.open_treatments.length }, area.open_treatments.length) }}
                             </p>
                             <ul v-if="isExpanded(area.area)" class="mt-1 space-y-0.5">
-                                <li v-for="treatment in area.open_treatments" :key="treatment.uuid" class="text-xs text-gray-700">
-                                    {{ treatment.name }}<span v-if="treatment.completion_date" class="text-gray-400"> · {{ formatDateToReadable(treatment.completion_date) }}</span>
+                                <li v-for="treatment in area.open_treatments" :key="treatment.uuid" class="text-xs">
+                                    <button type="button" data-testid="area-treatment-link"
+                                        class="text-left text-primary hover:underline"
+                                        @click.stop="openTreatments({ treatment: treatment.uuid })">
+                                        {{ treatment.name }}
+                                    </button><span v-if="treatment.completion_date" class="text-gray-400"> · {{ formatDateToReadable(treatment.completion_date) }}</span>
                                 </li>
                             </ul>
                         </div>
@@ -102,7 +108,23 @@
                         <p class="text-gray-500">{{ $t('citizens.nursingAreas.areaOverview.disclaimer') }}</p>
                     </div>
                     <p v-else class="text-xxs text-primary mt-2">{{ $t('citizens.nursingAreas.areaOverview.showGuide') }}</p>
-                </button>
+
+                    <!-- Roadmap #626: straight from an area to its treatments. -->
+                    <div class="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-2">
+                        <button type="button" data-testid="area-view-treatments"
+                            class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            @click.stop="openTreatments({ area: area.area })">
+                            <Icon name="ph:first-aid-kit" class="size-3.5" aria-hidden="true" />
+                            {{ $t('citizens.nursingAreas.areaOverview.viewTreatments') }}
+                        </button>
+                        <button v-if="canCreateTreatment" type="button" data-testid="area-new-treatment"
+                            class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            @click.stop="openTreatments({ area: area.area, new: '1' })">
+                            <Icon name="ph:plus" class="size-3.5" aria-hidden="true" />
+                            {{ $t('citizens.nursingAreas.areaOverview.newTreatment') }}
+                        </button>
+                    </div>
+                </div>
             </li>
         </ul>
     </section>
@@ -113,6 +135,7 @@ import { useI18n } from 'vue-i18n'
 import { nursingAreasService } from '@/components/api/user/NursingAreasService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { careAreaLabel } from '@/composables/careAreaOptions'
+import { usePermissions } from '@/composables/usePermissions'
 
 // The twelve health areas side by side, each showing what is going on in it,
 // so seeing a citizen's nutrition no longer takes opening every record, its
@@ -121,6 +144,24 @@ const props = defineProps<{ citizenUuid: string }>()
 
 const { t } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
+const { isAtLeast, can } = usePermissions()
+const router = useRouter()
+const route = useRoute()
+
+const canCreateTreatment = computed(() => isAtLeast('Admin') || can('create_citizen_health'))
+
+// Opens the treatments section below (?open=treatments), filtered to an area,
+// on one treatment's statuses, or with "new treatment" for the area; the
+// treatment list follows these query params.
+async function openTreatments(extra: Record<string, string>) {
+    await router.push({ query: { ...route.query, open: 'treatments', area: undefined, treatment: undefined, new: undefined, ...extra } })
+    await nextTick()
+    const el = document.getElementById('treatments-disclosure')
+    if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY - 80
+        window.scrollTo({ top, behavior: 'smooth' })
+    }
+}
 
 const state = reactive({
     isLoading: true,

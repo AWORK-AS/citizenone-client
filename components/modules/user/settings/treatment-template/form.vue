@@ -53,6 +53,33 @@
                 </div>
             </div>
 
+            <!-- Roadmap #626: default values prefilled into a new treatment that uses this template. -->
+            <div class="space-y-3" data-testid="template-defaults">
+                <div>
+                    <p class="text-sm font-medium text-gray-700">{{ $t('treatmentTemplates.form.defaultValues') }}</p>
+                    <p class="text-xs text-gray-500">{{ $t('treatmentTemplates.form.defaultValuesHint') }}</p>
+                </div>
+                <div class="space-y-1">
+                    <FormLabel for="default_name" :label="$t('citizens.treatments.form.titleOfTheTreatment')" />
+                    <FormTextField id="default_name" name="default_name"
+                        :placeholder="$t('citizens.treatments.form.titleOfTheTreatment')"
+                        v-model="state.formTemplate.default_name" />
+                    <FormError :error="props?.error?.errors?.default_name?.[0]" />
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <FormLabel for="default_area_type" :label="$t('citizens.treatments.form.areaTypes.areaType')" />
+                        <FormSelect id="default_area_type" :options="areaOptions" v-model="state.formTemplate.default_area_type" />
+                        <FormError :error="props?.error?.errors?.default_area_type?.[0]" />
+                    </div>
+                    <div class="space-y-1">
+                        <FormLabel for="default_score" :label="$t('citizens.treatments.form.expectedLevels.expectedLevel')" />
+                        <FormSelect id="default_score" :options="scoreOptions" v-model="state.formTemplate.default_score" />
+                        <FormError :error="props?.error?.errors?.default_score?.[0]" />
+                    </div>
+                </div>
+            </div>
+
             <div class="space-y-1">
                 <FormLabel for="description_template" :label="$t('treatmentTemplates.form.descriptionTemplate')" />
                 <p class="text-xs text-gray-500">{{ $t('treatmentTemplates.form.descriptionTemplateHint') }}</p>
@@ -86,6 +113,7 @@
 <script setup lang="ts">
 import ClassicEditor from '@/utils/editor'
 import { defaultCareNoteTemplate } from '@/composables/careNoteTemplate'
+import { careAreaOptions } from '@/composables/careAreaOptions'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from "vue-i18n"
@@ -120,6 +148,17 @@ const templateFields = computed(() => [
     { key: 'description', label: t('citizens.treatments.form.description') },
 ])
 
+const noDefault = computed(() => ({ value: '', label: t('treatmentTemplates.form.noDefault') }))
+const areaOptions = computed(() => [noDefault.value, ...careAreaOptions(t)])
+const scoreOptions = computed(() => [
+    noDefault.value,
+    { value: '1', label: `1. ${t('citizens.treatments.form.expectedLevels.minorChallenges')}` },
+    { value: '2', label: `2. ${t('citizens.treatments.form.expectedLevels.moderateChallenges')}` },
+    { value: '3', label: `3. ${t('citizens.treatments.form.expectedLevels.significantChallenges')}` },
+    { value: '4', label: `4. ${t('citizens.treatments.form.expectedLevels.severeChallenges')}` },
+    { value: '5', label: `5. ${t('citizens.treatments.form.expectedLevels.verySubstantialChallenges')}` },
+])
+
 const state = reactive({
     formTemplate: {
         name: '',
@@ -128,6 +167,9 @@ const state = reactive({
         area_type: 'optional' as string,
         score: 'optional' as string,
         description: 'optional' as string,
+        default_name: '' as string,
+        default_area_type: '' as string,
+        default_score: '' as string,
         description_template: '' as string,
         status_template: '' as string,
     } as Record<string, string>,
@@ -155,6 +197,9 @@ function syncFromProps(tpl: any) {
         area_type: tpl.area_type ?? 'optional',
         score: tpl.score ?? 'optional',
         description: tpl.description ?? 'optional',
+        default_name: tpl.default_name ?? '',
+        default_area_type: tpl.default_area_type ?? '',
+        default_score: tpl.default_score ?? '',
         description_template: tpl.description_template ?? '',
         status_template: tpl.status_template ?? '',
     }

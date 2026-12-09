@@ -995,3 +995,16 @@ URLs only.
 ```bash
 CO_BASE_URL=http://localhost:3000 CO_API_URL=http://127.0.0.1:8000 npm run test:shift-warning-triangle
 ```
+
+### `treatments-roadmap-626` — `CO_TOKEN` (admin) + `CO_CITIZEN_UUID`, optional `CO_TOKEN_LIMITED`
+
+Roadmap #626 (treatments): template default values + required/optional fields,
+Active/Overdue/Completed badges and status tabs, nursing-area links ("See
+treatments", "New treatment" with the area preselected), and the dashboard's
+"Active treatments" card opening `/treatments`. `CO_TOKEN_LIMITED` (a user without
+`create_citizen_health`) adds the no-"New treatment" check. Runs on Playwright's
+bundled Chromium (`npx playwright install chromium` once). Self-restoring.
+
+```bash
+CO_TOKEN='<token>' CO_TOKEN_LIMITED='<token>' CO_CITIZEN_UUID='<uuid>' npm run test:treatments-roadmap-626
+```
