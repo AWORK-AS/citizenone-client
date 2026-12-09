@@ -8,7 +8,7 @@
  */
 
 /** sent, expired and declined are an order offered to the customer (CustomerOfferService). */
-export type OrderStatus = 'draft' | 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'completed' | 'transferred' | 'failed' | 'cancelled'
+export type OrderStatus = 'draft' | 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'scheduled' | 'completed' | 'transferred' | 'failed' | 'cancelled'
 
 export type OrderLineType = 'user' | 'department' | 'application'
 
@@ -52,7 +52,7 @@ export type OrderQuote = {
     period_to: string | null
 }
 
-export const ORDER_STATUSES: OrderStatus[] = ['draft', 'sent', 'expired', 'declined', 'awaiting_payment', 'completed', 'transferred', 'failed', 'cancelled']
+export const ORDER_STATUSES: OrderStatus[] = ['draft', 'sent', 'expired', 'declined', 'awaiting_payment', 'scheduled', 'completed', 'transferred', 'failed', 'cancelled']
 
 const KEY = 'superadmin.companyOrders'
 
@@ -69,6 +69,7 @@ export function orderStatusVariant(status: unknown): 'success' | 'info' | 'warni
         expired: 'warning',
         declined: 'danger',
         awaiting_payment: 'warning',
+        scheduled: 'info',
         completed: 'warning',
         transferred: 'success',
         failed: 'danger',

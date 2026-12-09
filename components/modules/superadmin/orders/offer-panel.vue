@@ -64,6 +64,40 @@
                     <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.expiresHint', { days: MAX_EXPIRY_DAYS }) }}</p>
                 </div>
 
+                <!-- Enterprise pays by invoice: the seller may agree instalments. A card customer pays it all by card. -->
+                <div v-if="order.offer_setup && !order.offer_setup.pays_by_card" class="w-56">
+                    <FormLabel for="offer_installments" :label="$t('superadmin.companyOrders.offer.installments')" />
+                    <select id="offer_installments" v-model="state.form.installments" data-testid="offer-installments"
+                        class="w-full text-sm border border-line rounded-lg px-2 py-1.5 bg-white text-ink outline-none focus:border-accent">
+                        <option value="">{{ $t('superadmin.companyOrders.offer.installmentsOne') }}</option>
+                        <option v-for="count in 11" :key="count" :value="String(count + 1)">{{ $t('superadmin.companyOrders.offer.installmentsCount', { count: count + 1 }) }}</option>
+                    </select>
+                    <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.installmentsHint') }}</p>
+                </div>
+
+                <!-- Accept now, start later: an invoice customer is invoiced then, a card customer pays then -->
+                <div v-if="order.offer_setup" class="w-56">
+                    <FormLabel for="offer_starts_on" :label="$t('superadmin.companyOrders.offer.startsOn')" />
+                    <input id="offer_starts_on" type="date" v-model="state.form.startsOn" :min="startBounds.min" :max="startBounds.max" data-testid="offer-starts-on"
+                        class="w-full text-sm border border-line rounded-lg px-2 py-1.5 bg-white text-ink outline-none focus:border-accent" />
+                    <p class="text-[11px] text-ink-muted mt-1">{{ $t(order.offer_setup.pays_by_card ? 'superadmin.companyOrders.offer.startsOnHintCard' : 'superadmin.companyOrders.offer.startsOnHint') }}</p>
+                </div>
+
+                <!-- The seller's face on the offer: the customer sees who they are dealing with -->
+                <div class="flex items-center gap-3 rounded-lg border border-line px-3 py-3" data-testid="offer-seller-card">
+                    <img :src="sellerImage" :alt="me?.name || ''" @error="photoFailed = true"
+                        class="w-14 h-14 shrink-0 rounded-full object-cover ring-4 ring-[#f0faf9] border border-[#2dbab2]/40" />
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[13px] font-semibold text-ink">{{ $t('superadmin.companyOrders.offer.photoTitle') }}</p>
+                        <p class="text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.photoHint') }}</p>
+                    </div>
+                    <NuxtLink to="/superadmin/profile" class="shrink-0 text-[12px] font-semibold text-secondary hover:underline"
+                        data-testid="offer-seller-profile-link">
+                        <Icon name="ph:camera" class="w-4 h-4 inline -mt-px" aria-hidden="true" />
+                        {{ $t(me?.profile_image ? 'superadmin.companyOrders.offer.photoChange' : 'superadmin.companyOrders.offer.photoUpload') }}
+                    </NuxtLink>
+                </div>
+
                 <div>
                     <FormLabel for="offer_message" :label="$t('superadmin.companyOrders.offer.message')" />
                     <textarea id="offer_message" v-model="state.form.message" rows="4" maxlength="5000"
@@ -107,6 +141,14 @@
                 <div>
                     <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.sentBy') }}</dt>
                     <dd class="text-ink">{{ offer.sent_by?.name || offer.sent_by?.email || '—' }} · {{ formatDate(offer.sent_at) }}</dd>
+                </div>
+                <div v-if="offer.installments" data-testid="offer-status-installments">
+                    <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.payment') }}</dt>
+                    <dd class="text-ink">{{ $t('superadmin.companyOrders.offer.installmentsCount', { count: offer.installments }) }}</dd>
+                </div>
+                <div v-if="offer.starts_on" data-testid="offer-status-starts-on">
+                    <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('offers.payment.start') }}</dt>
+                    <dd class="text-ink">{{ formatDay(offer.starts_on) }}</dd>
                 </div>
                 <div>
                     <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.recipient') }}</dt>
@@ -184,6 +226,8 @@
             </div>
         </section>
 
+        <ModulesOfferChanges v-if="order.previous" :previous="order.previous" />
+
         <ModulesOfferMessages v-if="offer" ref="thread" :messages="state.messages" mySide="seller" :canPost="canManage"
             :posting="state.posting" :hint="$t('superadmin.companyOrders.offer.messagesHint')" @send="postMessage" />
 
@@ -210,9 +254,12 @@ import {
     expiryBounds,
     expiryValid,
     offerSetupKey,
+    offerStartBounds,
     sendOfferPayload,
     type RecipientType,
 } from '@/composables/customerOffer'
+import { useUserStore } from '@/store/user'
+import { avatarUrl } from '@/utils/avatar'
 
 const props = defineProps<{
     order: any
@@ -222,10 +269,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (event: 'update', order: any): void }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
 const { successAlert, errorAlert } = useAlert()
 
+const { refresh: refreshOfferMessageCount } = useOfferMessageCount()
 const bounds = expiryBounds()
 const thread = ref<{ clear: () => void } | null>(null)
 
@@ -245,8 +293,21 @@ const state = reactive({
         signatoryEmail: '',
         expiresOn: bounds.default,
         message: '',
+        installments: '',
+        startsOn: '',
     },
 })
+
+// A later start: from tomorrow, within a year (as the server allows).
+const startBounds = offerStartBounds()
+const formatDay = (value?: string | null) => value ? new Date(`${value}T12:00:00`).toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+
+const userStore = useUserStore()
+const me = computed<any>(() => userStore.getUser)
+const photoFailed = ref(false)
+const sellerImage = computed(() => !photoFailed.value && me.value?.profile_image
+    ? me.value.profile_image
+    : avatarUrl(me.value?.name || 'CitizenOne'))
 
 const offer = computed(() => props.order?.offer ?? null)
 const setupKey = computed(() => offerSetupKey(props.order?.offer_setup))
@@ -327,6 +388,7 @@ async function loadMessages() {
     try {
         const response = await companyOrderService.offerMessages(props.order.uuid)
         state.messages = response?.data ?? []
+        refreshOfferMessageCount()
     } catch {
         // The thread is secondary to the order; the page still works without it.
     }

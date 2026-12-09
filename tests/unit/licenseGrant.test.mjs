@@ -6,6 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+    orderTermOptions,
     CREATE_AGREEMENT,
     defaultGrantTerm,
     grantBillingTextKey,
@@ -99,4 +100,24 @@ test('licence order status badges', () => {
     assert.equal(licenseOrderTone('no_invoice'), 'gray')
     assert.equal(licenseOrderStatusKey('bogus'), 'superadmin.orders.licenseOrders.status.pending')
     assert.equal(licenseOrderItems([{ name: 'Extra User', quantity: 2 }, { name: 'Servicegebyr', quantity: 1 }]), '2 × Extra User, 1 × Servicegebyr')
+})
+
+test('an order on a yearly plan offers the years and also month by month', () => {
+    const fmt = (date) => date
+    const agreement = { uuid: 'a1', name: 'Rammeaftale', ends_on: '2027-06-30', last_day: '2027-06-30' }
+    const values = orderTermOptions({ agreements: [agreement], yearly: true, term: 'years:1' }, fmt).map(option => option.value)
+    assert.deepEqual(values, ['agreement:a1', 'years:1', 'years:2', 'years:3', 'years:4', 'monthly'])
+})
+
+test('an order already sold monthly keeps the yearly choices beside it', () => {
+    // The order reports yearly: false once it is monthly; the company is still on a yearly plan.
+    const values = orderTermOptions({ agreements: [], yearly: false, term: 'monthly' }, d => d).map(option => option.value)
+    assert.deepEqual(values, ['years:1', 'years:2', 'years:3', 'years:4', 'monthly'])
+})
+
+test('a company on a monthly plan is offered only its monthly term, never the agreement maker', () => {
+    const options = orderTermOptions({ agreements: [], yearly: false, term: 'years:1' }, d => d)
+    assert.deepEqual(options.map(option => option.value), ['years:1'])
+    assert.equal(options[0].labelKey.endsWith('term.monthly'), true)
+    assert.deepEqual(orderTermOptions(null, d => d).map(option => option.value), ['years:1', 'years:2', 'years:3', 'years:4', 'monthly'])
 })

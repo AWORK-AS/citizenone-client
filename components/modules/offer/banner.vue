@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 /**
- * "Laurits har sammensat et tilbud til dig. Gennemgå det nu": open offers from
+ * "Laurits har sammensat et tilbud til jer. Gennemgå det, når det passer jer": open offers from
  * CitizenOne sales, on the overview for Admins. Quiet when there are none or
  * the user is not an Admin (the API would refuse anyway).
  */
