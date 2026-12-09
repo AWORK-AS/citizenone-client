@@ -43,6 +43,21 @@
                                     </template>
                                     <p v-else class="text-sm text-slate-400">{{ $t('socialWelfare.contract.noDepartmentYet') }}</p>
                                 </div>
+                                <!-- The municipality's advisor, part of the invoice reference (AW-2026-11666). -->
+                                <div class="space-y-1">
+                                    <Tooltip :text="$t('socialWelfare.contract.advisorHelp')" wrap position="top">
+                                        <p class="text-xs text-slate-400 uppercase tracking-wide">{{ $t('socialWelfare.contract.advisor') }}</p>
+                                    </Tooltip>
+                                    <template v-if="state.citizen?.advisor">
+                                        <p class="text-base font-semibold text-slate-900">{{ state.citizen.advisor.name }}</p>
+                                        <p class="text-sm text-slate-500">
+                                            <a v-if="state.citizen.advisor.email" :href="`mailto:${state.citizen.advisor.email}`" class="hover:text-primary">{{ state.citizen.advisor.email }}</a>
+                                            <span v-if="state.citizen.advisor.email && state.citizen.advisor.phone"> · </span>
+                                            <a v-if="state.citizen.advisor.phone" :href="`tel:${state.citizen.advisor.phone}`" class="hover:text-primary">{{ state.citizen.advisor.phone }}</a>
+                                        </p>
+                                    </template>
+                                    <p v-else class="text-sm text-slate-400">{{ $t('socialWelfare.contract.noAdvisor') }}</p>
+                                </div>
                                 <FormButton v-if="canWrite" buttonStyle="action" @click="openNew">
                                     <Icon name="ph:plus" class="h-4 w-4" />
                                     {{ $t('socialWelfare.contract.newPeriod') }}
