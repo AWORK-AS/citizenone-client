@@ -82,6 +82,12 @@ describe('permissionGroup', () => {
         assert.equal(permissionGroup('approve_shift_swap_request'), 'calendar')
     })
 
+    // AW-2026-11672: the role screen shows "Archive and reopen citizen" next to
+    // "Create citizen" and "Update citizen", not under "Other".
+    test('puts the archive citizen permission with the citizen permissions', () => {
+        assert.equal(permissionGroup('archive_citizen'), 'citizen')
+    })
+
     test('keeps the nine areas in their order', () => {
         assert.deepEqual(PERMISSION_GROUP_ORDER, ['citizen', 'journal', 'health', 'plan', 'calendar', 'economy', 'contact', 'reports', 'other'])
     })

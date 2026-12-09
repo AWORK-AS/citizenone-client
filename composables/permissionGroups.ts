@@ -25,7 +25,8 @@ const GROUP_LABELS: Record<string, Record<string, string>> = {
     reports: { dk: 'Henvisninger & rapporter', en: 'Referrals & reports', no: 'Henvisninger & rapporter', sv: 'Hänvisningar & rapporter' },
     other: { dk: 'Andet', en: 'Other', no: 'Annet', sv: 'Övrigt' },
 }
-const CITIZEN_LEVEL = new Set(['create_citizen', 'update_citizen', 'link_citizen', 'manage_citizen_period', 'manage_employer_info'])
+// AW-2026-11672 added archive_citizen (archive and reopen), which sits next to update_citizen.
+const CITIZEN_LEVEL = new Set(['create_citizen', 'update_citizen', 'archive_citizen', 'link_citizen', 'manage_citizen_period', 'manage_employer_info'])
 // Calendar permissions whose names don't contain "schedule". Roadmap #321 added the two approve permissions.
 const CALENDAR_LEVEL = new Set(['delete_calendar', 'manage_colleague_calendar_events', 'approve_change_time_request', 'approve_shift_swap_request'])
 
