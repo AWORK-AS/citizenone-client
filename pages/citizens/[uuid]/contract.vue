@@ -54,12 +54,26 @@
                                     <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.agreedPrice') }}</p>
                                     <p class="text-lg font-semibold text-slate-900">{{ priceLabel(current) }}</p>
                                 </div>
+                                <!-- Invoiced hours apart from what the consultant may register (AW-2026-11657). -->
                                 <div>
-                                    <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.grantedHours') }}</p>
+                                    <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.billableTotal') }}</p>
+                                    <p class="text-lg font-semibold text-slate-900">
+                                        {{ formatHours(current.billable_hours ?? current.granted_hours) }}
+                                        <span class="text-xs font-normal text-slate-400">{{ intervalLabel(current.hours_interval) }}</span>
+                                    </p>
+                                </div>
+                                <div v-if="current.billable_hours != null && current.billable_hours !== current.granted_hours">
+                                    <Tooltip :text="$t('socialWelfare.contract.allocatedTotalHelp')" wrap position="top">
+                                        <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.allocatedTotal') }}</p>
+                                    </Tooltip>
                                     <p class="text-lg font-semibold text-slate-900">
                                         {{ formatHours(current.granted_hours) }}
                                         <span class="text-xs font-normal text-slate-400">{{ intervalLabel(current.hours_interval) }}</span>
                                     </p>
+                                </div>
+                                <div v-if="cprShown">
+                                    <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.cprNumber') }}</p>
+                                    <p class="text-lg font-semibold text-slate-900">{{ state.citizen.social_security_number }}</p>
                                 </div>
                                 <div v-if="current.price_type !== 'hourly'">
                                     <p class="text-xs text-slate-400">{{ $t('socialWelfare.contract.billingFrequency') }}</p>
@@ -242,6 +256,7 @@ import { useCustomPagesStore } from '@/store/custom-pages'
 import { usePermissions } from '@/composables/usePermissions'
 import { useUserStore } from '@/store/user'
 import { useAlert } from '@/composables/alert'
+import { useCitizenFieldVisibility } from '@/composables/useCitizenFieldVisibility'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
 
@@ -352,6 +367,10 @@ async function deletePeriod() {
         state.error = error
     }
 }
+
+// The CPR number as on the citizen's own page, where that field is shown.
+const { showsCitizenField } = useCitizenFieldVisibility()
+const cprShown = computed(() => !!state.citizen?.social_security_number && showsCitizenField('Social security number'))
 
 function formatHours(hours: any): string {
     if (hours === null || hours === undefined) return '-'
