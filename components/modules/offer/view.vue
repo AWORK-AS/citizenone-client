@@ -111,7 +111,7 @@
             </p>
             <template v-if="offer.status !== 'awaiting_payment'">
                 <p class="text-[12px] mt-2" data-testid="offer-accepted-next">{{ offer.status === 'scheduled'
-                    ? $t('offers.payment.scheduledDone', { date: startDay })
+                    ? $t(paymentMethod === 'card' ? 'offers.payment.scheduledDoneCard' : 'offers.payment.scheduledDone', { date: startDay })
                     : (paymentMethod === 'card' ? $t('offers.payment.cardDone') : $t('offers.acceptedNext')) }}</p>
                 <!-- What to do now: licences for apps are a pool the administrator hands out -->
                 <p class="text-[12px] mt-2 text-ink" data-testid="offer-next-steps">
@@ -154,7 +154,7 @@
                 <!-- How it is paid: by card in the payment window right after accepting, or an invoice (Enterprise) -->
                 <p class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-card">
                     {{ paymentMethod === 'card'
-                        ? $t('offers.payment.cardExplain')
+                        ? (startDay ? $t('offers.payment.cardStartExplain', { date: startDay }) : $t('offers.payment.cardExplain'))
                         : $t(`offers.payment.${offer.payment?.installments ? 'invoiceInstallments' : 'invoice'}${startDay ? 'Start' : ''}Explain`, { count: offer.payment?.installments || '', date: startDay }) }}
                 </p>
             </div>
@@ -369,7 +369,7 @@ const startDay = computed(() => props.offer?.payment?.starts_on
 const paymentMethod = computed(() => props.offer?.payment?.method ?? (props.offer?.pays_by_card ? 'card' : 'invoice'))
 // Once paid by card, the timing ("after accepting") no longer matters: just the method
 const paymentLabel = computed(() => paymentMethod.value === 'card'
-    ? t(props.offer?.acceptance && props.offer?.status !== 'awaiting_payment' ? 'offers.payment.cardPaid' : 'offers.payment.card')
+    ? t(props.offer?.status === 'accepted' ? 'offers.payment.cardPaid' : (startDay.value ? 'offers.payment.cardStart' : 'offers.payment.card'))
     : (props.offer?.payment?.installments ? t('offers.payment.invoiceInstallments', { count: props.offer.payment.installments }) : t('offers.payment.invoice')))
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
 const percent = (value: unknown) => String(Number(value ?? 0)).replace('.', ',')

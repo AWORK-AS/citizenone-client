@@ -27,7 +27,7 @@
                     </h1>
                     <p class="mx-auto mt-2 max-w-xl text-sm text-slate-600">
                         {{ state.offer?.status === 'scheduled'
-                            ? $t('offers.start.doneScheduled', { date: startDay })
+                            ? $t(state.offer?.payment?.method === 'card' ? 'offers.start.doneScheduledCard' : 'offers.start.doneScheduled', { date: startDay })
                             : $t(state.offer?.pays_by_card ? 'offers.start.donePaid' : 'offers.start.doneAccepted') }}
                     </p>
                     <!-- What to do now: add staff and hand out what was bought -->

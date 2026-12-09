@@ -75,12 +75,12 @@
                     <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.installmentsHint') }}</p>
                 </div>
 
-                <!-- Enterprise may accept now and start later: licences, invoice and first instalment from that day -->
-                <div v-if="order.offer_setup && !order.offer_setup.pays_by_card" class="w-56">
+                <!-- Accept now, start later: an invoice customer is invoiced then, a card customer pays then -->
+                <div v-if="order.offer_setup" class="w-56">
                     <FormLabel for="offer_starts_on" :label="$t('superadmin.companyOrders.offer.startsOn')" />
                     <input id="offer_starts_on" type="date" v-model="state.form.startsOn" :min="startBounds.min" :max="startBounds.max" data-testid="offer-starts-on"
                         class="w-full text-sm border border-line rounded-lg px-2 py-1.5 bg-white text-ink outline-none focus:border-accent" />
-                    <p class="text-[11px] text-ink-muted mt-1">{{ $t('superadmin.companyOrders.offer.startsOnHint') }}</p>
+                    <p class="text-[11px] text-ink-muted mt-1">{{ $t(order.offer_setup.pays_by_card ? 'superadmin.companyOrders.offer.startsOnHintCard' : 'superadmin.companyOrders.offer.startsOnHint') }}</p>
                 </div>
 
                 <!-- The seller's face on the offer: the customer sees who they are dealing with -->

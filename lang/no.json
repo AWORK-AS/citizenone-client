@@ -17884,6 +17884,8 @@
             "dismiss": "Lukk"
         },
         "companyOrders": {
+            "listPriceMonthly": "{price} per mnd.",
+            "searchProduct": "Søk eller velg produkt",
             "title": "Ordre",
             "new": "Ny ordre",
             "back": "Tilbake til lisenser",
@@ -17993,6 +17995,7 @@
                 }
             },
             "offer": {
+                "startsOnHintCard": "Kunden godtar nå og betaler med kort denne dagen. Lisensene starter når det er betalt.",
                 "title": "Tilbud i CitizenOne",
                 "sendHint": "Send ordren til kunden som et tilbud. Kunden går gjennom og aksepterer det i CitizenOne.",
                 "send": "Send som tilbud",
@@ -18031,7 +18034,7 @@
                 "withdraw": "Trekk tilbudet tilbake",
                 "withdrawConfirm": "Tilbudet blir et utkast igjen, og kundens lenke slutter å virke. Du kan endre det og sende en ny versjon.",
                 "startsOn": "Oppstart (valgfri)",
-                "startsOnHint": "Kunden godtar nå. Lisenser, faktura og første avdrag starter denne dagen.",
+                "startsOnHint": "Kunden godtar nå. Lisensene og perioden starter denne dagen.",
                 "installments": "Betaling",
                 "installmentsOne": "Én faktura",
                 "installmentsCount": "Faktura i {count} avdrag",
@@ -18048,7 +18051,7 @@
                 "photoUpload": "Last opp bilde",
                 "photoChange": "Bytt bilde"
             },
-            "offerOnly": "Kan bare selges som tilbud: kunden betaler med kort ved aksept (Enterprise opprettes i e-conomic ved aksept).",
+            "offerOnly": "Kunden betaler med kort: send ordren som tilbud nedenfor. Kunden godtar og betaler med kort.",
             "billingDraftNewCustomer": "Én ordre sendes til e-conomic på kundenummeret kunden får ved aksept. Økonomi fakturerer, bokfører og sender den.",
             "billingCard": "Kunden betaler med kort ved aksept. Kortet lagres, så fornyelser trekkes automatisk.",
             "entryHintCard": "Kunden betaler med kort: bygg ordren, og send den som tilbud. Kunden betaler med kort når tilbudet godtas."
@@ -24954,6 +24957,9 @@
             "customerHint": "Spørsmål om tilbudet? Skriv til {seller} her."
         },
         "payment": {
+            "scheduledDoneCard": "Tilbudet starter {date}. Den dagen får dere en e-post med lenke til betaling med kort, og lisensene starter når det er betalt.",
+            "cardStartExplain": "Betaling skjer ved oppstart {date}: Den dagen får dere en e-post med lenke til betalingsvinduet og betaler med kort. Lisensene starter når betalingen er gjennomført.",
+            "cardStart": "Betalingskort ved oppstart",
             "start": "Oppstart",
             "invoiceStartExplain": "Dere betaler med faktura fra e-conomic. Tilbudet starter {date}: Lisensene blir aktive den dagen, og fakturaen forfaller ved oppstart.",
             "invoiceInstallmentsStartExplain": "Dere betaler med faktura fra e-conomic, fordelt på {count} avdrag. Tilbudet starter {date}: Lisensene blir aktive den dagen, og første avdrag forfaller ved oppstart.",
@@ -25023,6 +25029,7 @@
         "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
         "cardFee": "Kortgebyr",
         "start": {
+            "doneScheduledCard": "Tilbudet er godtatt og starter {date}. Den dagen får dere en e-post med lenke til betaling med kort.",
             "doneScheduled": "Tilbudet er godtatt og starter {date}. Lisensene blir aktive den dagen, og fakturaen kommer på e-post.",
             "title": "Tilbudet deres",
             "logout": "Logg ut",

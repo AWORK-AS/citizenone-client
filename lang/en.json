@@ -17969,6 +17969,8 @@
             "dismiss": "Close"
         },
         "companyOrders": {
+            "listPriceMonthly": "{price} per month",
+            "searchProduct": "Search or pick a product",
             "title": "Order",
             "new": "New order",
             "back": "Back to licences",
@@ -18078,6 +18080,7 @@
                 }
             },
             "offer": {
+                "startsOnHintCard": "The customer accepts now and pays by card on this day. The licences start once it is paid.",
                 "title": "Offers in CitizenOne",
                 "sendHint": "Send the order to the customer as an offer. The customer reviews and accepts it in CitizenOne.",
                 "send": "Send as offer",
@@ -18116,7 +18119,7 @@
                 "withdraw": "Withdraw offer",
                 "withdrawConfirm": "The offer becomes a draft again and the customer's link stops working. You can change it and send a new version.",
                 "startsOn": "Start (optional)",
-                "startsOnHint": "The customer accepts now. Licences, invoice and first instalment start on this day.",
+                "startsOnHint": "The customer accepts now. The licences and the period start on this day.",
                 "installments": "Payment",
                 "installmentsOne": "One invoice",
                 "installmentsCount": "Invoice in {count} instalments",
@@ -18133,7 +18136,7 @@
                 "photoUpload": "Upload photo",
                 "photoChange": "Change photo"
             },
-            "offerOnly": "Can only be sold as an offer: the customer pays by card on acceptance (Enterprise is created in e-conomic on acceptance).",
+            "offerOnly": "The customer pays by card: send the order as an offer below. The customer accepts and pays by card.",
             "billingDraftNewCustomer": "One order is sent to e-conomic on the customer number the customer gets when accepting. Finance invoices, books and sends it.",
             "billingCard": "The customer pays by card on acceptance. The card is kept, so renewals are charged automatically.",
             "entryHintCard": "The customer pays by card: build the order and send it as an offer. The customer pays by card when they accept it."
@@ -25039,6 +25042,9 @@
             "customerHint": "Questions about the offer? Write to {seller} here."
         },
         "payment": {
+            "scheduledDoneCard": "The offer starts on {date}. That day you get an email with a link to pay by card, and the licences start once it is paid.",
+            "cardStartExplain": "You pay at the start on {date}: that day you get an email with a link to the payment window and pay by card. The licences start once the payment is through.",
+            "cardStart": "Payment card at the start",
             "start": "Start",
             "invoiceStartExplain": "You pay by invoice from e-conomic. The offer starts on {date}: the licences become active that day, and the invoice is due at the start.",
             "invoiceInstallmentsStartExplain": "You pay by invoice from e-conomic, split into {count} instalments. The offer starts on {date}: the licences become active that day, and the first instalment is due at the start.",
@@ -25108,6 +25114,7 @@
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
         "cardFee": "Card fee",
         "start": {
+            "doneScheduledCard": "The offer is accepted and starts on {date}. That day you get an email with a link to pay by card.",
             "doneScheduled": "The offer is accepted and starts on {date}. The licences become active that day, and the invoice comes by email.",
             "title": "Your offer",
             "logout": "Sign out",
