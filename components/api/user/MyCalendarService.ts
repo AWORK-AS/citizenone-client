@@ -30,6 +30,11 @@ class MyCalendarService extends BaseAPIService {
         return await this.request(`/user/my-calendars/download/calendar`, 'GET')
     }
 
+    // Roadmap #190: the calendar for a period as PDF, Excel or a calendar file (.ics).
+    async exportCalendar(params: object, onHeaders?: (headers: Headers) => void): Promise<Blob | null> {
+        return await this.requestBlob(`/user/my-calendars/export/period`, 'GET', params, onHeaders)
+    }
+
     async getIcalToken(): Promise<any> {
         return await this.request(`/user/my-calendars/ical/fetch/token`, 'GET')
     }

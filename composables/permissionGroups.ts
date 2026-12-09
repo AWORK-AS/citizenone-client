@@ -25,7 +25,12 @@ const GROUP_LABELS: Record<string, Record<string, string>> = {
     reports: { dk: 'Henvisninger & rapporter', en: 'Referrals & reports', no: 'Henvisninger & rapporter', sv: 'Hänvisningar & rapporter' },
     other: { dk: 'Andet', en: 'Other', no: 'Annet', sv: 'Övrigt' },
 }
-const CITIZEN_LEVEL = new Set(['create_citizen', 'update_citizen', 'link_citizen', 'manage_citizen_period', 'manage_employer_info'])
+// AW-2026-11672 added archive_citizen (archive and reopen), which sits next to update_citizen.
+// This list is also the order the citizen box shows them in (see sortWithinGroup).
+const CITIZEN_ORDER = ['create_citizen', 'update_citizen', 'archive_citizen', 'link_citizen', 'manage_citizen_period', 'manage_employer_info']
+const CITIZEN_LEVEL = new Set(CITIZEN_ORDER)
+// Areas whose permissions have a set order. Every other area keeps the API's (permission id) order.
+const ORDER_WITHIN_GROUP: Record<string, string[]> = { citizen: CITIZEN_ORDER }
 // Calendar permissions whose names don't contain "schedule". Roadmap #321 added the two approve permissions.
 const CALENDAR_LEVEL = new Set(['delete_calendar', 'manage_colleague_calendar_events', 'approve_change_time_request', 'approve_shift_swap_request'])
 
@@ -43,6 +48,23 @@ export function permissionGroup(name: string): string {
     if (/referral|report|epikrise/.test(name)) return 'reports'
     if (CITIZEN_LEVEL.has(name)) return 'citizen'
     return 'other'
+}
+
+/**
+ * A group's permissions in the order the role form and the overview show them.
+ * The API sends them in permission id order, so a newer permission (archive_citizen)
+ * would otherwise land last. Names the group's order doesn't list come after the
+ * listed ones, in the order given. Returns a new array.
+ */
+export function sortWithinGroup<T>(groupKey: string, items: T[], nameOf: (item: T) => string): T[] {
+    const order = ORDER_WITHIN_GROUP[groupKey]
+    if (!order) return [...items]
+    const rank = (item: T) => {
+        const index = order.indexOf(nameOf(item))
+        return index === -1 ? order.length : index
+    }
+    // Array.prototype.sort is stable, so equal ranks keep the order given.
+    return [...items].sort((a, b) => rank(a) - rank(b))
 }
 
 /** @param citizenWord the company's own word for "citizen", i.e. `t('terms.citizen')` */
@@ -139,6 +161,7 @@ export function buildPermissionMatrix(input: PermissionMatrixInput): PermissionM
     const permissionRows = (input.permissions ?? [])
         .filter((p: any) => !hidden.has(p?.name) || storedByARole(p?.uuid))
         .map((p: any) => ({
+            name: p?.name || '',
             group: permissionGroup(p?.name || ''),
             row: {
                 uuid: p?.uuid,
@@ -150,7 +173,7 @@ export function buildPermissionMatrix(input: PermissionMatrixInput): PermissionM
 
     const groups: MatrixGroup[] = PERMISSION_GROUP_ORDER
         .map((key) => {
-            const rows = permissionRows.filter((p) => p.group === key).map((p) => p.row)
+            const rows = sortWithinGroup(key, permissionRows.filter((p) => p.group === key), (p) => p.name).map((p) => p.row)
             return {
                 key,
                 label: permissionGroupLabel(key, input.locale, input.citizenWord),

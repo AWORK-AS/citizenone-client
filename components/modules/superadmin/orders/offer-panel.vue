@@ -127,7 +127,23 @@
                 </div>
                 <div v-if="!offer.acceptance">
                     <dt class="text-[11px] uppercase tracking-wide text-ink-muted">{{ $t('superadmin.companyOrders.offer.viewed') }}</dt>
-                    <dd class="text-ink">{{ offer.viewed_at ? formatDate(offer.viewed_at) : $t('superadmin.companyOrders.offer.notViewed') }}</dd>
+                    <dd class="text-ink" data-testid="offer-viewed">
+                        <template v-if="offer.viewed_at">
+                            {{ formatDate(offer.viewed_at) }}
+                            <span class="block text-[11px] text-ink-muted">
+                                {{ $t(offer.view_count > 1 ? 'superadmin.companyOrders.offer.viewedMany' : 'superadmin.companyOrders.offer.viewedOnce',
+                                    { count: offer.view_count, date: formatDate(offer.last_viewed_at) }) }}
+                            </span>
+                        </template>
+                        <!-- The signatory asked for a code but never got in: worth a call. -->
+                        <template v-else-if="offer.link_opened_at">
+                            <span class="text-warning-ink">{{ $t('superadmin.companyOrders.offer.linkOpened', { date: formatDate(offer.link_opened_at) }) }}</span>
+                        </template>
+                        <template v-else>{{ $t('superadmin.companyOrders.offer.notViewed') }}</template>
+                        <span v-if="offer.unviewed_reminded_at" class="block text-[11px] text-ink-muted">
+                            {{ $t('superadmin.companyOrders.offer.unviewedReminded', { date: formatDate(offer.unviewed_reminded_at) }) }}
+                        </span>
+                    </dd>
                 </div>
             </dl>
 

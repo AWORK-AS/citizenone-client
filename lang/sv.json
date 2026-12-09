@@ -418,7 +418,29 @@
         "unassigned": "Utan koordinator",
         "noDepartment": "Utan avdelning",
         "departmentSplit": "Intäkt per avdelning",
-        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer."
+        "departmentHint": "En insats i flera avdelningar räknas i var och en, och intäkten delas lika mellan dem. Klicka på en avdelning för att se dess koordinatorer.",
+        "exportCases": "Exportera insatser",
+        "statusFilter": "Status:",
+        "colourBy": "Färg efter:",
+        "colourByRole": "Primär/sekundär",
+        "colourByStatus": "Status",
+        "clickHint": "Klicka på en stapel eller en siffra för att se insatserna",
+        "cases": "Insatser",
+        "showAllCases": "Visa alla insatser",
+        "case": "Insats",
+        "caseNumber": "Ärendenr.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "Slut",
+        "primaryShare": "Primär andel",
+        "primaryRevenue": "Primär omsättning",
+        "secondaryRevenue": "Sekundär omsättning",
+        "statuses": {
+            "not_started": "Inte startad",
+            "active": "Pågående",
+            "ending": "Upphör i perioden",
+            "ended": "Avslutad"
+        }
     },
     "citizenRelations": {
         "addFirst": "Lägg till första relation",
@@ -1497,7 +1519,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Anställd",
                 "type": "Typ"
-            }
+            },
+            "archivedBy": "Arkiverad av"
         },
         "tabs": {
             "archivedCitizens": "Arkiverade @:terms.citizens{''}",
@@ -1871,6 +1894,7 @@
     },
     "back": "Tillbaka",
     "bellNotification": {
+        "allReminders": "Se alla påminnelser",
         "news": {
             "description": "Nytt inlägg från {author}"
         },
@@ -2380,6 +2404,34 @@
         },
         "filter": {
             "units": "Enhet"
+        },
+        "export": {
+            "button": "Ladda ner / Skriv ut",
+            "title": "Ladda ner eller skriv ut kalendern",
+            "from": "Från",
+            "to": "Till",
+            "whichEvents": "Händelser i filen",
+            "allVisible": "Alla händelser du kan se i kalendern",
+            "thisCitizen": "Brukarens kalender",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Skriv ut",
+                "pdfHelp": "En lista per dag, redo att skriva ut",
+                "xlsx": "Excel",
+                "xlsxHelp": "En rad per händelse",
+                "ics": "Kalenderfil (.ics)",
+                "icsHelp": "För Outlook eller Google"
+            },
+            "includeDescription": "Ta med beskrivning",
+            "print": "Skriv ut",
+            "download": "Ladda ner",
+            "personalData": "Filen innehåller personuppgifter. Dela den bara med dem som behöver den.",
+            "periodRequired": "Välj en period.",
+            "endBeforeStart": "Till-datumet måste vara samma dag som från-datumet eller senare.",
+            "tooLong": "Perioden är för lång. Välj högst {days} dagar.",
+            "tooLongPdf": "En PDF kan omfatta högst {days} dagar. Välj en kortare period, eller välj Excel.",
+            "error": "Filen kunde inte laddas ner. Försök igen.",
+            "tooManyRequests": "Du har laddat ner många filer på kort tid. Försök igen om en minut."
         }
     },
     "calendarTags": {
@@ -2828,7 +2880,8 @@
         },
         "citizens": "@.capitalize:terms.citizens{''}",
         "confirmation": {
-            "archiveConfirmation": "Är du säker på att du vill arkivere denna @:terms.citizen{''}"
+            "archiveConfirmation": "Är du säker på att du vill arkivere denna @:terms.citizen{''}",
+            "archiveConfirmationNamed": "{name} tas bort från listan och flyttas till Inställningar > Arkiverad > Arkiverade {citizens}. Du kan återaktivera {theCitizen} därifrån."
         },
         "contacts": {
             "alert": {
@@ -3321,7 +3374,8 @@
                 "contractHoursInterval": "Kontraktstimmar per",
                 "contractHoursWeekly": "vecka",
                 "contractHoursMonthly": "månad",
-                "contractHoursTotal": "hela placeringen"
+                "contractHoursTotal": "hela placeringen",
+                "primarySplitPercentageHelp": "Andelen av omsättningen som går till primär koordinator. Resten går till sekundär. Tomt = 100 %."
             },
             "dental": {
                 "payerWarning": {
@@ -4301,7 +4355,9 @@
                 "openTreatments": "{count} öppen behandling | {count} öppna behandlingar",
                 "medicalJournals": "{count} läkarjournalanteckning | {count} läkarjournalanteckningar",
                 "moreMedicalJournals": "+ {count} äldre",
-                "loadFailed": "Områdena kunde inte hämtas. Försök igen."
+                "loadFailed": "Områdena kunde inte hämtas. Försök igen.",
+                "viewTreatments": "Se behandlingar",
+                "newTreatment": "Ny behandling"
             },
             "checklists": {
                 "addItem": "Lägg till punkt",
@@ -4943,6 +4999,16 @@
                 "assessment": "Bedömning",
                 "plan": "Plan",
                 "followUp": "Uppföljning"
+            },
+            "status": {
+                "active": "Aktiv",
+                "overdue": "Försenad",
+                "completed": "Avslutad"
+            },
+            "filter": {
+                "all": "Alla",
+                "area": "Område",
+                "clearArea": "Ta bort områdesfilter"
             }
         },
         "useOfForce": {
@@ -5485,6 +5551,16 @@
             "empty": "Inget har skrivits i trafikljusen.",
             "edit": "Redigera",
             "current": "Nuvarande risk"
+        },
+        "hidden": {
+            "filtersHide": "Visar {shown} av {total} {citizens}. Dina filter eller din sökning döljer {hidden}.",
+            "archivedTitle": "Hittades i arkivet",
+            "archivedOn": "Arkiverad {date}",
+            "archivedOnBy": "Arkiverad {date} av {by}",
+            "unarchive": "Återaktivera",
+            "openArchive": "Öppna arkivet",
+            "more": "{count} till i arkivet",
+            "unarchived": "{name} är tillbaka i listan."
         }
     },
     "dischargeReasons": {
@@ -11430,7 +11506,8 @@
             "staffCheckedIn": "personal kontrollerad in",
             "tasksToday": "Opgaver idag",
             "upcoming": "Kommende",
-            "viewAll": "Se alla"
+            "viewAll": "Se alla",
+            "overdueTreatments": "försenade"
         },
         "tasks": "Opgaver",
         "treatments": {
@@ -11460,7 +11537,31 @@
             "useForceStatistics": "Använd av tvång statistik"
         },
         "viewAll": "Se alla",
-        "statistics": "Statistik"
+        "statistics": "Statistik",
+        "arrange": {
+            "customize": "Anpassa layout",
+            "done": "Klar",
+            "reset": "Återställ layout",
+            "hint": "Dra rutorna i handtaget för att flytta dem, och dra i hörnet för att ändra storleken.",
+            "locked": "Din administratör har låst den dagliga översikten, så rutorna kan inte flyttas eller ändras i storlek.",
+            "moveHandle": "Flytta {box}",
+            "moveEarlier": "Flytta {box} tidigare",
+            "moveLater": "Flytta {box} senare",
+            "resizeHandle": "Dra för att ändra storlek",
+            "width": "Bredd",
+            "height": "Höjd",
+            "widths": {
+                "third": "1/3 bredd",
+                "half": "1/2 bredd",
+                "two_thirds": "2/3 bredd",
+                "full": "Full bredd"
+            },
+            "heights": {
+                "auto": "Automatisk höjd",
+                "compact": "Låg",
+                "tall": "Hög"
+            }
+        }
     },
     "pageNotFound": "Sida inte hittad",
     "pagination": {
@@ -17910,6 +18011,10 @@
                 "daysLeft": "{days} dagar kvar",
                 "viewed": "Sedd av kunden",
                 "notViewed": "Inte sedd ännu",
+                "viewedOnce": "Öppnat 1 gång",
+                "viewedMany": "Öppnat {count} gånger, senast {date}",
+                "linkOpened": "Länken öppnad {date}, men koden har inte angetts",
+                "unviewedReminded": "Kunden fick en påminnelse {date}",
                 "declined": "Kunden avböjde offerten {date}. Motivering: {reason}",
                 "accepted": "Accepterad av {name} {date}",
                 "acceptedVersion": "version {version}",
@@ -18108,6 +18213,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Öppnat {count}×, senast {date}",
+            "stuckAtCode": "Länken öppnad, koden inte angiven",
             "intro": "Alla offerter som skickats till kunden via CitizenOne, med meddelanden och accept. En ny offert skapar du som en order under Licenser.",
             "new": "Ny offert",
             "col": {
@@ -18667,7 +18774,10 @@
             "descriptionTemplate": "Mall för ärendebeskrivning",
             "descriptionTemplateHint": "Fylls i beskrivningen när ett hälsoärende skapas med denna mall.",
             "statusTemplate": "Mall för statusuppdatering",
-            "statusTemplateHint": "Fylls i när en statusuppdatering skapas på ett hälsoärende med denna mall."
+            "statusTemplateHint": "Fylls i när en statusuppdatering skapas på ett hälsoärende med denna mall.",
+            "defaultValues": "Standardvärden",
+            "defaultValuesHint": "Fylls i automatiskt när en behandling skapas med den här mallen. Kan ändras i behandlingen.",
+            "noDefault": "Inget standardvärde"
         },
         "table": {
             "name": "Namn",
@@ -20401,7 +20511,7 @@
             "nothingToSend": "Det finns inget du kan skicka till den här patienten."
         },
         "title": "Formulärinkorg",
-        "subtitle": "Formulär och enkäter som patienter har skickat tillbaka, för granskning",
+        "subtitle": "Formulär och enkäter som har skickats tillbaka, för granskning",
         "tabs": {
             "awaiting": "Väntar på svar",
             "to_review": "Att granska",
@@ -24798,5 +24908,15 @@
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
         "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
         "cardFee": "Kortavgift"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Behandlingar",
+        "showAll": "Visa alla",
+        "allAreas": "Alla områden",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Behandling"
+        }
     }
 }

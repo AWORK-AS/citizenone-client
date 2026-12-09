@@ -354,7 +354,7 @@ import { employeeGroupService } from '@/components/api/user/EmployeeGroupService
 import { roleService } from '@/components/api/user/RoleService'
 import { contactJobTitlesService } from '@/components/api/user/ContactJobTitlesService'
 import { getPermissionLabel, usePermissions } from '@/composables/usePermissions'
-import { PERMISSION_GROUP_ORDER, permissionGroup, permissionGroupLabel } from '@/composables/permissionGroups'
+import { PERMISSION_GROUP_ORDER, permissionGroup, permissionGroupLabel, sortWithinGroup } from '@/composables/permissionGroups'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from "vue-i18n"
@@ -661,13 +661,13 @@ const filteredPermissionGroups = computed(() => {
     const q = permSearch.value.trim().toLowerCase()
     const decorated = state.permissions.map((p: any) => ({
         uuid: p.uuid,
+        name: p.name || '',
         label: getPermissionLabel(p, locale.value),
         group: permGroup(p.name || ''),
     }))
     return groupOrder
         .map((key) => {
-            const items = decorated
-                .filter((p) => p.group === key)
+            const items = sortWithinGroup(key, decorated.filter((p) => p.group === key), (p) => p.name)
                 .filter((p) => !q || p.label.toLowerCase().includes(q))
             const selectedCount = items.filter((p) => state.formRole.permissions.includes(p.uuid)).length
             return {
