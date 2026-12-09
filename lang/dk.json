@@ -13060,6 +13060,8 @@
                 "hideAppStatisticsHint": "Fjerner \"Statistik\" fra appens menu",
                 "careHourTypes": "Vælg timetype på indsatstimer",
                 "careHourTypesHint": "Besøgs-, transport- eller administrationstid på hver registrering, også fra en aftale (Registrér tid)",
+                "careHoursDeleteDisabled": "Indsatstimer kan kun afvises, ikke slettes",
+                "careHoursDeleteDisabledHint": "Knappen Slet fjernes fra indsatstimer for alle, også administratorer. Forkerte timer afvises med en årsag i stedet, så de bliver i historikken, ikke tæller med på indsatsen, og den der registrerede dem får besked.",
                 "mileagePerIndsats": "Kørsel kun på indsatser, hvor det er slået til",
                 "mileagePerIndsatsHint": "Kørsel skal knyttes til en indsats og kan kun registreres, når kørsel er slået til på indsatsen. Kørsel registreres som kilometer og giver ikke timer",
                 "mileageRequiresTransport": "Kørsel kun hvor transport er bevilget",

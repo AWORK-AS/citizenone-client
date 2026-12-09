@@ -13055,6 +13055,8 @@
                 "hideAppStatisticsHint": "Fjerner \"Statistikk\" fra appens meny",
                 "careHourTypes": "Velg timetype på innsatstimer",
                 "careHourTypesHint": "Besøks-, transport- eller administrasjonstid på hver registrering, også fra en avtale (Registrer tid)",
+                "careHoursDeleteDisabled": "Innsatstimer kan bare avvises, ikke slettes",
+                "careHoursDeleteDisabledHint": "Knappen Slett fjernes fra innsatstimer for alle, også administratorer. Feil timer avvises i stedet med en årsak, så de blir i historikken, ikke telles med på innsatsen, og den som registrerte dem får beskjed.",
                 "mileagePerIndsats": "Kjøring kun på innsatser der det er slått på",
                 "mileagePerIndsatsHint": "Kjøring må knyttes til en innsats og kan bare registreres når kjøring er slått på for innsatsen. Kjøring registreres som kilometer og gir ikke timer",
                 "mileageRequiresTransport": "Kjøring bare der transport er innvilget",

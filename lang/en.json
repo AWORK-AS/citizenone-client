@@ -13060,6 +13060,8 @@
                 "hideAppStatisticsHint": "Removes \"Statistics\" from the app's menu",
                 "careHourTypes": "Choose an hour type on intervention hours",
                 "careHourTypesHint": "Visit, transport or administration time on each registration, also from a booking (Register time)",
+                "careHoursDeleteDisabled": "Intervention hours can only be rejected, not deleted",
+                "careHoursDeleteDisabledHint": "The Delete button is removed from intervention hours for everyone, administrators too. Wrong hours are rejected with a reason instead, so they stay in the history, no longer count on the intervention, and the person who registered them is told.",
                 "mileagePerIndsats": "Mileage only on interventions where it is switched on",
                 "mileagePerIndsatsHint": "Mileage must be linked to an intervention and can only be registered when mileage is switched on for it. Mileage is registered as kilometres and gives no hours",
                 "mileageRequiresTransport": "Mileage only where transport is granted",
