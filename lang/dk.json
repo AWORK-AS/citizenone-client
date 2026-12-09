@@ -1871,6 +1871,7 @@
     },
     "back": "Tilbage",
     "bellNotification": {
+        "allReminders": "Se alle påmindelser",
         "news": {
             "description": "Nyt opslag fra {author}"
         },
@@ -20510,7 +20511,7 @@
             "nothingToSend": "Der er intet, du kan sende til denne patient."
         },
         "title": "Spørgeskema-indbakke",
-        "subtitle": "Formularer og spørgeskemaer som patienter har sendt tilbage, til gennemsyn",
+        "subtitle": "Formularer og spørgeskemaer, der er sendt tilbage, til gennemsyn",
         "tabs": {
             "awaiting": "Afventer svar",
             "to_review": "Til gennemsyn",

@@ -248,6 +248,9 @@ async function toggleComplete(reminder: any) {
     state.isToggling = null
 }
 
+// A reminder made from the bell in the top bar lands in this list too.
+watch(useState('reminders-version', () => 0), () => fetchReminders())
+
 async function fetchReminders() {
     state.error = {}
     state.isPageLoading = true

@@ -1871,6 +1871,7 @@
     },
     "back": "Tillbaka",
     "bellNotification": {
+        "allReminders": "Se alla påminnelser",
         "news": {
             "description": "Nytt inlägg från {author}"
         },
@@ -20425,7 +20426,7 @@
             "nothingToSend": "Det finns inget du kan skicka till den här patienten."
         },
         "title": "Formulärinkorg",
-        "subtitle": "Formulär och enkäter som patienter har skickat tillbaka, för granskning",
+        "subtitle": "Formulär och enkäter som har skickats tillbaka, för granskning",
         "tabs": {
             "awaiting": "Väntar på svar",
             "to_review": "Att granska",
