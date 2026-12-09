@@ -41,7 +41,7 @@
                 </LoadingSpinner>
             </div>
             <DialogConfirmation :isModalOpen="state.modal.isArchiveCitizenOpen"
-                :message="$t('citizens.confirmation.archiveConfirmation') + '?'"
+                :message="archiveConfirmationMessage"
                 @close="state.modal.isArchiveCitizenOpen = false" @confirm="archiveCitizen" />
         </NuxtLayout>
     </div>
@@ -61,6 +61,16 @@ import type { CitizenForm, Error } from '@/types'
 const runtimeConfig = useRuntimeConfig()
 const customPagesStore = useCustomPagesStore() as any
 const { successAlert, errorAlert } = useAlert()
+const { tt } = useTerminology()
+
+// TKT-000254: name the citizen and say where they go, so an archived citizen
+// is not later taken for one gone missing.
+const archiveConfirmationMessage = computed(() => {
+    const name = `${state.formCitizen?.firstname ?? ''} ${state.formCitizen?.lastname ?? ''}`.trim()
+    return name
+        ? tt('citizens.confirmation.archiveConfirmationNamed', { name })
+        : `${t('citizens.confirmation.archiveConfirmation')}?`
+})
 const { isAtLeast, can } = usePermissions()
 const canArchive = computed(() => canArchiveCitizen(isAtLeast, can))
 const { t } = useI18n()

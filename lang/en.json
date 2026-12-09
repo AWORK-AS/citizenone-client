@@ -1519,7 +1519,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Employee",
                 "type": "Type"
-            }
+            },
+            "archivedBy": "Archived by"
         },
         "tabs": {
             "archivedCitizens": "Archived @:terms.citizens{''}",
@@ -2879,7 +2880,8 @@
         },
         "citizens": "@.capitalize:terms.citizens{''}",
         "confirmation": {
-            "archiveConfirmation": "Are you sure you want to archive this @:terms.citizen{''}"
+            "archiveConfirmation": "Are you sure you want to archive this @:terms.citizen{''}",
+            "archiveConfirmationNamed": "{name} will be removed from the list and moved to Settings > Archived > Archived {citizens}. You can reactivate {theCitizen} from there."
         },
         "contacts": {
             "alert": {
@@ -5549,6 +5551,16 @@
             "empty": "Nothing has been written in the traffic lights.",
             "edit": "Edit",
             "current": "Current risk"
+        },
+        "hidden": {
+            "filtersHide": "Showing {shown} of {total} {citizens}. Your filters or search hide {hidden}.",
+            "archivedTitle": "Found in the archive",
+            "archivedOn": "Archived {date}",
+            "archivedOnBy": "Archived {date} by {by}",
+            "unarchive": "Reactivate",
+            "openArchive": "Open the archive",
+            "more": "{count} more in the archive",
+            "unarchived": "{name} is back on the list."
         }
     },
     "dischargeReasons": {

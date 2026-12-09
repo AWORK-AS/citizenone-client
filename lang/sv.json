@@ -1519,7 +1519,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Anställd",
                 "type": "Typ"
-            }
+            },
+            "archivedBy": "Arkiverad av"
         },
         "tabs": {
             "archivedCitizens": "Arkiverade @:terms.citizens{''}",
@@ -2879,7 +2880,8 @@
         },
         "citizens": "@.capitalize:terms.citizens{''}",
         "confirmation": {
-            "archiveConfirmation": "Är du säker på att du vill arkivere denna @:terms.citizen{''}"
+            "archiveConfirmation": "Är du säker på att du vill arkivere denna @:terms.citizen{''}",
+            "archiveConfirmationNamed": "{name} tas bort från listan och flyttas till Inställningar > Arkiverad > Arkiverade {citizens}. Du kan återaktivera {theCitizen} därifrån."
         },
         "contacts": {
             "alert": {
@@ -5549,6 +5551,16 @@
             "empty": "Inget har skrivits i trafikljusen.",
             "edit": "Redigera",
             "current": "Nuvarande risk"
+        },
+        "hidden": {
+            "filtersHide": "Visar {shown} av {total} {citizens}. Dina filter eller din sökning döljer {hidden}.",
+            "archivedTitle": "Hittades i arkivet",
+            "archivedOn": "Arkiverad {date}",
+            "archivedOnBy": "Arkiverad {date} av {by}",
+            "unarchive": "Återaktivera",
+            "openArchive": "Öppna arkivet",
+            "more": "{count} till i arkivet",
+            "unarchived": "{name} är tillbaka i listan."
         }
     },
     "dischargeReasons": {
