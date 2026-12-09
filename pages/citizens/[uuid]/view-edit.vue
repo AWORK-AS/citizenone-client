@@ -30,7 +30,8 @@
                     <span>{{ $t('back') }}</span>
                 </NuxtLink>
                 <LoadingSpinner :isActive="state.isPageLoading">
-                    <div class="flex justify-end">
+                    <!-- Only for Admins and roles with "Archive and reopen citizen" (AW-2026-11672). -->
+                    <div v-if="canArchive" class="flex justify-end">
                         <FormButton type="button" buttonStyle="warning" @click="confirmCitizenArchiving">
                             {{ $t('citizens.archiveCitizen') }}
                         </FormButton>
@@ -47,7 +48,7 @@
                 </div>
             </div>
             <DialogConfirmation :isModalOpen="state.modal.isArchiveCitizenOpen"
-                :message="$t('citizens.confirmation.archiveConfirmation') + '?'"
+                :message="archiveConfirmationMessage"
                 @close="state.modal.isArchiveCitizenOpen = false" @confirm="archiveCitizen" />
         </NuxtLayout>
     </div>
@@ -59,6 +60,8 @@ import { useCustomPagesStore } from '@/store/custom-pages'
 import { useUserStore } from '@/store/user'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
+import { usePermissions } from '@/composables/usePermissions'
+import { canArchiveCitizen } from '@/composables/citizenArchive'
 import { useNumberFormatter } from '@/composables/numberFormatter'
 import { buildCitizenUpdateFormData } from '@/utils/citizenUpdateFormData'
 import type { CitizenForm, Error } from '@/types'
@@ -66,7 +69,19 @@ import type { CitizenForm, Error } from '@/types'
 const runtimeConfig = useRuntimeConfig()
 const customPagesStore = useCustomPagesStore() as any
 const userStore = useUserStore() as any
-const { successAlert, warningAlert } = useAlert()
+const { successAlert, warningAlert, errorAlert } = useAlert()
+const { tt } = useTerminology()
+
+// TKT-000254: name the citizen and say where they go, so an archived citizen
+// is not later taken for one gone missing.
+const archiveConfirmationMessage = computed(() => {
+    const name = `${state.formCitizen?.firstname ?? ''} ${state.formCitizen?.lastname ?? ''}`.trim()
+    return name
+        ? tt('citizens.confirmation.archiveConfirmationNamed', { name })
+        : `${t('citizens.confirmation.archiveConfirmation')}?`
+})
+const { isAtLeast, can } = usePermissions()
+const canArchive = computed(() => canArchiveCitizen(isAtLeast, can))
 const { t } = useI18n()
 const language = useI18n()
 const { parseLocaleNumber } = useNumberFormatter()
@@ -429,13 +444,19 @@ async function archiveCitizen() {
             showUndo({
                 message: `${t('citizens.alert.citizenSuccessfullyArchived')}`,
                 onUndo: async () => {
-                    await citizenService.archiveUnarchiveCitizen(citizenUuid)
-                    successAlert(`${t('alert.success')}!`, `${t('archived.alert.citizenSuccessfullyUnarchive')}.`)
+                    try {
+                        await citizenService.archiveUnarchiveCitizen(citizenUuid)
+                        successAlert(`${t('alert.success')}!`, `${t('archived.alert.citizenSuccessfullyUnarchive')}.`)
+                    } catch (error: any) {
+                        errorAlert(`${t('alert.somethingWentWrong')}!`, error?.message ?? '')
+                    }
                 },
             })
         }
     } catch (error: any) {
-        state.error = error
+        // A refusal (e.g. a 403 from a tab opened before the permission was
+        // taken away) is a toast: it isn't about a form field.
+        errorAlert(`${t('alert.somethingWentWrong')}!`, error?.message ?? '')
     }
     state.isPageLoading = false
 }

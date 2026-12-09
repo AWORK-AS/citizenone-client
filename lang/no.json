@@ -418,7 +418,29 @@
         "unassigned": "Uten koordinator",
         "noDepartment": "Uten avdeling",
         "departmentSplit": "Omsetning per avdeling",
-        "departmentHint": "En innsats i flere avdelinger teller med i hver, og omsetningen deles likt mellom dem. Klikk på en avdeling for å se koordinatorene."
+        "departmentHint": "En innsats i flere avdelinger teller med i hver, og omsetningen deles likt mellom dem. Klikk på en avdeling for å se koordinatorene.",
+        "exportCases": "Eksporter innsatser",
+        "statusFilter": "Status:",
+        "colourBy": "Farge etter:",
+        "colourByRole": "Primær/sekundær",
+        "colourByStatus": "Status",
+        "clickHint": "Klikk på en søyle eller et tall for å se innsatsene",
+        "cases": "Innsatser",
+        "showAllCases": "Vis alle innsatser",
+        "case": "Innsats",
+        "caseNumber": "Saksnr.",
+        "status": "Status",
+        "startDate": "Start",
+        "endDate": "Slutt",
+        "primaryShare": "Primær andel",
+        "primaryRevenue": "Primær omsetning",
+        "secondaryRevenue": "Sekundær omsetning",
+        "statuses": {
+            "not_started": "Ikke startet",
+            "active": "I drift",
+            "ending": "Opphører i perioden",
+            "ended": "Avsluttet"
+        }
     },
     "citizenRelations": {
         "addFirst": "Legg til første relasjon",
@@ -1497,7 +1519,8 @@
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "employee": "Medarbeider",
                 "type": "Type"
-            }
+            },
+            "archivedBy": "Arkivert av"
         },
         "tabs": {
             "archivedCitizens": "Arkiverte @:terms.citizens{''}",
@@ -1871,6 +1894,7 @@
     },
     "back": "Tilbake",
     "bellNotification": {
+        "allReminders": "Se alle påminnelser",
         "news": {
             "description": "Nytt innlegg fra {author}"
         },
@@ -2380,6 +2404,34 @@
         },
         "filter": {
             "units": "Enhet"
+        },
+        "export": {
+            "button": "Last ned / Skriv ut",
+            "title": "Last ned eller skriv ut kalenderen",
+            "from": "Fra",
+            "to": "Til",
+            "whichEvents": "Avtaler i filen",
+            "allVisible": "Alle avtaler du kan se i kalenderen",
+            "thisCitizen": "Brukerens kalender",
+            "format": "Format",
+            "formats": {
+                "pdf": "PDF / Skriv ut",
+                "pdfHelp": "En liste per dag, klar til utskrift",
+                "xlsx": "Excel",
+                "xlsxHelp": "Én rad per avtale",
+                "ics": "Kalenderfil (.ics)",
+                "icsHelp": "Til Outlook eller Google"
+            },
+            "includeDescription": "Ta med beskrivelse",
+            "print": "Skriv ut",
+            "download": "Last ned",
+            "personalData": "Filen inneholder personopplysninger. Del den bare med dem som trenger den.",
+            "periodRequired": "Velg en periode.",
+            "endBeforeStart": "Til-datoen må være samme dag som fra-datoen eller senere.",
+            "tooLong": "Perioden er for lang. Velg høyst {days} dager.",
+            "tooLongPdf": "En PDF kan dekke høyst {days} dager. Velg en kortere periode, eller velg Excel.",
+            "error": "Filen kunne ikke lastes ned. Prøv igjen.",
+            "tooManyRequests": "Du har lastet ned mange filer på kort tid. Prøv igjen om et minutt."
         }
     },
     "calendarTags": {
@@ -2828,7 +2880,8 @@
         },
         "citizens": "@.capitalize:terms.citizens{''}",
         "confirmation": {
-            "archiveConfirmation": "Er du sikker på at du vil arkivere denne @:terms.citizen{''}"
+            "archiveConfirmation": "Er du sikker på at du vil arkivere denne @:terms.citizen{''}",
+            "archiveConfirmationNamed": "{name} fjernes fra listen og flyttes til Innstillinger > Arkivert > Arkiverte {citizens}. Du kan gjenaktivere {theCitizen} derfra."
         },
         "contacts": {
             "alert": {
@@ -3321,7 +3374,8 @@
                 "contractHoursInterval": "Kontrakttimer pr.",
                 "contractHoursWeekly": "uke",
                 "contractHoursMonthly": "måned",
-                "contractHoursTotal": "hele oppholdet"
+                "contractHoursTotal": "hele oppholdet",
+                "primarySplitPercentageHelp": "Andelen av omsetningen som går til primær koordinator. Resten går til sekundær. Tomt = 100 %."
             },
             "dental": {
                 "payerWarning": {
@@ -4301,7 +4355,9 @@
                 "openTreatments": "{count} åpen behandling | {count} åpne behandlinger",
                 "medicalJournals": "{count} legejournalnotat | {count} legejournalnotater",
                 "moreMedicalJournals": "+ {count} eldre",
-                "loadFailed": "Områdene kunne ikke hentes. Prøv igjen."
+                "loadFailed": "Områdene kunne ikke hentes. Prøv igjen.",
+                "viewTreatments": "Se behandlinger",
+                "newTreatment": "Ny behandling"
             },
             "checklists": {
                 "addItem": "Legg til punkt",
@@ -4943,6 +4999,16 @@
                 "assessment": "Vurdering",
                 "plan": "Plan",
                 "followUp": "Oppfølging"
+            },
+            "status": {
+                "active": "Aktiv",
+                "overdue": "Forfalt",
+                "completed": "Avsluttet"
+            },
+            "filter": {
+                "all": "Alle",
+                "area": "Område",
+                "clearArea": "Fjern områdefilter"
             }
         },
         "useOfForce": {
@@ -5485,6 +5551,16 @@
             "empty": "Det er ikke skrevet noe i trafikklysene.",
             "edit": "Rediger",
             "current": "Nåværende risiko"
+        },
+        "hidden": {
+            "filtersHide": "Viser {shown} av {total} {citizens}. Filtrene eller søket ditt skjuler {hidden}.",
+            "archivedTitle": "Funnet i arkivet",
+            "archivedOn": "Arkivert {date}",
+            "archivedOnBy": "Arkivert {date} av {by}",
+            "unarchive": "Gjenaktiver",
+            "openArchive": "Åpne arkivet",
+            "more": "{count} til i arkivet",
+            "unarchived": "{name} er tilbake på listen."
         }
     },
     "dischargeReasons": {
@@ -11430,7 +11506,8 @@
             "staffCheckedIn": "personale sjekket inn",
             "tasksToday": "Oppgaver i dag",
             "upcoming": "Kommende",
-            "viewAll": "Se alle"
+            "viewAll": "Se alle",
+            "overdueTreatments": "forfalt"
         },
         "tasks": "Oppgaver",
         "treatments": {
@@ -11460,7 +11537,31 @@
             "useForceStatistics": "Bruk av makt statistikk"
         },
         "viewAll": "Se alle",
-        "statistics": "Statistikk"
+        "statistics": "Statistikk",
+        "arrange": {
+            "customize": "Tilpass oppsett",
+            "done": "Ferdig",
+            "reset": "Tilbakestill oppsett",
+            "hint": "Dra boksene i håndtaket for å flytte dem, og dra i hjørnet for å endre størrelsen.",
+            "locked": "Administratoren din har låst den daglige oversikten, så boksene kan ikke flyttes eller endres i størrelse.",
+            "moveHandle": "Flytt {box}",
+            "moveEarlier": "Flytt {box} tidligere",
+            "moveLater": "Flytt {box} senere",
+            "resizeHandle": "Dra for å endre størrelse",
+            "width": "Bredde",
+            "height": "Høyde",
+            "widths": {
+                "third": "1/3 bredde",
+                "half": "1/2 bredde",
+                "two_thirds": "2/3 bredde",
+                "full": "Full bredde"
+            },
+            "heights": {
+                "auto": "Automatisk høyde",
+                "compact": "Lav",
+                "tall": "Høy"
+            }
+        }
     },
     "pageNotFound": "Side ikke funnet",
     "pagination": {
@@ -17910,6 +18011,10 @@
                 "daysLeft": "{days} dager igjen",
                 "viewed": "Sett av kunden",
                 "notViewed": "Ikke sett ennå",
+                "viewedOnce": "Åpnet 1 gang",
+                "viewedMany": "Åpnet {count} ganger, sist {date}",
+                "linkOpened": "Lenken åpnet {date}, men koden er ikke skrevet inn",
+                "unviewedReminded": "Kunden fikk en påminnelse {date}",
                 "declined": "Kunden avslo tilbudet {date}. Begrunnelse: {reason}",
                 "accepted": "Akseptert av {name} {date}",
                 "acceptedVersion": "versjon {version}",
@@ -18108,6 +18213,8 @@
             }
         },
         "companyOffers": {
+            "viewedCount": "Åpnet {count}×, sist {date}",
+            "stuckAtCode": "Lenken åpnet, koden ikke skrevet inn",
             "intro": "Alle tilbud sendt til kunden gjennom CitizenOne, med meldinger og aksept. Et nytt tilbud lager du som en ordre under Lisenser.",
             "new": "Nytt tilbud",
             "col": {
@@ -18667,7 +18774,10 @@
             "descriptionTemplate": "Mal for saksbeskrivelse",
             "descriptionTemplateHint": "Fylles inn i beskrivelsen når en helsesak opprettes med denne malen.",
             "statusTemplate": "Mal for statusoppdatering",
-            "statusTemplateHint": "Fylles inn når en statusoppdatering opprettes på en helsesak med denne malen."
+            "statusTemplateHint": "Fylles inn når en statusoppdatering opprettes på en helsesak med denne malen.",
+            "defaultValues": "Standardverdier",
+            "defaultValuesHint": "Fylles ut automatisk når en behandling opprettes med denne malen. Kan endres i behandlingen.",
+            "noDefault": "Ingen standardverdi"
         },
         "table": {
             "name": "Navn",
@@ -20401,7 +20511,7 @@
             "nothingToSend": "Det er ingenting du kan sende til denne pasienten."
         },
         "title": "Skjemainnboks",
-        "subtitle": "Skjemaer og spørreskjemaer som pasienter har sendt tilbake, til gjennomgang",
+        "subtitle": "Skjemaer og spørreskjemaer som er sendt tilbake, til gjennomgang",
         "tabs": {
             "awaiting": "Venter på svar",
             "to_review": "Til gjennomgang",
@@ -24798,5 +24908,15 @@
         "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
         "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
         "cardFee": "Kortgebyr"
+    },
+    "treatmentsOverview": {
+        "pageTitle": "Behandlinger",
+        "showAll": "Vis alle",
+        "allAreas": "Alle områder",
+        "table": {
+            "status": "Status",
+            "citizen": "@.capitalize:terms.citizen{''}",
+            "treatment": "Behandling"
+        }
     }
 }

@@ -61,7 +61,9 @@
                                             {{ $t('superadmin.companyOffers.acceptedBy', { name: order.offer.acceptance.name, date: formatDate(order.offer.acceptance.accepted_at) }) }}
                                         </p>
                                         <p v-else-if="order.status === 'sent'" class="text-[11px] text-ink-muted mt-1">
-                                            {{ order.offer.viewed_at ? $t('superadmin.companyOffers.viewed') : $t('superadmin.companyOrders.offer.notViewed') }}
+                                            <template v-if="order.offer.viewed_at">{{ $t('superadmin.companyOffers.viewedCount', { count: order.offer.view_count, date: formatDate(order.offer.last_viewed_at) }) }}</template>
+                                            <span v-else-if="order.offer.link_opened_at" class="text-warning-ink">{{ $t('superadmin.companyOffers.stuckAtCode') }}</span>
+                                            <template v-else>{{ $t('superadmin.companyOrders.offer.notViewed') }}</template>
                                             · {{ $t('superadmin.companyOrders.offer.daysLeft', { days: daysLeft(order.offer.expires_at) }) }}
                                         </p>
                                     </td>

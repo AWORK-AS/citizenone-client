@@ -143,7 +143,26 @@
                     </div>
                 </template>
             </div>
+            <!-- Reminders live here rather than in the sidebar: the bell already
+                 shows each one, so it is also where they are made and listed. -->
+            <div v-if="hasReminders" class="flex border-t border-gray-100 divide-x divide-gray-100">
+                <button @click="openNewReminder" type="button" data-testid="bell-new-reminder"
+                    class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                    <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('reminders.newReminder') }}
+                </button>
+                <button @click="goToReminders" type="button" data-testid="bell-all-reminders"
+                    class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:bg-surface-50 transition-colors">
+                    <Icon name="ph:alarm" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('bellNotification.allReminders') }}
+                </button>
+            </div>
         </div>
+
+        <!-- Outside the panel, so closing the panel does not take the form with it.
+             Mounted on first use: the form loads employees and citizens. -->
+        <ModulesUserRemindersModalNew v-if="hasReminders && newReminderMounted" :isModalOpen="isNewReminderOpen"
+            @close="isNewReminderOpen = false" @refreshReminders="remindersChanged" />
     </div>
 </template>
 
@@ -152,6 +171,7 @@ import { useI18n } from 'vue-i18n'
 import { notificationService } from '@/components/api/user/NotificationService'
 import { useUserStore } from '@/store/user'
 import { usePermissions } from '@/composables/usePermissions'
+import { companyHasModule } from '@/composables/pageAccess'
 
 const { t } = useI18n()
 const userStore = useUserStore() as any
@@ -271,7 +291,29 @@ const showPlanReminder = computed(() => planEligible.value && state.activeCatego
 const showCheckInReminder = computed(() => checkInEligible.value && state.activeCategory === 'all')
 
 const actionReminderCount = computed(() => (planEligible.value ? 1 : 0) + (checkInEligible.value ? 1 : 0))
-const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.value > 0)
+// With the Reminders app the bell is the only way to the reminders page, so it stays.
+const hasReminders = computed(() => companyHasModule(userStore.getUser?.company?.module_pages, 'Reminders'))
+const bellVisible = computed(() => unreadCount.value > 0 || actionReminderCount.value > 0 || hasReminders.value)
+
+function goToReminders() {
+    state.isOpen = false
+    navigateTo('/reminders')
+}
+
+const isNewReminderOpen = ref(false)
+const newReminderMounted = ref(false)
+// Bumped when a reminder is made from the bell, so an open reminders page reloads its list.
+const remindersVersion = useState('reminders-version', () => 0)
+
+function openNewReminder() {
+    state.isOpen = false
+    newReminderMounted.value = true
+    isNewReminderOpen.value = true
+}
+
+function remindersChanged() {
+    remindersVersion.value++
+}
 const totalBadge = computed(() => unreadCount.value + actionReminderCount.value)
 
 function goToPlanCompletions() {

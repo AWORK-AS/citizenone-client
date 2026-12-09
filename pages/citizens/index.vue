@@ -286,7 +286,7 @@
                     <!-- Count summary -->
                     <div class="flex items-baseline gap-2" v-if="state.citizens">
                         <span class="text-2xl font-bold tracking-tight text-primary">
-                            <CountUp :value="Number(state.citizens?.total ?? state.citizens?.data?.length ?? 0)" />
+                            <CountUp :value="shownTotal" />
                         </span>
                         <span class="text-sm font-medium text-slate-500">{{ $t('citizens.citizens') }}</span>
                     </div>
@@ -304,6 +304,45 @@
                             @click="clearFilters">
                             {{ $t('table.clearFilters') }}
                         </button>
+                    </div>
+                    <!-- TKT-000254: say how many citizens the filters or search
+                         hide, so a filter left on is not taken for citizens gone
+                         missing. -->
+                    <div v-if="hiddenByFilters > 0" role="status" data-testid="citizen-list-hidden-banner"
+                        class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                        <Icon name="ic:outline-filter-list" class="size-5 shrink-0 text-amber-600" aria-hidden="true" />
+                        <span class="flex-1">{{ tt('citizens.hidden.filtersHide', {
+                            shown: shownTotal, total: listContext.unfiltered_total, hidden: hiddenByFilters
+                        }) }}</span>
+                        <button type="button" class="font-semibold text-amber-900 underline hover:no-underline"
+                            @click="clearFilters">{{ $t('table.clearFilters') }}</button>
+                    </div>
+                    <!-- TKT-000254: a search for someone archived says so, with
+                         when and by whom, instead of finding nothing. -->
+                    <div v-if="archivedMatches.length" role="status" data-testid="citizen-list-archived-matches"
+                        class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                        <p class="flex items-center gap-2 font-semibold text-primary">
+                            <Icon name="ph:archive" class="size-5 text-slate-500" aria-hidden="true" />
+                            {{ $t('citizens.hidden.archivedTitle') }}
+                        </p>
+                        <ul class="mt-2 divide-y divide-slate-200">
+                            <li v-for="match in archivedMatches" :key="match.uuid"
+                                class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                                <span class="font-medium text-slate-800">{{ match.name }}</span>
+                                <span class="flex-1 text-xs text-slate-500">{{ archivedLine(match) }}</span>
+                                <button type="button" :disabled="state.unarchivingUuid === match.uuid" data-testid="archived-match-unarchive"
+                                    class="text-xs font-semibold text-tertiary hover:underline disabled:opacity-50"
+                                    @click="unarchiveMatch(match)">{{ $t('citizens.hidden.unarchive') }}</button>
+                            </li>
+                        </ul>
+                        <div class="mt-1 flex flex-wrap items-center gap-3 text-xs">
+                            <span v-if="archivedMoreCount > 0" class="text-slate-500">
+                                {{ $t('citizens.hidden.more', { count: archivedMoreCount }) }}
+                            </span>
+                            <NuxtLink to="/settings/archived/citizens" class="font-medium text-tertiary hover:underline">
+                                {{ $t('citizens.hidden.openArchive') }}
+                            </NuxtLink>
+                        </div>
                     </div>
                     <!-- Phone: the table shows two of six columns and pushes every
                          row action off screen, so below md the same data is a list
@@ -376,7 +415,7 @@
                         <Table class="table-sticky-actions" :columnHeaders="state.columnHeaders" :data="state.citizens"
                             :isLoading="state.isTableLoading" :sortData="citizenStore.getSortData" @sort="sort"
                             emptyIcon="heroicons:user-group"
-                            :emptyMessage="tt('citizens.emptyListHint')">
+                            :emptyMessage="isFiltered ? emptyFilteredMessage : tt('citizens.emptyListHint')">
                             <template #body v-if="!(state.isTableLoading || (state.citizens?.data?.length === 0))">
                                 <tr v-for="(citizen, index) in state.citizens?.data" :key="index">
                                     <td width="30%">
@@ -629,12 +668,14 @@ import { saveAs } from 'file-saver'
 import { citizenInquiryService } from '@/components/api/user/CitizenInquiryService'
 import { departmentService } from '@/components/api/user/DepartmentService'
 import { useI18n } from 'vue-i18n'
+import { useAlert } from '@/composables/alert'
 import { useIndustryFeatures } from '@/composables/useIndustryFeatures'
 import { dentalRiskColor, payerSummary } from '@/utils/dentalPatientFacts'
 import { usePermissions } from '@/composables/usePermissions'
 import { useCitizenFieldVisibility } from '@/composables/useCitizenFieldVisibility'
 import { useCitizenListFilterOptions } from '@/composables/useCitizenListFilterOptions'
 import { CITIZEN_LIST_FILTERS, activeCitizenListFilters, availableCitizenListFilters } from '@/utils/citizenListFilters'
+import { hiddenByFilters as countHiddenByFilters, archivedMatches as listArchivedMatches, archivedMoreCount as countArchivedMore } from '@/utils/citizenListHidden'
 
 const runtimeConfig = useRuntimeConfig()
 const { tt } = useTerminology()
@@ -643,6 +684,8 @@ const customPagesStore = useCustomPagesStore() as any
 const citizenStore = useCitizenStore() as any
 const userStore = useUserStore() as any
 const { t } = useI18n()
+const { successAlert } = useAlert()
+const { formatDateToReadable } = useDatetimeFormatter()
 // Roadmap #643: the dental columns and filters, for a dental clinic only.
 const { industryHasFeature } = useIndustryFeatures()
 const isDentalClinic = computed(() => industryHasFeature('toothChart'))
@@ -663,6 +706,7 @@ const state = reactive({
     // The property filters, kept apart from the free-text search so clearing one
     // does not clear the other.
     propertyFilter: {} as Record<string, any>,
+    unarchivingUuid: '',
     error: {} as Error,
     isTableLoading: false,
     citizens: [] as any,
@@ -1116,6 +1160,38 @@ const isFiltered = computed(() => {
 })
 
 const emptyFilteredMessage = computed(() => tt('citizens.emptyFiltered'))
+
+/**
+ * TKT-000254: what the list hides, from the backend's list_context. The total
+ * with no filter on (only sent while something is filtered) and the archived
+ * citizens a search matches (only for those who may unarchive).
+ */
+const listContext = computed(() => (state.citizens as any)?.list_context ?? {})
+const shownTotal = computed(() => Number((state.citizens as any)?.meta?.total ?? (state.citizens as any)?.total ?? state.citizens?.data?.length ?? 0))
+const hiddenByFilters = computed(() => countHiddenByFilters(listContext.value, shownTotal.value))
+const archivedMatches = computed(() => listArchivedMatches(listContext.value))
+const archivedMoreCount = computed(() => countArchivedMore(listContext.value))
+
+function archivedLine(match: any) {
+    const date = match?.date_archived ? formatDateToReadable(match.date_archived) : ''
+    if (!date) return ''
+    return match?.archived_by
+        ? t('citizens.hidden.archivedOnBy', { date, by: match.archived_by })
+        : t('citizens.hidden.archivedOn', { date })
+}
+
+async function unarchiveMatch(match: any) {
+    if (!match?.uuid || state.unarchivingUuid) return
+    state.unarchivingUuid = match.uuid
+    try {
+        await citizenService.archiveUnarchiveCitizen(match.uuid)
+        successAlert(`${t('alert.success')}!`, t('citizens.hidden.unarchived', { name: match.name }))
+        await fetchCitizens()
+    } catch (error: any) {
+        state.error = error
+    }
+    state.unarchivingUuid = ''
+}
 
 const activeFilterChips = computed(() => Object.entries(activeFilterParams.value).map(([key, value]) => {
     const filter = CITIZEN_LIST_FILTERS.find((item) => item.key === key)
