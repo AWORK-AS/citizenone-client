@@ -18002,6 +18002,10 @@
             "retry": "Prøv igen",
             "cancel": "Annullér kladde",
             "open": "Åbn",
+            "scheduledNote": "Tilbuddet er accepteret og starter {date}. Licenser og faktura oprettes automatisk den morgen.",
+            "startNow": "Start nu",
+            "cancelScheduled": "Annullér ordren",
+            "cancelScheduledConfirm": "Tilbuddet er accepteret, men ikke startet. Der er ikke oprettet licenser eller faktura. Annullér ordren?",
             "cancelConfirm": "Kladden annulleres. Kunden får intet, og der faktureres intet.",
             "confirm": {
                 "title": "Gennemfør ordre?",
@@ -18022,6 +18026,7 @@
                 "sent": "Sendt som tilbud",
                 "expired": "Tilbud udløbet",
                 "declined": "Tilbud afvist",
+                "scheduled": "Accepteret, starter senere",
                 "awaiting_payment": "Afventer betaling"
             },
             "economic": {
@@ -18110,6 +18115,8 @@
                 "extend": "Forlæng",
                 "withdraw": "Træk tilbuddet tilbage",
                 "withdrawConfirm": "Tilbuddet bliver til en kladde igen, og kundens link holder op med at virke. Du kan ændre det og sende en ny version.",
+                "startsOn": "Opstart (valgfri)",
+                "startsOnHint": "Kunden accepterer nu. Licenser, faktura og første rate starter denne dag.",
                 "installments": "Betaling",
                 "installmentsOne": "Én faktura",
                 "installmentsCount": "Faktura i {count} rater",
@@ -25016,6 +25023,7 @@
             "expired": "Udløbet",
             "declined": "Afvist",
             "accepted": "Accepteret",
+            "scheduled": "Accepteret, starter senere",
             "awaiting_payment": "Afventer betaling"
         },
         "role": {
@@ -25031,6 +25039,10 @@
             "customerHint": "Spørgsmål til tilbuddet? Skriv til {seller} her."
         },
         "payment": {
+            "start": "Opstart",
+            "invoiceStartExplain": "I betaler på faktura fra e-conomic. Tilbuddet starter {date}: Licenserne bliver aktive den dag, og fakturaen forfalder ved opstart.",
+            "invoiceInstallmentsStartExplain": "I betaler på faktura fra e-conomic, fordelt på {count} rater. Tilbuddet starter {date}: Licenserne bliver aktive den dag, og første rate forfalder ved opstart.",
+            "scheduledDone": "Tilbuddet starter {date}. Licenserne bliver aktive den dag, og fakturaen sendes fra e-conomic.",
             "label": "Betaling",
             "card": "Betalingskort efter accept",
             "invoice": "Faktura (Enterprise)",
@@ -25096,6 +25108,7 @@
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
         "cardFee": "Kortgebyr",
         "start": {
+            "doneScheduled": "Tilbuddet er accepteret og starter {date}. Licenserne bliver aktive den dag, og fakturaen kommer på mail.",
             "title": "Jeres tilbud",
             "logout": "Log ud",
             "greeting": "Hej {name}",

@@ -254,6 +254,15 @@
                                 <p v-else class="text-ink-muted">{{ $t('superadmin.companyOrders.noQuote') }}</p>
 
                                 <div class="pt-2 space-y-2">
+                                    <!-- Accepted with a later start: completed by itself that morning, or started now -->
+                                    <p v-if="isScheduled" class="rounded-lg bg-accent-soft px-3 py-2 text-[12px] text-ink" data-testid="order-scheduled">
+                                        {{ $t('superadmin.companyOrders.scheduledNote', { date: formatDay(order.offer?.starts_on) }) }}
+                                    </p>
+                                    <FormButton v-if="isScheduled && canManage" buttonStyle="primary" class="w-full"
+                                        :disabled="state.saving" @click="state.confirmOpen = true" data-testid="order-start-now">
+                                        <Icon name="ph:play-circle" class="h-4 w-4" aria-hidden="true" />
+                                        {{ $t('superadmin.companyOrders.startNow') }}
+                                    </FormButton>
                                     <FormButton v-if="isDraft && canManage" buttonStyle="primary" class="w-full"
                                         :disabled="!orderCanComplete(order) || state.saving || !!order.company_refusal || !!order.complete_refusal"
                                         @click="state.confirmOpen = true" data-testid="order-complete">
@@ -269,9 +278,9 @@
                                         <Icon name="ph:arrow-clockwise" class="h-4 w-4" aria-hidden="true" />
                                         {{ $t('superadmin.companyOrders.retry') }}
                                     </FormButton>
-                                    <FormButton v-if="isDraft && canManage" buttonStyle="danger" class="w-full"
-                                        :disabled="state.saving" @click="state.cancelOpen = true">
-                                        {{ $t('superadmin.companyOrders.cancel') }}
+                                    <FormButton v-if="(isDraft || isScheduled) && canManage" buttonStyle="danger" class="w-full"
+                                        :disabled="state.saving" @click="state.cancelOpen = true" data-testid="order-cancel">
+                                        {{ $t(isScheduled ? 'superadmin.companyOrders.cancelScheduled' : 'superadmin.companyOrders.cancel') }}
                                     </FormButton>
                                 </div>
                             </section>
@@ -285,10 +294,10 @@
             </div>
 
             <DialogConfirmation :isModalOpen="state.confirmOpen" :title="$t('superadmin.companyOrders.confirm.title')"
-                :message="confirmText" :confirmLabel="$t('superadmin.companyOrders.complete')"
+                :message="confirmText" :confirmLabel="$t(isScheduled ? 'superadmin.companyOrders.startNow' : 'superadmin.companyOrders.complete')"
                 @close="state.confirmOpen = false" @confirm="complete" />
-            <DialogConfirmation :isModalOpen="state.cancelOpen" :title="$t('superadmin.companyOrders.cancel')"
-                :message="$t('superadmin.companyOrders.cancelConfirm')" :confirmLabel="$t('superadmin.companyOrders.cancel')"
+            <DialogConfirmation :isModalOpen="state.cancelOpen" :title="$t(isScheduled ? 'superadmin.companyOrders.cancelScheduled' : 'superadmin.companyOrders.cancel')"
+                :message="$t(isScheduled ? 'superadmin.companyOrders.cancelScheduledConfirm' : 'superadmin.companyOrders.cancelConfirm')" :confirmLabel="$t(isScheduled ? 'superadmin.companyOrders.cancelScheduled' : 'superadmin.companyOrders.cancel')"
                 @close="state.cancelOpen = false" @confirm="cancel" />
         </NuxtLayout>
     </div>
@@ -322,7 +331,7 @@ import {
 
 const route = useRoute()
 const runtimeConfig = useRuntimeConfig()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { formatAmount } = useAmountFormatter()
 const { formatDateToReadable } = useDatetimeFormatter()
 const { can } = usePermissions()
@@ -345,6 +354,8 @@ const state = reactive({
 
 const order = computed(() => state.order)
 const isDraft = computed(() => order.value?.status === 'draft')
+const isScheduled = computed(() => order.value?.status === 'scheduled')
+const formatDay = (value?: string | null) => value ? new Date(`${value}T12:00:00`).toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 const canManage = computed(() => can('manage_financials'))
 
 const dkk = (value: unknown) => formatAmount(Number(value ?? 0), 'DKK')

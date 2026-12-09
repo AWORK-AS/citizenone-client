@@ -26,7 +26,9 @@
                         {{ $t('offers.start.doneTitle', { company: state.offer?.company?.name || '' }) }}
                     </h1>
                     <p class="mx-auto mt-2 max-w-xl text-sm text-slate-600">
-                        {{ $t(state.offer?.pays_by_card ? 'offers.start.donePaid' : 'offers.start.doneAccepted') }}
+                        {{ state.offer?.status === 'scheduled'
+                            ? $t('offers.start.doneScheduled', { date: startDay })
+                            : $t(state.offer?.pays_by_card ? 'offers.start.donePaid' : 'offers.start.doneAccepted') }}
                     </p>
                     <!-- What to do now: add staff and hand out what was bought -->
                     <div class="mx-auto mt-6 max-w-xl rounded-lg border-l-4 border-[#2dbab2] bg-[#f0faf9] px-4 py-3 text-left text-sm text-slate-700" data-testid="offer-start-next">
@@ -103,7 +105,10 @@ watchEffect(() => {
 const { view, state, payment, startPayment, load, requestCode, accept, startMitId, afterMitId, decline, postMessage, receipt } = useCustomerOfferPage()
 
 // Accepted and, for a card company, paid: nothing left to do here.
-const done = computed(() => state.offer?.status === 'accepted')
+const done = computed(() => ['accepted', 'scheduled'].includes(state.offer?.status))
+const startDay = computed(() => state.offer?.payment?.starts_on
+    ? new Date(`${state.offer.payment.starts_on}T12:00:00`).toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'da-DK', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '')
 
 /** The open offer; else the newest accepted one (the thank-you); else the list. */
 async function findOffer() {
@@ -111,7 +116,7 @@ async function findOffer() {
         const response = await customerOfferService.list()
         const offers = sortOffers(response?.data ?? [])
         const chosen = offers.find((offer: any) => ['sent', 'awaiting_payment'].includes(offer.status))
-            ?? offers.find((offer: any) => offer.status === 'accepted')
+            ?? offers.find((offer: any) => ['accepted', 'scheduled'].includes(offer.status))
         if (!chosen) return navigateTo('/offers')
         await load(chosen.uuid)
         await afterMitId()

@@ -87,6 +87,10 @@
                     <span>{{ $t('offers.payment.label') }}</span>
                     <span class="text-right">{{ paymentLabel }}</span>
                 </li>
+                <li v-if="startDay" class="flex justify-between gap-3 text-[12px] text-ink-body" data-testid="offer-start">
+                    <span>{{ $t('offers.payment.start') }}</span>
+                    <span class="text-right">{{ startDay }}</span>
+                </li>
             </ul>
             <p v-if="offer.quote.prorated && offer.status === 'sent'" class="px-5 pb-4 text-[12px] text-ink-muted">
                 {{ $t('offers.prorated') }}
@@ -106,7 +110,9 @@
                 {{ $t('offers.mitid.confirmed', { cvr: offer.acceptance.mitid_cvr || '' }) }}
             </p>
             <template v-if="offer.status !== 'awaiting_payment'">
-                <p class="text-[12px] mt-2">{{ paymentMethod === 'card' ? $t('offers.payment.cardDone') : $t('offers.acceptedNext') }}</p>
+                <p class="text-[12px] mt-2" data-testid="offer-accepted-next">{{ offer.status === 'scheduled'
+                    ? $t('offers.payment.scheduledDone', { date: startDay })
+                    : (paymentMethod === 'card' ? $t('offers.payment.cardDone') : $t('offers.acceptedNext')) }}</p>
                 <!-- What to do now: licences for apps are a pool the administrator hands out -->
                 <p class="text-[12px] mt-2 text-ink" data-testid="offer-next-steps">
                     <span class="font-semibold">{{ $t('offers.nextSteps.title') }}:</span> {{ $t('offers.nextSteps.body') }}
@@ -149,7 +155,7 @@
                 <p class="text-[13px] text-ink-body mt-1" data-testid="offer-setup-card">
                     {{ paymentMethod === 'card'
                         ? $t('offers.payment.cardExplain')
-                        : (offer.payment?.installments ? $t('offers.payment.invoiceInstallmentsExplain', { count: offer.payment.installments }) : $t('offers.payment.invoiceExplain')) }}
+                        : $t(`offers.payment.${offer.payment?.installments ? 'invoiceInstallments' : 'invoice'}${startDay ? 'Start' : ''}Explain`, { count: offer.payment?.installments || '', date: startDay }) }}
                 </p>
             </div>
 
@@ -356,6 +362,10 @@ const ready = computed(() => props.needsCode ? canSubmitAcceptance(acceptTerms.v
 const dkk = (value: unknown) => formatAmount(Number(value ?? 0), 'DKK')
 
 /** Card right after accepting, or an invoice (Enterprise), as the offer says. */
+// An Enterprise offer may start on a later, agreed day: licences, invoice and first instalment then.
+const startDay = computed(() => props.offer?.payment?.starts_on
+    ? new Date(`${props.offer.payment.starts_on}T12:00:00`).toLocaleDateString(locale.value === 'en' ? 'en-GB' : 'da-DK', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '')
 const paymentMethod = computed(() => props.offer?.payment?.method ?? (props.offer?.pays_by_card ? 'card' : 'invoice'))
 // Once paid by card, the timing ("after accepting") no longer matters: just the method
 const paymentLabel = computed(() => paymentMethod.value === 'card'

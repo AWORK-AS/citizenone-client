@@ -18002,6 +18002,10 @@
             "retry": "Try again",
             "cancel": "Cancel draft",
             "open": "Open",
+            "scheduledNote": "The offer is accepted and starts on {date}. Licences and invoice are created automatically that morning.",
+            "startNow": "Start now",
+            "cancelScheduled": "Cancel order",
+            "cancelScheduledConfirm": "The offer is accepted but has not started. No licences or invoice have been created. Cancel the order?",
             "cancelConfirm": "The draft is cancelled. The customer gets nothing and nothing is invoiced.",
             "confirm": {
                 "title": "Complete order?",
@@ -18022,6 +18026,7 @@
                 "sent": "Sent as offer",
                 "expired": "Offer expired",
                 "declined": "Offer declined",
+                "scheduled": "Accepted, starts later",
                 "awaiting_payment": "Awaiting payment"
             },
             "economic": {
@@ -18110,6 +18115,8 @@
                 "extend": "Extend",
                 "withdraw": "Withdraw offer",
                 "withdrawConfirm": "The offer becomes a draft again and the customer's link stops working. You can change it and send a new version.",
+                "startsOn": "Start (optional)",
+                "startsOnHint": "The customer accepts now. Licences, invoice and first instalment start on this day.",
                 "installments": "Payment",
                 "installmentsOne": "One invoice",
                 "installmentsCount": "Invoice in {count} instalments",
@@ -25016,6 +25023,7 @@
             "expired": "Expired",
             "declined": "Declined",
             "accepted": "Accepted",
+            "scheduled": "Accepted, starts later",
             "awaiting_payment": "Awaiting payment"
         },
         "role": {
@@ -25031,6 +25039,10 @@
             "customerHint": "Questions about the offer? Write to {seller} here."
         },
         "payment": {
+            "start": "Start",
+            "invoiceStartExplain": "You pay by invoice from e-conomic. The offer starts on {date}: the licences become active that day, and the invoice is due at the start.",
+            "invoiceInstallmentsStartExplain": "You pay by invoice from e-conomic, split into {count} instalments. The offer starts on {date}: the licences become active that day, and the first instalment is due at the start.",
+            "scheduledDone": "The offer starts on {date}. The licences become active that day, and the invoice is sent from e-conomic.",
             "label": "Payment",
             "card": "Payment card after accepting",
             "invoice": "Invoice (Enterprise)",
@@ -25096,6 +25108,7 @@
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
         "cardFee": "Card fee",
         "start": {
+            "doneScheduled": "The offer is accepted and starts on {date}. The licences become active that day, and the invoice comes by email.",
             "title": "Your offer",
             "logout": "Sign out",
             "greeting": "Hi {name}",
