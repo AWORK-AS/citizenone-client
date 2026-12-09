@@ -279,9 +279,7 @@ try {
       await limited.locator('#treatments-disclosure button', { hasText: /New treatment|Ny behandling/ }).count() === 0)
     const forbiddenCreate = await api('POST', '/treatments', { citizen_uuid: CITIZEN_UUID, name: `${MARK} limited`, completion_date: day(1) }, TOKEN_LIMITED)
     if (forbiddenCreate.json?.data?.uuid) created.treatments.push(forbiddenCreate.json.data.uuid)
-    // Pre-existing, outside Roadmap #626: the API checks the generic "create"
-    // permission while the UI hides the button behind create_citizen_health.
-    console.log(`ℹ️  limited user API create status: ${forbiddenCreate.status} (backend checks can('create'), not create_citizen_health)`)
+    ok('API refuses create for the limited user (needs create_citizen_health)', forbiddenCreate.status >= 400)
     console.log(`ℹ️  limited user citizen-list status: ${visible.status}`)
     await limited.screenshot({ path: `${SHOT}/t626-12-limited-user.png`, fullPage: true })
   }
