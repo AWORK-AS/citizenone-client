@@ -3372,7 +3372,8 @@
                 "contractHoursInterval": "Kontrakttimer pr.",
                 "contractHoursWeekly": "uge",
                 "contractHoursMonthly": "måned",
-                "contractHoursTotal": "hele opholdet"
+                "contractHoursTotal": "hele opholdet",
+                "primarySplitPercentageHelp": "Den del af omsætningen, der går til primær koordinator. Resten går til sekundær. Tomt = 100 %."
             },
             "dental": {
                 "payerWarning": {
