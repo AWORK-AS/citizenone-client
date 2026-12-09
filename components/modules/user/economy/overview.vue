@@ -236,7 +236,11 @@ watch(() => state.filter.department_uuid, () => {
 async function fetchDepartments() {
     try {
         const response = await departmentService.getAllDepartments({})
-        state.departmentOptions = (response?.data ?? []).map((d: any) => ({ value: d.uuid, label: d.name }))
+        // The list starts with a made-up "All departments" row (uuid "all-departments"); the empty
+        // choice already means that, and the report only takes a real department uuid.
+        state.departmentOptions = (response?.data ?? [])
+            .filter((d: any) => d.uuid && d.uuid !== 'all-departments' && String(d.name ?? '').trim() !== '')
+            .map((d: any) => ({ value: d.uuid, label: d.name }))
     } catch {
         state.departmentOptions = []
     }
