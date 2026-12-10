@@ -111,6 +111,23 @@
                                     </div>
 
                                     <div class="px-4 py-3 space-y-3">
+                                        <!-- Planned delivery: who / why / returned (Roadmap #624) -->
+                                        <div v-if="entry.type === 'planned_delivery' && entry.planned_delivery && (entry.planned_delivery.recipient || entry.planned_delivery.purpose || entry.planned_delivery.returned_amount > 0)"
+                                            class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+                                            <span v-if="entry.planned_delivery.recipient">
+                                                {{ $t('citizens.medicineJournals.plannedDelivery.recipient') }}:
+                                                <span class="font-medium">{{ entry.planned_delivery.recipient }}</span>
+                                            </span>
+                                            <span v-if="entry.planned_delivery.purpose">
+                                                {{ $t('citizens.medicineJournals.plannedDelivery.purposeLabel') }}:
+                                                <span class="font-medium">{{ $t(`citizens.medicineJournals.plannedDelivery.purpose.${entry.planned_delivery.purpose}`) }}</span>
+                                            </span>
+                                            <span v-if="entry.planned_delivery.returned_amount > 0">
+                                                {{ $t('citizens.medicineJournals.plannedDelivery.returned') }}:
+                                                <span class="font-medium">{{ formatNumber(language.locale.value, entry.planned_delivery.returned_amount) }}</span>
+                                            </span>
+                                        </div>
+
                                         <!-- Comment -->
                                         <p v-if="entry.comment" class="text-xs text-gray-500 italic">
                                             "{{ entry.comment }}"

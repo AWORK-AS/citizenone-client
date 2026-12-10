@@ -4122,7 +4122,51 @@
                 "periodEndBeforeStart": "Periodens slutdato skal være samme dag som eller efter startdatoen",
                 "periodStart": "Periode start",
                 "alert": {
-                    "successfullyAdded": "Planlagt udlevering oprettet"
+                    "successfullyAdded": "Planlagt udlevering oprettet",
+                    "successfullyAdjusted": "Planlagt udlevering justeret"
+                },
+                "medicines": "Præparater",
+                "selectAtLeastOne": "Vælg mindst ét præparat",
+                "suggestedHint": "Mængderne er beregnet ud fra doseringsplanen i perioden - ret dem efter behov.",
+                "pnNoSuggestion": "PN - angiv mængde",
+                "stock": "Lager",
+                "recipient": "Udleveret til",
+                "recipientPlaceholder": "f.eks. mor, borgeren, hjemmeplejen",
+                "purposeLabel": "Formål",
+                "purposeNone": "Ikke angivet",
+                "purpose": {
+                    "weekend_leave": "Weekendorlov",
+                    "public_holiday": "Helligdag",
+                    "holiday": "Ferie",
+                    "hospital_stay": "Indlæggelse",
+                    "other": "Andet"
+                },
+                "returned": "Returneret",
+                "net": "Netto udleveret",
+                "delivered": "Udleveret",
+                "adjust": "Justér",
+                "adjustTitle": "Justér planlagt udlevering",
+                "returnedEarly": "Kom tilbage den",
+                "returnedEarlyHint": "Angiv en tidligere dato, hvis borgeren kom tilbage før periodens slutning. Doser efter denne dato markeres ikke længere som udleveret.",
+                "returnedAmount": "Returneret ubrugt (i alt)",
+                "returnedAmountHint": "Returneret medicin lægges tilbage på hovedlageret.",
+                "returnedExceedsAmount": "Kan ikke være mere end den udleverede mængde",
+                "adjustComment": "Årsag til justeringen",
+                "history": "Historik",
+                "noDeliveries": "Ingen planlagte udleveringer endnu.",
+                "active": "Aktiv",
+                "upcoming": "Kommende",
+                "ended": "Afsluttet",
+                "by": "af",
+                "createdAction": "Udleveret",
+                "adjustedAction": "Justeret",
+                "field": {
+                    "amount": "Mængde",
+                    "recipient": "Udleveret til",
+                    "purpose": "Formål",
+                    "period_start": "Periodestart",
+                    "period_end": "Periodeslut",
+                    "returned_amount": "Returneret"
                 }
             },
             "page": {
@@ -4278,7 +4322,8 @@
                 "showPn": "Vis PN",
                 "showing": "Viser:",
                 "doseCount": "{n} dosis i dag | {n} doser i dag"
-            }
+            },
+            "newPlannedDeliveries": "Planlagte udleveringer"
         },
         "newCitizen": "Ny {citizen}",
         "noDepartmentYet": "Ingen afdeling",
