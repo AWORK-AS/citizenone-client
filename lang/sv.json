@@ -4122,7 +4122,51 @@
                 "periodEndBeforeStart": "Slutdatumet måste vara samma dag som eller efter startdatumet",
                 "periodStart": "Period start",
                 "alert": {
-                    "successfullyAdded": "Planerad leverans skapad"
+                    "successfullyAdded": "Planerad leverans skapad",
+                    "successfullyAdjusted": "Planerad leverans justerad"
+                },
+                "medicines": "Läkemedel",
+                "selectAtLeastOne": "Välj minst ett läkemedel",
+                "suggestedHint": "Mängderna är beräknade utifrån doseringsschemat för perioden - justera vid behov.",
+                "pnNoSuggestion": "Vid behov - ange mängd",
+                "stock": "Lager",
+                "recipient": "Utlämnat till",
+                "recipientPlaceholder": "t.ex. mamma, brukaren, hemtjänsten",
+                "purposeLabel": "Syfte",
+                "purposeNone": "Ej angivet",
+                "purpose": {
+                    "weekend_leave": "Helgpermission",
+                    "public_holiday": "Helgdag",
+                    "holiday": "Semester",
+                    "hospital_stay": "Sjukhusvistelse",
+                    "other": "Annat"
+                },
+                "returned": "Returnerat",
+                "net": "Netto utlämnat",
+                "delivered": "Utlämnat",
+                "adjust": "Justera",
+                "adjustTitle": "Justera planerad leverans",
+                "returnedEarly": "Kom tillbaka",
+                "returnedEarlyHint": "Ange ett tidigare datum om brukaren kom tillbaka innan perioden var slut. Doser efter detta datum markeras inte längre som utlämnade.",
+                "returnedAmount": "Returnerat oanvänt (totalt)",
+                "returnedAmountHint": "Returnerade läkemedel läggs tillbaka i huvudlagret.",
+                "returnedExceedsAmount": "Kan inte vara mer än den utlämnade mängden",
+                "adjustComment": "Orsak till justeringen",
+                "history": "Historik",
+                "noDeliveries": "Inga planerade leveranser ännu.",
+                "active": "Aktiv",
+                "upcoming": "Kommande",
+                "ended": "Avslutad",
+                "by": "av",
+                "createdAction": "Utlämnat",
+                "adjustedAction": "Justerat",
+                "field": {
+                    "amount": "Mängd",
+                    "recipient": "Utlämnat till",
+                    "purpose": "Syfte",
+                    "period_start": "Periodstart",
+                    "period_end": "Periodslut",
+                    "returned_amount": "Returnerat"
                 }
             },
             "page": {
@@ -4278,7 +4322,8 @@
                 "showPn": "Visa vid behov",
                 "showing": "Visar:",
                 "doseCount": "{n} dos i dag | {n} doser i dag"
-            }
+            },
+            "newPlannedDeliveries": "Planerade leveranser"
         },
         "newCitizen": "Ny {citizen}",
         "noDepartmentYet": "Ingen avdelning",

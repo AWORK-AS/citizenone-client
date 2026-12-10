@@ -4122,7 +4122,51 @@
                 "periodEndBeforeStart": "Period end must be on or after the period start",
                 "periodStart": "Period start",
                 "alert": {
-                    "successfullyAdded": "Planned delivery successfully created"
+                    "successfullyAdded": "Planned delivery successfully created",
+                    "successfullyAdjusted": "Planned delivery adjusted"
+                },
+                "medicines": "Medicines",
+                "selectAtLeastOne": "Select at least one medicine",
+                "suggestedHint": "Amounts are calculated from the dosage schedule for the period - adjust if needed.",
+                "pnNoSuggestion": "PN - enter amount",
+                "stock": "Stock",
+                "recipient": "Handed to",
+                "recipientPlaceholder": "e.g. mother, the citizen, home care",
+                "purposeLabel": "Purpose",
+                "purposeNone": "Not specified",
+                "purpose": {
+                    "weekend_leave": "Weekend leave",
+                    "public_holiday": "Public holiday",
+                    "holiday": "Holiday",
+                    "hospital_stay": "Hospital stay",
+                    "other": "Other"
+                },
+                "returned": "Returned",
+                "net": "Net delivered",
+                "delivered": "Delivered",
+                "adjust": "Adjust",
+                "adjustTitle": "Adjust planned delivery",
+                "returnedEarly": "Returned on",
+                "returnedEarlyHint": "Set an earlier date if the citizen came back before the period ended. Doses after this date are no longer marked as delivered.",
+                "returnedAmount": "Returned unused (total)",
+                "returnedAmountHint": "Returned medicine is put back on the main stock.",
+                "returnedExceedsAmount": "Cannot be more than the amount delivered",
+                "adjustComment": "Reason for the adjustment",
+                "history": "History",
+                "noDeliveries": "No planned deliveries yet.",
+                "active": "Active",
+                "upcoming": "Upcoming",
+                "ended": "Ended",
+                "by": "by",
+                "createdAction": "Delivered",
+                "adjustedAction": "Adjusted",
+                "field": {
+                    "amount": "Amount",
+                    "recipient": "Handed to",
+                    "purpose": "Purpose",
+                    "period_start": "Period start",
+                    "period_end": "Period end",
+                    "returned_amount": "Returned"
                 }
             },
             "page": {
@@ -4278,7 +4322,8 @@
                 "showPn": "Show PN",
                 "showing": "Showing:",
                 "doseCount": "{n} dose today | {n} doses today"
-            }
+            },
+            "newPlannedDeliveries": "Planned deliveries"
         },
         "newCitizen": "New {citizen}",
         "noDepartmentYet": "No department",

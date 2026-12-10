@@ -1,11 +1,13 @@
 <template>
     <div>
-        <Modal size="md" :title="$t('citizens.medicineJournals.newPlannedDelivery')" :show="props.isModalOpen"
+        <Modal size="lg" :title="$t('citizens.medicineJournals.newPlannedDelivery')" :show="props.isModalOpen"
             @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
-                    <ModulesUserCitizenMedicinePlannedDeliveryForm :medicines="props.medicines"
-                        :preselectedMedicineUuid="props.preselectedMedicineUuid" :error="state.error"
+                    <!-- v-if: a fresh form (default period, pre-ticked selection) every time it opens -->
+                    <ModulesUserCitizenMedicinePlannedDeliveryForm v-if="props.isModalOpen" :medicines="props.medicines"
+                        :preselectedMedicineUuid="props.preselectedMedicineUuid"
+                        :preselectedMedicineUuids="props.preselectedMedicineUuids" :error="state.error"
                         @closeModal="closeModal" @submitForm="savePlannedDelivery" />
                 </LoadingSpinner>
             </template>
@@ -28,6 +30,10 @@ const props = defineProps({
         type: Boolean,
         required: true,
     },
+    citizenUuid: {
+        type: String,
+        required: true,
+    },
     medicines: {
         type: Array,
         default: () => [],
@@ -35,6 +41,10 @@ const props = defineProps({
     preselectedMedicineUuid: {
         type: String,
         default: null,
+    },
+    preselectedMedicineUuids: {
+        type: Array,
+        default: () => [],
     },
 })
 const emit = defineEmits(['close', 'refreshMedicines'])
@@ -53,11 +63,9 @@ async function savePlannedDelivery(plannedDeliveryDetails: any) {
     state.error = {}
     state.isPageLoading = true
     try {
-        const response = await medicinePlannedDeliveryService.createPlannedDelivery(plannedDeliveryDetails.citizen_medicine_uuid, {
-            amount: plannedDeliveryDetails.amount,
-            period_start: plannedDeliveryDetails.period_start,
-            period_end: plannedDeliveryDetails.period_end,
-            comment: plannedDeliveryDetails.comment,
+        const response = await medicinePlannedDeliveryService.createBulk({
+            citizen_uuid: props.citizenUuid,
+            ...plannedDeliveryDetails,
         })
         if (response?.data) {
             emit('refreshMedicines')
