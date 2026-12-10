@@ -217,10 +217,17 @@
                                 {{ $t('citizens.medicineJournals.newPouring') }}
                             </FormButton>
                             <FormButton buttonStyle="action" class="rounded-md shrink-0"
-                                @click="state.modal.isNewPlannedDeliveryOpen = true"
+                                data-testid="new-planned-delivery"
+                                @click="openNewPlannedDelivery()"
                                 v-if="isAtLeast('Admin') || can('create_citizen_medicine')">
                                 <Icon name="ph:package" class="h-4 w-4" />
                                 {{ $t('citizens.medicineJournals.newPlannedDelivery') }}
+                            </FormButton>
+                            <FormButton buttonStyle="action" class="rounded-md shrink-0"
+                                data-testid="open-planned-deliveries"
+                                @click="state.modal.isPlannedDeliveriesOpen = true">
+                                <Icon name="ph:clock-counter-clockwise" class="h-4 w-4" />
+                                {{ $t('citizens.medicineJournals.newPlannedDeliveries') }}
                             </FormButton>
                             <FormButton buttonStyle="action" class="rounded-md shrink-0" v-if="hasFmkLicence"
                                 @click="navigateTo(`/citizens/${citizenUuid}/fmk`)">
@@ -256,10 +263,17 @@
                                         </MenuItem>
                                         <MenuItem v-if="isAtLeast('Admin') || can('create_citizen_medicine')"
                                             v-slot="{ active }">
-                                        <button type="button" @click="state.modal.isNewPlannedDeliveryOpen = true"
+                                        <button type="button" @click="openNewPlannedDelivery()"
                                             :class="[active ? 'bg-gray-100 text-gray-900' : 'text-gray-700', 'flex w-full items-center gap-2 px-4 py-2 text-sm']">
                                             <Icon name="ph:package" class="size-4" />
                                             {{ $t('citizens.medicineJournals.newPlannedDelivery') }}
+                                        </button>
+                                        </MenuItem>
+                                        <MenuItem v-slot="{ active }">
+                                        <button type="button" @click="state.modal.isPlannedDeliveriesOpen = true"
+                                            :class="[active ? 'bg-gray-100 text-gray-900' : 'text-gray-700', 'flex w-full items-center gap-2 px-4 py-2 text-sm']">
+                                            <Icon name="ph:clock-counter-clockwise" class="size-4" />
+                                            {{ $t('citizens.medicineJournals.newPlannedDeliveries') }}
                                         </button>
                                         </MenuItem>
                                         <MenuItem v-if="hasFmkLicence" v-slot="{ active }">
@@ -347,6 +361,13 @@
                             @click="state.modal.isGiveMedicinesOpen = true">
                             <Icon name="ph:plus" class="h-4 w-4" />
                             {{ $t('citizens.medicineJournals.history.giveAllMedicines') }}
+                        </FormButton>
+                        <FormButton buttonStyle="secondary" class="rounded-md"
+                            data-testid="bulk-planned-delivery"
+                            v-if="citizenMedicineStore.getSelectedMedicines?.length > 0 && (isAtLeast('Admin') || can('create_citizen_medicine'))"
+                            @click="openNewPlannedDelivery(citizenMedicineStore.getSelectedMedicines)">
+                            <Icon name="ph:package" class="h-4 w-4" />
+                            {{ $t('citizens.medicineJournals.newPlannedDelivery') }}
                         </FormButton>
                         <FormButton buttonStyle="secondary" class="rounded-md"
                             v-if="citizenMedicineStore.getSelectedMedicines?.length > 0"
@@ -1217,8 +1238,12 @@
                     :medicines="allMedicines" :preselectedMedicineUuid="state.pouringPreselectedMedicineUuid"
                     @close="closeNewPouringModal" @refreshMedicines="fetchCitizenMedicines" />
                 <ModulesUserCitizenMedicineModalNewPlannedDelivery :isModalOpen="state.modal.isNewPlannedDeliveryOpen"
-                    :medicines="allMedicines"
+                    :medicines="allMedicines" :citizenUuid="String(citizenUuid)"
+                    :preselectedMedicineUuids="state.plannedDeliveryPreselected"
                     @close="state.modal.isNewPlannedDeliveryOpen = false" @refreshMedicines="fetchCitizenMedicines" />
+                <ModulesUserCitizenMedicineModalPlannedDeliveries :isModalOpen="state.modal.isPlannedDeliveriesOpen"
+                    :citizenUuid="String(citizenUuid)"
+                    @close="state.modal.isPlannedDeliveriesOpen = false" @refreshMedicines="fetchCitizenMedicines" />
                 <DialogConfirmation :isModalOpen="state.modal.isDeactivateMedicineOpen"
                     :message="$t('citizens.medicineJournals.confirmation.deactivateConfirmation') + '?'"
                     @close="state.modal.isDeactivateMedicineOpen = false" @confirm="toggleActivateDeactivateMedicine" />
@@ -1390,11 +1415,13 @@ const state = reactive({
         isGivePNMedicineOpen: false,
         isNewPouringOpen: false,
         isNewPlannedDeliveryOpen: false,
+        isPlannedDeliveriesOpen: false,
         isViewMedicineOpen: false,
         isViewMedicineHistoryOpen: false,
         isViewPouringHistoryOpen: false,
     },
     pouringPreselectedMedicineUuid: null as string | null,
+    plannedDeliveryPreselected: [] as string[],
     selectedMedicine: {} as any,
     sortData: { sortField: '', sortOrder: '' },
     pnExpanded: true,
@@ -2144,6 +2171,16 @@ function openNewPouringFromGiveMultiple() {
 function closeNewPouringModal() {
     state.modal.isNewPouringOpen = false
     state.pouringPreselectedMedicineUuid = null
+}
+
+// Roadmap #624: a planned delivery covers several medicines at once. From the
+// selection bar it starts with the ticked medicines; from the toolbar with
+// every scheduled (non-PN) medicine - a weekend leave usually needs them all.
+function openNewPlannedDelivery(selectedUuids: string[] = []) {
+    state.plannedDeliveryPreselected = selectedUuids.length
+        ? [...selectedUuids]
+        : regularMedicines.value.filter((m: any) => !m.is_deactivated && !m.is_draft).map((m: any) => m.uuid)
+    state.modal.isNewPlannedDeliveryOpen = true
 }
 
 function giveMedicine(medicine: any) {
