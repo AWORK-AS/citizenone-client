@@ -2405,6 +2405,11 @@
         "filter": {
             "units": "Enhed"
         },
+        "birthdays": {
+            "title": "Fødselsdage",
+            "filter": "Fødselsdage",
+            "withAge": "{name} ({age} år)"
+        },
         "export": {
             "button": "Download / Print",
             "title": "Download eller print kalenderen",
@@ -13039,6 +13044,15 @@
                     "staff": "Kun medarbejdere",
                     "citizens": "Kun borgere",
                     "off": "Fra"
+                },
+                "calendarBirthdays": "Vis fødselsdage i kalenderen",
+                "calendarBirthdaysHint": "Fødselsdage vises på dagen i kalenderen ligesom helligdage. Borgeres fødselsdage ses kun af medarbejdere, der kan se borgeren. Fra som standard",
+                "calendarBirthdaysShowAge": "Vis alder",
+                "calendarBirthdayOptions": {
+                    "off": "Fra",
+                    "all": "Medarbejdere og borgere",
+                    "staff": "Kun medarbejdere",
+                    "citizens": "Kun borgere"
                 },
                 "missingNoteReminder": "Påmind om aftaler uden @:terms.journalNote{''}",
                 "bookingNoteNotifications": "Giv besked om @:terms.journalNotes{''} oprettet fra en aftale",

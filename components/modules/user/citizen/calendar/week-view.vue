@@ -168,6 +168,7 @@ import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { useI18n } from 'vue-i18n'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
+import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
 
 const { t } = useI18n()
 const DOW: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }
@@ -273,6 +274,8 @@ const timeGridDays = computed(() => weekDays.value.map((d: any, i: number) => ({
     weekdayLabel: t(`calendar.week.short.${DOW[d.longName]}`),
     dayNumber: d.date,
     events: eventsByDay.value[i] || [],
+    // Roadmap #307: the citizen's own birthday.
+    birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), d.fullDate),
 })))
 
 function onCalKey(e: KeyboardEvent) {

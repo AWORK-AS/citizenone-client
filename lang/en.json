@@ -2405,6 +2405,11 @@
         "filter": {
             "units": "Unit"
         },
+        "birthdays": {
+            "title": "Birthdays",
+            "filter": "Birthdays",
+            "withAge": "{name} ({age} years)"
+        },
         "export": {
             "button": "Download / Print",
             "title": "Download or print the calendar",
@@ -13039,6 +13044,15 @@
                     "staff": "Staff only",
                     "citizens": "Citizens only",
                     "off": "Off"
+                },
+                "calendarBirthdays": "Show birthdays in the calendar",
+                "calendarBirthdaysHint": "Birthdays are shown on the day in the calendar, like public holidays. Citizens' birthdays are only shown to staff who can see the citizen. Off by default",
+                "calendarBirthdaysShowAge": "Show age",
+                "calendarBirthdayOptions": {
+                    "off": "Off",
+                    "all": "Staff and citizens",
+                    "staff": "Staff only",
+                    "citizens": "Citizens only"
                 },
                 "missingNoteReminder": "Remind about bookings without a @:terms.journalNote{''}",
                 "bookingNoteNotifications": "Notify about @:terms.journalNotes{''} created from a booking",

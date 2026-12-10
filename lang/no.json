@@ -2405,6 +2405,11 @@
         "filter": {
             "units": "Enhet"
         },
+        "birthdays": {
+            "title": "Bursdager",
+            "filter": "Bursdager",
+            "withAge": "{name} ({age} år)"
+        },
         "export": {
             "button": "Last ned / Skriv ut",
             "title": "Last ned eller skriv ut kalenderen",
@@ -13034,6 +13039,15 @@
                     "staff": "Bare medarbeidere",
                     "citizens": "Bare brukere",
                     "off": "Av"
+                },
+                "calendarBirthdays": "Vis bursdager i kalenderen",
+                "calendarBirthdaysHint": "Bursdager vises på dagen i kalenderen, som helligdager. Brukeres bursdager vises bare for medarbeidere som kan se brukeren. Av som standard",
+                "calendarBirthdaysShowAge": "Vis alder",
+                "calendarBirthdayOptions": {
+                    "off": "Av",
+                    "all": "Medarbeidere og brukere",
+                    "staff": "Bare medarbeidere",
+                    "citizens": "Bare brukere"
                 },
                 "missingNoteReminder": "Påminn om avtaler uten @:terms.journalNote{''}",
                 "bookingNoteNotifications": "Varsle om @:terms.journalNotes{''} opprettet fra en avtale",

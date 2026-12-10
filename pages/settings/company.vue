@@ -289,6 +289,18 @@
                                     v-model="state.formCompany.birthday_notifications" />
                                 <p class="text-xs text-gray-500">{{ $t('settings.company.form.birthdayNotificationsHint') }}.</p>
                             </div>
+                            <!-- Roadmap #307: birthdays in the calendar, like the holidays. Off by default. -->
+                            <div class="space-y-1 md:col-span-2" data-testid="calendar-birthdays-setting">
+                                <FormLabel for="calendar_birthdays" :label="$t('settings.company.form.calendarBirthdays')" />
+                                <FormSelect id="calendar_birthdays" :options="calendarBirthdayOptions"
+                                    v-model="state.formCompany.calendar_birthdays" />
+                                <p class="text-xs text-gray-500">{{ $t('settings.company.form.calendarBirthdaysHint') }}.</p>
+                                <div v-if="state.formCompany.calendar_birthdays !== 'off'" class="flex items-center gap-x-3 pt-2" data-testid="calendar-birthdays-show-age">
+                                    <FormSwitch :value="state.formCompany.calendar_birthdays_show_age"
+                                        @toggleSwitch="state.formCompany.calendar_birthdays_show_age = !state.formCompany.calendar_birthdays_show_age" :label="$t('settings.company.form.calendarBirthdaysShowAge')" />
+                                    <p>{{ $t('settings.company.form.calendarBirthdaysShowAge') }}</p>
+                                </div>
+                            </div>
                             <!-- Roadmap #410: was a fixed 30 days after the discharge date. -->
                             <div class="space-y-1 md:col-span-2">
                                 <FormLabel for="discharge_notification_days" :label="$t('settings.company.form.dischargeNotificationDays')" />
@@ -1508,6 +1520,11 @@ const birthdayNotificationOptions = computed(() => ['all', 'staff', 'citizens', 
     label: t(`settings.company.form.birthdayNotificationOptions.${value}`),
 })))
 
+const calendarBirthdayOptions = computed(() => ['off', 'all', 'staff', 'citizens'].map((value) => ({
+    value,
+    label: t(`settings.company.form.calendarBirthdayOptions.${value}`),
+})))
+
 const communicationCount = computed(() => [state.formCompany.group_chat_enabled, state.formCompany.checkin_enabled, state.formCompany.intervention_checkin_enabled, state.formCompany.relative_chat_enabled, state.formCompany.chat_cpr_warning_enabled].filter(Boolean).length)
 const medicineSwitches = computed(() => [state.formCompany.medicine_stats_hidden, state.formCompany.medicine_alarm_banners_hidden, state.formCompany.medicine_qr_code_hidden, state.formCompany.medicine_fields_optional, state.formCompany.medicine_reminders_citizen_shifts_only])
 const medicineCount = computed(() => medicineSwitches.value.filter(Boolean).length)
@@ -1581,6 +1598,8 @@ const state = reactive({
         patient_chat_inbox_enabled: false,
         chat_cpr_warning_enabled: false,
         birthday_notifications: 'all',
+        calendar_birthdays: 'off',
+        calendar_birthdays_show_age: true,
         discharge_notification_days: 30,
         epikrise_enabled: false,
         treatment_photos_enabled: false,
@@ -1812,6 +1831,8 @@ watch(() => userStore.getUser, (newValue: any) => {
             patient_chat_inbox_enabled: newValue?.company?.patient_chat_inbox_enabled ? true : false,
             chat_cpr_warning_enabled: newValue?.company?.chat_cpr_warning_enabled === true,
             birthday_notifications: newValue?.company?.birthday_notifications ?? 'all',
+            calendar_birthdays: newValue?.company?.calendar_birthdays ?? 'off',
+            calendar_birthdays_show_age: newValue?.company?.calendar_birthdays_show_age !== false,
             discharge_notification_days: newValue?.company?.discharge_notification_days ?? 30,
             epikrise_enabled: newValue?.company?.epikrise_enabled === true,
             treatment_photos_enabled: newValue?.company?.treatment_photos_enabled === true,
@@ -2125,6 +2146,8 @@ async function submitForm() {
                 patient_chat_inbox_enabled: state.formCompany.patient_chat_inbox_enabled,
                 chat_cpr_warning_enabled: state.formCompany.chat_cpr_warning_enabled,
                 birthday_notifications: state.formCompany.birthday_notifications,
+                calendar_birthdays: state.formCompany.calendar_birthdays,
+                calendar_birthdays_show_age: state.formCompany.calendar_birthdays_show_age,
                 discharge_notification_days: Number(state.formCompany.discharge_notification_days) || 30,
                 epikrise_enabled: state.formCompany.epikrise_enabled,
                 treatment_photos_enabled: state.formCompany.treatment_photos_enabled,
