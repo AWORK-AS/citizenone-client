@@ -8718,6 +8718,7 @@
             "noFileSelected": "No file selected",
             "updateExisting": "Update existing employees",
             "updateExistingHelp": "Tick to update employees who already exist (found by email). Empty cells keep the existing value.",
+            "downloadWithArchived": "Download the employee list incl. archived",
             "exportedFileHint": "You can also import a file you exported from the employee list."
         },
         "inviteEmployee": "Invite employee",

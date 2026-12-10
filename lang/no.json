@@ -8718,6 +8718,7 @@
             "noFileSelected": "Ingen fil valgt",
             "updateExisting": "Oppdater eksisterende ansatte",
             "updateExistingHelp": "Kryss av for å oppdatere ansatte som allerede finnes (funnet via e-post). Tomme celler beholder den eksisterende verdien.",
+            "downloadWithArchived": "Last ned ansattlisten inkl. arkiverte",
             "exportedFileHint": "Du kan også importere en fil du har eksportert fra ansattlisten."
         },
         "inviteEmployee": "Inviter medarbeider",
