@@ -20276,7 +20276,10 @@
             "vatHelp": "Dental treatment is VAT exempt, so the rate is set per service rather than assumed.",
             "unitPriceIncl": "Unit price incl. VAT",
             "category": "Category",
-            "noCategory": "No category"
+            "noCategory": "No category",
+            "danmark": "\"danmark\" treatment",
+            "danmarkPlaceholder": "Search by number or name",
+            "danmarkHelp": "The number this service is reported as to Sygeforsikringen \"danmark\". Services without one are left off the bill to \"danmark\"."
         },
         "categories": {
             "title": "Categories",
@@ -20314,7 +20317,8 @@
             "services": "Services",
             "settings": "Settings",
             "templates": "Templates",
-            "reports": "Reports"
+            "reports": "Reports",
+            "danmark": "\"danmark\""
         },
         "settings": {
             "help": "The VAT rate, how prices are typed, and the details every invoice has to carry.",
@@ -25187,6 +25191,63 @@
             "status": "Status",
             "citizen": "@.capitalize:terms.citizen{''}",
             "treatment": "Treatment"
+        }
+    },
+    "danmark": {
+        "settings": {
+            "help": "Send the bill to Sygeforsikringen \"danmark\" once the patient has paid, so the patient gets their subsidy without sending anything in.",
+            "notConnected": "CitizenOne is not connected to \"danmark\" yet. You can prepare the settings, but nothing is sent until the connection is open.",
+            "providerTitle": "Provider numbers",
+            "providerId": "Provider number (ydernummer)",
+            "providerIdPlaceholder": "E.g. 123456",
+            "providerIdHelp": "The provider number you are registered with at \"danmark\". You find it in d-service.",
+            "check": "Check access",
+            "approveHelp": "In d-service, approve CitizenOne as the reporting system for your provider number. Then check access here.",
+            "permissionOk": "CitizenOne may send bills for your provider number (checked {date}).",
+            "permissionMissing": "\"danmark\" has not approved CitizenOne for your provider number yet. Approve it in d-service and check again.",
+            "permissionUnknown": "Access has not been checked yet.",
+            "sendingTitle": "Sending",
+            "autoSubmit": "Send automatically",
+            "autoSubmitHelp": "The bill is sent by itself when the invoice is paid. A credit note is sent too if the original bill was sent.",
+            "paymentByProvider": "\"danmark\" pays the clinic",
+            "paymentByProviderHelp": "Switch on if you settle the subsidy directly with \"danmark\" from the patient's grant. Otherwise the patient pays it all and \"danmark\" pays the patient back.",
+            "useGrant": "Use the patient's grant",
+            "useGrantHelp": "Draw on a grant the patient already has with \"danmark\", e.g. from a health scheme.",
+            "servicesHint": "Under Services, choose which \"danmark\" treatment each of your services matches.",
+            "saved": "The \"danmark\" settings are saved",
+            "providerHelp": "One licence per provider number. If each practitioner has their own provider number, add each one and link it to the practitioner.",
+            "licencesUsed": "{used} of {total} licences in use",
+            "buyMore": "Buy more licences",
+            "default": "Default",
+            "belongsTo": "Used for invoices from {name}",
+            "noNumbers": "There are no provider numbers yet. Add your first one below.",
+            "name": "Name (optional)",
+            "namePlaceholder": "E.g. the practitioner's name",
+            "practitioner": "Practitioner (optional)",
+            "practitionerPlaceholder": "Choose practitioner",
+            "practitionerHelp": "Invoices from this practitioner go in on this provider number. Other invoices use the default.",
+            "makeDefault": "Use as default",
+            "add": "Add provider number",
+            "noneFree": "All licences are in use. Buy one more licence to add another provider number.",
+            "numberSaved": "The provider number is saved",
+            "confirmDelete": "Remove provider number {number}? Bills already sent are not affected."
+        },
+        "panel": {
+            "title": "Sygeforsikringen \"danmark\"",
+            "send": "Send to \"danmark\"",
+            "sendAgain": "Send again",
+            "refresh": "Update status",
+            "status": {
+                "sent": "Received by \"danmark\" {date}.",
+                "rejected": "Rejected by \"danmark\" {date}.",
+                "failed": "Could not be sent {date}. Please try again."
+            },
+            "creditNote": "credit note",
+            "notConnected": "CitizenOne is not connected to \"danmark\" yet.",
+            "willSend": "Will be sent with {count} treatment(s):",
+            "skipped": "Left off (no \"danmark\" treatment): {lines}",
+            "failed": "The bill could not be sent.",
+            "provider": "Provider number:"
         }
     }
 }

@@ -20191,7 +20191,10 @@
             "vatHelp": "Tannbehandling er fritatt for mva, så satsen settes per tjeneste i stedet for å antas.",
             "unitPriceIncl": "Stykkpris inkl. mva",
             "category": "Kategori",
-            "noCategory": "Ingen kategori"
+            "noCategory": "Ingen kategori",
+            "danmark": "Ytelse hos \"danmark\"",
+            "danmarkPlaceholder": "Søk på nummer eller navn",
+            "danmarkHelp": "Nummeret tjenesten sendes som til Sygeforsikringen \"danmark\". Tjenester uten nummer kommer ikke med på regningen til \"danmark\"."
         },
         "categories": {
             "title": "Kategorier",
@@ -20229,7 +20232,8 @@
             "services": "Tjenester",
             "settings": "Oppsett",
             "templates": "Maler",
-            "reports": "Rapporter"
+            "reports": "Rapporter",
+            "danmark": "\"danmark\""
         },
         "settings": {
             "help": "Mva-sats, priser og opplysningene som skal stå på hver faktura.",
@@ -25102,6 +25106,63 @@
             "status": "Status",
             "citizen": "@.capitalize:terms.citizen{''}",
             "treatment": "Behandling"
+        }
+    },
+    "danmark": {
+        "settings": {
+            "help": "Send regningen til Sygeforsikringen \"danmark\" når pasienten har betalt, så får pasienten tilskuddet sitt uten å sende inn noe selv.",
+            "notConnected": "CitizenOne er ikke koblet til \"danmark\" ennå. Dere kan gjøre innstillingene klare, men ingenting sendes før forbindelsen er åpen.",
+            "providerTitle": "Ydernumre",
+            "providerId": "Ydernummer",
+            "providerIdPlaceholder": "F.eks. 123456",
+            "providerIdHelp": "Ydernummeret dere er registrert med hos \"danmark\". Dere finner det i d-service.",
+            "check": "Sjekk tilgang",
+            "approveHelp": "Godkjenn CitizenOne som rapporteringssystem for ydernummeret deres i d-service. Sjekk deretter tilgangen her.",
+            "permissionOk": "CitizenOne kan sende regninger for ydernummeret deres (sjekket {date}).",
+            "permissionMissing": "\"danmark\" har ikke godkjent CitizenOne for ydernummeret deres ennå. Godkjenn det i d-service og sjekk igjen.",
+            "permissionUnknown": "Tilgangen er ikke sjekket ennå.",
+            "sendingTitle": "Sending",
+            "autoSubmit": "Send automatisk",
+            "autoSubmitHelp": "Regningen sendes av seg selv når fakturaen er betalt. En kreditnota sendes også hvis den opprinnelige regningen ble sendt.",
+            "paymentByProvider": "\"danmark\" betaler klinikken",
+            "paymentByProviderHelp": "Slå på hvis dere gjør opp tilskuddet direkte med \"danmark\" ut fra pasientens bevilling. Ellers betaler pasienten alt, og \"danmark\" betaler pasienten tilbake.",
+            "useGrant": "Bruk pasientens bevilling",
+            "useGrantHelp": "Bruk en bevilling pasienten allerede har hos \"danmark\", f.eks. fra en helseordning.",
+            "servicesHint": "Velg under Tjenester hvilken \"danmark\"-ytelse hver tjeneste tilsvarer.",
+            "saved": "Innstillingene for \"danmark\" er lagret",
+            "providerHelp": "Én lisens per ydernummer. Har hver behandler sitt eget ydernummer, legg dem til hver for seg og knytt dem til behandleren.",
+            "licencesUsed": "{used} av {total} lisenser i bruk",
+            "buyMore": "Kjøp flere lisenser",
+            "default": "Standard",
+            "belongsTo": "Brukes for fakturaer fra {name}",
+            "noNumbers": "Det er ingen ydernumre ennå. Legg til det første nedenfor.",
+            "name": "Navn (valgfritt)",
+            "namePlaceholder": "F.eks. behandlerens navn",
+            "practitioner": "Behandler (valgfritt)",
+            "practitionerPlaceholder": "Velg behandler",
+            "practitionerHelp": "Fakturaer fra behandleren sendes på dette ydernummeret. Andre fakturaer bruker standardnummeret.",
+            "makeDefault": "Bruk som standard",
+            "add": "Legg til ydernummer",
+            "noneFree": "Alle lisenser er i bruk. Kjøp en lisens til for å legge til enda et ydernummer.",
+            "numberSaved": "Ydernummeret er lagret",
+            "confirmDelete": "Fjerne ydernummer {number}? Regninger som allerede er sendt, berøres ikke."
+        },
+        "panel": {
+            "title": "Sygeforsikringen \"danmark\"",
+            "send": "Send til \"danmark\"",
+            "sendAgain": "Send igjen",
+            "refresh": "Oppdater status",
+            "status": {
+                "sent": "Mottatt av \"danmark\" {date}.",
+                "rejected": "Avvist av \"danmark\" {date}.",
+                "failed": "Kunne ikke sendes {date}. Prøv igjen."
+            },
+            "creditNote": "kreditnota",
+            "notConnected": "CitizenOne er ikke koblet til \"danmark\" ennå.",
+            "willSend": "Sendes med {count} ytelse(r):",
+            "skipped": "Kommer ikke med (ingen \"danmark\"-ytelse): {lines}",
+            "failed": "Regningen kunne ikke sendes.",
+            "provider": "Ydernummer:"
         }
     }
 }
