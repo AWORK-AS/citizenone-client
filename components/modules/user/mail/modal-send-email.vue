@@ -9,30 +9,30 @@
                         <Alert type="danger" :text="state?.error?.message"
                             v-if="state.error?.message && state.error.message.length > 0" />
                         <div class="space-y-4">
+                            <!-- The mail itself is one white sheet: recipients, subject, toolbar and text.
+                                 It answers "where do I write?", and its edge turns blue while you write. -->
+                            <div class="compose-sheet rounded-2xl bg-white px-5 pt-1 pb-2 ring-1 ring-surface-200 shadow-sm transition-shadow focus-within:ring-primary-200 focus-within:shadow">
                             <!-- Header rows, as in a mail program: label left, field right. -->
                             <div class="divide-y divide-surface-100 border-b border-surface-100">
                                 <div class="grid grid-cols-[4rem_1fr] items-center gap-2 py-1.5">
                                     <label for="recipient" class="text-sm font-medium text-slate-500">{{ $t('mail.form.to') }}</label>
                                     <div class="compose-field min-w-0">
+                                        <!-- No placeholder: the label beside it already says "Til". -->
                                         <FormMultipleEmailAddresses id="recipient" name="recipient"
-                                            :placeholder="$t('mail.form.to')" v-model="state.formEmail.recipient" />
+                                            placeholder="" v-model="state.formEmail.recipient" />
                                     </div>
                                 </div>
                                 <div class="grid grid-cols-[4rem_1fr] items-center gap-2 py-1.5">
                                     <label for="subject" class="text-sm font-medium text-slate-500">{{ $t('mail.form.subject') }}</label>
                                     <div class="compose-field min-w-0">
-                                        <FormTextField id="subject" name="subject" :placeholder="$t('mail.form.subject')"
+                                        <FormTextField id="subject" name="subject" placeholder=""
                                             v-model="state.formEmail.subject" />
                                     </div>
                                 </div>
                             </div>
-                            <FormError :error="v$?.formEmail?.recipient?.$errors[0]?.$message.toString()" />
-                            <FormError :error="state?.error?.errors?.recipient?.[0]" />
-                            <FormError :error="v$?.formEmail?.subject?.$errors[0]?.$message.toString()" />
-                            <FormError :error="state?.error?.errors?.subject?.[0]" />
 
                             <!-- The signature button sits inside the editor's toolbar, on its right. -->
-                            <div class="compose-editor relative">
+                            <div class="compose-editor relative mt-3">
                                 <button type="button"
                                     class="absolute right-2 top-[5px] z-[1] inline-flex h-[30px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-primary hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                                     @click="state.modal.isInsertSignatureOpen = true">
@@ -45,6 +45,11 @@
                                 <FormError :error="v$?.formEmail?.content?.$errors[0]?.$message.toString()" />
                                 <FormError :error="state?.error?.errors?.content?.[0]" />
                             </div>
+                            </div>
+                            <FormError :error="v$?.formEmail?.recipient?.$errors[0]?.$message.toString()" />
+                            <FormError :error="state?.error?.errors?.recipient?.[0]" />
+                            <FormError :error="v$?.formEmail?.subject?.$errors[0]?.$message.toString()" />
+                            <FormError :error="state?.error?.errors?.subject?.[0]" />
 
                             <!--
                                 Secure mail is always encrypted (AW-2026-2744): the
@@ -164,7 +169,7 @@
                             </fieldset>
                         </div>
                         <div class="mt-6 flex flex-wrap items-center justify-end gap-2 pt-2"
-                            :class="props.inline && 'sticky bottom-0 z-[2] -ml-8 -mr-14 bg-white pl-8 pr-14 py-4'">
+                            :class="props.inline && 'sticky bottom-0 z-[2] -ml-8 -mr-14 bg-surface-50 pl-8 pr-14 py-4'">
                             <p class="mr-auto text-xs text-slate-500 tabular-nums" aria-live="polite">
                                 <template v-if="draft.saving.value">{{ $t('mail.drafts.saving') }}</template>
                                 <span v-else-if="draft.failed.value" class="text-red-600">{{ $t('mail.drafts.saveFailed') }}</span>

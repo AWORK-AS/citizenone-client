@@ -26,7 +26,7 @@
                 <div v-if="props.mode === 'forward'" class="grid grid-cols-[3.5rem_1fr] items-center gap-2 border-b border-surface-200 px-4 py-1.5">
                     <label for="forward-to" class="text-sm font-medium text-slate-500">{{ $t('mail.form.to') }}</label>
                     <div class="composer-field min-w-0">
-                        <FormMultipleEmailAddresses id="forward-to" name="email" :placeholder="$t('mail.form.to')"
+                        <FormMultipleEmailAddresses id="forward-to" name="email" placeholder=""
                             v-model="state.form.recipients" />
                     </div>
                 </div>
@@ -153,12 +153,17 @@ onMounted(async () => {
         const saved = response?.data
         if (saved) {
             draft.adopt(saved)
-            state.form.content = saved.content ?? ''
-            state.form.recipients = saved.recipients ?? []
+            // Never overwrite what was typed while the saved draft was on its way.
+            if (!hasContent()) {
+                state.form.content = saved.content ?? ''
+                state.form.recipients = saved.recipients ?? []
+            }
         }
     } catch { /* start empty */ }
     await nextTick()
     loading = false
+    // Typing that happened before the lookup finished is saved now, not lost.
+    if (hasContent()) draft.scheduleSave(draftFields(), true)
     autoGrow()
     textareaRef.value?.focus()
 })
