@@ -330,7 +330,7 @@
                     </div>
                 </div>
             </div>
-            <ModulesUserMailModalChooseEmail :isModalOpen="state.modal.isChooseEmailConfiguration" formType="create"
+            <ModulesUserMailModalChooseEmail :isModalOpen="state.modal.isChooseEmailConfiguration" :connectedAddress="hasEmailConfiguration ? connectedAddress : ''" formType="create"
                 @close="state.modal.isChooseEmailConfiguration = false" />
             <ModulesUserMailModalSendEmail :isModalOpen="state.modal.isSendEmailOpen"
                 @close="state.modal.isSendEmailOpen = false" />

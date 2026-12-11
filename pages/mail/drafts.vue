@@ -76,7 +76,7 @@
                     </div>
                 </div>
             </div>
-            <ModulesUserMailModalChooseEmail :isModalOpen="state.modal.isChooseEmailConfiguration" formType="create"
+            <ModulesUserMailModalChooseEmail :isModalOpen="state.modal.isChooseEmailConfiguration" :connectedAddress="hasEmailConfiguration ? connectedAddress : ''" formType="create"
                 @close="state.modal.isChooseEmailConfiguration = false" @refreshEmailConfig="fetchEmailConfiguration" />
             <ModulesUserMailSignatureSignaturesSlideOver :isOpen="state.slideOver.isSignaturesOpen"
                 @close="state.slideOver.isSignaturesOpen = false" />

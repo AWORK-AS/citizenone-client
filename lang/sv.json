@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Din webbläsare kan ha blockerat omdirigeringen. Inaktivera popup-blockerare för den här webbplatsen och försök igen.",
                 "troubleshoot3Q": "\"Du har inte behörighet att komma åt detta\"",
                 "troubleshoot3A": "Din IT-administratör måste bevilja administratörsmedgivande för CitizenOne i din organisations Azure-portal."
-            }
+            },
+            "intro": "Anslut mejlen du använder i jobbet, så kan du läsa och skicka den här i CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Jobbmejl från Microsoft. Du loggar in hos Microsoft, inget lösenord sparas här.",
+            "otherTitle": "Annan mejlleverantör",
+            "otherHint": "T.ex. Gmail, Simply, One.com eller er egen server. Kräver IMAP- och SMTP-uppgifter.",
+            "otherAction": "Ange uppgifter",
+            "replaces": "Du är ansluten som {address}. Kontot du väljer nu ersätter det. Dina mejl ligger kvar på mejlservern, och du kan alltid byta tillbaka."
         },
         "compose": "Skicka e-post",
         "connectYourMail": "Anslut din e-post",

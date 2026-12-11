@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Your browser may have blocked the redirect. Disable popup blockers for this site and try again.",
                 "troubleshoot3Q": "\"You don't have permission to access this\"",
                 "troubleshoot3A": "Your IT administrator needs to grant admin consent for CitizenOne in your organisation's Azure portal."
-            }
+            },
+            "intro": "Connect the mail you use at work, so you can read and send it here in CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Work mail from Microsoft. You sign in at Microsoft; no password is stored here.",
+            "otherTitle": "Other mail provider",
+            "otherHint": "E.g. Gmail, Simply, One.com or your own server. Needs IMAP and SMTP details.",
+            "otherAction": "Enter details",
+            "replaces": "You are connected as {address}. The account you choose now replaces it. Your mails stay on the mail server, and you can switch back at any time."
         },
         "compose": "Compose",
         "connectYourMail": "Connect your mail",

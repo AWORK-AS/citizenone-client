@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Din browser har muligvis blokeret omdirigeringen. Deaktiver pop-up-blokkere for dette websted og prøv igen.",
                 "troubleshoot3Q": "\"Du har ikke tilladelse til at tilgå dette\"",
                 "troubleshoot3A": "Din IT-administrator skal give administratorsamtykke til CitizenOne i din organisations Azure-portal."
-            }
+            },
+            "intro": "Forbind den mail, du bruger på arbejdet, så du kan læse og sende den her i CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Arbejdsmail fra Microsoft. Du logger ind hos Microsoft, ingen kode gemmes her.",
+            "otherTitle": "Anden mailudbyder",
+            "otherHint": "Fx Gmail, Simply, One.com eller jeres egen server. Kræver IMAP- og SMTP-oplysninger.",
+            "otherAction": "Indtast oplysninger",
+            "replaces": "Du er forbundet som {address}. Den konto, du vælger nu, erstatter den. Dine mails bliver på mailserveren, og du kan altid skifte tilbage."
         },
         "compose": "Send e-mail",
         "connectYourMail": "Forbind din mail",

@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Nettleseren din kan ha blokkert omdirigeringen. Deaktiver popup-blokkere for dette nettstedet og prøv igjen.",
                 "troubleshoot3Q": "\"Du har ikke tillatelse til å få tilgang til dette\"",
                 "troubleshoot3A": "IT-administratoren din må gi administratorsamtykke til CitizenOne i organisasjonens Azure-portal."
-            }
+            },
+            "intro": "Koble til e-posten du bruker på jobb, så kan du lese og sende den her i CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Jobb-e-post fra Microsoft. Du logger inn hos Microsoft, ingen passord lagres her.",
+            "otherTitle": "Annen e-postleverandør",
+            "otherHint": "F.eks. Gmail, Simply, One.com eller deres egen server. Krever IMAP- og SMTP-opplysninger.",
+            "otherAction": "Skriv inn opplysninger",
+            "replaces": "Du er koblet til som {address}. Kontoen du velger nå, erstatter den. E-postene dine blir liggende på e-postserveren, og du kan alltid bytte tilbake."
         },
         "compose": "Send e-post",
         "connectYourMail": "Koble din e-post",
