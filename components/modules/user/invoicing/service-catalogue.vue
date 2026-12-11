@@ -83,6 +83,15 @@
                 </div>
             </div>
 
+            <!-- The ydelse the service is reported as to Sygeforsikringen "danmark".
+                 Only there when the clinic has the danmark app. -->
+            <div class="space-y-1 sm:max-w-xl" v-if="hasDanmark">
+                <FormLabel for="danmark_treatment_number" :label="$t('services.form.danmark')" />
+                <FormSelect id="danmark_treatment_number" :options="danmarkOptions" searchable createOption
+                    v-model="state.form.danmark_treatment_number" :placeholder="$t('services.form.danmarkPlaceholder')" />
+                <p class="text-xs text-gray-500">{{ $t('services.form.danmarkHelp') }}</p>
+            </div>
+
             <p class="text-xs text-gray-500">{{ $t('services.form.vatHelp') }}</p>
 
             <div class="flex items-center justify-end gap-2">
@@ -142,6 +151,10 @@
                                 <span class="text-xs text-gray-400" v-if="!service.is_active">
                                     &middot; {{ $t('services.inactive') }}
                                 </span>
+                                <span v-if="hasDanmark && service.danmark_treatment_number"
+                                    class="ml-2 inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary tabular-nums">
+                                    "danmark" {{ service.danmark_treatment_number }}
+                                </span>
                             </td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ formatAmount(service.unit_price) }}</td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ service.vat_rate }} %</td>
@@ -168,6 +181,8 @@
 import { citizenInvoiceService } from '@/components/api/user/CitizenInvoiceService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
+import { danmarkService } from '@/components/api/user/DanmarkService'
+import { useUserStore } from '@/store/user'
 
 const props = defineProps<{
     defaultVatRate?: number
@@ -178,6 +193,35 @@ const emit = defineEmits(['changed'])
 
 const { successAlert } = useAlert()
 const { t, locale } = useI18n()
+const userStore = useUserStore() as any
+
+const hasDanmark = computed(() => !!userStore.getUser?.has_danmark_app)
+const danmarkTypes = ref<any[]>([])
+
+// One list per provider type (Tandlæge, Fysioterapeut ...), searchable by
+// number or name. A number danmark's list does not have can still be typed.
+const danmarkOptions = computed(() => {
+    const options = danmarkTypes.value.map((type: any) => ({
+        value: type.number,
+        label: `${type.number} - ${type.name} (${type.type})`,
+    }))
+    const current = state.form.danmark_treatment_number
+    if (current && !options.some(option => option.value === current)) options.unshift({ value: current, label: current })
+
+    return options
+})
+
+async function loadDanmarkTypes() {
+    if (!hasDanmark.value || danmarkTypes.value.length) return
+    try {
+        const response = await danmarkService.getTreatmentTypes()
+        // The same number can sit under several provider types; one entry is enough.
+        const seen = new Set<string>()
+        danmarkTypes.value = (response?.data || []).filter((type: any) => !seen.has(type.number) && seen.add(type.number))
+    } catch {
+        // Not connected yet: the number can still be typed by hand.
+    }
+}
 
 const state = reactive({
     services: [] as any[],
@@ -245,6 +289,7 @@ function emptyForm() {
         unit_price: '',
         vat_rate: String(props.defaultVatRate ?? 0),
         default_subsidy: '',
+        danmark_treatment_number: null as string | null,
     }
 }
 
@@ -272,6 +317,7 @@ function startEdit(service: any) {
         unit_price: String(service.unit_price ?? ''),
         vat_rate: String(service.vat_rate ?? 0),
         default_subsidy: service.default_subsidy ? String(service.default_subsidy) : '',
+        danmark_treatment_number: service.danmark_treatment_number || null,
     }
     state.editingUuid = service.uuid
     state.isEditing = true
@@ -307,6 +353,8 @@ async function save() {
         unit_price: Number(state.form.unit_price) || 0,
         vat_rate: Number(state.form.vat_rate) || 0,
         default_subsidy: Number(state.form.default_subsidy) || 0,
+        // Left out without the app, so saving never clears a mapping by accident.
+        ...(hasDanmark.value ? { danmark_treatment_number: state.form.danmark_treatment_number || null } : {}),
     }
 
     try {
@@ -380,5 +428,8 @@ async function removeCategory(category: any) {
     }
 }
 
-onMounted(() => load())
+onMounted(() => {
+    load()
+    loadDanmarkTypes()
+})
 </script>

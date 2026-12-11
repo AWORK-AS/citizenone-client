@@ -86,6 +86,12 @@
                             <Icon name="ph:plus"
                                 class="h-3.5 w-3.5 text-gray-300 opacity-0 transition-opacity group-hover/day:opacity-100" />
                         </div>
+                        <!-- Roadmap #307: the citizen's own birthday. -->
+                        <ol v-if="monthBirthdays[day.date]?.length" class="space-y-1">
+                            <li v-for="birthday in monthBirthdays[day.date]" :key="birthday.uuid">
+                                <ModulesUserMyCalendarBirthdayChip :birthday="birthday" compact />
+                            </li>
+                        </ol>
                         <ol v-if="day.events.length > 0" class="space-y-1">
                             <li v-for="myCalendarEvent in visibleEvents(day)" :key="myCalendarEvent.id">
                                 <div class="group/event relative">
@@ -221,6 +227,9 @@
         </div>
         <ol class="lg:hidden mt-4 divide-y divide-gray-100 text-sm leading-6"
             v-if="state.selectedDay">
+            <li v-for="birthday in monthBirthdays[state.selectedDay?.date] || []" :key="'birthday-' + birthday.uuid" class="py-3">
+                <ModulesUserMyCalendarBirthdayChip :birthday="birthday" class="w-fit" />
+            </li>
             <li v-for="(myCalendarEvent, index) in state.days.find(day => day.date === state.selectedDay?.date)?.events || []"
                 :key="index" class="group/event flex gap-x-3 py-4">
                 <div class="w-14 flex-none pt-0.5 text-right">
@@ -358,10 +367,13 @@
 <script setup lang="ts">
 import moment from 'moment'
 import { canManageEvent } from '@/composables/calendarOwnership'
+import { birthdaysByDay, birthdaysOf } from '@/utils/calendarBirthdays'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 
 const { formatDateTimeToReadable } = useDatetimeFormatter()
+// Roadmap #307: the citizen's birthday by day ('YYYY-MM-DD').
+const monthBirthdays = computed(() => birthdaysByDay(birthdaysOf(props.myCalendarEvents)))
 const props = defineProps({
     myCalendarEvents: {
         type: Object,

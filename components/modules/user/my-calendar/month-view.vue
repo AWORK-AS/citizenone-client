@@ -17,6 +17,10 @@
                 <span class="h-2 w-2 rounded-full bg-secondary"></span>
                 <span>{{ $t('events.holidays') }}</span>
             </div>
+            <div v-if="birthdaysOf(props.myCalendarEvents).length" class="flex items-center gap-x-1.5">
+                <span aria-hidden="true">🎂</span>
+                <span>{{ $t('calendar.birthdays.title') }}</span>
+            </div>
         </div>
         <div class="mt-3 lg:flex lg:h-full lg:flex-col">
             <header class="flex items-center justify-between py-4 lg:flex-none">
@@ -151,6 +155,12 @@
                                         <span class="h-1.5 w-1.5 flex-none rounded-full bg-secondary"></span>
                                         <span class="truncate text-[11px] font-medium text-secondary">{{ holiday?.name }}</span>
                                     </div>
+                                </li>
+                            </ol>
+                            <!-- Roadmap #307: birthdays under the holidays. -->
+                            <ol v-if="monthBirthdays[day.date]?.length" class="space-y-1">
+                                <li v-for="birthday in monthBirthdays[day.date]" :key="birthday.type + birthday.uuid">
+                                    <ModulesUserMyCalendarBirthdayChip :birthday="birthday" compact />
                                 </li>
                             </ol>
                             <ol v-if="day.events.length > 0" class="space-y-1">
@@ -314,6 +324,10 @@
                 </div>
             </div>
             <ol class="lg:hidden mt-4 space-y-2 text-sm leading-6 lg:col-span-7 xl:col-span-8" v-if=state.selectedDay>
+                <li v-for="birthday in monthBirthdays[state.selectedDay?.date] || []" :key="'birthday-' + birthday.type + birthday.uuid"
+                    class="border-rose-300 pl-4 border-l-4 py-2">
+                    <ModulesUserMyCalendarBirthdayChip :birthday="birthday" class="w-fit" />
+                </li>
                 <li v-for="(holiday, index) in state.days.find(day => day.date === state.selectedDay?.date)?.holidays || []"
                     :key="index" class="border-secondary pl-4 border-l-4">
                     <div class="py-4">
@@ -590,8 +604,11 @@ import moment from 'moment'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { canManageEvent } from '@/composables/calendarOwnership'
+import { birthdaysByDay, birthdaysOf } from '@/utils/calendarBirthdays'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
+// Roadmap #307: the birthdays by day ('YYYY-MM-DD'), like day.holidays.
+const monthBirthdays = computed(() => birthdaysByDay(birthdaysOf(props.myCalendarEvents)))
 const props = defineProps({
     myCalendarEvents: {
         type: Object,

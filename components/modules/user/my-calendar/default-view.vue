@@ -93,6 +93,10 @@
                         <span class="h-2 w-2 rounded-full bg-secondary"></span>
                         <span>{{ $t('events.holidays') }}</span>
                     </div>
+                    <div v-if="birthdaysOf(props.myCalendarEvents).length" class="flex items-center gap-x-1.5">
+                        <span aria-hidden="true">🎂</span>
+                        <span>{{ $t('calendar.birthdays.title') }}</span>
+                    </div>
                 </div>
             </div>
 
@@ -134,6 +138,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { canManageEvent } from '@/composables/calendarOwnership'
 import { useUserStore } from '@/store/user'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
+import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 const dayGridDays = computed(() => [{
@@ -143,6 +148,7 @@ const dayGridDays = computed(() => [{
     weekdayLabel: '',
     dayNumber: moment(state.selectedDate).date(),
     events: (state.filteredCalendarEvents || []).filter((e: any) => !e.is_shift),
+    birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), state.selectedDate),
 }])
 const props = defineProps({
     myCalendarEvents: {

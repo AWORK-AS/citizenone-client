@@ -247,6 +247,7 @@
 </template>
 
 <script setup lang="ts">
+import { fileSelectionProblem, MAX_FILES } from '@/composables/codyFiles'
 import { translateMessage } from '@/composables/translateMessage'
 import { ownChatGptService } from '@/components/api/user/OwnChatGptService'
 import { aiConversationService } from '@/components/api/user/AiConversationService'
@@ -268,7 +269,6 @@ const { t } = useI18n()
 const { errorAlert } = useAlert()
 const { formatCompactRelativeTime } = useCompactRelativeTime()
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024
 
 const messagesContainer = ref<HTMLElement | null>(null)
 const editInputRef = ref<HTMLInputElement | null>(null)
@@ -447,10 +447,12 @@ function onFilesSelected(event: Event) {
     const input = event.target as HTMLInputElement
     if (!input.files) return
     const newFiles = Array.from(input.files)
-    const currentSize = state.files.reduce((t, f) => t + f.size, 0)
-    const incomingSize = newFiles.reduce((t, f) => t + f.size, 0)
-    if (currentSize + incomingSize > MAX_FILE_SIZE) {
-        errorAlert(t('alert.error'), t('assistants.fileSizeExceeds'))
+    // The server's limits: five files a question, 20 MB a file.
+    const problem = fileSelectionProblem(state.files.length, newFiles)
+    if (problem) {
+        errorAlert(t('alert.error'), problem === 'too_many'
+            ? t('assistants.tooManyFiles', { max: MAX_FILES })
+            : t('assistants.fileSizeExceeds'))
         input.value = ''
         return
     }
