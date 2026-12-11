@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Your browser may have blocked the redirect. Disable popup blockers for this site and try again.",
                 "troubleshoot3Q": "\"You don't have permission to access this\"",
                 "troubleshoot3A": "Your IT administrator needs to grant admin consent for CitizenOne in your organisation's Azure portal."
-            }
+            },
+            "intro": "Connect the mail you use at work, so you can read and send it here in CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Work mail from Microsoft. You sign in at Microsoft; no password is stored here.",
+            "otherTitle": "Other mail provider",
+            "otherHint": "E.g. Gmail, Simply, One.com or your own server. Needs IMAP and SMTP details.",
+            "otherAction": "Enter details",
+            "replaces": "You are connected as {address}. The account you choose now replaces it. Your mails stay on the mail server, and you can switch back at any time."
         },
         "compose": "Compose",
         "connectYourMail": "Connect your mail",
@@ -10532,7 +10539,12 @@
                 "attachFiles": "Attach files",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "@.capitalize:terms.citizen{''} files",
-                "organizationFiles": "Organization files"
+                "organizationFiles": "Organization files",
+                "sourceComputer": "Computer",
+                "sourceCitizen": "@.capitalize:terms.citizen{''}'s folder",
+                "sourceOrganization": "Organisation's folder",
+                "chooseFiles": "Choose files",
+                "dropHere": "Drop the files to attach them"
             },
             "confirmCode": "Confirm the code",
             "createCode": "Create a code to open the secure email",
@@ -10547,7 +10559,9 @@
             "subject": "Subject",
             "to": "To",
             "trustedNoCode": "All recipients are trusted partners. They get a personal link and need no password.",
-            "trustedSomeNoCode": "Recipients on trusted partner domains get a link without a password. The others need the password."
+            "trustedSomeNoCode": "Recipients on trusted partner domains get a link without a password. The others need the password.",
+            "secureTitle": "Sent as Secure Mail",
+            "messagePlaceholder": "Write your message …"
         },
         "forward": "Forward",
         "inbox": "Inbox",
@@ -10694,7 +10708,8 @@
                 "step3": "Choose “Create a new app password” and copy the password Microsoft shows (you only see it once).",
                 "step4": "Enter your full email address as username and the app password as password here.",
                 "workAccountNote": "Work or school account? Your IT administrator must allow app passwords and SMTP sign-in. If it does not work, ask them or use “Login via Microsoft”."
-            }
+            },
+            "hostNotAddress": "Enter the server name, e.g. imap.gmail.com, not your email address."
         },
         "emptyInbox": "Your inbox is empty",
         "linkedCitizen": {
@@ -10708,7 +10723,92 @@
             "disconnectConfirmation": "Disconnect {address}? No mail is deleted from your mail account, but CitizenOne can no longer read or send from it. You can connect another mail account afterwards.",
             "disconnectedTitle": "Mail disconnected",
             "disconnectedMessage": "You can now connect another mail account."
-        }
+        },
+        "emptySent": "No sent mail yet",
+        "dayGroups": {
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "thisWeek": "Earlier this week",
+            "older": "Older"
+        },
+        "drafts": {
+            "folder": "Drafts",
+            "save": "Save draft",
+            "saving": "Saving draft …",
+            "savedAt": "Draft saved at {time}",
+            "saveFailed": "The draft could not be saved. Try again.",
+            "savedToast": "The draft is saved.",
+            "discard": "Discard",
+            "replyTo": "Reply to {name}",
+            "forwardTitle": "Forward mail",
+            "writeReply": "Write your reply …",
+            "encrypted": "Sent encrypted. The recipient opens the mail with the code, and the hint helps them remember it.",
+            "empty": "No drafts. When you save a mail as a draft, you will find it here.",
+            "kindNew": "New mail",
+            "kindReply": "Reply",
+            "kindForward": "Forward",
+            "noSubject": "(no subject)",
+            "noRecipient": "(no recipient)",
+            "selectDraft": "Choose a draft to keep writing",
+            "keepWriting": "Keep writing",
+            "sourceGone": "The original mail could not be found in the inbox.",
+            "savedOn": "Saved {date}"
+        },
+        "markUnread": "Mark as unread",
+        "quickReply": "Reply to {name} …",
+        "cody": {
+            "ask": "Should Cody write a draft?",
+            "instructionLabel": "What should the mail say?",
+            "replyPlaceholder": "What should the reply say? (optional)",
+            "newPlaceholder": "What is the mail about?",
+            "make": "Write draft",
+            "writing": "Cody is writing …",
+            "done": "Draft by Cody. Read it through and edit it before you send.",
+            "retry": "Try again",
+            "quick": "Let Cody reply",
+            "failed": "Cody could not write a draft right now. Try again.",
+            "usesCitizen": "Cody also uses what you may see about {name}.",
+            "styleLabel": "Change tone",
+            "styles": {
+                "shorter": "Shorter",
+                "friendlier": "Friendlier",
+                "formal": "More formal"
+            }
+        },
+        "folders": {
+            "trash": "Trash",
+            "archive": "Archive",
+            "archiveAction": "Archive",
+            "deleteAction": "Delete",
+            "toInbox": "Move to inbox",
+            "deleteForever": "Delete forever",
+            "deleteForeverConfirm": "The mail is deleted forever and cannot be recovered. Delete it?",
+            "deletedForever": "The mail is deleted forever",
+            "movedTo": {
+                "inbox": "Moved to Inbox",
+                "trash": "Moved to Trash",
+                "archive": "Archived"
+            },
+            "undo": "Undo",
+            "emptyTrash": "Empty trash",
+            "emptyTrashConfirm": "Every mail in the trash is deleted forever and cannot be recovered. Empty it?",
+            "trashEmptied": "The trash is empty",
+            "dropHere": "Drop to move here"
+        },
+        "select": {
+            "one": "Select “{subject}”",
+            "all": "Select all",
+            "clear": "Clear selection",
+            "toolbar": "Selected mails",
+            "count": "{count} selected",
+            "deleteForeverConfirm": "The {count} mails are deleted forever and cannot be recovered. Delete them?",
+            "movedMany": {
+                "inbox": "{count} mails moved to Inbox",
+                "trash": "{count} mails moved to Trash",
+                "archive": "{count} mails archived"
+            }
+        },
+        "backToMail": "Back to the mail"
     },
     "massUnits": {
         "addNewMassUnit": "Add new mass unit",

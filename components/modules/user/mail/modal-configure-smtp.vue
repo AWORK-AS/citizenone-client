@@ -278,11 +278,15 @@ const state = reactive({
     },
 })
 
+const isHostName = (value: string) => !value || !String(value).includes('@')
+
 const rules = computed(() => {
     return {
         formEmail: {
             smtp_host: {
                 required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
+                // A mail address here ("name@firma.dk") is the most common mistake; the server then fails with a vague error.
+                notAnAddress: helpers.withMessage(() => t('mail.settings.hostNotAddress'), isHostName),
             },
             smtp_port: {
                 required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
@@ -295,6 +299,8 @@ const rules = computed(() => {
             },
             imap_host: {
                 required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),
+                // A mail address here ("name@firma.dk") is the most common mistake; the server then fails with a vague error.
+                notAnAddress: helpers.withMessage(() => t('mail.settings.hostNotAddress'), isHostName),
             },
             imap_port: {
                 required: helpers.withMessage(() => `${t('validation.thisFieldIsRequired')}.`, required),

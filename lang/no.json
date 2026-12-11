@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Nettleseren din kan ha blokkert omdirigeringen. Deaktiver popup-blokkere for dette nettstedet og prøv igjen.",
                 "troubleshoot3Q": "\"Du har ikke tillatelse til å få tilgang til dette\"",
                 "troubleshoot3A": "IT-administratoren din må gi administratorsamtykke til CitizenOne i organisasjonens Azure-portal."
-            }
+            },
+            "intro": "Koble til e-posten du bruker på jobb, så kan du lese og sende den her i CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Jobb-e-post fra Microsoft. Du logger inn hos Microsoft, ingen passord lagres her.",
+            "otherTitle": "Annen e-postleverandør",
+            "otherHint": "F.eks. Gmail, Simply, One.com eller deres egen server. Krever IMAP- og SMTP-opplysninger.",
+            "otherAction": "Skriv inn opplysninger",
+            "replaces": "Du er koblet til som {address}. Kontoen du velger nå, erstatter den. E-postene dine blir liggende på e-postserveren, og du kan alltid bytte tilbake."
         },
         "compose": "Send e-post",
         "connectYourMail": "Koble din e-post",
@@ -10532,7 +10539,12 @@
                 "attachFiles": "Legg ved filer",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "@.capitalize:terms.citizen{'filer'}",
-                "organizationFiles": "Organisationsfiler"
+                "organizationFiles": "Organisationsfiler",
+                "sourceComputer": "Datamaskin",
+                "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
+                "sourceOrganization": "Organisasjonens mappe",
+                "chooseFiles": "Velg filer",
+                "dropHere": "Slipp filene for å legge dem ved"
             },
             "confirmCode": "Bekreft koden",
             "createCode": "Lav en kode for at åpne den sikre e-post",
@@ -10547,10 +10559,12 @@
             "subject": "Emne",
             "to": "Til",
             "trustedNoCode": "Alle mottakere er betrodde samarbeidspartnere. De får en personlig lenke og trenger ikke passord.",
-            "trustedSomeNoCode": "Mottakere på betrodde partnerdomener får en lenke uten passord. De andre trenger passordet."
+            "trustedSomeNoCode": "Mottakere på betrodde partnerdomener får en lenke uten passord. De andre trenger passordet.",
+            "secureTitle": "Sendes som Sikker e-post",
+            "messagePlaceholder": "Skriv meldingen din …"
         },
         "forward": "Videre",
-        "inbox": "Indbakke",
+        "inbox": "Innboks",
         "insertSignature": "Lim inn signatur",
         "loadMore": "Last mer",
         "loading": {
@@ -10694,7 +10708,8 @@
                 "step3": "Velg «Opprett et nytt apppassord», og kopier passordet Microsoft viser (du ser det bare én gang).",
                 "step4": "Skriv inn din fullstendige e-postadresse som brukernavn og apppassordet som passord her.",
                 "workAccountNote": "Jobb- eller skolekonto? IT-administratoren din må tillate apppassord og SMTP-pålogging. Fungerer det ikke, spør vedkommende, eller bruk «Logg inn via Microsoft»."
-            }
+            },
+            "hostNotAddress": "Skriv inn servernavnet, f.eks. imap.gmail.com, ikke e-postadressen din."
         },
         "emptyInbox": "Innboksen din er tom",
         "linkedCitizen": {
@@ -10708,7 +10723,92 @@
             "disconnectConfirmation": "Vil du koble fra {address}? Ingen e-post slettes i e-postkontoen din, men CitizenOne kan ikke lenger lese eller sende fra den. Du kan deretter koble til en annen e-postkonto.",
             "disconnectedTitle": "E-post koblet fra",
             "disconnectedMessage": "Du kan nå koble til en annen e-postkonto."
-        }
+        },
+        "emptySent": "Ingen sendt e-post ennå",
+        "dayGroups": {
+            "today": "I dag",
+            "yesterday": "I går",
+            "thisWeek": "Tidligere denne uken",
+            "older": "Eldre"
+        },
+        "drafts": {
+            "folder": "Utkast",
+            "save": "Lagre utkast",
+            "saving": "Lagrer utkast …",
+            "savedAt": "Utkast lagret kl. {time}",
+            "saveFailed": "Utkastet kunne ikke lagres. Prøv igjen.",
+            "savedToast": "Utkastet er lagret.",
+            "discard": "Forkast",
+            "replyTo": "Svar til {name}",
+            "forwardTitle": "Videresend e-post",
+            "writeReply": "Skriv svaret ditt …",
+            "encrypted": "Sendes kryptert. Mottakeren åpner e-posten med koden, og hintet hjelper dem å huske den.",
+            "empty": "Ingen utkast. Når du lagrer en e-post som utkast, finner du den her.",
+            "kindNew": "Ny e-post",
+            "kindReply": "Svar",
+            "kindForward": "Videresending",
+            "noSubject": "(intet emne)",
+            "noRecipient": "(ingen mottaker)",
+            "selectDraft": "Velg et utkast for å skrive videre",
+            "keepWriting": "Skriv videre",
+            "sourceGone": "Den opprinnelige e-posten ble ikke funnet i innboksen.",
+            "savedOn": "Lagret {date}"
+        },
+        "markUnread": "Merk som ulest",
+        "quickReply": "Svar {name} …",
+        "cody": {
+            "ask": "Skal Cody lage et utkast?",
+            "instructionLabel": "Hva skal e-posten si?",
+            "replyPlaceholder": "Hva skal svaret si? (valgfritt)",
+            "newPlaceholder": "Hva handler e-posten om?",
+            "make": "Lag utkast",
+            "writing": "Cody skriver …",
+            "done": "Utkast fra Cody. Les gjennom og rett til før du sender.",
+            "retry": "Prøv igjen",
+            "quick": "La Cody svare",
+            "failed": "Cody kunne ikke lage et utkast akkurat nå. Prøv igjen.",
+            "usesCitizen": "Cody bruker også det du har tilgang til om {name}.",
+            "styleLabel": "Endre tone",
+            "styles": {
+                "shorter": "Kortere",
+                "friendlier": "Vennligere",
+                "formal": "Mer formell"
+            }
+        },
+        "folders": {
+            "trash": "Papirkurv",
+            "archive": "Arkiv",
+            "archiveAction": "Arkiver",
+            "deleteAction": "Slett",
+            "toInbox": "Flytt til innboksen",
+            "deleteForever": "Slett for alltid",
+            "deleteForeverConfirm": "E-posten slettes for alltid og kan ikke gjenopprettes. Vil du slette den?",
+            "deletedForever": "E-posten er slettet for alltid",
+            "movedTo": {
+                "inbox": "Flyttet til Innboks",
+                "trash": "Flyttet til Papirkurv",
+                "archive": "Arkivert"
+            },
+            "undo": "Angre",
+            "emptyTrash": "Tøm papirkurven",
+            "emptyTrashConfirm": "Alle e-poster i papirkurven slettes for alltid og kan ikke gjenopprettes. Vil du tømme den?",
+            "trashEmptied": "Papirkurven er tømt",
+            "dropHere": "Slipp for å flytte hit"
+        },
+        "select": {
+            "one": "Velg «{subject}»",
+            "all": "Velg alle",
+            "clear": "Fjern valg",
+            "toolbar": "Valgte e-poster",
+            "count": "{count} valgt",
+            "deleteForeverConfirm": "De {count} e-postene slettes for alltid og kan ikke gjenopprettes. Vil du slette dem?",
+            "movedMany": {
+                "inbox": "{count} e-poster flyttet til Innboks",
+                "trash": "{count} e-poster flyttet til Papirkurv",
+                "archive": "{count} e-poster arkivert"
+            }
+        },
+        "backToMail": "Tilbake til e-posten"
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

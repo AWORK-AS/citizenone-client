@@ -1480,3 +1480,42 @@ body > .multiselect-dropdown { z-index: 106 !important; }
     height: calc(100dvh - 13rem);
     min-height: 28rem;
 }
+
+/* Writing a new mail folds the mail list away, so the mail gets the room; closing it brings the list back. */
+.mail-list-collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    opacity: 0;
+    border-right-width: 0 !important;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    transition: width 300ms ease-out, opacity 150ms ease-out, visibility 0s linear 300ms;
+}
+
+/* Mail has no page heading (the folder column says where you are), so its panes get that room. */
+.mail-pane-height {
+    height: calc(100dvh - 7.75rem);
+    min-height: 28rem;
+}
+
+/* The layout leaves room above every page for a breadcrumb and title. Mail has
+   neither, so the box moves up and keeps 16px of air under the top bar. */
+.mail-shell {
+    margin-top: -1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .mail-shell {
+        margin-top: -2rem;
+    }
+
+    .mail-pane-height {
+        height: calc(100dvh - 7.25rem);
+    }
+}
+
+/* Actions for the mails ticked in the list. */
+.sel-action {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-lg border border-surface-200 bg-white px-2.5 text-[12.5px] font-semibold text-slate-700 hover:border-primary-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40;
+}
