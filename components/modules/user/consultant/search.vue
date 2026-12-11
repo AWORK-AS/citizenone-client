@@ -134,6 +134,25 @@
                             <span class="text-sm">{{ $t('consultantMatch.form.withinTravelRangeOnly') }}</span>
                         </div>
                     </div>
+                    <!-- Without an inquiry a place can be given to measure distances
+                         from: an address, place name or postal code (AW-2026-11749). -->
+                    <div v-else class="rounded-lg border border-surface-200 bg-surface-50 px-3 py-2.5">
+                        <FormLabel for="crit-location" :label="$t('consultantMatch.form.distanceFrom')" />
+                        <FormTextField id="crit-location" name="crit-location" v-model="state.form.location"
+                            :placeholder="$t('consultantMatch.form.distanceFromPlaceholder')" />
+                        <p class="mt-1 text-[11px] text-slate-400">
+                            {{ state.locationMeta && !state.locationMeta.geocoded
+                                ? $t(state.locationMeta.enabled === false ? 'inquiryMatchNeeds.unavailable'
+                                    : state.locationMeta.unavailable ? 'inquiryMatchNeeds.lookupFailed' : 'consultantMatch.form.distanceFromNotFound')
+                                : $t('consultantMatch.form.distanceFromHint') }}
+                        </p>
+                        <div v-if="state.locationGeocoded"
+                            class="mt-2 flex w-fit cursor-pointer items-center gap-2"
+                            @click="state.form.within_travel_range_only = !state.form.within_travel_range_only">
+                            <FormCheckbox :value="state.form.within_travel_range_only" />
+                            <span class="text-sm">{{ $t('consultantMatch.form.withinTravelRangeOnly') }}</span>
+                        </div>
+                    </div>
 
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex w-fit cursor-pointer items-center gap-2"
@@ -194,7 +213,7 @@
                             criteria: state.criteriaAsked.length,
                         }) : $t('consultantMatch.resultSummaryNoCriteria', { total: state.results.length }) }}
                     </p>
-                    <div v-if="state.inquiry?.location_geocoded"
+                    <div v-if="state.locationGeocoded"
                         class="flex items-center gap-1 rounded-lg border border-surface-200 bg-white p-0.5">
                         <button v-for="option in ['match', 'distance']" :key="option" type="button"
                             class="rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors"
@@ -313,6 +332,13 @@
                                     class="mt-1.5 line-clamp-3 whitespace-pre-line text-[12.5px] text-slate-600"
                                     :title="result.profile.profile_text">
                                     {{ result.profile.profile_text }}
+                                </p>
+                                <!-- The team's comment, e.g. how long a holiday lasts. -->
+                                <p v-if="result.profile?.comment"
+                                    class="mt-1.5 flex items-start gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[12.5px] text-amber-900"
+                                    :title="result.profile.comment">
+                                    <Icon name="ph:chat-text" class="mt-0.5 size-3.5 shrink-0" />
+                                    <span class="line-clamp-3 whitespace-pre-line">{{ result.profile.comment }}</span>
                                 </p>
                                 <!-- Still working (on active indsatser) but archived by the
                                      migration without a login: says what to do. -->
@@ -440,6 +466,8 @@ function emptyForm() {
         min_weekly_hours: '',
         min_free_weekly_hours: '',
         within_travel_range_only: false,
+        // Where distances run from when the search is not for an inquiry.
+        location: '',
         sort: 'match' as 'match' | 'distance',
         // Criteria marked "must be met": a consultant missing one is left out.
         required: [] as string[],
@@ -482,6 +510,7 @@ const state = reactive({
     isInviting: false,
     inquiry: null as any,
     locationGeocoded: false,
+    locationMeta: null as any,
     form: emptyForm(),
     prefilledFrom: [] as string[],
 })
@@ -496,6 +525,9 @@ const locationStatus = computed(() => {
     }
 
     if (state.inquiry?.location_geocoded_at) return t('inquiryMatchNeeds.notFound')
+
+    // The search tried to place it and the map service refused (AW-2026-11749).
+    if (state.locationMeta?.unavailable) return t('inquiryMatchNeeds.lookupFailed')
 
     // Nothing will ever place it without a geocoding token; say so rather than
     // promising a point that never comes.
@@ -551,7 +583,7 @@ const municipalityOptions = computed(() =>
 const regionOptions = computed(() => state.regions.map((r: any) => ({ value: r.uuid, label: r.name })))
 const languageOptions = computed(() => toOptions(state.languages))
 const statusOptions = computed(() =>
-    ['available', 'partially_available', 'unavailable', 'inactive']
+    ['available', 'partially_available', 'on_vacation', 'unavailable', 'inactive']
         .map((value) => ({ value, label: t('consultantProfile.statuses.' + value) }))
 )
 
@@ -835,6 +867,7 @@ async function search() {
         // The case being matched: its location is where distances run from.
         const payload: Record<string, any> = { sort: state.form.sort }
         if (inquiryUuid) payload.inquiry_uuid = inquiryUuid
+        else if (state.form.location.trim()) payload.location = state.form.location.trim()
         if (state.form.within_travel_range_only) payload.within_travel_range_only = true
         if (state.form.skill_uuids.length) payload.skill_uuids = state.form.skill_uuids
         if (state.form.spoken_language_uuids.length) payload.spoken_language_uuids = state.form.spoken_language_uuids
@@ -857,6 +890,13 @@ async function search() {
         state.criteriaAsked = response?.meta?.criteria_asked ?? []
         state.drivingValues = response?.meta?.driving_willingness_values ?? state.drivingValues
         state.locationGeocoded = !!response?.meta?.location?.geocoded
+        state.locationMeta = response?.meta?.location ?? null
+        // The search places an inquiry that was never placed; show it as placed.
+        if (state.inquiry && state.locationMeta?.geocoded && !state.inquiry.location_geocoded) {
+            state.inquiry.location_geocoded = true
+            state.inquiry.location_geocoded_at = new Date().toISOString()
+            state.inquiry.location_geocode_source = state.locationMeta.source
+        }
         state.hasSearched = true
         // A new result set makes an old selection meaningless.
         state.picked = []

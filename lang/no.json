@@ -1676,6 +1676,7 @@
             "taggedRecords": "Taggede poster"
         },
         "history": {
+            "justNow": "nå",
             "newChat": "Ny chat",
             "viewHistory": "Se historikk",
             "backToChat": "Tilbake til chat",
@@ -10699,6 +10700,14 @@
         "linkedCitizen": {
             "label": "Tilknyttet",
             "open": "Åpne innsatsens e-poster"
+        },
+        "account": {
+            "connectedAs": "Koblet til som",
+            "change": "Bytt e-postkonto",
+            "disconnect": "Koble fra e-post",
+            "disconnectConfirmation": "Vil du koble fra {address}? Ingen e-post slettes i e-postkontoen din, men CitizenOne kan ikke lenger lese eller sende fra den. Du kan deretter koble til en annen e-postkonto.",
+            "disconnectedTitle": "E-post koblet fra",
+            "disconnectedMessage": "Du kan nå koble til en annen e-postkonto."
         }
     },
     "massUnits": {
@@ -14331,6 +14340,8 @@
     },
     "somethingWentWrong": "Noe gik galt",
     "storage": {
+        "ofWhichCodyFiles": "Herav Cody AI-filer {size}",
+        "oneDriveDocuments": "OneDrive-dokumenter",
         "alert": {
             "messageSuccessfullySent": "Melding sendt vellykket"
         },
@@ -14351,12 +14362,12 @@
         "info-2": "Hvis du har forbundet OneDrive, vises forbruget heraf med en blå bjælke. De to typer lagerplads er separate og håndteres uafhængigt av hinanden.",
         "info-3": "Har du bruk for mer plads, kan du oppgradere dit abonnement ved at klikke på 'Opgradér'.",
         "month": "Måned",
-        "storage": "Lagerplads",
-        "upgrade": "Opgradér",
+        "storage": "Lagringsplass",
+        "upgrade": "Oppgrader",
         "upgrade-info-1": "På denne side kan du oppgradere din CitizenOne lagerplads. Velg den pakke der passer til dit behov.",
         "upgrade-info-2": "Lagerplads i CitizenOne bruges til at lagre lokale dokumenter og filer. 1 GB svarer til cirka 5.000 filer.",
         "upgrade-info-3": "",
-        "upgradeOptions": "Opgradéringsmuligheder",
+        "upgradeOptions": "Oppgraderingsalternativer",
         "notice": {
             "warningTitle": "Lagringsplassen er nesten full",
             "fullTitle": "Lagringsplassen er full",
@@ -17223,7 +17234,7 @@
                 "send": "Send oppfølging",
                 "sent": "Oppfølgingen er sendt til {to}.",
                 "source": {
-                    "summary": "Oppsummeringen er Codys sammendrag av opptaket. Les gjennom før du sender.",
+                    "summary": "Oppsummeringen er Cody AI sitt sammendrag av opptaket. Les gjennom før du sender.",
                     "notes": "Oppsummeringen er møtenotatene. Les gjennom før du sender.",
                     "none": "Det finnes verken sammendrag eller notater fra møtet. Skriv kort selv hva dere snakket om."
                 }
@@ -21646,11 +21657,15 @@
             "drivingWillingnessPlaceholder": "F.eks. gjerne, bare i nærområdet",
             "profileText": "Konsulentprofiltekst",
             "profileTextPlaceholder": "Kort beskrivelse av konsulenten: erfaring, kompetanser, språk...",
-            "profileTextHint": "Vises i konsulentsøket og hos de forespurte konsulentene, og settes inn i tilbudet når konsulenten velges."
+            "profileTextHint": "Vises i konsulentsøket og hos de forespurte konsulentene, og settes inn i tilbudet når konsulenten velges.",
+            "comment": "Kommentar",
+            "commentPlaceholder": "F.eks. på ferie til 6. januar",
+            "commentHint": "For teamet. Vises i konsulentsøket."
         },
         "statuses": {
             "available": "Ledig",
             "partially_available": "Delvis ledig",
+            "on_vacation": "På ferie",
             "unavailable": "Ikke ledig",
             "inactive": "Inaktiv"
         },
@@ -21927,7 +21942,11 @@
             "needsDriversLicense": "Må ha førerkort",
             "drivingWillingness": "Villighet til å kjøre",
             "secondaryHint": "Et pluss. Teller ikke mot konsulenten.",
-            "withinTravelRangeOnly": "Kun konsulenter innenfor sin kjøreavstand"
+            "withinTravelRangeOnly": "Kun konsulenter innenfor sin kjøreavstand",
+            "distanceFrom": "Avstand fra",
+            "distanceFromPlaceholder": "Adresse, by eller postnummer",
+            "distanceFromHint": "Fyll ut for å se avstanden til konsulentene og sortere etter Nærmest.",
+            "distanceFromNotFound": "Stedet ble ikke funnet. Prøv en adresse med husnummer eller et postnummer."
         },
         "criteriaNames": {
             "skill_uuids": "Kompetanser",
@@ -22702,7 +22721,8 @@
             "address": "Plassert ut fra adressen",
             "place": "Plassert ut fra området",
             "postal_code": "Plassert ut fra postnummeret (omtrentlig)"
-        }
+        },
+        "lookupFailed": "Kartoppslaget svarer ikke akkurat nå, så ingen avstand vises. Prøv igjen om litt."
     },
     "wellbeing": {
         "ruler": {
@@ -23740,8 +23760,8 @@
         },
         "brief": {
             "prepare": "Forbered med Cody AI",
-            "working": "Cody forbereder ...",
-            "hint": "Cody leser journal, mål og siste møte om brukeren.",
+            "working": "Cody AI forbereder ...",
+            "hint": "Cody AI leser journal, mål og siste møte om brukeren.",
             "byCody": "Cody AI har lest {journals} journalnotater og {goals} mål. Sjekk det før du bruker det.",
             "suggestedAgenda": "Forslag til dagsorden",
             "useAgenda": "Bruk som dagsorden",
@@ -23755,7 +23775,7 @@
             "include": "Ta med",
             "description": "Beskrivelse (valgfri)",
             "assignee": "Ansvarlig",
-            "codySays": "Cody: {owner}",
+            "codySays": "Cody AI: {owner}",
             "nobody": "Ingen",
             "due": "Frist",
             "board": "Oppgavetavle",
@@ -23827,9 +23847,24 @@
             "chatNotSaved": "Chat og filer lagres ikke når møtet slutter. Lagre det du trenger.",
             "raiseHand": "Rekk opp hånden",
             "lowerHand": "Ta ned hånden",
-            "blurOn": "Bakgrunn uskarp",
-            "blurOff": "Gjør bakgrunnen uskarp",
-            "blurUnavailable": "Uskarp bakgrunn virker ikke i denne nettleseren.",
+            "background": "Bakgrunn",
+            "closeBackground": "Lukk bakgrunner",
+            "backgroundNone": "Ingen",
+            "backgroundBlur": "Uskarp",
+            "backgroundOwn": "Ditt eget bilde",
+            "backgroundRemoveOwn": "Fjern bildet ditt",
+            "backgroundUpload": "Bruk ditt eget bilde",
+            "backgroundUploadShort": "Last opp",
+            "backgroundPrivacy": "Bakgrunnen lages i nettleseren din. Ditt eget bilde blir på denne datamaskinen og sendes ikke til oss.",
+            "backgroundUnavailable": "Bakgrunner virker ikke i denne nettleseren.",
+            "backgroundUploadFailed": "Bildet kunne ikke brukes. Prøv en JPG eller PNG.",
+            "backgroundNotRemembered": "Bildet brukes nå, men nettleseren kan ikke huske det til neste møte.",
+            "backgrounds": {
+                "citizenone": "CitizenOne",
+                "light": "Lys",
+                "teal": "Petrol",
+                "warm": "Varm vegg"
+            },
             "ready": "Klar til å delta?",
             "cameraIsOff": "Kameraet er av",
             "settings": "Lyd og video",

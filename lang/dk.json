@@ -1676,6 +1676,7 @@
             "taggedRecords": "Taggede poster"
         },
         "history": {
+            "justNow": "nu",
             "newChat": "Ny chat",
             "viewHistory": "Se historik",
             "backToChat": "Tilbage til chat",
@@ -10699,6 +10700,14 @@
         "linkedCitizen": {
             "label": "Tilknyttet",
             "open": "Åbn indsatsens mails"
+        },
+        "account": {
+            "connectedAs": "Tilknyttet som",
+            "change": "Skift mailkonto",
+            "disconnect": "Frakobl mail",
+            "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Du kan bagefter tilknytte en anden mailkonto.",
+            "disconnectedTitle": "Mail frakoblet",
+            "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto."
         }
     },
     "massUnits": {
@@ -14362,6 +14371,8 @@
     },
     "somethingWentWrong": "Noget gik galt",
     "storage": {
+        "ofWhichCodyFiles": "Heraf Cody AI-filer {size}",
+        "oneDriveDocuments": "OneDrive-dokumenter",
         "alert": {
             "messageSuccessfullySent": "Besked sendt succesfuldt"
         },
@@ -17308,7 +17319,7 @@
                 "send": "Send opfølgning",
                 "sent": "Opfølgningen er sendt til {to}.",
                 "source": {
-                    "summary": "Opsummeringen er Codys resumé af optagelsen. Læs den igennem, før du sender.",
+                    "summary": "Opsummeringen er Cody AI's resumé af optagelsen. Læs den igennem, før du sender.",
                     "notes": "Opsummeringen er mødets noter. Læs dem igennem, før du sender.",
                     "none": "Der er hverken resumé eller noter fra mødet. Skriv selv kort, hvad I talte om."
                 }
@@ -21731,11 +21742,15 @@
             "drivingWillingnessPlaceholder": "F.eks. gerne, kun i nærområdet",
             "profileText": "Konsulentprofiltekst",
             "profileTextPlaceholder": "Kort beskrivelse af konsulenten: erfaring, kompetencer, sprog...",
-            "profileTextHint": "Vises i konsulentsøgningen og ved de adspurgte konsulenter, og sættes ind i tilbuddet, når konsulenten vælges."
+            "profileTextHint": "Vises i konsulentsøgningen og ved de adspurgte konsulenter, og sættes ind i tilbuddet, når konsulenten vælges.",
+            "comment": "Kommentar",
+            "commentPlaceholder": "F.eks. på ferie til 6. januar",
+            "commentHint": "Til teamet. Vises i konsulentsøgningen."
         },
         "statuses": {
             "available": "Ledig",
             "partially_available": "Delvist ledig",
+            "on_vacation": "På ferie",
             "unavailable": "Ikke ledig",
             "inactive": "Inaktiv"
         },
@@ -22012,7 +22027,11 @@
             "needsDriversLicense": "Skal have kørekort",
             "drivingWillingness": "Villighed til at køre",
             "secondaryHint": "Et plus. Tæller ikke imod konsulenten.",
-            "withinTravelRangeOnly": "Kun konsulenter inden for deres køreafstand"
+            "withinTravelRangeOnly": "Kun konsulenter inden for deres køreafstand",
+            "distanceFrom": "Afstand fra",
+            "distanceFromPlaceholder": "Adresse, by eller postnummer",
+            "distanceFromHint": "Udfyld for at se afstanden til konsulenterne og sortere efter Nærmest.",
+            "distanceFromNotFound": "Stedet blev ikke fundet. Prøv en adresse med husnummer eller et postnummer."
         },
         "criteriaNames": {
             "skill_uuids": "Kompetencer",
@@ -22787,7 +22806,8 @@
             "address": "Placeret ud fra adressen",
             "place": "Placeret ud fra området",
             "postal_code": "Placeret ud fra postnummeret (omtrentligt)"
-        }
+        },
+        "lookupFailed": "Kortopslaget svarer ikke lige nu, så der vises ingen afstand. Prøv igen om lidt."
     },
     "wellbeing": {
         "ruler": {
@@ -23825,8 +23845,8 @@
         },
         "brief": {
             "prepare": "Forbered med Cody AI",
-            "working": "Cody forbereder ...",
-            "hint": "Cody læser journal, mål og sidste møde om borgeren.",
+            "working": "Cody AI forbereder ...",
+            "hint": "Cody AI læser journal, mål og sidste møde om borgeren.",
             "byCody": "Cody AI har læst {journals} journalnotater og {goals} mål. Tjek det, før du bruger det.",
             "suggestedAgenda": "Forslag til dagsorden",
             "useAgenda": "Brug som dagsorden",
@@ -23840,7 +23860,7 @@
             "include": "Medtag",
             "description": "Beskrivelse (valgfri)",
             "assignee": "Ansvarlig",
-            "codySays": "Cody: {owner}",
+            "codySays": "Cody AI: {owner}",
             "nobody": "Ingen",
             "due": "Frist",
             "board": "Opgavetavle",
@@ -23912,9 +23932,24 @@
             "chatNotSaved": "Chat og filer gemmes ikke, når mødet slutter. Gem det, du skal bruge.",
             "raiseHand": "Ræk hånden op",
             "lowerHand": "Tag hånden ned",
-            "blurOn": "Baggrund sløret",
-            "blurOff": "Slør baggrund",
-            "blurUnavailable": "Baggrundssløring virker ikke i denne browser.",
+            "background": "Baggrund",
+            "closeBackground": "Luk baggrunde",
+            "backgroundNone": "Ingen",
+            "backgroundBlur": "Slør",
+            "backgroundOwn": "Dit eget billede",
+            "backgroundRemoveOwn": "Fjern dit billede",
+            "backgroundUpload": "Brug dit eget billede",
+            "backgroundUploadShort": "Upload",
+            "backgroundPrivacy": "Baggrunden laves i din browser. Dit eget billede bliver på denne computer og sendes ikke til os.",
+            "backgroundUnavailable": "Baggrunde virker ikke i denne browser.",
+            "backgroundUploadFailed": "Billedet kunne ikke bruges. Prøv en JPG eller PNG.",
+            "backgroundNotRemembered": "Billedet bruges nu, men browseren kan ikke huske det til næste møde.",
+            "backgrounds": {
+                "citizenone": "CitizenOne",
+                "light": "Lys",
+                "teal": "Petrol",
+                "warm": "Varm væg"
+            },
             "ready": "Klar til at deltage?",
             "cameraIsOff": "Kameraet er slukket",
             "settings": "Lyd og video",
