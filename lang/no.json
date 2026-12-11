@@ -10721,6 +10721,29 @@
             "yesterday": "I går",
             "thisWeek": "Tidligere denne uken",
             "older": "Eldre"
+        },
+        "drafts": {
+            "folder": "Utkast",
+            "save": "Lagre utkast",
+            "saving": "Lagrer utkast …",
+            "savedAt": "Utkast lagret kl. {time}",
+            "saveFailed": "Utkastet kunne ikke lagres. Prøv igjen.",
+            "savedToast": "Utkastet er lagret.",
+            "discard": "Forkast",
+            "replyTo": "Svar til {name}",
+            "forwardTitle": "Videresend e-post",
+            "writeReply": "Skriv svaret ditt …",
+            "encrypted": "Sendes kryptert. Mottakeren åpner e-posten med koden, og hintet hjelper dem å huske den.",
+            "empty": "Ingen utkast. Når du lagrer en e-post som utkast, finner du den her.",
+            "kindNew": "Ny e-post",
+            "kindReply": "Svar",
+            "kindForward": "Videresending",
+            "noSubject": "(intet emne)",
+            "noRecipient": "(ingen mottaker)",
+            "selectDraft": "Velg et utkast for å skrive videre",
+            "keepWriting": "Skriv videre",
+            "sourceGone": "Den opprinnelige e-posten ble ikke funnet i innboksen.",
+            "savedOn": "Lagret {date}"
         }
     },
     "massUnits": {

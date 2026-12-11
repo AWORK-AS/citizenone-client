@@ -10721,6 +10721,29 @@
             "yesterday": "I går",
             "thisWeek": "Tidigare i veckan",
             "older": "Äldre"
+        },
+        "drafts": {
+            "folder": "Utkast",
+            "save": "Spara utkast",
+            "saving": "Sparar utkast …",
+            "savedAt": "Utkast sparat kl. {time}",
+            "saveFailed": "Utkastet kunde inte sparas. Försök igen.",
+            "savedToast": "Utkastet är sparat.",
+            "discard": "Kasta",
+            "replyTo": "Svara {name}",
+            "forwardTitle": "Vidarebefordra e-post",
+            "writeReply": "Skriv ditt svar …",
+            "encrypted": "Skickas krypterat. Mottagaren öppnar e-posten med koden, och tipset hjälper dem att komma ihåg den.",
+            "empty": "Inga utkast. När du sparar ett e-postmeddelande som utkast hittar du det här.",
+            "kindNew": "Nytt e-postmeddelande",
+            "kindReply": "Svar",
+            "kindForward": "Vidarebefordran",
+            "noSubject": "(inget ämne)",
+            "noRecipient": "(ingen mottagare)",
+            "selectDraft": "Välj ett utkast för att skriva vidare",
+            "keepWriting": "Skriv vidare",
+            "sourceGone": "Det ursprungliga e-postmeddelandet hittades inte i inkorgen.",
+            "savedOn": "Sparat {date}"
         }
     },
     "massUnits": {

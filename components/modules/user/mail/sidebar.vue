@@ -22,6 +22,9 @@
                 class="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-white">
                 {{ folder.unread > 99 ? '99+' : folder.unread }}
             </span>
+            <span v-else-if="folder.count" class="ml-auto text-xs font-semibold tabular-nums text-slate-400">
+                {{ folder.count }}
+            </span>
         </NuxtLink>
 
         <div class="mt-auto border-t border-surface-200 pt-2" v-if="$slots.footer">
@@ -35,6 +38,7 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@/store/user'
+import { mailDraftService } from '@/components/api/user/MailDraftService'
 
 const props = defineProps({
     unreadMessage: {
@@ -55,7 +59,24 @@ const folders = computed(() => [
         ? [{ route: 'mail-secured-mail', href: '/mail/secured-mail', icon: 'ph:lock-key', label: 'mail.secured.securedMail', unread: props.unreadSecuredMessage ?? 0 }]
         : []),
     { route: 'mail-sent', href: '/mail/sent', icon: 'ph:paper-plane-tilt', label: 'mail.sent', unread: 0 },
+    { route: 'mail-drafts', href: '/mail/drafts', icon: 'ph:file-dashed', label: 'mail.drafts.folder', unread: 0, count: draftCount.value },
 ])
+
+// Drafts are a count, not unread mail, so they get a quiet grey number.
+const draftCount = ref(0)
+async function refreshDraftCount() {
+    try {
+        const response = await mailDraftService.getDrafts()
+        draftCount.value = Array.isArray(response?.data) ? response.data.length : 0
+    } catch {
+        draftCount.value = 0
+    }
+}
+onMounted(() => {
+    refreshDraftCount()
+    window.addEventListener('mail-drafts-changed', refreshDraftCount)
+})
+onBeforeUnmount(() => window.removeEventListener('mail-drafts-changed', refreshDraftCount))
 
 const state = reactive({
     modal: {

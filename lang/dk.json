@@ -10721,6 +10721,29 @@
             "yesterday": "I går",
             "thisWeek": "Tidligere i ugen",
             "older": "Ældre"
+        },
+        "drafts": {
+            "folder": "Kladder",
+            "save": "Gem kladde",
+            "saving": "Gemmer kladde …",
+            "savedAt": "Kladde gemt kl. {time}",
+            "saveFailed": "Kladden kunne ikke gemmes. Prøv igen.",
+            "savedToast": "Kladden er gemt.",
+            "discard": "Kassér",
+            "replyTo": "Svar til {name}",
+            "forwardTitle": "Videresend mail",
+            "writeReply": "Skriv dit svar …",
+            "encrypted": "Sendes krypteret. Modtageren åbner mailen med koden, og hintet hjælper dem med at huske den.",
+            "empty": "Ingen kladder. Når du gemmer en mail som kladde, finder du den her.",
+            "kindNew": "Ny mail",
+            "kindReply": "Svar",
+            "kindForward": "Videresendelse",
+            "noSubject": "(intet emne)",
+            "noRecipient": "(ingen modtager)",
+            "selectDraft": "Vælg en kladde for at skrive videre",
+            "keepWriting": "Skriv videre",
+            "sourceGone": "Den oprindelige mail kunne ikke findes i indbakken.",
+            "savedOn": "Gemt {date}"
         }
     },
     "massUnits": {

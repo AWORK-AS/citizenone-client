@@ -1,7 +1,7 @@
 <template>
     <div>
         <Modal size="lg" :title="$t('mail.compose')" titleIcon="ph:pencil-simple" titleIconColor="0f4c75"
-            :show="props.isModalOpen" @close="closeModal">
+            :show="props.isModalOpen" @close="closeAndKeepDraft">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
                     <form @submit.prevent="submitForm()" id="formEmail">
@@ -160,9 +160,21 @@
                                 </div>
                             </fieldset>
                         </div>
-                        <div class="mt-6 flex items-center justify-end gap-2 border-t border-surface-200 pt-4">
-                            <FormButton type="button" buttonStyle="cancel" class="w-fit !rounded-lg !px-5" @click="emit('close')">
-                                {{ $t('cancel') }}
+                        <div class="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-surface-200 pt-4">
+                            <p class="mr-auto text-xs text-slate-500 tabular-nums" aria-live="polite">
+                                <template v-if="draft.saving.value">{{ $t('mail.drafts.saving') }}</template>
+                                <span v-else-if="draft.failed.value" class="text-red-600">{{ $t('mail.drafts.saveFailed') }}</span>
+                                <template v-else-if="draft.savedAt.value">{{ $t('mail.drafts.savedAt', { time: draftSavedTime }) }}</template>
+                            </p>
+                            <button type="button" v-if="draft.uuid.value" @click="discardDraft"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
+                                <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />
+                                {{ $t('mail.drafts.discard') }}
+                            </button>
+                            <FormButton type="button" buttonStyle="white" @click="saveDraftNow"
+                                class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200">
+                                <Icon name="ph:floppy-disk" class="h-4 w-4" aria-hidden="true" />
+                                {{ $t('mail.drafts.save') }}
                             </FormButton>
                             <FormButton type="submit" buttonStyle="primary" class="w-fit !rounded-lg !px-6">
                                 <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
@@ -192,6 +204,9 @@ import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
 import { secureMailSendOutcome } from '@/composables/secureMailSendOutcome'
 import { trustedMailDomainService } from '@/components/api/user/TrustedMailDomainService'
+import type { PropType } from 'vue'
+import type { MailDraft } from '@/components/api/user/MailDraftService'
+import { useMailDraft } from '@/composables/useMailDraft'
 
 const props = defineProps({
     isModalOpen: {
@@ -201,6 +216,11 @@ const props = defineProps({
     selectedContact: {
         type: Object,
         required: false,
+    },
+    /** A saved draft to keep writing, from the Kladder folder. */
+    draft: {
+        type: Object as PropType<MailDraft | null>,
+        default: null,
     },
 })
 
@@ -332,7 +352,14 @@ const v$ = useVuelidate(rules, state)
 watch(() => props.isModalOpen, async (isModalOpen: boolean) => {
     if (isModalOpen) {
         fetchTrustedDomains()
-        const userSignature = userStore.getUser?.default_signature?.signature
+        draftReady = false
+        if (props.draft) {
+            draft.adopt(props.draft)
+            state.formEmail.recipient = [...(props.draft.recipients ?? [])]
+            state.formEmail.subject = props.draft.subject ?? ''
+            state.formEmail.content = props.draft.content ?? ''
+        }
+        const userSignature = props.draft ? null : userStore.getUser?.default_signature?.signature
         if (userSignature) {
             const signatureDelimiter = '\n------------------------------\n'
             state.formEmail.content = state.formEmail.content.replace(/\n?------------------------------.*$/, '')
@@ -341,8 +368,50 @@ watch(() => props.isModalOpen, async (isModalOpen: boolean) => {
                 state.formEmail.content += signatureDelimiter + userSignature
             }
         }
+        await nextTick()
+        draftReady = true
     }
 })
+
+// Drafts: saved on the server a moment after typing stops, and when the window
+// is closed with something written. Codes and attachments are not part of a draft.
+const draft = useMailDraft(() => ({ kind: 'new', provider: 'smtp' }))
+let draftReady = false
+const draftFields = () => ({
+    recipients: state.formEmail.recipient,
+    subject: state.formEmail.subject,
+    content: state.formEmail.content,
+})
+function hasDraftContent(): boolean {
+    const text = (state.formEmail.content || '').replace(/\n?------------------------------[\s\S]*$/, '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+    // A recipient alone (for example prefilled from a contact) is not worth a draft.
+    return !!text || !!state.formEmail.subject?.trim()
+}
+watch(() => [state.formEmail.content, state.formEmail.subject, state.formEmail.recipient?.length], () => {
+    if (props.isModalOpen && draftReady) draft.scheduleSave(draftFields(), hasDraftContent())
+})
+const draftSavedTime = computed(() => draft.savedAt.value
+    ? draft.savedAt.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '')
+
+async function saveDraftNow() {
+    if (await draft.save(draftFields())) {
+        successAlert(`${t('alert.success')}!`, t('mail.drafts.savedToast'))
+    }
+}
+
+async function discardDraft() {
+    await draft.discard()
+    resetForm()
+    closeModal()
+}
+
+/** Closing keeps what was written as a draft, so nothing is lost by a stray click. */
+async function closeAndKeepDraft() {
+    if (hasDraftContent()) await draft.save(draftFields())
+    closeModal()
+    resetForm()
+}
 
 watch(() => props.selectedContact, (selectedContact: any) => {
     if (selectedContact?.email) {
@@ -501,6 +570,7 @@ async function sendEmail() {
             closeModal()
             successAlert(`${t('alert.success')}!`, `${t('mail.form.alert.emailSuccessfullySent')}.`)
             emit('refreshSentEmails')
+            await draft.discard()
             resetForm()
         }
     } catch (error: any) {
@@ -509,6 +579,7 @@ async function sendEmail() {
             closeModal()
             warningAlert(t('alert.warning'), outcome.message)
             emit('refreshSentEmails')
+            await draft.discard()
             resetForm()
         } else {
             state.error = error
@@ -518,6 +589,8 @@ async function sendEmail() {
 }
 
 function resetForm() {
+    draft.reset()
+    draftReady = false
     state.formEmail = {
         recipient: [],
         subject: '',

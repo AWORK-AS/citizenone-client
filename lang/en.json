@@ -10721,6 +10721,29 @@
             "yesterday": "Yesterday",
             "thisWeek": "Earlier this week",
             "older": "Older"
+        },
+        "drafts": {
+            "folder": "Drafts",
+            "save": "Save draft",
+            "saving": "Saving draft …",
+            "savedAt": "Draft saved at {time}",
+            "saveFailed": "The draft could not be saved. Try again.",
+            "savedToast": "The draft is saved.",
+            "discard": "Discard",
+            "replyTo": "Reply to {name}",
+            "forwardTitle": "Forward mail",
+            "writeReply": "Write your reply …",
+            "encrypted": "Sent encrypted. The recipient opens the mail with the code, and the hint helps them remember it.",
+            "empty": "No drafts. When you save a mail as a draft, you will find it here.",
+            "kindNew": "New mail",
+            "kindReply": "Reply",
+            "kindForward": "Forward",
+            "noSubject": "(no subject)",
+            "noRecipient": "(no recipient)",
+            "selectDraft": "Choose a draft to keep writing",
+            "keepWriting": "Keep writing",
+            "sourceGone": "The original mail could not be found in the inbox.",
+            "savedOn": "Saved {date}"
         }
     },
     "massUnits": {

@@ -204,11 +204,13 @@
                     </div>
                 </div>
 
-                <div class="px-8 py-4 border-t border-surface-200" v-if="state.showReplyForm || state.showForwardForm">
-                    <ModulesUserMailEntraReplyRegularMailForm :selectedEmail="state.selectedEmail"
-                        @close="state.showReplyForm = false" v-if="state.showReplyForm" />
-                    <ModulesUserMailEntraForwardRegularMailForm :selectedEmail="state.selectedEmail"
-                        @close="state.showForwardForm = false" v-if="state.showForwardForm" />
+                <div class="shrink-0 max-h-[65%] overflow-y-auto border-t border-surface-200 bg-surface-50/60 px-6 py-4"
+                    v-if="state.showReplyForm || state.showForwardForm">
+                    <ModulesUserMailReplyComposer :key="(state.showReplyForm ? 'reply-' : 'forward-') + state.selectedEmail?.id"
+                        :mode="state.showReplyForm ? 'reply' : 'forward'" provider="entra"
+                        :sourceUid="state.selectedEmail?.id ?? ''" :sourceSubject="state.selectedEmail?.subject ?? ''"
+                        :replyToName="senderName(state.selectedEmail)" :replyToAddress="state.selectedEmail?.sender?.emailAddress?.address ?? ''"
+                        @close="state.showReplyForm = false; state.showForwardForm = false" />
                 </div>
             </template>
 
@@ -232,6 +234,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n"
 import { useLinkedCitizens } from '@/composables/useLinkedCitizens'
 import { mailEntraService } from "@/components/api/user/MailEntraService"
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
@@ -241,6 +244,7 @@ import type { Error } from '@/types'
 
 const emit = defineEmits(['setUnreadEmailsCount', 'requestReconnect'])
 const { formatDateTimeToReadable } = useDatetimeFormatter()
+const { t } = useI18n()
 const { isImage, isExcel, isPdf, isPpt, isWord } = fileHelper()
 const { sanitizeEmailHtml } = useSanitizeHtml()
 
@@ -359,6 +363,8 @@ function onKeydown(ev: KeyboardEvent) {
     const t = ev.target as HTMLElement
     const tag = (t?.tagName || '').toLowerCase()
     if (tag === 'input' || tag === 'textarea' || t?.isContentEditable) return
+    // A focused button or anything in the composer or a dialog keeps its own Enter.
+    if (tag === 'button' || tag === 'a' || t?.closest?.('.reply-composer, [role="dialog"]')) return
     if (ev.key === 'ArrowDown') { ev.preventDefault(); moveSelection(1) }
     else if (ev.key === 'ArrowUp') { ev.preventDefault(); moveSelection(-1) }
     else if (ev.key === 'Enter' && state.selectedEmail) { ev.preventDefault(); state.showReplyForm = true; state.showForwardForm = false }
@@ -386,8 +392,9 @@ watch(searchInput, () => {
     searchTimer = setTimeout(runSearch, 350)
 })
 
-onMounted(() => {
-    fetchEmails(null)
+onMounted(async () => {
+    await fetchEmails(null)
+    openDraftFromRoute()
     document.addEventListener('keydown', onKeydown)
 })
 
@@ -442,6 +449,24 @@ async function fetchEmails(page: any) {
         state.loading.isEmailsLoading = false
         state.loading.isEmailsLoadingMore = false
     }
+}
+
+/** From the Kladder folder: /mail/inbox?draft=<uid>&mode=reply opens that mail with its draft. */
+function openDraftFromRoute() {
+    const route = useRoute()
+    const uid = route.query.draft ? String(route.query.draft) : ''
+    if (!uid) return
+    const mode = route.query.mode === 'forward' ? 'forward' : 'reply'
+    const email = state.emails.find((e: any) => String(e?.id) === uid)
+    navigateTo({ path: route.path }, { replace: true })
+    if (!email) {
+        state.error = { message: t('mail.drafts.sourceGone') } as any
+        return
+    }
+    setSelectedEmail(email).then(() => {
+        state.showReplyForm = mode === 'reply'
+        state.showForwardForm = mode === 'forward'
+    })
 }
 
 async function setSelectedEmail(email: any) {

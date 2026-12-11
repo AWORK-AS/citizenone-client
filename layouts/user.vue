@@ -1480,7 +1480,7 @@ function generateSidebarLinks(user: any) {
     // Reminders are reached from the bell in the top bar, not the sidebar.
     // Same module the app's Mails item and the citizen's Emails tab already use.
     if (userHasSecuredMailAccess && companyHasModule('Emails')) {
-        nav.push({ name: 'Mail', href: '/mail/inbox', icon: 'ph:envelope-open', group: 'daily', activeRouteNames: ['mail-inbox', 'mail-sent', 'mail-secured-mail'] })
+        nav.push({ name: 'Mail', href: '/mail/inbox', icon: 'ph:envelope-open', group: 'daily', activeRouteNames: ['mail-inbox', 'mail-sent', 'mail-drafts', 'mail-secured-mail'] })
     }
 
     if (companyHasModule('Journals')) {

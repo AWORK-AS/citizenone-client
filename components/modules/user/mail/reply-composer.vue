@@ -1,0 +1,239 @@
+<template>
+    <!-- Reply or forward, docked under the open mail like in a mail program.
+         Replaces the four separate smtp/entra reply and forward forms. -->
+    <section class="reply-composer rounded-xl border border-surface-200 bg-white shadow-sm"
+        :aria-label="title">
+        <LoadingSpinner :isActive="state.isSending">
+            <form @submit.prevent="submit" class="flex flex-col">
+                <header class="flex items-center gap-2 border-b border-surface-200 px-4 py-2.5">
+                    <Icon :name="props.mode === 'reply' ? 'ph:arrow-bend-up-left' : 'ph:arrow-bend-up-right'"
+                        class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <p class="min-w-0 grow truncate text-sm text-slate-900">
+                        <span class="font-semibold">{{ title }}</span>
+                        <span v-if="props.mode === 'reply' && props.replyToAddress" class="text-slate-500">
+                            &lt;{{ props.replyToAddress }}&gt;</span>
+                    </p>
+                    <button type="button" @click="close"
+                        class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-surface-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        :aria-label="$t('close')">
+                        <Icon name="ph:x" class="h-4 w-4" aria-hidden="true" />
+                    </button>
+                </header>
+
+                <Alert type="danger" :text="state.error?.message" class="mx-4 mt-3"
+                    v-if="state.error?.message && state.error.message.length > 0" />
+
+                <div v-if="props.mode === 'forward'" class="grid grid-cols-[3.5rem_1fr] items-center gap-2 border-b border-surface-200 px-4 py-1.5">
+                    <label for="forward-to" class="text-sm font-medium text-slate-500">{{ $t('mail.form.to') }}</label>
+                    <div class="composer-field min-w-0">
+                        <FormMultipleEmailAddresses id="forward-to" name="email" :placeholder="$t('mail.form.to')"
+                            v-model="state.form.recipients" />
+                    </div>
+                </div>
+                <FormError class="px-4" :error="fieldError('recipients') || state.error?.errors?.email?.[0]" />
+
+                <template v-if="props.mode === 'reply'">
+                    <label for="reply-content" class="sr-only">{{ $t('mail.form.message') }}</label>
+                    <textarea id="reply-content" ref="textareaRef" v-model="state.form.content" rows="5"
+                        :placeholder="$t('mail.drafts.writeReply')"
+                        class="block w-full resize-none border-0 bg-transparent px-4 py-3 text-[14.5px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+                        @input="autoGrow" />
+                    <FormError class="px-4" :error="fieldError('content') || state.error?.errors?.message?.[0]" />
+                </template>
+
+                <!-- Replies and forwards leave encrypted (AW-2026-2744): the
+                     recipient opens them with this code. The code is never saved in a draft. -->
+                <div class="mx-4 mb-3 mt-1 rounded-lg bg-surface-50 px-3 py-2.5">
+                    <p class="mb-2 flex items-center gap-1.5 text-[12.5px] text-slate-600">
+                        <Icon name="ph:lock-key-fill" class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        {{ $t('mail.drafts.encrypted') }}
+                    </p>
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div>
+                            <label for="composer-password" class="sr-only">{{ $t('mail.form.createCode') }}</label>
+                            <FormTextField id="composer-password" name="password" :placeholder="$t('mail.form.enterCode')"
+                                v-model="state.form.password" />
+                            <FormError :error="fieldError('password') || state.error?.errors?.password?.[0]" />
+                        </div>
+                        <div>
+                            <label for="composer-hint" class="sr-only">{{ $t('mail.form.passwordHint') }}</label>
+                            <FormTextField id="composer-hint" name="password_hint"
+                                :placeholder="$t('mail.form.passwordHintPlaceholder')" v-model="state.form.password_hint" />
+                            <FormError :error="fieldError('password_hint') || state.error?.errors?.password_hint?.[0]" />
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="flex flex-wrap items-center gap-2 border-t border-surface-200 px-4 py-2.5">
+                    <p class="mr-auto text-xs text-slate-500 tabular-nums" aria-live="polite">
+                        <template v-if="draft.saving.value">{{ $t('mail.drafts.saving') }}</template>
+                        <span v-else-if="draft.failed.value" class="text-red-600">{{ $t('mail.drafts.saveFailed') }}</span>
+                        <template v-else-if="draft.savedAt.value">{{ $t('mail.drafts.savedAt', { time: savedTime }) }}</template>
+                    </p>
+                    <button type="button" v-if="draft.uuid.value" @click="discardDraft"
+                        class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
+                        <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.drafts.discard') }}
+                    </button>
+                    <FormButton type="button" buttonStyle="white" @click="saveDraft"
+                        class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200">
+                        <Icon name="ph:floppy-disk" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.drafts.save') }}
+                    </FormButton>
+                    <FormButton type="submit" buttonStyle="primary" class="w-fit !rounded-lg !px-5">
+                        <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
+                        {{ props.mode === 'reply' ? $t('mail.form.send') : $t('mail.forward') }}
+                    </FormButton>
+                </footer>
+            </form>
+        </LoadingSpinner>
+    </section>
+</template>
+
+<script setup lang="ts">
+import type { PropType } from 'vue'
+import { mailSMTPService } from '@/components/api/user/MailSMTPService'
+import { mailEntraService } from '@/components/api/user/MailEntraService'
+import { mailDraftService } from '@/components/api/user/MailDraftService'
+import type { MailProvider } from '@/components/api/user/MailDraftService'
+import { useMailDraft } from '@/composables/useMailDraft'
+import { useAlert } from '@/composables/alert'
+import { useI18n } from 'vue-i18n'
+import type { Error } from '@/types'
+
+const props = defineProps({
+    mode: { type: String as PropType<'reply' | 'forward'>, required: true },
+    provider: { type: String as PropType<MailProvider>, required: true },
+    sourceUid: { type: [String, Number], required: true },
+    sourceFolder: { type: String, default: 'INBOX' },
+    sourceSubject: { type: String, default: '' },
+    replyToName: { type: String, default: '' },
+    replyToAddress: { type: String, default: '' },
+})
+const emit = defineEmits(['close', 'sent'])
+const { successAlert } = useAlert()
+const { t } = useI18n()
+
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+const state = reactive({
+    error: {} as Error,
+    isSending: false,
+    validation: {} as Record<string, string>,
+    form: { content: '', recipients: [] as string[], password: '', password_hint: '' },
+})
+
+const title = computed(() => props.mode === 'reply'
+    ? t('mail.drafts.replyTo', { name: props.replyToName || props.replyToAddress })
+    : t('mail.drafts.forwardTitle'))
+
+const draft = useMailDraft(() => ({
+    kind: props.mode,
+    provider: props.provider,
+    source_folder: props.sourceFolder,
+    source_uid: String(props.sourceUid),
+    source_subject: props.sourceSubject || null,
+    source_from: props.replyToName || props.replyToAddress || null,
+}))
+
+const draftFields = () => ({ content: state.form.content, recipients: state.form.recipients })
+const hasContent = () => !!state.form.content.trim() || state.form.recipients.length > 0
+
+const savedTime = computed(() => draft.savedAt.value
+    ? draft.savedAt.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '')
+
+let loading = true
+watch(() => [state.form.content, state.form.recipients.length], () => {
+    if (!loading) draft.scheduleSave(draftFields(), hasContent())
+})
+
+onMounted(async () => {
+    try {
+        const response = await mailDraftService.getDraftForSource({ kind: props.mode, provider: props.provider, source_uid: String(props.sourceUid) })
+        const saved = response?.data
+        if (saved) {
+            draft.adopt(saved)
+            state.form.content = saved.content ?? ''
+            state.form.recipients = saved.recipients ?? []
+        }
+    } catch { /* start empty */ }
+    await nextTick()
+    loading = false
+    autoGrow()
+    textareaRef.value?.focus()
+})
+
+function autoGrow() {
+    const el = textareaRef.value
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = Math.min(el.scrollHeight, 320) + 'px'
+}
+
+function fieldError(field: string) {
+    return state.validation[field] ?? ''
+}
+
+function validate(): boolean {
+    const required = `${t('validation.thisFieldIsRequired')}.`
+    const errors: Record<string, string> = {}
+    if (props.mode === 'reply' && !state.form.content.trim()) errors.content = required
+    if (props.mode === 'forward' && !state.form.recipients.length) errors.recipients = required
+    if (!state.form.password) errors.password = required
+    if (!state.form.password_hint) errors.password_hint = required
+    state.validation = errors
+    return Object.keys(errors).length === 0
+}
+
+async function saveDraft() {
+    if (await draft.save(draftFields())) {
+        successAlert(`${t('alert.success')}!`, t('mail.drafts.savedToast'))
+    }
+}
+
+async function discardDraft() {
+    await draft.discard()
+    state.form.content = ''
+    state.form.recipients = []
+    emit('close')
+}
+
+/** Closing keeps the draft: anything typed is saved first. */
+async function close() {
+    if (hasContent()) await draft.save(draftFields())
+    emit('close')
+}
+
+async function submit() {
+    state.error = {}
+    if (!validate()) return
+    state.isSending = true
+    try {
+        const uid = props.sourceUid
+        const secure = { password: state.form.password, password_hint: state.form.password_hint }
+        const service: any = props.provider === 'entra' ? mailEntraService : mailSMTPService
+        const response = props.mode === 'reply'
+            ? await service.replyMail(uid, { message: state.form.content, ...secure })
+            : await service.forwardMail(uid, { email: state.form.recipients, ...secure })
+        if (response) {
+            successAlert(`${t('alert.success')}!`, `${t('mail.form.alert.emailSuccessfullySent')}.`)
+            await draft.discard()
+            emit('sent')
+            emit('close')
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isSending = false
+}
+</script>
+
+<style>
+/* The To field sits in the composer's own header row, so it loses its box. */
+.reply-composer .composer-field input,
+.reply-composer .composer-field [class*="border"] {
+    border-color: transparent !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+</style>
