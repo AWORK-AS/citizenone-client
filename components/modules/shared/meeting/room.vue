@@ -25,7 +25,7 @@
                     </button>
                     <button v-if="state.backgroundSupported" type="button"
                         :class="roundButton(false, true, state.background !== 'none' || state.backgroundsOpen)"
-                        :disabled="!state.cameraOn" :aria-pressed="state.backgroundsOpen" aria-haspopup="dialog"
+                        :disabled="!state.cameraOn" :aria-pressed="state.backgroundsOpen" aria-haspopup="dialog" data-background-toggle
                         :title="$t('meetings.room.background')" @click="state.backgroundsOpen = !state.backgroundsOpen">
                         <Icon name="ph:person-simple-circle" class="h-5 w-5" />
                     </button>
@@ -266,7 +266,7 @@
                 </button>
                 <div v-if="state.backgroundSupported && state.cameraOn" class="relative">
                     <button type="button" :class="roundButton(false, false, state.background !== 'none' || state.backgroundsOpen)"
-                        :aria-pressed="state.backgroundsOpen" aria-haspopup="dialog" :title="$t('meetings.room.background')"
+                        :aria-pressed="state.backgroundsOpen" aria-haspopup="dialog" data-background-toggle :title="$t('meetings.room.background')"
                         @click="state.backgroundsOpen = !state.backgroundsOpen">
                         <Icon name="ph:person-simple-circle" class="h-5 w-5" />
                     </button>
