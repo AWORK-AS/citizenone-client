@@ -12,6 +12,11 @@
                         v-if="state.emails.length">
                         {{ state.emails.length }}
                     </span>
+                    <button v-if="props.folder === 'trash' && state.emails.length" type="button"
+                        class="ml-auto rounded-md px-2 py-1 text-[12px] font-semibold text-danger-ink hover:bg-danger-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-danger-line"
+                        @click="emptyTrash()">
+                        {{ $t('mail.folders.emptyTrash') }}
+                    </button>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" @click="activeFilter = 'all'"
@@ -69,11 +74,37 @@
                 </div>
 
                 <div v-else class="grow overflow-y-auto scroll-smooth p-2 space-y-0.5">
+                    <!-- What can be done with the ticked mails. -->
+                    <div v-if="state.checked.length" role="toolbar" :aria-label="$t('mail.select.toolbar')"
+                        class="sticky -top-2 z-[3] -mx-2 -mt-2 mb-1 flex flex-wrap items-center gap-1.5 border-b border-surface-200 bg-primary-50 px-3 py-2">
+                        <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/40"
+                            :checked="state.checked.length === visibleEmails.length" :aria-label="$t('mail.select.all')"
+                            @change="toggleAll()" />
+                        <span class="mr-auto text-[12.5px] font-semibold text-slate-700">{{ $t('mail.select.count', { count: state.checked.length }) }}</span>
+                        <button v-if="props.folder === 'inbox'" type="button" class="sel-action" @click="moveMany(checkedEmails(), 'archive')">
+                            <Icon name="ph:archive" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.archiveAction') }}
+                        </button>
+                        <button v-if="props.folder !== 'inbox'" type="button" class="sel-action" @click="moveMany(checkedEmails(), 'inbox')">
+                            <Icon name="ph:tray-arrow-up" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.toInbox') }}
+                        </button>
+                        <button v-if="props.folder !== 'trash'" type="button" class="sel-action" @click="moveMany(checkedEmails(), 'trash')">
+                            <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.deleteAction') }}
+                        </button>
+                        <button v-else type="button" class="sel-action !text-danger-ink" @click="deleteManyForever(checkedEmails())">
+                            <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.deleteForever') }}
+                        </button>
+                        <button type="button" class="sel-action" :aria-label="$t('mail.select.clear')" :title="$t('mail.select.clear')" @click="state.checked = []">
+                            <Icon name="ph:x" class="h-4 w-4" aria-hidden="true" />
+                        </button>
+                    </div>
                     <template v-for="group in groupedEmails" :key="group.key">
                         <h3 class="sticky -top-2 z-[1] -mx-2 bg-white/95 px-5 pt-3 pb-1.5 text-[12px] font-semibold text-slate-500 backdrop-blur-sm">
                             {{ $t(`mail.dayGroups.${group.key}`) }}
                         </h3>
-                        <button v-for="(email, emailIndex) in group.items" :key="email?.header?.uid ?? emailIndex"
+                        <div v-for="(email, emailIndex) in group.items" :key="email?.header?.uid ?? emailIndex"
+                            class="relative group/row" draggable="true"
+                            @dragstart="onDragStart($event, email)" @dragend="mailDrag.end()">
+                        <button
                             :data-uid="email?.header?.uid"
                             @click="compose.close(); setSelectedEmail(email)"
                             class="mail-row group relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -108,6 +139,14 @@
                                 <ModulesUserMailLinkedCitizenBadge v-if="props.folder === 'inbox'" :links="linkedCitizens.forUid(email?.header?.uid)" />
                             </div>
                         </button>
+                        <!-- Tick several to archive or delete them together. Over the avatar, as in other mail programs. -->
+                        <label class="absolute left-3 top-3 z-[2] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white ring-1 ring-surface-200 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100"
+                            :class="(isChecked(email) || state.checked.length) && '!opacity-100'">
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/40"
+                                :checked="isChecked(email)" @change="toggleChecked(email)"
+                                :aria-label="$t('mail.select.one', { subject: email?.header?.subject || '' })" />
+                        </label>
+                        </div>
                     </template>
 
                     <div class="text-center py-3 text-gray-500 text-sm" v-if="state.loading.isEmailsLoadingMore">
@@ -261,10 +300,27 @@
             @close="state.modal.isDownloadAttachment = false" />
         <ModulesUserMailModalLinkToCitizen :isModalOpen="state.modal.isLinkToCitizen"
             :selectedEmail="state.selectedEmail" sourceFolder="INBOX" @close="onLinkModalClose" />
+        <!-- "Fortryd" for a few seconds after a mail is moved. -->
+        <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 translate-y-2"
+            leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
+            <div v-if="state.undo" role="status"
+                class="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl bg-[#111827] py-2.5 pl-4 pr-2 text-sm text-white shadow-lg">
+                <span>{{ state.undo.text }}</span>
+                <button v-if="state.undo.canUndo" type="button"
+                    class="mail-undo rounded-md px-2.5 py-1 font-semibold text-primary-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                    @click="undoMove()">
+                    {{ $t('mail.folders.undo') }}
+                </button>
+                <button type="button" class="rounded-md p-1 text-white/70 hover:bg-white/10" :aria-label="$t('mail.select.clear')" @click="state.undo = null">
+                    <Icon name="ph:x" class="h-4 w-4" aria-hidden="true" />
+                </button>
+            </div>
+        </Transition>
     </div>
 </template>
 
 <script setup lang="ts">
+import { useMailDrag } from '@/composables/useMailDrag'
 import { useAlert } from '@/composables/alert'
 import { useUserStore } from '@/store/user'
 import { useMailCompose } from '@/composables/useMailCompose'
@@ -298,6 +354,8 @@ let searchTimer: ReturnType<typeof setTimeout> | null = null
 
 const userStore = useUserStore() as any
 const state = reactive({
+    checked: [] as string[],
+    undo: null as null | { text: string, ids: string[], from: string, to: string, canUndo: boolean },
     autoCody: false,
     error: {} as Error,
     emails: [] as any,
@@ -478,6 +536,7 @@ async function fetchEmails(pageNumber: number) {
         state.loading.isEmailsLoading = true
         state.emails = []
         state.selectedEmail = null
+        state.checked = []
     }
     try {
         const params: any = {
@@ -528,46 +587,134 @@ function mailId(email: any) {
     return email?.header?.uid
 }
 
-/** The next mail to show once this one has left the folder: the one below, else the one above. */
-function nextAfter(email: any) {
-    const list = visibleEmails.value
-    const i = list.findIndex((m: any) => mailId(m) === mailId(email))
-    return i < 0 ? null : (list[i + 1] ?? list[i - 1] ?? null)
+/** One mail: Arkivér, Slet or Flyt til indbakke from the reading pane or a key. */
+function moveTo(email: any, to: 'inbox' | 'trash' | 'archive') {
+    return moveMany(email ? [email] : [], to)
 }
 
-/** Arkivér, Slet (to Papirkurv) or Flyt til indbakke: gone from this list at once. */
-async function moveTo(email: any, to: 'inbox' | 'trash' | 'archive') {
-    if (!email || to === props.folder) return
-    const next = nextAfter(email)
+/**
+ * Move mails out of this folder. They leave the list at once, and "Fortryd"
+ * stays on screen for a few seconds; it moves them back by their new ids,
+ * because a mail gets a new id in the folder it lands in.
+ */
+async function moveMany(emails: any[], to: 'inbox' | 'trash' | 'archive') {
+    emails = emails.filter(Boolean)
+    if (!emails.length || to === props.folder) return
+    const ids = emails.map(mailId).map(String)
+    const showing = state.selectedEmail && ids.includes(String(mailId(state.selectedEmail)))
+    const next = showing ? nextAfterAll(ids) : state.selectedEmail
     state.error = {}
     state.showReplyForm = false
     state.showForwardForm = false
-    state.emails = state.emails.filter((m: any) => mailId(m) !== mailId(email))
-    if (next) setSelectedEmail(next); else state.selectedEmail = null
+    state.checked = state.checked.filter((id) => !ids.includes(id))
+    state.emails = state.emails.filter((m: any) => !ids.includes(String(mailId(m))))
+    if (showing) { if (next) setSelectedEmail(next); else state.selectedEmail = null }
     try {
-        await mailSMTPService.moveMail(mailId(email), { from: props.folder, to })
-        successAlert(t(`mail.folders.movedTo.${to}`))
+        const response = await mailSMTPService.moveMails(ids, { from: props.folder, to })
+        const moved = (response?.data?.moved ?? []) as { id: string, new_id: string | null }[]
+        const newIds = moved.map((m) => m.new_id).filter(Boolean) as string[]
+        showUndo(emails.length === 1 ? t(`mail.folders.movedTo.${to}`) : t(`mail.select.movedMany.${to}`, { count: moved.length || emails.length }),
+            newIds, to, newIds.length > 0)
     } catch (error: any) {
         state.error = error
         fetchEmails(1)
     }
 }
 
+let undoTimer: ReturnType<typeof setTimeout> | null = null
+function showUndo(text: string, ids: string[], to: string, canUndo: boolean) {
+    if (undoTimer) clearTimeout(undoTimer)
+    state.undo = { text, ids, from: props.folder, to, canUndo }
+    undoTimer = setTimeout(() => { state.undo = null }, 8000)
+}
+
+/** Back where they came from, then the list is read again with their ids there. */
+async function undoMove() {
+    const undo = state.undo
+    if (!undo) return
+    state.undo = null
+    try {
+        await mailSMTPService.moveMails(undo.ids, { from: undo.to, to: undo.from })
+    } catch (error: any) {
+        state.error = error
+    }
+    fetchEmails(1)
+}
+
+function nextAfterAll(ids: string[]) {
+    const list = visibleEmails.value
+    const idx = list.findIndex((m: any) => String(mailId(m)) === String(mailId(state.selectedEmail)))
+    const rest = (from: number, step: number) => { for (let i = from; i >= 0 && i < list.length; i += step) if (!ids.includes(String(mailId(list[i])))) return list[i]; return null }
+    return idx < 0 ? null : (rest(idx + 1, 1) ?? rest(idx - 1, -1))
+}
+
 /** Only from Papirkurv, and only after saying it cannot be undone. */
 async function deleteForever(email: any) {
-    if (!email || props.folder !== 'trash') return
-    if (!window.confirm(t('mail.folders.deleteForeverConfirm'))) return
-    const next = nextAfter(email)
-    state.emails = state.emails.filter((m: any) => mailId(m) !== mailId(email))
-    if (next) setSelectedEmail(next); else state.selectedEmail = null
+    return deleteManyForever(email ? [email] : [])
+}
+
+async function deleteManyForever(emails: any[]) {
+    emails = emails.filter(Boolean)
+    if (!emails.length || props.folder !== 'trash') return
+    if (!window.confirm(emails.length === 1 ? t('mail.folders.deleteForeverConfirm') : t('mail.select.deleteForeverConfirm', { count: emails.length }))) return
+    const ids = emails.map(mailId).map(String)
+    const next = state.selectedEmail && ids.includes(String(mailId(state.selectedEmail))) ? nextAfterAll(ids) : state.selectedEmail
+    state.checked = state.checked.filter((id) => !ids.includes(id))
+    state.emails = state.emails.filter((m: any) => !ids.includes(String(mailId(m))))
+    if (next !== state.selectedEmail) { if (next) setSelectedEmail(next); else state.selectedEmail = null }
     try {
-        await mailSMTPService.deleteForever(mailId(email))
+        for (const id of ids) await mailSMTPService.deleteForever(id)
         successAlert(t('mail.folders.deletedForever'))
     } catch (error: any) {
         state.error = error
         fetchEmails(1)
     }
 }
+
+/** "Tøm papirkurven": everything in it, after asking. */
+async function emptyTrash() {
+    if (props.folder !== 'trash' || !window.confirm(t('mail.folders.emptyTrashConfirm'))) return
+    state.emails = []
+    state.selectedEmail = null
+    state.checked = []
+    try {
+        await mailSMTPService.emptyTrash()
+        successAlert(t('mail.folders.trashEmptied'))
+    } catch (error: any) {
+        state.error = error
+        fetchEmails(1)
+    }
+}
+
+function isChecked(email: any) {
+    return state.checked.includes(String(mailId(email)))
+}
+function toggleChecked(email: any) {
+    const id = String(mailId(email))
+    state.checked = isChecked(email) ? state.checked.filter((x) => x !== id) : [...state.checked, id]
+}
+function toggleAll() {
+    state.checked = state.checked.length === visibleEmails.value.length ? [] : visibleEmails.value.map((m: any) => String(mailId(m)))
+}
+function checkedEmails() {
+    return state.emails.filter((m: any) => state.checked.includes(String(mailId(m))))
+}
+
+/** Drag a mail, or the ticked ones, onto Arkiv, Papirkurv or Indbakke in the folder list. */
+const mailDrag = useMailDrag()
+function onDragStart(ev: DragEvent, email: any) {
+    const ids = isChecked(email) ? [...state.checked] : [String(mailId(email))]
+    mailDrag.start(ids, props.folder)
+    ev.dataTransfer?.setData('text/plain', ids.join(','))
+    if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move'
+}
+function onMailDrop(ev: Event) {
+    const { ids, from, to } = (ev as CustomEvent).detail ?? {}
+    if (from !== props.folder || !Array.isArray(ids)) return
+    moveMany(state.emails.filter((m: any) => ids.includes(String(mailId(m)))), to)
+}
+onMounted(() => window.addEventListener('mail-drop-move', onMailDrop))
+onBeforeUnmount(() => window.removeEventListener('mail-drop-move', onMailDrop))
 
 /** Back to unread, and back to the list, so opening it does not mark it read again at once. */
 async function markUnread(email: any) {

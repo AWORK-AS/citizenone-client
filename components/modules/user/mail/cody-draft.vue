@@ -23,6 +23,15 @@
         <div v-else class="flex flex-wrap items-center gap-2 text-[13px] text-ai-ink" role="status">
             <Icon name="ph:sparkle" class="h-4 w-4 shrink-0" aria-hidden="true" />
             <span class="grow">{{ $t('mail.cody.done') }}</span>
+            <!-- One click to change the tone of the draft now in the mail, edits included. -->
+            <span class="flex flex-wrap items-center gap-1" role="group" :aria-label="$t('mail.cody.styleLabel')">
+                <button v-for="s in STYLES" :key="s" type="button" :data-style="s" :disabled="!!restyling || !props.typed.trim()"
+                    class="cody-style inline-flex items-center gap-1 rounded-full border border-ai-border bg-white px-2.5 py-0.5 text-[12px] font-semibold text-ai-ink hover:border-ai disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ai/40"
+                    @click="restyle(s)">
+                    <Icon v-if="restyling === s" name="ph:spinner-gap" class="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    {{ $t(`mail.cody.styles.${s}`) }}
+                </button>
+            </span>
             <button type="button" class="rounded-md px-2 py-1 font-semibold hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ai/40"
                 @click="status = 'idle'">
                 {{ $t('mail.cody.retry') }}
@@ -30,6 +39,7 @@
         </div>
 
         <!-- Where Cody's knowledge comes from, before and after: the writer judges the draft by it. -->
+        <p v-if="error && status === 'done'" class="mt-1 text-xs text-danger-ink" role="alert">{{ error }}</p>
         <p v-if="props.citizenName && !error" class="mt-1 text-xs text-ai-ink/80">
             {{ $t('mail.cody.usesCitizen', { name: props.citizenName }) }}
         </p>
@@ -70,6 +80,41 @@ function toText(html: string): string {
     return (doc.body.innerText || doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+const STYLES = ['shorter', 'friendlier', 'formal'] as const
+const restyling = ref<string | null>(null)
+
+/** "Kortere", "Venligere", "Mere formel": rewrites what is in the mail now. */
+async function restyle(style: typeof STYLES[number]) {
+    if (restyling.value || !props.typed.trim()) return
+    restyling.value = style
+    error.value = ''
+    try {
+        const response = await aIAssistantService.mailDraft({
+            mode: props.mode,
+            subject: props.subject || undefined,
+            source_text: props.mode === 'reply' ? toText(props.source).slice(0, 60000) : undefined,
+            recipient_name: props.recipientName || undefined,
+            citizen_uuid: props.citizenUuid || undefined,
+            style,
+            draft: props.typed.trim().slice(0, 20000),
+        })
+        const draft = response?.data?.draft
+        if (!draft) throw new Error()
+        emit('draft', draft)
+    } catch (e: any) {
+        error.value = failure(e)
+    } finally {
+        restyling.value = null
+    }
+}
+
+function failure(e: any) {
+    // Limits and access say what to do in their own words; anything else is
+    // the general AI error, whose chat wording ("omformuler dit spørgsmål") fits no mail.
+    const own = e?.status === 429 || e?.status === 403 || e?.response?.status === 429
+    return own && e?.message ? e.message : t('mail.cody.failed')
+}
+
 async function generate() {
     if (status.value === 'loading') return
     status.value = 'loading'
@@ -88,10 +133,7 @@ async function generate() {
         emit('draft', draft)
         status.value = 'done'
     } catch (e: any) {
-        // Limits and access say what to do in their own words; anything else is
-        // the general AI error, whose chat wording ("omformuler dit spørgsmål") fits no mail.
-        const own = e?.status === 429 || e?.status === 403 || e?.response?.status === 429
-        error.value = own && e?.message ? e.message : t('mail.cody.failed')
+        error.value = failure(e)
         status.value = 'idle'
     }
 }

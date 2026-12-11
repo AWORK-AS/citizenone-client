@@ -22,7 +22,7 @@ class AIAssistantService extends BaseAPIService {
     }
 
     /** "Skal Cody lave udkast?": a first draft of a mail, for the writer to read and edit. */
-    async mailDraft(params: { mode: 'reply' | 'new', subject?: string, source_text?: string, instruction?: string, recipient_name?: string }): Promise<any> {
+    async mailDraft(params: { mode: 'reply' | 'new', subject?: string, source_text?: string, instruction?: string, recipient_name?: string, citizen_uuid?: string, style?: 'shorter' | 'friendlier' | 'formal', draft?: string }): Promise<any> {
         return await this.request(`/user/chat-gpt/mail-draft`, 'POST', params)
     }
 

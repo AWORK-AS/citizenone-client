@@ -10760,7 +10760,13 @@
             "retry": "Prøv igjen",
             "quick": "La Cody svare",
             "failed": "Cody kunne ikke lage et utkast akkurat nå. Prøv igjen.",
-            "usesCitizen": "Cody bruker også det du har tilgang til om {name}."
+            "usesCitizen": "Cody bruker også det du har tilgang til om {name}.",
+            "styleLabel": "Endre tone",
+            "styles": {
+                "shorter": "Kortere",
+                "friendlier": "Vennligere",
+                "formal": "Mer formell"
+            }
         },
         "folders": {
             "trash": "Papirkurv",
@@ -10775,6 +10781,24 @@
                 "inbox": "Flyttet til Innboks",
                 "trash": "Flyttet til Papirkurv",
                 "archive": "Arkivert"
+            },
+            "undo": "Angre",
+            "emptyTrash": "Tøm papirkurven",
+            "emptyTrashConfirm": "Alle e-poster i papirkurven slettes for alltid og kan ikke gjenopprettes. Vil du tømme den?",
+            "trashEmptied": "Papirkurven er tømt",
+            "dropHere": "Slipp for å flytte hit"
+        },
+        "select": {
+            "one": "Velg «{subject}»",
+            "all": "Velg alle",
+            "clear": "Fjern valg",
+            "toolbar": "Valgte e-poster",
+            "count": "{count} valgt",
+            "deleteForeverConfirm": "De {count} e-postene slettes for alltid og kan ikke gjenopprettes. Vil du slette dem?",
+            "movedMany": {
+                "inbox": "{count} e-poster flyttet til Innboks",
+                "trash": "{count} e-poster flyttet til Papirkurv",
+                "archive": "{count} e-poster arkivert"
             }
         }
     },

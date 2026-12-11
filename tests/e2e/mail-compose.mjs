@@ -68,6 +68,13 @@ try {
     const mails = folder === 'trash' ? trash : folder === 'archive' ? [] : inbox
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { data: mails, current_page: 1, last_page: 1 }, unread_emails: 1 }) })
   })
+  // One or several moved at once; each gets a new id in its new folder, for "Fortryd".
+  await page.route(/\/api\/user\/emails\/(move|trash\/empty)$/, (r) => {
+    const body = r.request().postDataJSON?.() ?? null
+    moveCalls.push({ url: r.request().url(), method: r.request().method(), body })
+    const moved = (body?.uids ?? []).map((id) => ({ id, new_id: `88${String(id).slice(-4)}` }))
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { moved, folder: body?.to, deleted: 1 } }) })
+  })
   await page.route(/\/api\/user\/emails\/\d+\/(move|forever)/, (r) => {
     moveCalls.push({ url: r.request().url(), method: r.request().method(), body: r.request().postDataJSON?.() ?? null })
     r.fulfill({ contentType: 'application/json', body: '{"data":{"moved":true}}' })
@@ -85,6 +92,7 @@ try {
   await page.route(/\/api\/user\/chat-gpt\/mail-draft/, (r) => {
     codyCalls.push(r.request().postDataJSON())
     const mode = r.request().postDataJSON()?.mode
+    if (r.request().postDataJSON()?.style) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { draft: 'Hej Lotte\n\nFredag passer.' } }) })
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { draft: mode === 'new' ? '<p>Hej Henrik</p><p>Mødet flyttes til fredag.</p>' : 'Hej Lotte\n\nTak, fredag passer fint.' } }) })
   })
   await page.route(/\/api\/user\/emails\/\d+\/mark-read/, (r) => r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }))
@@ -205,6 +213,14 @@ try {
   const replyCall = codyCalls.at(-1) ?? {}
   ok('Cody gets the mail text, not its markup', replyCall.mode === 'reply' && !String(replyCall.source_text ?? '').includes('<') && replyCall.recipient_name === 'Lotte Vind')
   ok('Cody gets the linked citizen', replyCall.citizen_uuid === '11111111-2222-3333-4444-555555555555')
+
+  // --- Kortere: rewrites the draft now in the reply, signature kept
+  await page.locator('button.cody-style[data-style="shorter"]').click()
+  await page.waitForFunction(() => document.querySelector('#reply-content')?.value?.startsWith('Hej Lotte\n\nFredag passer.'), null, { timeout: 8000 }).catch(() => {})
+  const shorter = await page.locator('#reply-content').inputValue()
+  const styleCall = codyCalls.at(-1) ?? {}
+  ok('Kortere sends the current draft without the signature', styleCall.style === 'shorter' && styleCall.draft?.startsWith('Hej Lotte') && !styleCall.draft?.includes(SIGNATURE))
+  ok('Kortere replaces the draft and keeps the signature', shorter.startsWith('Hej Lotte\n\nFredag passer.') && shorter.trim().endsWith(SIGNATURE))
   ok('Cody says which citizen it uses', await page.getByText(/Anna Hansen/).filter({ hasText: /Cody/ }).count() >= 1)
   ok('Cody says to read the draft through', await page.getByText(/Udkast fra Cody|Draft by Cody/).isVisible())
   await page.keyboard.press('Escape')
@@ -224,9 +240,38 @@ try {
   await page.getByText('E2E ulæst').first().click()
   await page.getByRole('button', { name: /^(Arkivér|Archive)$/ }).first().click()
   await page.waitForTimeout(800)
-  const archived = moveCalls.find((c) => c.url.includes('/990002/move'))
-  ok('Arkivér moves the mail from inbox to archive', archived?.method === 'PUT' && archived?.body?.from === 'inbox' && archived?.body?.to === 'archive')
-  ok('archived mail leaves the list', await page.locator('button.mail-row, [role="option"], li').getByText('E2E ulæst').count() === 0)
+  const archived = moveCalls.find((c) => c.body?.to === 'archive')
+  ok('Arkivér moves the mail from inbox to archive', archived?.method === 'PUT' && archived?.body?.from === 'inbox' && archived?.body?.uids?.[0] === '990002')
+  ok('archived mail leaves the list', await page.locator('button.mail-row').getByText('E2E ulæst').count() === 0)
+
+  // --- Fortryd: moves it back by its new id
+  ok('Fortryd shows after Arkivér', await page.locator('button.mail-undo').isVisible())
+  await page.locator('button.mail-undo').click()
+  await page.waitForTimeout(800)
+  const undone = moveCalls.at(-1)
+  ok('Fortryd moves the mail back from archive by its new id', undone?.body?.from === 'archive' && undone?.body?.to === 'inbox' && undone?.body?.uids?.[0] === '880002')
+  await page.locator('button.mail-row').getByText('E2E ulæst').waitFor()
+  ok('the mail is back in the list', await page.locator('button.mail-row').getByText('E2E ulæst').count() === 1)
+
+  // --- Drag a mail onto Arkiv in the folder list
+  const callsBeforeDrag = moveCalls.length
+  await page.locator('button.mail-row').filter({ hasText: 'E2E ulæst' }).dragTo(page.locator('a[data-drop="archive"]'))
+  await page.waitForTimeout(800)
+  ok('dragging a mail onto Arkiv archives it', moveCalls.length > callsBeforeDrag && moveCalls.at(-1)?.body?.to === 'archive' && moveCalls.at(-1)?.body?.uids?.[0] === '990002')
+  await page.locator('button.mail-undo').click()
+  await page.locator('button.mail-row').getByText('E2E ulæst').waitFor()
+
+  // --- Vælg flere: tick two, delete both in one call
+  for (const subject of ['E2E handleplan', 'E2E ulæst']) {
+    const row = page.locator('div.group\\/row').filter({ hasText: subject })
+    await row.hover()
+    await row.locator('input[type="checkbox"]').check()
+  }
+  ok('the selection bar counts the ticked mails', await page.getByText(/2 valgt|2 selected/).isVisible())
+  await page.getByRole('toolbar').getByRole('button', { name: /^(Slet|Delete)$/ }).click()
+  await page.waitForTimeout(800)
+  ok('Slet moves both ticked mails to Papirkurv in one call', moveCalls.at(-1)?.body?.to === 'trash' && moveCalls.at(-1)?.body?.uids?.length === 2)
+  ok('both leave the list', await page.locator('button.mail-row').count() === 0)
 
   // --- Papirkurv: its own mails; same UID as an inbox mail, but no citizen link and no inbox draft
   await page.locator('aside, nav').getByRole('link', { name: /Papirkurv|Trash/ }).first().click()
@@ -240,6 +285,16 @@ try {
   await page.getByRole('button', { name: /Slet for altid|Delete forever/ }).click()
   await page.waitForTimeout(800)
   ok('Slet for altid asks first, then deletes', moveCalls.some((c) => c.url.includes('/990001/forever') && c.method === 'DELETE'))
+
+  // --- Tøm papirkurven: asks, then empties
+  await page.goto(`${BASE}/mail/trash`, { waitUntil: 'domcontentloaded' })
+  await page.getByText('E2E slettet').first().waitFor()
+  let asked = false
+  page.once('dialog', (d) => { asked = true; d.accept() })
+  await page.getByRole('button', { name: /Tøm papirkurven|Empty trash/ }).click()
+  await page.waitForTimeout(800)
+  ok('Tøm papirkurven asks first, then empties', asked && moveCalls.some((c) => c.url.endsWith('/trash/empty') && c.method === 'DELETE'))
+  ok('the trash list is empty', await page.locator('button.mail-row').count() === 0)
 
   // --- Arkiv: empty folder, page works
   await page.locator('aside, nav').getByRole('link', { name: /Arkiv|Archive/ }).first().click()

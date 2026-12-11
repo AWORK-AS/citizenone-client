@@ -10760,7 +10760,13 @@
             "retry": "Prøv igen",
             "quick": "Lad Cody svare",
             "failed": "Cody kunne ikke lave et udkast lige nu. Prøv igen.",
-            "usesCitizen": "Cody bruger også det, du må se om {name}."
+            "usesCitizen": "Cody bruger også det, du må se om {name}.",
+            "styleLabel": "Skift tone",
+            "styles": {
+                "shorter": "Kortere",
+                "friendlier": "Venligere",
+                "formal": "Mere formel"
+            }
         },
         "folders": {
             "trash": "Papirkurv",
@@ -10775,6 +10781,24 @@
                 "inbox": "Flyttet til Indbakke",
                 "trash": "Flyttet til Papirkurv",
                 "archive": "Arkiveret"
+            },
+            "undo": "Fortryd",
+            "emptyTrash": "Tøm papirkurven",
+            "emptyTrashConfirm": "Alle mails i papirkurven slettes for altid og kan ikke findes igen. Vil du tømme den?",
+            "trashEmptied": "Papirkurven er tømt",
+            "dropHere": "Slip for at flytte hertil"
+        },
+        "select": {
+            "one": "Vælg «{subject}»",
+            "all": "Vælg alle",
+            "clear": "Fravælg",
+            "toolbar": "Valgte mails",
+            "count": "{count} valgt",
+            "deleteForeverConfirm": "De {count} mails slettes for altid og kan ikke findes igen. Vil du slette dem?",
+            "movedMany": {
+                "inbox": "{count} mails flyttet til Indbakke",
+                "trash": "{count} mails flyttet til Papirkurv",
+                "archive": "{count} mails arkiveret"
             }
         }
     },

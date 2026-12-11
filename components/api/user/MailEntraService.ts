@@ -14,6 +14,16 @@ class MailEntraService extends BaseAPIService {
         return await this.request(`/user/emails/${encodeURIComponent(emailId)}/move`, 'PUT', params)
     }
 
+    /** Several at once, or one; each moved mail's new id comes back for "Fortryd". */
+    async moveMails(ids: string[], params: { from: string, to: string }): Promise<any> {
+        return await this.request(`/user/emails/move`, 'PUT', { uids: ids, ...params })
+    }
+
+    /** "Tøm papirkurven". */
+    async emptyTrash(): Promise<any> {
+        return await this.request(`/user/emails/trash/empty`, 'DELETE')
+    }
+
     /** Only from Papirkurv. */
     async deleteForever(emailId: any): Promise<any> {
         return await this.request(`/user/emails/${encodeURIComponent(emailId)}/forever`, 'DELETE')

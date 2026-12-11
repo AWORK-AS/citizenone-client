@@ -10760,7 +10760,13 @@
             "retry": "Try again",
             "quick": "Let Cody reply",
             "failed": "Cody could not write a draft right now. Try again.",
-            "usesCitizen": "Cody also uses what you may see about {name}."
+            "usesCitizen": "Cody also uses what you may see about {name}.",
+            "styleLabel": "Change tone",
+            "styles": {
+                "shorter": "Shorter",
+                "friendlier": "Friendlier",
+                "formal": "More formal"
+            }
         },
         "folders": {
             "trash": "Trash",
@@ -10775,6 +10781,24 @@
                 "inbox": "Moved to Inbox",
                 "trash": "Moved to Trash",
                 "archive": "Archived"
+            },
+            "undo": "Undo",
+            "emptyTrash": "Empty trash",
+            "emptyTrashConfirm": "Every mail in the trash is deleted forever and cannot be recovered. Empty it?",
+            "trashEmptied": "The trash is empty",
+            "dropHere": "Drop to move here"
+        },
+        "select": {
+            "one": "Select “{subject}”",
+            "all": "Select all",
+            "clear": "Clear selection",
+            "toolbar": "Selected mails",
+            "count": "{count} selected",
+            "deleteForeverConfirm": "The {count} mails are deleted forever and cannot be recovered. Delete them?",
+            "movedMany": {
+                "inbox": "{count} mails moved to Inbox",
+                "trash": "{count} mails moved to Trash",
+                "archive": "{count} mails archived"
             }
         }
     },

@@ -10760,7 +10760,13 @@
             "retry": "Försök igen",
             "quick": "Låt Cody svara",
             "failed": "Cody kunde inte skriva ett utkast just nu. Försök igen.",
-            "usesCitizen": "Cody använder också det du får se om {name}."
+            "usesCitizen": "Cody använder också det du får se om {name}.",
+            "styleLabel": "Ändra ton",
+            "styles": {
+                "shorter": "Kortare",
+                "friendlier": "Vänligare",
+                "formal": "Mer formell"
+            }
         },
         "folders": {
             "trash": "Papperskorg",
@@ -10775,6 +10781,24 @@
                 "inbox": "Flyttat till Inkorgen",
                 "trash": "Flyttat till Papperskorgen",
                 "archive": "Arkiverat"
+            },
+            "undo": "Ångra",
+            "emptyTrash": "Töm papperskorgen",
+            "emptyTrashConfirm": "Alla mejl i papperskorgen raderas för alltid och kan inte återställas. Vill du tömma den?",
+            "trashEmptied": "Papperskorgen är tömd",
+            "dropHere": "Släpp för att flytta hit"
+        },
+        "select": {
+            "one": "Välj ”{subject}”",
+            "all": "Välj alla",
+            "clear": "Avmarkera",
+            "toolbar": "Valda mejl",
+            "count": "{count} valda",
+            "deleteForeverConfirm": "De {count} mejlen raderas för alltid och kan inte återställas. Vill du radera dem?",
+            "movedMany": {
+                "inbox": "{count} mejl flyttade till Inkorgen",
+                "trash": "{count} mejl flyttade till Papperskorgen",
+                "archive": "{count} mejl arkiverade"
             }
         }
     },
