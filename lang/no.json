@@ -10536,7 +10536,7 @@
                 "sourceComputer": "Datamaskin",
                 "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
                 "sourceOrganization": "Organisasjonens mappe",
-                "chooseFiles": "Klikk for å velge filer"
+                "chooseFiles": "Velg filer"
             },
             "confirmCode": "Bekreft koden",
             "createCode": "Lav en kode for at åpne den sikre e-post",
@@ -10552,7 +10552,8 @@
             "to": "Til",
             "trustedNoCode": "Alle mottakere er betrodde samarbeidspartnere. De får en personlig lenke og trenger ikke passord.",
             "trustedSomeNoCode": "Mottakere på betrodde partnerdomener får en lenke uten passord. De andre trenger passordet.",
-            "secureTitle": "Sendes som Sikker e-post"
+            "secureTitle": "Sendes som Sikker e-post",
+            "messagePlaceholder": "Skriv meldingen din …"
         },
         "forward": "Videre",
         "inbox": "Innboks",

@@ -10536,7 +10536,7 @@
                 "sourceComputer": "Computer",
                 "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
                 "sourceOrganization": "Organisationens mappe",
-                "chooseFiles": "Klik for at vælge filer"
+                "chooseFiles": "Vælg filer"
             },
             "confirmCode": "Bekræft koden",
             "createCode": "Lav en kode for at åbne den sikre mail",
@@ -10552,7 +10552,8 @@
             "to": "Til",
             "trustedNoCode": "Alle modtagere er betroede samarbejdspartnere. De får et personligt link og skal ikke bruge en adgangskode.",
             "trustedSomeNoCode": "Modtagere på betroede partnerdomæner får et link uden adgangskode. De andre skal bruge adgangskoden.",
-            "secureTitle": "Sendes som Sikker Mail"
+            "secureTitle": "Sendes som Sikker Mail",
+            "messagePlaceholder": "Skriv din besked …"
         },
         "forward": "Videre",
         "inbox": "Indbakke",

@@ -10536,7 +10536,7 @@
                 "sourceComputer": "Computer",
                 "sourceCitizen": "@.capitalize:terms.citizen{''}'s folder",
                 "sourceOrganization": "Organisation's folder",
-                "chooseFiles": "Click to choose files"
+                "chooseFiles": "Choose files"
             },
             "confirmCode": "Confirm the code",
             "createCode": "Create a code to open the secure email",
@@ -10552,7 +10552,8 @@
             "to": "To",
             "trustedNoCode": "All recipients are trusted partners. They get a personal link and need no password.",
             "trustedSomeNoCode": "Recipients on trusted partner domains get a link without a password. The others need the password.",
-            "secureTitle": "Sent as Secure Mail"
+            "secureTitle": "Sent as Secure Mail",
+            "messagePlaceholder": "Write your message …"
         },
         "forward": "Forward",
         "inbox": "Inbox",

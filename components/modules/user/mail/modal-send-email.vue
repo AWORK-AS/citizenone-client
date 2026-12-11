@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div :class="props.inline && 'flex min-h-0 grow flex-col'">
         <!-- In the mail pages it fills the reading pane; elsewhere (citizen contacts) it is a pop-up. -->
         <component :is="props.inline ? InlineShell : Modal" size="lg" :title="$t('mail.compose')"
             titleIcon="ph:pencil-simple" titleIconColor="0f4c75" :show="props.isModalOpen" @close="closeAndKeepDraft">
@@ -10,15 +10,15 @@
                             v-if="state.error?.message && state.error.message.length > 0" />
                         <div class="space-y-4">
                             <!-- Header rows, as in a mail program: label left, field right. -->
-                            <div class="rounded-xl border border-surface-200 bg-white divide-y divide-surface-200">
-                                <div class="grid grid-cols-[4.5rem_1fr] items-center gap-3 px-3 py-2">
+                            <div class="divide-y divide-surface-100 border-b border-surface-100">
+                                <div class="grid grid-cols-[4rem_1fr] items-center gap-2 py-1.5">
                                     <label for="recipient" class="text-sm font-medium text-slate-500">{{ $t('mail.form.to') }}</label>
                                     <div class="compose-field min-w-0">
                                         <FormMultipleEmailAddresses id="recipient" name="recipient"
                                             :placeholder="$t('mail.form.to')" v-model="state.formEmail.recipient" />
                                     </div>
                                 </div>
-                                <div class="grid grid-cols-[4.5rem_1fr] items-center gap-3 px-3 py-2">
+                                <div class="grid grid-cols-[4rem_1fr] items-center gap-2 py-1.5">
                                     <label for="subject" class="text-sm font-medium text-slate-500">{{ $t('mail.form.subject') }}</label>
                                     <div class="compose-field min-w-0">
                                         <FormTextField id="subject" name="subject" :placeholder="$t('mail.form.subject')"
@@ -97,9 +97,9 @@
 
                             <!-- Attachments: one compact switch instead of three big cards. -->
                             <fieldset class="space-y-2">
-                                <legend class="text-sm font-medium text-slate-700 mb-2">
-                                    {{ $t('mail.form.attachFiles.attachFiles') }}
-                                </legend>
+                                <legend class="sr-only">{{ $t('mail.form.attachFiles.attachFiles') }}</legend>
+                                <div class="flex flex-wrap items-center gap-3">
+                                <Icon name="ph:paperclip" class="h-4 w-4 text-slate-400" aria-hidden="true" />
                                 <div class="inline-flex flex-wrap gap-1 rounded-xl bg-surface-100 p-1">
                                     <label v-for="option in attachSources" :key="option.id"
                                         class="relative inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40"
@@ -111,13 +111,16 @@
                                     </label>
                                 </div>
 
-                                <div v-if="state.formEmail.fileOption === 'Attach file from computer'">
+                                <template v-if="state.formEmail.fileOption === 'Attach file from computer'">
                                     <input type="file" ref="file" @change="onFileChange" class="hidden" multiple />
                                     <button type="button" @click="triggerFileInput"
-                                        class="w-full rounded-xl border-2 border-dashed border-surface-200 bg-surface-50 px-4 py-5 flex items-center justify-center gap-3 text-sm text-slate-500 hover:border-primary-200 hover:bg-primary-25 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-                                        <Icon name="ph:paperclip" class="h-5 w-5" aria-hidden="true" />
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-primary hover:bg-primary-25 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                                        <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
                                         {{ $t('mail.form.attachFiles.chooseFiles') }}
                                     </button>
+                                </template>
+                                </div>
+                                <div v-if="state.formEmail.fileOption === 'Attach file from computer'">
                                     <ul v-if="state.formEmail.files && state.formEmail.files.length" class="mt-2 flex flex-wrap gap-2">
                                         <li v-for="(file, fileIndex) in state.formEmail.files" :key="fileIndex"
                                             class="inline-flex items-center gap-2 rounded-full border border-surface-200 bg-white pl-3 pr-1 py-1 text-[12.5px] text-slate-700">
@@ -160,8 +163,8 @@
                                 </div>
                             </fieldset>
                         </div>
-                        <div class="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-surface-200 pt-4"
-                            :class="props.inline && 'sticky bottom-0 z-[2] -mx-8 bg-white px-8 pb-4'">
+                        <div class="mt-6 flex flex-wrap items-center justify-end gap-2 pt-2"
+                            :class="props.inline && 'sticky bottom-0 z-[2] -ml-8 -mr-14 bg-white pl-8 pr-14 py-4'">
                             <p class="mr-auto text-xs text-slate-500 tabular-nums" aria-live="polite">
                                 <template v-if="draft.saving.value">{{ $t('mail.drafts.saving') }}</template>
                                 <span v-else-if="draft.failed.value" class="text-red-600">{{ $t('mail.drafts.saveFailed') }}</span>
@@ -239,6 +242,7 @@ const editor = ref(ClassicEditor)
 const editorContentConfig = ref({
     // Add your custom configuration here
     toolbar: ['undo', 'redo', 'heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote'],
+    placeholder: t('mail.form.messagePlaceholder'),
     heading: {
         options: [
             { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
@@ -644,23 +648,33 @@ function resetForm() {
 }
 
 #formEmail .compose-editor .ck-editor__editable_inline {
-    min-height: 260px;
+    min-height: 280px;
+}
+
+/* No frames around the editor: a soft toolbar strip and plain writing space. */
+#formEmail .compose-editor .ck.ck-editor {
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
 }
 
 #formEmail .compose-editor .ck.ck-editor__main > .ck-editor__editable,
+#formEmail .compose-editor .ck.ck-editor__main > .ck-editor__editable.ck-focused,
 #formEmail .compose-editor .ck.ck-toolbar {
-    border-color: #e2e8f0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
 }
 
 #formEmail .compose-editor .ck.ck-toolbar {
-    border-radius: 12px 12px 0 0 !important;
+    border-radius: 10px !important;
     background: #f8fafc !important;
     /* Room on the right for "Indsæt underskrift", so formatting buttons never run under it. */
     padding-right: 11rem !important;
 }
 
 #formEmail .compose-editor .ck.ck-editor__main > .ck-editor__editable {
-    border-radius: 0 0 12px 12px !important;
+    padding: 0.75rem 0.75rem !important;
+    background: transparent !important;
 }
 
 #formEmail .multiselect-dropdown {
