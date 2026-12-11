@@ -47,7 +47,8 @@
                         </div>
                         <div v-else>
                             <h1 class="sr-only">{{ $t('sidebar.mail') }}</h1>
-                            <div class="flex bg-white rounded-xl border border-surface-200 overflow-hidden">
+                            <!-- Pulled up into the layout's top padding: Mail has no breadcrumb or title to fill it. -->
+                            <div class="mail-shell flex bg-white rounded-xl border border-surface-200 overflow-hidden">
                                 <ModulesUserMailSidebar :unreadMessage="state.unreadEmails"
                                     :unreadSecuredMessage="state.unreadSecuredMessage">
                                     <template #footer>

@@ -1495,6 +1495,22 @@ body > .multiselect-dropdown { z-index: 106 !important; }
 
 /* Mail has no page heading (the folder column says where you are), so its panes get that room. */
 .mail-pane-height {
-    height: calc(100dvh - 9.25rem);
+    height: calc(100dvh - 7.75rem);
     min-height: 28rem;
+}
+
+/* The layout leaves room above every page for a breadcrumb and title. Mail has
+   neither, so the box moves up and keeps 16px of air under the top bar. */
+.mail-shell {
+    margin-top: -1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .mail-shell {
+        margin-top: -2rem;
+    }
+
+    .mail-pane-height {
+        height: calc(100dvh - 7.25rem);
+    }
 }
