@@ -106,6 +106,7 @@ import { canManageEvent } from '@/composables/calendarOwnership'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
+import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 const props = defineProps({
@@ -133,6 +134,8 @@ const dayGridDays = computed(() => [{
     weekdayLabel: '',
     dayNumber: moment(state.selectedDate).date(),
     events: state.filteredSchedules || [],
+    // Roadmap #307: the citizen's own birthday.
+    birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), state.selectedDate),
 }])
 
 const currentMonth = ref(moment().startOf('month'))

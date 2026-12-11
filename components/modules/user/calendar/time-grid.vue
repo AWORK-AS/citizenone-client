@@ -18,6 +18,17 @@
             </div>
         </div>
 
+        <!-- Roadmap #307: birthdays, an all-day row above the hours. -->
+        <div v-if="hasBirthdays" class="flex border-b border-gray-200 bg-rose-50/30" data-testid="calendar-birthday-row">
+            <div class="w-14 flex-none" />
+            <div class="grid flex-1" :style="{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }">
+                <div v-for="(day, di) in days" :key="di" class="min-w-0 space-y-1 border-l border-gray-100 p-1">
+                    <ModulesUserMyCalendarBirthdayChip v-for="birthday in (day.birthdays || [])" :key="birthday.type + birthday.uuid"
+                        :birthday="birthday" compact />
+                </div>
+            </div>
+        </div>
+
         <!-- Scrollable time grid -->
         <div ref="scroller" class="relative max-h-[34rem] overflow-y-auto">
             <div class="flex">
@@ -128,7 +139,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import moment from 'moment'
 
 const props = defineProps({
-    // Each day: { date:'YYYY-MM-DD', fullDate, isToday, weekdayLabel, dayNumber, events:[raw...] }
+    // Each day: { date:'YYYY-MM-DD', fullDate, isToday, weekdayLabel, dayNumber, events:[raw...], birthdays?:[...] }
     days: { type: Array as any, required: true },
     showHeader: { type: Boolean, default: true },
     // Show the "note missing" badge on citizen bookings (my calendar only).
@@ -138,6 +149,9 @@ const props = defineProps({
     statusActions: { type: Boolean, default: false },
 })
 defineEmits(['eventClick', 'dayClick', 'slotDblClick', 'createJournal', 'markStatus'])
+
+// Roadmap #307: the birthday row only when a day in view has one.
+const hasBirthdays = computed(() => (props.days as any[]).some((day: any) => day?.birthdays?.length))
 
 const hourHeight = 48
 const hours = Array.from({ length: 24 }, (_, i) => i)

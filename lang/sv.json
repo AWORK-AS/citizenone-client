@@ -2405,6 +2405,11 @@
         "filter": {
             "units": "Enhet"
         },
+        "birthdays": {
+            "title": "Födelsedagar",
+            "filter": "Födelsedagar",
+            "withAge": "{name} ({age} år)"
+        },
         "export": {
             "button": "Ladda ner / Skriv ut",
             "title": "Ladda ner eller skriv ut kalendern",
@@ -13035,6 +13040,15 @@
                     "staff": "Bara anställda",
                     "citizens": "Bara klienter",
                     "off": "Av"
+                },
+                "calendarBirthdays": "Visa födelsedagar i kalendern",
+                "calendarBirthdaysHint": "Födelsedagar visas på dagen i kalendern, precis som helgdagar. Klienters födelsedagar visas bara för anställda som kan se klienten. Av som standard",
+                "calendarBirthdaysShowAge": "Visa ålder",
+                "calendarBirthdayOptions": {
+                    "off": "Av",
+                    "all": "Anställda och klienter",
+                    "staff": "Bara anställda",
+                    "citizens": "Bara klienter"
                 },
                 "missingNoteReminder": "Påminn om bokningar utan @:terms.journalNote{''}",
                 "bookingNoteNotifications": "Meddela om @:terms.journalNotes{''} skapade från en bokning",

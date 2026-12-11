@@ -125,6 +125,14 @@
                             </span>
                         </div>
                     </Tooltip>
+                    <!-- Roadmap #307: the company shows birthdays; each person can hide them here. -->
+                    <div v-if="birthdaysEnabled" class="flex items-center gap-x-2" data-testid="calendar-birthdays-toggle">
+                        <FormSwitch :value="showBirthdays" @toggleSwitch="toggleBirthdays" />
+                        <span class="inline-flex items-center gap-x-1 text-sm text-gray-700">
+                            <span aria-hidden="true">🎂</span>
+                            {{ $t('calendar.birthdays.filter') }}
+                        </span>
+                    </div>
                     <div class="flex items-center gap-x-2">
                         <FormSwitch :value="state.showShifts"
                             @toggleSwitch="state.showShifts = !state.showShifts" />
@@ -222,7 +230,7 @@
                     </Tooltip>
                 </div>
                 <LoadingSpinner v-else :isActive="state.isEventsLoading || state.isPageLoading">
-                    <ModulesUserMyCalendarDefaultView :myCalendarEvents="state.myCalendarEvents"
+                    <ModulesUserMyCalendarDefaultView :myCalendarEvents="calendarEventsForView"
                         @changeMonthYear="changeMonthYear" @editMyCalendarEvent="editMyCalendarEvent" @viewEvent="viewMyCalendarEvent"
                         @openEventDeletionModal="state.modal.isDeleteScheduleOpen = true"
                         @deleteMyCalendarEvent="deleteMyCalendarEvent"
@@ -230,14 +238,14 @@
                         @createJournalFromEvent="handleCreateJournalFromEvent"
                         @createEventForDate="openCreateEventModal"
                         v-if="state.calendarView === 'default'" />
-                    <ModulesUserMyCalendarWeekView :myCalendarEvents="state.myCalendarEvents"
+                    <ModulesUserMyCalendarWeekView :myCalendarEvents="calendarEventsForView"
                         @changeDatePerWeek="changeDatePerWeek" @editMyCalendarEvent="editMyCalendarEvent" @viewEvent="viewMyCalendarEvent"
                         @deleteMyCalendarEvent="deleteMyCalendarEvent"
                         @markEventAsStatus="handleMarkEventAsStatus"
                         @createJournalFromEvent="handleCreateJournalFromEvent"
                         @createEvent="openCreateEventModal"
                         v-if="state.calendarView === 'week'" />
-                    <ModulesUserMyCalendarMonthView :myCalendarEvents="state.myCalendarEvents"
+                    <ModulesUserMyCalendarMonthView :myCalendarEvents="calendarEventsForView"
                         @changeMonthYear="changeMonthYear" @editMyCalendarEvent="editMyCalendarEvent" @viewEvent="viewMyCalendarEvent"
                         @deleteMyCalendarEvent="deleteMyCalendarEvent"
                         @markEventAsStatus="handleMarkEventAsStatus"
@@ -309,6 +317,7 @@ import { calendarTagService } from '@/components/api/user/CalendarTagService'
 import { unitService } from '@/components/api/user/UnitService'
 import { duplicateFields } from '@/composables/calendarEventPresentation'
 import { defaultExportPeriod, isAllDepartments } from '@/utils/calendarExport'
+import { readShowBirthdays, withBirthdays, writeShowBirthdays } from '@/utils/calendarBirthdays'
 import { panelSpan, panelWeekDate } from '@/composables/citizenWeeklyHours'
 import { isCalendarNoteRequiredOn, isNoteRequiredError, needsNoteBeforeDone } from '@/composables/calendarNoteRequired'
 // import { saveAs } from 'file-saver'
@@ -462,6 +471,17 @@ function removeFilterChip(chip: FilterChip) {
     if (chip.kind === 'unit') calendarStore.setUnitUuids(without(calendarStore.getUnitUuids))
     fetchMyCalendarEvents()
 }
+
+// Roadmap #307: birthdays come with the events when the company shows them;
+// the switch hides them for this user, remembered on this device.
+const birthdaysEnabled = computed(() => (userStore.getUser?.company?.calendar_birthdays ?? 'off') !== 'off')
+const showBirthdays = ref(true)
+onMounted(() => { showBirthdays.value = readShowBirthdays(window.localStorage, userStore.getUser?.uuid) })
+function toggleBirthdays() {
+    showBirthdays.value = !showBirthdays.value
+    writeShowBirthdays(window.localStorage, userStore.getUser?.uuid, showBirthdays.value)
+}
+const calendarEventsForView = computed(() => withBirthdays(state.myCalendarEvents, showBirthdays.value))
 
 // "Only my events": the employee filter set to me alone, nothing else.
 // It is the same filter the participants menu sets, so its chip shows too.
