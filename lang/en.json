@@ -1676,6 +1676,7 @@
             "taggedRecords": "Tagged records"
         },
         "history": {
+            "justNow": "now",
             "newChat": "New chat",
             "viewHistory": "View history",
             "backToChat": "Back to chat",
@@ -14370,6 +14371,8 @@
     },
     "somethingWentWrong": "Something went wrong",
     "storage": {
+        "ofWhichCodyFiles": "Of which Cody AI files {size}",
+        "oneDriveDocuments": "OneDrive documents",
         "alert": {
             "messageSuccessfullySent": "Message successfully sent"
         },
@@ -17316,7 +17319,7 @@
                 "send": "Send follow-up",
                 "sent": "The follow-up has been sent to {to}.",
                 "source": {
-                    "summary": "The recap is Cody's summary of the recording. Read it through before sending.",
+                    "summary": "The recap is Cody AI's summary of the recording. Read it through before sending.",
                     "notes": "The recap is the meeting notes. Read them through before sending.",
                     "none": "There is no summary or notes from the meeting. Add a short recap yourself."
                 }
@@ -23842,8 +23845,8 @@
         },
         "brief": {
             "prepare": "Prepare with Cody AI",
-            "working": "Cody is preparing ...",
-            "hint": "Cody reads the journal, goals and last meeting about the citizen.",
+            "working": "Cody AI is preparing ...",
+            "hint": "Cody AI reads the journal, goals and last meeting about the citizen.",
             "byCody": "Cody AI read {journals} journal notes and {goals} goals. Check it before you use it.",
             "suggestedAgenda": "Suggested agenda",
             "useAgenda": "Use as agenda",
@@ -23857,7 +23860,7 @@
             "include": "Include",
             "description": "Description (optional)",
             "assignee": "Responsible",
-            "codySays": "Cody: {owner}",
+            "codySays": "Cody AI: {owner}",
             "nobody": "Nobody",
             "due": "Due",
             "board": "Task board",

@@ -38,9 +38,14 @@
                     <span class="inline-block w-3 h-3 mr-2" :class="usageBarColor"></span>
                     {{ $t('storage.documents') }} {{ formatStorageOr(state.usage?.used_storage_bytes, state.usage?.used_storage) }}
                 </div>
+                <!-- Files attached in Cody AI are part of the documents above, shown on
+                     their own so the customer can see what they take up. -->
+                <div v-if="state.usage?.cody_uploads_bytes > 0" class="flex items-center pl-5 text-gray-500" data-testid="storage-cody-uploads">
+                    {{ $t('storage.ofWhichCodyFiles', { size: formatBytes(state.usage.cody_uploads_bytes) }) }}
+                </div>
                 <div v-if="state.oneDriveConnected && state.oneDriveQuota" class="flex items-center">
                     <span class="inline-block w-3 h-3 bg-blue-500 mr-2"></span>
-                    OneDrive dokumenter {{ formatBytes(state.oneDriveQuota.used) }}
+                    {{ $t('storage.oneDriveDocuments') }} {{ formatBytes(state.oneDriveQuota.used) }}
                 </div>
                 <div class="flex items-center">
                     <span class="inline-block w-3 h-3 bg-gray-300 mr-2"></span>

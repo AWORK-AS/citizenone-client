@@ -1676,6 +1676,7 @@
             "taggedRecords": "Taggede poster"
         },
         "history": {
+            "justNow": "nå",
             "newChat": "Ny chat",
             "viewHistory": "Se historikk",
             "backToChat": "Tilbake til chat",
@@ -14339,6 +14340,8 @@
     },
     "somethingWentWrong": "Noe gik galt",
     "storage": {
+        "ofWhichCodyFiles": "Herav Cody AI-filer {size}",
+        "oneDriveDocuments": "OneDrive-dokumenter",
         "alert": {
             "messageSuccessfullySent": "Melding sendt vellykket"
         },
@@ -14359,12 +14362,12 @@
         "info-2": "Hvis du har forbundet OneDrive, vises forbruget heraf med en blå bjælke. De to typer lagerplads er separate og håndteres uafhængigt av hinanden.",
         "info-3": "Har du bruk for mer plads, kan du oppgradere dit abonnement ved at klikke på 'Opgradér'.",
         "month": "Måned",
-        "storage": "Lagerplads",
-        "upgrade": "Opgradér",
+        "storage": "Lagringsplass",
+        "upgrade": "Oppgrader",
         "upgrade-info-1": "På denne side kan du oppgradere din CitizenOne lagerplads. Velg den pakke der passer til dit behov.",
         "upgrade-info-2": "Lagerplads i CitizenOne bruges til at lagre lokale dokumenter og filer. 1 GB svarer til cirka 5.000 filer.",
         "upgrade-info-3": "",
-        "upgradeOptions": "Opgradéringsmuligheder",
+        "upgradeOptions": "Oppgraderingsalternativer",
         "notice": {
             "warningTitle": "Lagringsplassen er nesten full",
             "fullTitle": "Lagringsplassen er full",
@@ -17231,7 +17234,7 @@
                 "send": "Send oppfølging",
                 "sent": "Oppfølgingen er sendt til {to}.",
                 "source": {
-                    "summary": "Oppsummeringen er Codys sammendrag av opptaket. Les gjennom før du sender.",
+                    "summary": "Oppsummeringen er Cody AI sitt sammendrag av opptaket. Les gjennom før du sender.",
                     "notes": "Oppsummeringen er møtenotatene. Les gjennom før du sender.",
                     "none": "Det finnes verken sammendrag eller notater fra møtet. Skriv kort selv hva dere snakket om."
                 }
@@ -23757,8 +23760,8 @@
         },
         "brief": {
             "prepare": "Forbered med Cody AI",
-            "working": "Cody forbereder ...",
-            "hint": "Cody leser journal, mål og siste møte om brukeren.",
+            "working": "Cody AI forbereder ...",
+            "hint": "Cody AI leser journal, mål og siste møte om brukeren.",
             "byCody": "Cody AI har lest {journals} journalnotater og {goals} mål. Sjekk det før du bruker det.",
             "suggestedAgenda": "Forslag til dagsorden",
             "useAgenda": "Bruk som dagsorden",
@@ -23772,7 +23775,7 @@
             "include": "Ta med",
             "description": "Beskrivelse (valgfri)",
             "assignee": "Ansvarlig",
-            "codySays": "Cody: {owner}",
+            "codySays": "Cody AI: {owner}",
             "nobody": "Ingen",
             "due": "Frist",
             "board": "Oppgavetavle",
