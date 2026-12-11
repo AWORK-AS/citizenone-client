@@ -10477,7 +10477,15 @@
                 "troubleshoot2A": "Din browser har muligvis blokeret omdirigeringen. Deaktiver pop-up-blokkere for dette websted og prøv igen.",
                 "troubleshoot3Q": "\"Du har ikke tilladelse til at tilgå dette\"",
                 "troubleshoot3A": "Din IT-administrator skal give administratorsamtykke til CitizenOne i din organisations Azure-portal."
-            }
+            },
+            "intro": "Forbind den mail, du bruger på arbejdet, så du kan læse og sende den her i CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Arbejdsmail fra Microsoft. Du logger ind hos Microsoft, ingen kode gemmes her.",
+            "otherTitle": "Anden mailudbyder",
+            "otherHint": "Fx Gmail, Simply, One.com eller jeres egen server. Kræver IMAP- og SMTP-oplysninger.",
+            "otherAction": "Indtast oplysninger",
+            "addsNext": "Du er forbundet som {address}. Den konto, du vælger nu, bliver lagt til ved siden af, og du skifter mellem dem nederst i Mail. Dine mails bliver på mailserveren.",
+            "addTitle": "Tilføj mailkonto"
         },
         "compose": "Send e-mail",
         "connectYourMail": "Forbind din mail",
@@ -10532,7 +10540,12 @@
                 "attachFiles": "Vedhæft filer",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "@.capitalize:terms.citizen{'filer'}",
-                "organizationFiles": "Organisationsfiler"
+                "organizationFiles": "Organisationsfiler",
+                "sourceComputer": "Computer",
+                "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
+                "sourceOrganization": "Organisationens mappe",
+                "chooseFiles": "Vælg filer",
+                "dropHere": "Slip filerne for at vedhæfte dem"
             },
             "confirmCode": "Bekræft koden",
             "createCode": "Lav en kode for at åbne den sikre mail",
@@ -10547,7 +10560,9 @@
             "subject": "Emne",
             "to": "Til",
             "trustedNoCode": "Alle modtagere er betroede samarbejdspartnere. De får et personligt link og skal ikke bruge en adgangskode.",
-            "trustedSomeNoCode": "Modtagere på betroede partnerdomæner får et link uden adgangskode. De andre skal bruge adgangskoden."
+            "trustedSomeNoCode": "Modtagere på betroede partnerdomæner får et link uden adgangskode. De andre skal bruge adgangskoden.",
+            "secureTitle": "Sendes som Sikker Mail",
+            "messagePlaceholder": "Skriv din besked …"
         },
         "forward": "Videre",
         "inbox": "Indbakke",
@@ -10694,7 +10709,8 @@
                 "step3": "Vælg “Opret en ny app-adgangskode”, og kopiér den adgangskode, Microsoft viser (du ser den kun én gang).",
                 "step4": "Skriv din fulde mailadresse som brugernavn og app-adgangskoden som adgangskode her.",
                 "workAccountNote": "Arbejds- eller skolekonto? Din it-administrator skal tillade app-adgangskoder og SMTP-login. Virker det ikke, så spørg dem, eller brug “Log ind via Microsoft”."
-            }
+            },
+            "hostNotAddress": "Skriv serverens navn, fx imap.simply.com, ikke din mailadresse."
         },
         "emptyInbox": "Din indbakke er tom",
         "linkedCitizen": {
@@ -10703,12 +10719,99 @@
         },
         "account": {
             "connectedAs": "Tilknyttet som",
-            "change": "Skift mailkonto",
             "disconnect": "Frakobl mail",
-            "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Du kan bagefter tilknytte en anden mailkonto.",
+            "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Har du flere mailkonti, skifter Mail til en af de andre.",
             "disconnectedTitle": "Mail frakoblet",
-            "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto."
-        }
+            "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto.",
+            "add": "Tilføj mailkonto",
+            "accounts": "Mailkonti",
+            "switchedTo": "Mail viser nu {address}"
+        },
+        "emptySent": "Ingen sendte mails endnu",
+        "dayGroups": {
+            "today": "I dag",
+            "yesterday": "I går",
+            "thisWeek": "Tidligere i ugen",
+            "older": "Ældre"
+        },
+        "drafts": {
+            "folder": "Kladder",
+            "save": "Gem kladde",
+            "saving": "Gemmer kladde …",
+            "savedAt": "Kladde gemt kl. {time}",
+            "saveFailed": "Kladden kunne ikke gemmes. Prøv igen.",
+            "savedToast": "Kladden er gemt.",
+            "discard": "Kassér",
+            "replyTo": "Svar til {name}",
+            "forwardTitle": "Videresend mail",
+            "writeReply": "Skriv dit svar …",
+            "encrypted": "Sendes krypteret. Modtageren åbner mailen med koden, og hintet hjælper dem med at huske den.",
+            "empty": "Ingen kladder. Når du gemmer en mail som kladde, finder du den her.",
+            "kindNew": "Ny mail",
+            "kindReply": "Svar",
+            "kindForward": "Videresendelse",
+            "noSubject": "(intet emne)",
+            "noRecipient": "(ingen modtager)",
+            "selectDraft": "Vælg en kladde for at skrive videre",
+            "keepWriting": "Skriv videre",
+            "sourceGone": "Den oprindelige mail kunne ikke findes i indbakken.",
+            "savedOn": "Gemt {date}"
+        },
+        "markUnread": "Marker som ulæst",
+        "quickReply": "Svar {name} …",
+        "cody": {
+            "ask": "Skal Cody lave et udkast?",
+            "instructionLabel": "Hvad skal mailen sige?",
+            "replyPlaceholder": "Hvad skal svaret sige? (valgfrit)",
+            "newPlaceholder": "Hvad skal mailen handle om?",
+            "make": "Lav udkast",
+            "writing": "Cody skriver …",
+            "done": "Udkast fra Cody. Læs det igennem, og ret til, før du sender.",
+            "retry": "Prøv igen",
+            "quick": "Lad Cody svare",
+            "failed": "Cody kunne ikke lave et udkast lige nu. Prøv igen.",
+            "usesCitizen": "Cody bruger også det, du må se om {name}.",
+            "styleLabel": "Skift tone",
+            "styles": {
+                "shorter": "Kortere",
+                "friendlier": "Venligere",
+                "formal": "Mere formel"
+            }
+        },
+        "folders": {
+            "trash": "Papirkurv",
+            "archive": "Arkiv",
+            "archiveAction": "Arkivér",
+            "deleteAction": "Slet",
+            "toInbox": "Flyt til indbakke",
+            "deleteForever": "Slet for altid",
+            "deleteForeverConfirm": "Mailen slettes for altid og kan ikke findes igen. Vil du slette den?",
+            "deletedForever": "Mailen er slettet for altid",
+            "movedTo": {
+                "inbox": "Flyttet til Indbakke",
+                "trash": "Flyttet til Papirkurv",
+                "archive": "Arkiveret"
+            },
+            "undo": "Fortryd",
+            "emptyTrash": "Tøm papirkurven",
+            "emptyTrashConfirm": "Alle mails i papirkurven slettes for altid og kan ikke findes igen. Vil du tømme den?",
+            "trashEmptied": "Papirkurven er tømt",
+            "dropHere": "Slip for at flytte hertil"
+        },
+        "select": {
+            "one": "Vælg «{subject}»",
+            "all": "Vælg alle",
+            "clear": "Fravælg",
+            "toolbar": "Valgte mails",
+            "count": "{count} valgt",
+            "deleteForeverConfirm": "De {count} mails slettes for altid og kan ikke findes igen. Vil du slette dem?",
+            "movedMany": {
+                "inbox": "{count} mails flyttet til Indbakke",
+                "trash": "{count} mails flyttet til Papirkurv",
+                "archive": "{count} mails arkiveret"
+            }
+        },
+        "backToMail": "Tilbage til mailen"
     },
     "massUnits": {
         "addNewMassUnit": "Tilføj ny masseenhed",

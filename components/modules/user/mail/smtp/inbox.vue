@@ -1,15 +1,22 @@
 <template>
-    <div class="grow flex pane-height min-w-0">
+    <div class="grow flex mail-pane-height min-w-0">
         <!-- ===================== LIST COLUMN ===================== -->
-        <div class="w-[20rem] xl:w-[24rem] shrink-0 flex flex-col bg-white border-r-0.5 border-gray-300 min-w-0">
-            <div class="px-4 pt-4 pb-3 border-b-0.5 border-gray-300 flex flex-col gap-3">
+        <div class="w-[21rem] xl:w-[25rem] shrink-0 flex flex-col transition-[width,opacity] duration-300 ease-out motion-reduce:transition-none bg-white border-r border-surface-200 min-w-0"
+            :class="compose.state.value.isOpen && 'mail-list-collapsed'" :aria-hidden="compose.state.value.isOpen ? 'true' : undefined">
+            <div class="px-4 pt-4 pb-3 border-b border-surface-200 flex flex-col gap-3">
                 <div class="flex items-baseline gap-2">
                     <h2 class="text-base font-bold text-gray-900">
-                        {{ $t('mail.inbox') }}
+                        {{ $t(FOLDER_TITLES[props.folder]) }}
                     </h2>
-                    <span class="text-xs font-semibold text-gray-400 tabular-nums" v-if="state.emails.length">
+                    <span class="inline-flex h-5 items-center rounded-full bg-surface-100 px-2 text-[11px] font-semibold text-slate-500 tabular-nums"
+                        v-if="state.emails.length">
                         {{ state.emails.length }}
                     </span>
+                    <button v-if="props.folder === 'trash' && state.emails.length" type="button"
+                        class="ml-auto rounded-md px-2 py-1 text-[12px] font-semibold text-danger-ink hover:bg-danger-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-danger-line"
+                        @click="emptyTrash()">
+                        {{ $t('mail.folders.emptyTrash') }}
+                    </button>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" @click="activeFilter = 'all'"
@@ -66,43 +73,81 @@
                     </p>
                 </div>
 
-                <div v-else class="grow overflow-y-auto scroll-smooth">
-                    <button v-for="(email, emailIndex) in visibleEmails" :key="email?.header?.uid ?? emailIndex"
-                        :data-uid="email?.header?.uid" :style="{ animationDelay: (emailIndex * 40) + 'ms' }"
-                        @click="setSelectedEmail(email)"
-                        class="mail-row relative w-full text-left grid grid-cols-[38px_1fr] gap-3 px-4 py-3 border-b-0.5 border-gray-300 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
-                        :class="isSelected(email) ? 'bg-primary/5' : 'hover:bg-gray-50'">
-                        <span class="absolute left-0 top-0 bottom-0 w-[3px] transition-colors duration-150"
-                            aria-hidden="true"
-                            :class="isSelected(email) ? 'bg-primary' : (isUnread(email) ? 'bg-primary/50' : 'bg-transparent')"></span>
-                        <img :src="avatarUrl(`${senderName(email?.header?.from)}`)"
-                            class="rounded-full w-[38px] h-[38px] object-cover" alt="" />
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="unread-dot w-1.5 h-1.5 rounded-full bg-primary shrink-0"
-                                    v-if="isUnread(email)" aria-hidden="true"></span>
-                                <span class="grow truncate text-[13.5px]"
-                                    :class="isUnread(email) ? 'font-bold text-gray-900' : 'font-medium text-gray-700'">
-                                    {{ senderName(email?.header?.from) }}
-                                </span>
-                                <span class="shrink-0 text-[11.5px] text-gray-400 tabular-nums">
-                                    {{ formatShort(email?.header?.date) }}
-                                </span>
+                <div v-else class="grow overflow-y-auto scroll-smooth p-2 space-y-0.5">
+                    <!-- What can be done with the ticked mails. -->
+                    <div v-if="state.checked.length" role="toolbar" :aria-label="$t('mail.select.toolbar')"
+                        class="sticky -top-2 z-[3] -mx-2 -mt-2 mb-1 flex flex-wrap items-center gap-1.5 border-b border-surface-200 bg-primary-50 px-3 py-2">
+                        <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/40"
+                            :checked="state.checked.length === visibleEmails.length" :aria-label="$t('mail.select.all')"
+                            @change="toggleAll()" />
+                        <span class="mr-auto text-[12.5px] font-semibold text-slate-700">{{ $t('mail.select.count', { count: state.checked.length }) }}</span>
+                        <button v-if="props.folder === 'inbox'" type="button" class="sel-action" @click="moveMany(checkedEmails(), 'archive')">
+                            <Icon name="ph:archive" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.archiveAction') }}
+                        </button>
+                        <button v-if="props.folder !== 'inbox'" type="button" class="sel-action" @click="moveMany(checkedEmails(), 'inbox')">
+                            <Icon name="ph:tray-arrow-up" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.toInbox') }}
+                        </button>
+                        <button v-if="props.folder !== 'trash'" type="button" class="sel-action" @click="moveMany(checkedEmails(), 'trash')">
+                            <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.deleteAction') }}
+                        </button>
+                        <button v-else type="button" class="sel-action !text-danger-ink" @click="deleteManyForever(checkedEmails())">
+                            <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />{{ $t('mail.folders.deleteForever') }}
+                        </button>
+                        <button type="button" class="sel-action" :aria-label="$t('mail.select.clear')" :title="$t('mail.select.clear')" @click="state.checked = []">
+                            <Icon name="ph:x" class="h-4 w-4" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <template v-for="group in groupedEmails" :key="group.key">
+                        <h3 class="sticky -top-2 z-[1] -mx-2 bg-white/95 px-5 pt-3 pb-1.5 text-[12px] font-semibold text-slate-500 backdrop-blur-sm">
+                            {{ $t(`mail.dayGroups.${group.key}`) }}
+                        </h3>
+                        <div v-for="(email, emailIndex) in group.items" :key="email?.header?.uid ?? emailIndex"
+                            class="relative group/row" draggable="true"
+                            @dragstart="onDragStart($event, email)" @dragend="mailDrag.end()">
+                        <button
+                            :data-uid="email?.header?.uid"
+                            @click="compose.close(); setSelectedEmail(email)"
+                            class="mail-row group relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'"
+                            :aria-current="isSelected(email) ? 'true' : undefined">
+                            <div class="relative">
+                                <img :src="avatarUrl(`${senderName(email?.header?.from)}`)"
+                                    class="rounded-full w-9 h-9 object-cover ring-2 ring-white" alt="" />
+                                <span v-if="isUnread(email)" aria-hidden="true"
+                                    class="unread-dot absolute -left-1 top-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
                             </div>
-                            <p class="truncate text-[13px] mt-0.5"
-                                :class="isUnread(email) ? 'font-semibold text-gray-900' : 'text-gray-600'">
-                                {{ email?.header?.subject }}
-                            </p>
-                            <ModulesUserMailLinkedCitizenBadge :links="linkedCitizens.forUid(email?.header?.uid)" />
-                            <div class="mt-1" v-if="email?.attachments?.length">
-                                <span
-                                    class="inline-flex items-center gap-1 text-[10.5px] text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">
-                                    <Icon name="ph:paperclip" class="h-3 w-3" aria-hidden="true" />
-                                    {{ email.attachments.length }}
-                                </span>
+                            <div class="min-w-0">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="grow truncate text-[13.5px]"
+                                        :class="isUnread(email) ? 'font-bold text-slate-900' : 'font-medium text-slate-700'">
+                                        {{ senderName(email?.header?.from) }}
+                                    </span>
+                                    <Icon v-if="email?.attachments?.length" name="ph:paperclip"
+                                        class="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                    <span class="shrink-0 text-[11.5px] tabular-nums"
+                                        :class="isUnread(email) ? 'font-semibold text-primary' : 'text-slate-400'">
+                                        {{ formatShort(email?.header?.date) }}
+                                    </span>
+                                </div>
+                                <p class="truncate text-[13px] mt-0.5"
+                                    :class="isUnread(email) ? 'font-semibold text-slate-900' : 'text-slate-700'">
+                                    {{ email?.header?.subject }}
+                                </p>
+                                <p class="line-clamp-2 text-[12.5px] leading-snug text-slate-500 mt-0.5" v-if="mailPreview(email)">
+                                    {{ mailPreview(email) }}
+                                </p>
+                                <ModulesUserMailLinkedCitizenBadge v-if="props.folder === 'inbox'" :links="linkedCitizens.forUid(email?.header?.uid)" />
                             </div>
+                        </button>
+                        <!-- Tick several to archive or delete them together. Over the avatar, as in other mail programs. -->
+                        <label class="absolute left-3 top-3 z-[2] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white ring-1 ring-surface-200 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100"
+                            :class="(isChecked(email) || state.checked.length) && '!opacity-100'">
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/40"
+                                :checked="isChecked(email)" @change="toggleChecked(email)"
+                                :aria-label="$t('mail.select.one', { subject: email?.header?.subject || '' })" />
+                        </label>
                         </div>
-                    </button>
+                    </template>
 
                     <div class="text-center py-3 text-gray-500 text-sm" v-if="state.loading.isEmailsLoadingMore">
                         {{ $t('mail.loading.loadingYourEmails') }}
@@ -123,84 +168,128 @@
 
         <!-- ===================== READING PANE ===================== -->
         <div class="grow flex flex-col min-w-0 bg-white">
-            <template v-if="state.selectedEmail">
-                <div class="px-6 pt-5 pb-4 border-b-0.5 border-gray-300">
+            <ModulesUserMailComposePane v-if="compose.state.value.isOpen" />
+            <template v-else-if="state.selectedEmail">
+                <div class="px-8 pt-6 pb-5 border-b border-surface-200">
                     <button
-                        class="md:hidden mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary focus:outline-none"
+                        class="md:hidden mb-3 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary focus:outline-none"
                         @click="state.selectedEmail = null">
                         <Icon name="ph:arrow-left" class="h-4 w-4" aria-hidden="true" />
                         <span>{{ $t('back') }}</span>
                     </button>
-                    <h1 class="text-xl font-bold text-gray-900 mb-3 text-balance">
+                    <h1 class="text-[22px] leading-tight font-semibold tracking-[-0.01em] text-slate-900 text-balance">
                         {{ state.selectedEmail?.header?.subject }}
                     </h1>
-                    <div class="flex items-center gap-3">
+                    <div class="mt-4 flex items-center gap-3">
                         <img :src="avatarUrl(`${senderName(state.selectedEmail?.header?.from)}`)"
                             class="rounded-full w-10 h-10 object-cover" alt="" />
                         <div class="min-w-0 grow">
-                            <p class="text-sm font-semibold text-gray-900 truncate">
-                                {{ senderName(state.selectedEmail?.header?.from) }}
+                            <p class="text-sm text-slate-900 truncate">
+                                <span class="font-semibold">{{ senderName(state.selectedEmail?.header?.from) }}</span>
+                                <span class="text-slate-500" v-if="state.selectedEmail?.header?.from_email">
+                                    &lt;{{ state.selectedEmail?.header?.from_email }}&gt;</span>
                             </p>
-                            <p class="text-xs text-gray-500 truncate">
-                                {{ state.selectedEmail?.header?.from }}
+                            <p class="text-xs text-slate-500 tabular-nums">
+                                {{ formatDateTimeToReadable(state.selectedEmail?.header?.date) }}
                             </p>
                         </div>
-                        <p class="text-xs text-gray-400 tabular-nums whitespace-nowrap">
-                            {{ formatDateTimeToReadable(state.selectedEmail?.header?.date) }}
-                        </p>
                     </div>
+                    <!-- Citizen links are stored by UID, which is only unique inside the inbox. -->
+                    <ModulesUserMailLinkedCitizenBadge v-if="props.folder === 'inbox'" variant="pane" class="mt-4"
+                        :links="linkedCitizens.forUid(state.selectedEmail?.header?.uid)" />
                 </div>
 
-                <div class="grow overflow-y-auto px-6 py-5">
+                <div class="grow overflow-y-auto px-8 py-6 bg-surface-50/40">
                     <div class="mail-body" :key="state.selectedEmail?.header?.uid"
                         v-safe-html="state.selectedEmail?.bodies?.html" />
 
-                    <div class="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-dashed border-gray-300"
-                        v-if="state.selectedEmail?.attachments?.length">
-                        <button v-for="(attachment, attachmentIndex) in state.selectedEmail?.attachments"
-                            :key="attachmentIndex" @click="downloadAttachment(attachment?.url)"
-                            class="flex items-center gap-2.5 pl-2 pr-3 py-2 border border-gray-200 rounded-md bg-gray-50 hover:bg-white hover:border-primary hover:-translate-y-px transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-                            <span class="flex items-center justify-center w-8 h-8 rounded text-white shrink-0"
-                                :class="attachmentColor(attachment?.url)">
-                                <Icon :name="attachmentIcon(attachment?.url)" class="h-4 w-4" aria-hidden="true" />
-                            </span>
-                            <span class="text-xs font-medium text-gray-700 truncate max-w-[180px]">
-                                {{ attachment?.filename }}
-                            </span>
-                        </button>
+                    <div class="mt-8" v-if="state.selectedEmail?.attachments?.length">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button v-for="(attachment, attachmentIndex) in state.selectedEmail?.attachments"
+                                :key="attachmentIndex" @click="downloadAttachment(attachment?.url)"
+                                class="flex items-center gap-3 pl-2 pr-4 py-2 border border-surface-200 rounded-xl bg-white shadow-sm hover:border-primary-200 hover:shadow transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                                <span class="flex items-center justify-center w-9 h-9 rounded-lg text-white shrink-0"
+                                    :class="attachmentColor(attachment?.url)">
+                                    <Icon :name="attachmentIcon(attachment?.url)" class="h-5 w-5" aria-hidden="true" />
+                                </span>
+                                <span class="text-[13px] font-medium text-slate-700 truncate max-w-[200px]">
+                                    {{ attachment?.filename }}
+                                </span>
+                                <Icon name="ph:download-simple" class="h-4 w-4 text-slate-400" aria-hidden="true" />
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="px-6 py-4 border-t-0.5 border-gray-300">
-                    <ModulesUserMailSmtpReplyRegularMailForm :selectedEmail="state.selectedEmail"
-                        @close="state.showReplyForm = false" v-if="state.showReplyForm" />
-                    <ModulesUserMailSmtpForwardRegularMailForm :selectedEmail="state.selectedEmail"
-                        @close="state.showForwardForm = false" v-if="state.showForwardForm" />
-                    <div class="flex items-center gap-x-3" v-if="!state.showReplyForm && !state.showForwardForm">
-                        <FormButton buttonStyle="primary" class="w-fit rounded-md" @click="state.showReplyForm = true">
-                            <Icon name="ph:arrow-bend-up-left" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('mail.reply') }}
-                        </FormButton>
-                        <FormButton buttonStyle="white" class="w-fit rounded-md" @click="state.showForwardForm = true">
-                            <Icon name="ph:arrow-bend-up-right" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('mail.forward') }}
-                        </FormButton>
-                        <FormButton buttonStyle="white" class="w-fit rounded-md" @click="state.modal.isLinkToCitizen = true">
-                            <Icon name="ph:link" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('citizens.emails.linkToCitizen') }}
-                        </FormButton>
-                        <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" folder="inbox"
-                            :subject="state.selectedEmail?.header?.subject ?? ''" />
+                <div class="shrink-0 max-h-[65%] overflow-y-auto border-t border-surface-200 bg-surface-50/60 px-6 py-4"
+                    v-if="state.showReplyForm || state.showForwardForm">
+                    <ModulesUserMailReplyComposer :key="(state.showReplyForm ? 'reply-' : 'forward-') + state.selectedEmail?.header?.uid"
+                        :mode="state.showReplyForm ? 'reply' : 'forward'" :sourceText="state.selectedEmail?.bodies?.html ?? state.selectedEmail?.bodies?.text ?? ''" :autoCody="state.autoCody" :sourceFolder="props.folder"
+                        :citizenUuid="props.folder === 'inbox' && linkedCitizens.forUid(state.selectedEmail?.header?.uid)[0]?.citizen_uuid || ''"
+                        :citizenName="props.folder === 'inbox' && linkedCitizens.forUid(state.selectedEmail?.header?.uid)[0]?.citizen_name || ''" provider="smtp"
+                        :sourceUid="state.selectedEmail?.header?.uid ?? ''" :sourceSubject="state.selectedEmail?.header?.subject ?? ''"
+                        :replyToName="senderName(state.selectedEmail?.header?.from)" :replyToAddress="state.selectedEmail?.header?.from_email ?? ''"
+                        @close="state.showReplyForm = false; state.showForwardForm = false; state.autoCody = false" />
+                </div>
+                <!-- Answer and the other actions sit together at the bottom, where the reply is written. -->
+                <div v-else class="shrink-0 border-t border-surface-200 bg-surface-50/60 px-6 py-4">
+                    <div class="mb-3 flex flex-wrap items-center gap-2">
+                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" :title="`${$t('mail.forward')} (F)`" @click="state.showForwardForm = true">
+                        <Icon name="ph:arrow-bend-up-right" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.forward') }}
+                    </FormButton>
+                    <FormButton v-if="props.folder === 'inbox'" buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" @click="state.modal.isLinkToCitizen = true">
+                        <Icon name="ph:link" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('citizens.emails.linkToCitizen') }}
+                    </FormButton>
+                    <FormButton v-if="props.folder === 'inbox'" buttonStyle="white" class="w-fit !rounded-lg !py-2 !px-2.5 border border-surface-200 hover:border-primary-200"
+                        :title="`${$t('mail.folders.archiveAction')} (E)`" @click="moveTo(state.selectedEmail, 'archive')" :aria-label="$t('mail.folders.archiveAction')">
+                        <Icon name="ph:archive" class="h-4 w-4" aria-hidden="true" />
+                    </FormButton>
+                    <FormButton v-if="props.folder !== 'inbox'" buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
+                        @click="moveTo(state.selectedEmail, 'inbox')">
+                        <Icon name="ph:tray-arrow-up" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.folders.toInbox') }}
+                    </FormButton>
+                    <FormButton v-if="props.folder !== 'trash'" buttonStyle="white" class="w-fit !rounded-lg !py-2 !px-2.5 border border-surface-200 hover:border-danger-line hover:text-danger-ink"
+                        :title="`${$t('mail.folders.deleteAction')} (Delete)`" @click="moveTo(state.selectedEmail, 'trash')" :aria-label="$t('mail.folders.deleteAction')">
+                        <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />
+                    </FormButton>
+                    <FormButton v-else buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-danger-line !text-danger-ink hover:bg-danger-soft"
+                        @click="deleteForever(state.selectedEmail)">
+                        <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.folders.deleteForever') }}
+                    </FormButton>
+                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 !px-2.5 border border-surface-200 hover:border-primary-200"
+                        :title="`${$t('mail.markUnread')} (U)`" @click="markUnread(state.selectedEmail)" :aria-label="$t('mail.markUnread')">
+                        <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
+                    </FormButton>
+                    <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" :folder="props.folder" compact
+                        :subject="state.selectedEmail?.header?.subject ?? ''" openDirection="up" />
+                    </div>
+                    <div class="flex items-stretch gap-2">
+                    <button type="button" :title="`${$t('mail.reply')} (R)`" class="quick-reply flex min-w-0 grow items-center gap-3 rounded-xl border border-surface-200 bg-white px-4 py-3 text-left text-sm text-gray-500 shadow-sm transition-colors hover:border-primary-200 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
+                        @click="state.autoCody = false; state.showForwardForm = false; state.showReplyForm = true">
+                        <Icon name="ph:arrow-bend-up-left" class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span class="truncate">{{ $t('mail.quickReply', { name: senderName(state.selectedEmail?.header?.from) }) }}</span>
+                    </button>
+                    <!-- With Cody: one click and the reply starts as a draft to read through. -->
+                    <button v-if="userStore.getUser?.has_ai_access" type="button"
+                        class="cody-reply inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-ai-border bg-ai-bg px-4 text-sm font-semibold text-ai-ink shadow-sm transition-colors hover:border-ai focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ai/40"
+                        @click="state.autoCody = true; state.showForwardForm = false; state.showReplyForm = true">
+                        <Icon name="ph:sparkle" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.cody.quick') }}
+                    </button>
                     </div>
                 </div>
             </template>
 
             <div v-else class="grow flex flex-col items-center justify-center text-center text-gray-400 gap-3 px-8">
-                <span class="flex items-center justify-center w-[74px] h-[74px] rounded-full bg-primary/5 text-primary">
+                <span class="flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-50 text-primary">
                     <Icon name="ph:envelope-open" class="h-8 w-8" aria-hidden="true" />
                 </span>
                 <!-- TODO(i18n): add mail.content.selectAMessage to lang/{en,dk,sv,no}.json -->
-                <p class="text-base font-semibold text-gray-500">
+                <p class="text-sm font-medium text-slate-500">
                     {{ $te('mail.content.selectAMessage') ? $t('mail.content.selectAMessage') : 'Vælg en besked' }}
                 </p>
             </div>
@@ -211,18 +300,49 @@
             @close="state.modal.isDownloadAttachment = false" />
         <ModulesUserMailModalLinkToCitizen :isModalOpen="state.modal.isLinkToCitizen"
             :selectedEmail="state.selectedEmail" sourceFolder="INBOX" @close="onLinkModalClose" />
+        <!-- "Fortryd" for a few seconds after a mail is moved. -->
+        <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 translate-y-2"
+            leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
+            <div v-if="state.undo" role="status"
+                class="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl bg-[#111827] py-2.5 pl-4 pr-2 text-sm text-white shadow-lg">
+                <span>{{ state.undo.text }}</span>
+                <button v-if="state.undo.canUndo" type="button"
+                    class="mail-undo rounded-md px-2.5 py-1 font-semibold text-primary-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                    @click="undoMove()">
+                    {{ $t('mail.folders.undo') }}
+                </button>
+                <button type="button" class="rounded-md p-1 text-white/70 hover:bg-white/10" :aria-label="$t('mail.select.clear')" @click="state.undo = null">
+                    <Icon name="ph:x" class="h-4 w-4" aria-hidden="true" />
+                </button>
+            </div>
+        </Transition>
     </div>
 </template>
 
 <script setup lang="ts">
+import { useMailDrag } from '@/composables/useMailDrag'
+import { useAlert } from '@/composables/alert'
+import { useUserStore } from '@/store/user'
+import { useMailCompose } from '@/composables/useMailCompose'
+import { useI18n } from "vue-i18n"
 import { useLinkedCitizens } from '@/composables/useLinkedCitizens'
 import { mailSMTPService } from "@/components/api/user/MailSMTPService"
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { fileHelper } from '@/composables/fileHelper'
+import { groupMailsByDay } from '@/composables/useMailDayGroups'
+import { mailPreview } from '@/composables/useMailPreview'
 import type { Error } from '@/types'
 
+const compose = useMailCompose()
+const { successAlert } = useAlert()
+/** Indbakke, Papirkurv or Arkiv: the same list and reading pane for each. */
+const props = defineProps({
+    folder: { type: String as PropType<'inbox' | 'trash' | 'archive'>, default: 'inbox' },
+})
+const FOLDER_TITLES: Record<string, string> = { inbox: 'mail.inbox', trash: 'mail.folders.trash', archive: 'mail.folders.archive' }
 const emit = defineEmits(['setUnreadEmailsCount'])
 const { formatDateTimeToReadable } = useDatetimeFormatter()
+const { t } = useI18n()
 const { isImage, isExcel, isPdf, isPpt, isWord } = fileHelper()
 const { sanitizeEmailHtml } = useSanitizeHtml()
 
@@ -232,7 +352,11 @@ const searchInput = ref('')
 const searchTerm = ref('')
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
+const userStore = useUserStore() as any
 const state = reactive({
+    checked: [] as string[],
+    undo: null as null | { text: string, ids: string[], from: string, to: string, canUndo: boolean },
+    autoCody: false,
     error: {} as Error,
     emails: [] as any,
     loading: {
@@ -252,6 +376,8 @@ const state = reactive({
     unreadSecuredMessage: 0,
 })
 
+const groupedEmails = computed(() => groupMailsByDay(visibleEmails.value, (email: any) => email?.header?.date))
+
 const DK_MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
 function isUnread(email: any): boolean {
@@ -259,7 +385,8 @@ function isUnread(email: any): boolean {
 }
 
 function isSelected(email: any): boolean {
-    return !!state.selectedEmail && state.selectedEmail?.header?.uid === email?.header?.uid
+    // While a new mail is open in the pane, no row should look opened.
+    return !!state.selectedEmail && !compose.state.value.isOpen && state.selectedEmail?.header?.uid === email?.header?.uid
 }
 
 const unreadCount = computed(() => state.emails.filter((e: any) => isUnread(e)).length)
@@ -329,13 +456,35 @@ function moveSelection(delta: number) {
     })
 }
 
+/**
+ * Mail shortcuts, as in other mail programs: arrows move, Enter or R replies,
+ * F forwards, C writes a new mail, U marks as unread, Esc closes what is open.
+ * Typing in a field, or anything inside a dialog, is never taken over.
+ */
 function onKeydown(ev: KeyboardEvent) {
-    const t = ev.target as HTMLElement
-    const tag = (t?.tagName || '').toLowerCase()
-    if (tag === 'input' || tag === 'textarea' || t?.isContentEditable) return
-    if (ev.key === 'ArrowDown') { ev.preventDefault(); moveSelection(1) }
-    else if (ev.key === 'ArrowUp') { ev.preventDefault(); moveSelection(-1) }
-    else if (ev.key === 'Enter' && state.selectedEmail) { ev.preventDefault(); state.showReplyForm = true; state.showForwardForm = false }
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return
+    const el = ev.target as HTMLElement
+    const tag = (el?.tagName || '').toLowerCase()
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || el?.isContentEditable) return
+    if (el?.closest?.('[role="dialog"]')) return
+    const onButton = tag === 'button' || tag === 'a'
+    const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key
+    const mail = state.selectedEmail
+
+    if (key === 'ArrowDown') { ev.preventDefault(); moveSelection(1) }
+    else if (key === 'ArrowUp') { ev.preventDefault(); moveSelection(-1) }
+    else if ((key === 'Enter' && !onButton && mail) || (key === 'r' && mail)) {
+        ev.preventDefault(); compose.close(); state.showForwardForm = false; state.showReplyForm = true
+    }
+    else if (key === 'f' && mail) { ev.preventDefault(); compose.close(); state.showReplyForm = false; state.showForwardForm = true }
+    else if (key === 'c') { ev.preventDefault(); compose.open() }
+    else if (key === 'u' && mail) { ev.preventDefault(); markUnread(mail) }
+    else if (key === 'e' && mail && props.folder === 'inbox') { ev.preventDefault(); moveTo(mail, 'archive') }
+    else if ((key === 'Delete' || key === '#') && mail && props.folder !== 'trash') { ev.preventDefault(); moveTo(mail, 'trash') }
+    else if (key === 'Escape') {
+        if (state.showReplyForm || state.showForwardForm) { state.showReplyForm = false; state.showForwardForm = false }
+        else if (compose.state.value.isOpen) compose.close()
+    }
 }
 
 function runSearch() {
@@ -360,8 +509,9 @@ watch(searchInput, () => {
     searchTimer = setTimeout(runSearch, 350)
 })
 
-onMounted(() => {
-    fetchEmails(1)
+onMounted(async () => {
+    await fetchEmails(1)
+    openDraftFromRoute()
     document.addEventListener('keydown', onKeydown)
 })
 
@@ -386,10 +536,12 @@ async function fetchEmails(pageNumber: number) {
         state.loading.isEmailsLoading = true
         state.emails = []
         state.selectedEmail = null
+        state.checked = []
     }
     try {
         const params: any = {
             page: pageNumber,
+            folder: props.folder,
         }
         if (searchTerm.value) params.search = searchTerm.value
         const response = await mailSMTPService.getMails(params)
@@ -413,6 +565,174 @@ async function fetchEmails(pageNumber: number) {
     }
 }
 
+/** From the Kladder folder: /mail/inbox?draft=<uid>&mode=reply opens that mail with its draft. */
+function openDraftFromRoute() {
+    const route = useRoute()
+    const uid = route.query.draft ? String(route.query.draft) : ''
+    if (!uid) return
+    const mode = route.query.mode === 'forward' ? 'forward' : 'reply'
+    const email = state.emails.find((e: any) => String(e?.header?.uid) === uid)
+    navigateTo({ path: route.path }, { replace: true })
+    if (!email) {
+        state.error = { message: t('mail.drafts.sourceGone') } as any
+        return
+    }
+    setSelectedEmail(email).then(() => {
+        state.showReplyForm = mode === 'reply'
+        state.showForwardForm = mode === 'forward'
+    })
+}
+
+function mailId(email: any) {
+    return email?.header?.uid
+}
+
+/** One mail: Arkivér, Slet or Flyt til indbakke from the reading pane or a key. */
+function moveTo(email: any, to: 'inbox' | 'trash' | 'archive') {
+    return moveMany(email ? [email] : [], to)
+}
+
+/**
+ * Move mails out of this folder. They leave the list at once, and "Fortryd"
+ * stays on screen for a few seconds; it moves them back by their new ids,
+ * because a mail gets a new id in the folder it lands in.
+ */
+async function moveMany(emails: any[], to: 'inbox' | 'trash' | 'archive') {
+    emails = emails.filter(Boolean)
+    if (!emails.length || to === props.folder) return
+    const ids = emails.map(mailId).map(String)
+    const showing = state.selectedEmail && ids.includes(String(mailId(state.selectedEmail)))
+    const next = showing ? nextAfterAll(ids) : state.selectedEmail
+    state.error = {}
+    state.showReplyForm = false
+    state.showForwardForm = false
+    state.checked = state.checked.filter((id) => !ids.includes(id))
+    state.emails = state.emails.filter((m: any) => !ids.includes(String(mailId(m))))
+    if (showing) { if (next) setSelectedEmail(next); else state.selectedEmail = null }
+    try {
+        const response = await mailSMTPService.moveMails(ids, { from: props.folder, to })
+        const moved = (response?.data?.moved ?? []) as { id: string, new_id: string | null }[]
+        const newIds = moved.map((m) => m.new_id).filter(Boolean) as string[]
+        showUndo(emails.length === 1 ? t(`mail.folders.movedTo.${to}`) : t(`mail.select.movedMany.${to}`, { count: moved.length || emails.length }),
+            newIds, to, newIds.length > 0)
+    } catch (error: any) {
+        state.error = error
+        fetchEmails(1)
+    }
+}
+
+let undoTimer: ReturnType<typeof setTimeout> | null = null
+function showUndo(text: string, ids: string[], to: string, canUndo: boolean) {
+    if (undoTimer) clearTimeout(undoTimer)
+    state.undo = { text, ids, from: props.folder, to, canUndo }
+    undoTimer = setTimeout(() => { state.undo = null }, 8000)
+}
+
+/** Back where they came from, then the list is read again with their ids there. */
+async function undoMove() {
+    const undo = state.undo
+    if (!undo) return
+    state.undo = null
+    try {
+        await mailSMTPService.moveMails(undo.ids, { from: undo.to, to: undo.from })
+    } catch (error: any) {
+        state.error = error
+    }
+    fetchEmails(1)
+}
+
+function nextAfterAll(ids: string[]) {
+    const list = visibleEmails.value
+    const idx = list.findIndex((m: any) => String(mailId(m)) === String(mailId(state.selectedEmail)))
+    const rest = (from: number, step: number) => { for (let i = from; i >= 0 && i < list.length; i += step) if (!ids.includes(String(mailId(list[i])))) return list[i]; return null }
+    return idx < 0 ? null : (rest(idx + 1, 1) ?? rest(idx - 1, -1))
+}
+
+/** Only from Papirkurv, and only after saying it cannot be undone. */
+async function deleteForever(email: any) {
+    return deleteManyForever(email ? [email] : [])
+}
+
+async function deleteManyForever(emails: any[]) {
+    emails = emails.filter(Boolean)
+    if (!emails.length || props.folder !== 'trash') return
+    if (!window.confirm(emails.length === 1 ? t('mail.folders.deleteForeverConfirm') : t('mail.select.deleteForeverConfirm', { count: emails.length }))) return
+    const ids = emails.map(mailId).map(String)
+    const next = state.selectedEmail && ids.includes(String(mailId(state.selectedEmail))) ? nextAfterAll(ids) : state.selectedEmail
+    state.checked = state.checked.filter((id) => !ids.includes(id))
+    state.emails = state.emails.filter((m: any) => !ids.includes(String(mailId(m))))
+    if (next !== state.selectedEmail) { if (next) setSelectedEmail(next); else state.selectedEmail = null }
+    try {
+        for (const id of ids) await mailSMTPService.deleteForever(id)
+        successAlert(t('mail.folders.deletedForever'))
+    } catch (error: any) {
+        state.error = error
+        fetchEmails(1)
+    }
+}
+
+/** "Tøm papirkurven": everything in it, after asking. */
+async function emptyTrash() {
+    if (props.folder !== 'trash' || !window.confirm(t('mail.folders.emptyTrashConfirm'))) return
+    state.emails = []
+    state.selectedEmail = null
+    state.checked = []
+    try {
+        await mailSMTPService.emptyTrash()
+        successAlert(t('mail.folders.trashEmptied'))
+    } catch (error: any) {
+        state.error = error
+        fetchEmails(1)
+    }
+}
+
+function isChecked(email: any) {
+    return state.checked.includes(String(mailId(email)))
+}
+function toggleChecked(email: any) {
+    const id = String(mailId(email))
+    state.checked = isChecked(email) ? state.checked.filter((x) => x !== id) : [...state.checked, id]
+}
+function toggleAll() {
+    state.checked = state.checked.length === visibleEmails.value.length ? [] : visibleEmails.value.map((m: any) => String(mailId(m)))
+}
+function checkedEmails() {
+    return state.emails.filter((m: any) => state.checked.includes(String(mailId(m))))
+}
+
+/** Drag a mail, or the ticked ones, onto Arkiv, Papirkurv or Indbakke in the folder list. */
+const mailDrag = useMailDrag()
+function onDragStart(ev: DragEvent, email: any) {
+    const ids = isChecked(email) ? [...state.checked] : [String(mailId(email))]
+    mailDrag.start(ids, props.folder)
+    ev.dataTransfer?.setData('text/plain', ids.join(','))
+    if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move'
+}
+function onMailDrop(ev: Event) {
+    const { ids, from, to } = (ev as CustomEvent).detail ?? {}
+    if (from !== props.folder || !Array.isArray(ids)) return
+    moveMany(state.emails.filter((m: any) => ids.includes(String(mailId(m)))), to)
+}
+onMounted(() => window.addEventListener('mail-drop-move', onMailDrop))
+onBeforeUnmount(() => window.removeEventListener('mail-drop-move', onMailDrop))
+
+/** Back to unread, and back to the list, so opening it does not mark it read again at once. */
+async function markUnread(email: any) {
+    if (!email || email?.flags?.seen !== 'Seen') return
+    state.error = {}
+    if (email?.flags) email.flags.seen = ''
+    state.selectedEmail = null
+    state.showReplyForm = false
+    state.showForwardForm = false
+    state.unreadEmails++
+    emit('setUnreadEmailsCount', { unreadEmails: state.unreadEmails, unreadSecuredMessage: state.unreadSecuredMessage })
+    try {
+        await mailSMTPService.markUnread(email?.header?.uid, props.folder)
+    } catch (error: any) {
+        state.error = error
+    }
+}
+
 async function setSelectedEmail(email: any) {
     state.selectedEmail = email
     state.showReplyForm = false
@@ -421,7 +741,7 @@ async function setSelectedEmail(email: any) {
         state.error = {}
         if (email?.flags) email.flags.seen = 'Seen'
         try {
-            const response = await mailSMTPService.readMail(email?.header?.uid)
+            const response = await mailSMTPService.readMail(email?.header?.uid, props.folder)
             if (response) {
                 if (state.unreadEmails > 0) {
                     state.unreadEmails--
@@ -486,23 +806,6 @@ function downloadAttachment(attachment: any) {
     animation-delay: 0.8s;
 }
 
-@keyframes rowIn {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-.mail-row {
-    opacity: 0;
-    animation: rowIn 0.4s cubic-bezier(.22, .61, .36, 1) forwards;
-}
-
 @keyframes unreadPulse {
 
     0%,
@@ -532,10 +835,10 @@ function downloadAttachment(attachment: any) {
 }
 
 .mail-body {
-    font-size: 14px;
-    line-height: 1.6;
-    color: #2a3948;
-    max-width: 68ch;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #1a2332;
+    max-width: 72ch;
     overflow-wrap: break-word;
     animation: fadeUp 0.3s cubic-bezier(.22, .61, .36, 1);
 }
