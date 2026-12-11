@@ -10532,7 +10532,11 @@
                 "attachFiles": "Legg ved filer",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "@.capitalize:terms.citizen{'filer'}",
-                "organizationFiles": "Organisationsfiler"
+                "organizationFiles": "Organisationsfiler",
+                "sourceComputer": "Datamaskin",
+                "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
+                "sourceOrganization": "Organisasjonens mappe",
+                "chooseFiles": "Klikk for å velge filer"
             },
             "confirmCode": "Bekreft koden",
             "createCode": "Lav en kode for at åpne den sikre e-post",
@@ -10547,7 +10551,8 @@
             "subject": "Emne",
             "to": "Til",
             "trustedNoCode": "Alle mottakere er betrodde samarbeidspartnere. De får en personlig lenke og trenger ikke passord.",
-            "trustedSomeNoCode": "Mottakere på betrodde partnerdomener får en lenke uten passord. De andre trenger passordet."
+            "trustedSomeNoCode": "Mottakere på betrodde partnerdomener får en lenke uten passord. De andre trenger passordet.",
+            "secureTitle": "Sendes som Sikker e-post"
         },
         "forward": "Videre",
         "inbox": "Innboks",

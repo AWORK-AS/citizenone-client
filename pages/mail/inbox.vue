@@ -6,15 +6,6 @@
                 <Title>{{ $t('mail.inbox') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
-            <!-- The page is Mail; the folder is named by the list column below, so
-                 the h1 no longer repeats it. -->
-            <template #header>{{ $t('sidebar.mail') }}</template>
-            <template #settings>
-                <ModulesUserMailAccountMenu :hasAccount="hasEmailConfiguration" :connectedAddress="connectedAddress"
-                    @openSignatures="state.slideOver.isSignaturesOpen = true"
-                    @changeAccount="state.modal.isChooseEmailConfiguration = true"
-                    @disconnected="fetchEmailConfiguration" />
-            </template>
 
             <Alert type="danger" :text="state?.error?.message"
                 v-if="state.error?.message && state.error.message.length > 0" />
@@ -55,9 +46,19 @@
                             </div>
                         </div>
                         <div v-else>
+                            <h1 class="sr-only">{{ $t('sidebar.mail') }}</h1>
                             <div class="flex bg-white rounded-xl border border-surface-200 overflow-hidden">
                                 <ModulesUserMailSidebar :unreadMessage="state.unreadEmails"
-                                    :unreadSecuredMessage="state.unreadSecuredMessage" />
+                                    :unreadSecuredMessage="state.unreadSecuredMessage">
+                                    <template #footer>
+                                        <ModulesUserMailAccountMenu variant="footer"
+                                            :hasAccount="hasEmailConfiguration"
+                                            :connectedAddress="connectedAddress"
+                                            @openSignatures="state.slideOver.isSignaturesOpen = true"
+                                            @changeAccount="state.modal.isChooseEmailConfiguration = true"
+                                            @disconnected="fetchEmailConfiguration" />
+                                    </template>
+                                </ModulesUserMailSidebar>
                                 <ModulesUserMailSmtpInbox v-if="emailConfigurationType === 'smtp'"
                                     @setUnreadEmailsCount="setUnreadEmailsCount" />
                                 <ModulesUserMailEntraInbox v-else-if="emailConfigurationType === 'entra'"

@@ -6,15 +6,6 @@
                 <Title>{{ $t('mail.secured.securedMail') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
-            <!-- The page is Mail; the folder is named by the list column below, so
-                 the h1 no longer repeats it. -->
-            <template #header>{{ $t('sidebar.mail') }}</template>
-            <template #settings>
-                <ModulesUserMailAccountMenu :hasAccount="state.hasEmailConfiguration" :connectedAddress="connectedAddress"
-                    @openSignatures="state.slideOver.isSignaturesOpen = true"
-                    @changeAccount="state.modal.isChooseEmailConfiguration = true"
-                    @disconnected="fetchEmailConfiguration" />
-            </template>
 
             <Alert type="danger" :text="state?.error?.message"
                 v-if="state.error?.message && state.error.message.length > 0" />
@@ -55,9 +46,19 @@
                             </div>
                         </div>
                         <div v-else>
+                            <h1 class="sr-only">{{ $t('sidebar.mail') }}</h1>
                             <div class="flex bg-white rounded-xl border border-surface-200 overflow-hidden">
                                 <ModulesUserMailSidebar :unreadMessage="state.unreadEmails"
-                                    :unreadSecuredMessage="state.unreadSecuredMessage" />
+                                    :unreadSecuredMessage="state.unreadSecuredMessage">
+                                    <template #footer>
+                                        <ModulesUserMailAccountMenu variant="footer"
+                                            :hasAccount="state.hasEmailConfiguration"
+                                            :connectedAddress="connectedAddress"
+                                            @openSignatures="state.slideOver.isSignaturesOpen = true"
+                                            @changeAccount="state.modal.isChooseEmailConfiguration = true"
+                                            @disconnected="fetchEmailConfiguration" />
+                                    </template>
+                                </ModulesUserMailSidebar>
                                 <div class="grow flex items-center justify-center" v-if="state.loading.isEmailsLoading">
                                     <span class="text-lg">
                                         {{ t('mail.loading.loadingYourEmails') }}
@@ -70,7 +71,7 @@
                                 </div>
                                 <div class="grow" v-else>
                                     <div class="relative">
-                                        <div class="pane-height overflow-y-auto">
+                                        <div class="mail-pane-height overflow-y-auto">
                                             <div v-for="(email, emailIndex) in state.emails" :key="emailIndex" :class="[
                                                 email?.is_read ? 'bg-gray-100 hover:bg-gray-200' : 'bg-white hover:bg-gray-100',
                                                 'px-4 py-3 cursor-pointer border-b-0.5 border-gray-300'

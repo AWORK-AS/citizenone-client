@@ -10532,7 +10532,11 @@
                 "attachFiles": "Bifoga filer",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "Borgerfiler",
-                "organizationFiles": "Organisationsfiler"
+                "organizationFiles": "Organisationsfiler",
+                "sourceComputer": "Dator",
+                "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mapp",
+                "sourceOrganization": "Organisationens mapp",
+                "chooseFiles": "Klicka för att välja filer"
             },
             "confirmCode": "Bekräfta koden",
             "createCode": "Låg en kod för att öppna den sikre e-post",
@@ -10547,7 +10551,8 @@
             "subject": "Emne",
             "to": "Till",
             "trustedNoCode": "Alla mottagare är betrodda samarbetspartner. De får en personlig länk och behöver inget lösenord.",
-            "trustedSomeNoCode": "Mottagare på betrodda partnerdomäner får en länk utan lösenord. De andra behöver lösenordet."
+            "trustedSomeNoCode": "Mottagare på betrodda partnerdomäner får en länk utan lösenord. De andra behöver lösenordet.",
+            "secureTitle": "Skickas som Säker e-post"
         },
         "forward": "Vidare",
         "inbox": "Inkorg",

@@ -2,7 +2,7 @@
     <div>
         <Menu as="div" class="relative inline-block text-left">
             <MenuButton as="template">
-                <FormButton buttonStyle="white" class="w-fit rounded-md" :disabled="state.isDownloading">
+                <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" :disabled="state.isDownloading">
                     <Icon v-if="state.isDownloading" name="ph:spinner-gap" class="h-4 w-4 animate-spin" aria-hidden="true" />
                     <Icon v-else name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
                     {{ $t('mail.pdf.saveAsPdf') }}

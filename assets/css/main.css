@@ -1480,3 +1480,9 @@ body > .multiselect-dropdown { z-index: 106 !important; }
     height: calc(100dvh - 13rem);
     min-height: 28rem;
 }
+
+/* Mail has no page heading (the folder column says where you are), so its panes get that room. */
+.mail-pane-height {
+    height: calc(100dvh - 8.5rem);
+    min-height: 28rem;
+}

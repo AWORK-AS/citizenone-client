@@ -1,14 +1,14 @@
 <template>
     <!-- Same two-pane layout as the inbox: list on the left, the open mail on the right. -->
-    <div class="grow flex pane-height min-w-0">
+    <div class="grow flex mail-pane-height min-w-0">
         <!-- ===================== LIST COLUMN ===================== -->
-        <div class="w-[20rem] xl:w-[24rem] shrink-0 flex flex-col bg-white border-r-0.5 border-gray-300 min-w-0">
-            <div class="px-4 pt-4 pb-3 border-b-0.5 border-gray-300">
+        <div class="w-[21rem] xl:w-[25rem] shrink-0 flex flex-col bg-white border-r border-surface-200 min-w-0">
+            <div class="px-4 pt-4 pb-3 border-b border-surface-200">
                 <div class="flex items-baseline gap-2">
                     <h2 class="text-base font-bold text-gray-900">
                         {{ $t('mail.sent') }}
                     </h2>
-                    <span class="text-xs font-semibold text-gray-400 tabular-nums" v-if="state.sentEmails.length">
+                    <span class="inline-flex h-5 items-center rounded-full bg-surface-100 px-2 text-[11px] font-semibold text-slate-500 tabular-nums" v-if="state.sentEmails.length">
                         {{ state.sentEmails.length }}
                     </span>
                 </div>
@@ -31,42 +31,35 @@
                     <p class="text-sm font-medium text-gray-500">{{ $t('mail.emptySent') }}</p>
                 </div>
 
-                <div v-else class="grow overflow-y-auto scroll-smooth">
+                <div v-else class="grow overflow-y-auto scroll-smooth p-2 space-y-0.5">
                     <button v-for="(email, emailIndex) in state.sentEmails" :key="email?.header?.uid ?? emailIndex"
                         :style="{ animationDelay: (Math.min(emailIndex, 10) * 40) + 'ms' }"
                         @click="state.selectedEmail = email"
-                        class="mail-row relative w-full text-left grid grid-cols-[38px_1fr] gap-3 px-4 py-3 border-b-0.5 border-gray-300 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
-                        :class="isSelected(email) ? 'bg-primary/5' : 'hover:bg-gray-50'">
-                        <span class="absolute left-0 top-0 bottom-0 w-[3px] transition-colors duration-150"
-                            aria-hidden="true" :class="isSelected(email) ? 'bg-primary' : 'bg-transparent'"></span>
+                        class="mail-row relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'">
                         <img :src="avatarUrl(`${email?.header?.to}`)"
-                            class="rounded-full w-[38px] h-[38px] object-cover" alt="" />
+                            class="rounded-full w-9 h-9 object-cover ring-2 ring-white" alt="" />
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="grow truncate text-[13.5px] font-medium text-gray-700">
+                                <span class="grow truncate text-[13.5px] font-medium text-slate-700">
                                     <span class="text-gray-400 font-normal">{{ $t('mail.content.to') }}:</span>
                                     {{ email?.header?.to }}
                                 </span>
                                 <Tooltip :text="$t('mail.secured.securedMail')" position="left" v-if="email?.is_secure_mail">
                                     <Icon name="ph:lock-simple" class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                                 </Tooltip>
-                                <span class="shrink-0 text-[11.5px] text-gray-400 tabular-nums">
+                                <Icon v-if="email?.attachments?.length" name="ph:paperclip"
+                                    class="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                <span class="shrink-0 text-[11.5px] text-slate-400 tabular-nums">
                                     {{ formatShort(email?.header?.date) }}
                                 </span>
                             </div>
-                            <p class="truncate text-[13px] mt-0.5 text-gray-900">
+                            <p class="truncate text-[13px] mt-0.5 text-slate-700">
                                 {{ email?.header?.subject }}
                             </p>
-                            <p class="truncate text-[12px] text-gray-500 mt-0.5" v-if="mailPreview(email)">
+                            <p class="line-clamp-2 text-[12.5px] leading-snug text-slate-500 mt-0.5" v-if="mailPreview(email)">
                                 {{ mailPreview(email) }}
                             </p>
-                            <div class="mt-1" v-if="email?.attachments?.length">
-                                <span
-                                    class="inline-flex items-center gap-1 text-[10.5px] text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">
-                                    <Icon name="ph:paperclip" class="h-3 w-3" aria-hidden="true" />
-                                    {{ email.attachments.length }}
-                                </span>
-                            </div>
                         </div>
                     </button>
 
@@ -90,64 +83,63 @@
         <!-- ===================== READING PANE ===================== -->
         <div class="grow flex flex-col min-w-0 bg-white">
             <template v-if="state.selectedEmail">
-                <div class="px-6 pt-5 pb-4 border-b-0.5 border-gray-300">
+                <div class="px-8 pt-6 pb-5 border-b border-surface-200">
                     <button
-                        class="md:hidden mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary focus:outline-none"
+                        class="md:hidden mb-3 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary focus:outline-none"
                         @click="state.selectedEmail = null">
                         <Icon name="ph:arrow-left" class="h-4 w-4" aria-hidden="true" />
                         <span>{{ $t('back') }}</span>
                     </button>
-                    <div class="flex items-start justify-between gap-3 mb-3">
-                        <h1 class="text-xl font-bold text-gray-900 text-balance">
-                            {{ state.selectedEmail?.header?.subject }}
-                        </h1>
-                        <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" folder="sent"
-                            :subject="state.selectedEmail?.header?.subject ?? ''" openDirection="down" />
-                    </div>
-                    <div class="flex items-center gap-3">
+                    <h1 class="text-[22px] leading-tight font-semibold tracking-[-0.01em] text-slate-900 text-balance">
+                        {{ state.selectedEmail?.header?.subject }}
+                    </h1>
+                    <div class="mt-4 flex items-center gap-3">
                         <img :src="avatarUrl(`${state.selectedEmail?.header?.to}`)"
                             class="rounded-full w-10 h-10 object-cover" alt="" />
                         <div class="min-w-0 grow">
-                            <p class="text-sm font-semibold text-gray-900 truncate">
-                                <span class="text-gray-400 font-normal">{{ $t('mail.content.to') }}:</span>
-                                {{ state.selectedEmail?.header?.to }}
+                            <p class="text-sm text-slate-900 truncate">
+                                <span class="text-slate-500">{{ $t('mail.content.to') }}:</span>{{ ' ' }}
+                                <span class="font-semibold">{{ state.selectedEmail?.header?.to }}</span>
+                                <span class="text-slate-500" v-if="state.selectedEmail?.header?.to_email && state.selectedEmail?.header?.to_email !== state.selectedEmail?.header?.to">
+                                    &lt;{{ state.selectedEmail?.header?.to_email }}&gt;</span>
                             </p>
-                            <p class="text-xs text-gray-500 truncate">
-                                {{ state.selectedEmail?.header?.to_email }}
+                            <p class="text-xs text-slate-500 tabular-nums">
+                                {{ formatDateTimeToReadable(state.selectedEmail?.header?.date) }}
                             </p>
                         </div>
-                        <p class="text-xs text-gray-400 tabular-nums whitespace-nowrap">
-                            {{ formatDateTimeToReadable(state.selectedEmail?.header?.date) }}
-                        </p>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" folder="sent"
+                            :subject="state.selectedEmail?.header?.subject ?? ''" openDirection="down" />
                     </div>
                 </div>
 
-                <div class="grow overflow-y-auto px-6 py-5">
+                <div class="grow overflow-y-auto px-8 py-6">
                     <div class="mail-body" :key="state.selectedEmail?.header?.uid"
                         v-safe-html="state.selectedEmail?.bodies?.html" />
 
-                    <div class="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-dashed border-gray-300"
-                        v-if="state.selectedEmail?.attachments?.length">
+                    <div class="mt-8 flex flex-wrap items-center gap-2" v-if="state.selectedEmail?.attachments?.length">
                         <button v-for="(attachment, attachmentIndex) in state.selectedEmail?.attachments"
                             :key="attachmentIndex" @click="downloadAttachment(attachment?.url)"
-                            class="flex items-center gap-2.5 pl-2 pr-3 py-2 border border-gray-200 rounded-md bg-gray-50 hover:bg-white hover:border-primary hover:-translate-y-px transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-                            <span class="flex items-center justify-center w-8 h-8 rounded text-white shrink-0"
+                            class="flex items-center gap-3 pl-2 pr-4 py-2 border border-surface-200 rounded-xl bg-white shadow-sm hover:border-primary-200 hover:shadow transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                            <span class="flex items-center justify-center w-9 h-9 rounded-lg text-white shrink-0"
                                 :class="attachmentColor(attachment?.url)">
-                                <Icon :name="attachmentIcon(attachment?.url)" class="h-4 w-4" aria-hidden="true" />
+                                <Icon :name="attachmentIcon(attachment?.url)" class="h-5 w-5" aria-hidden="true" />
                             </span>
-                            <span class="text-xs font-medium text-gray-700 truncate max-w-[180px]">
+                            <span class="text-[13px] font-medium text-slate-700 truncate max-w-[200px]">
                                 {{ attachment?.filename }}
                             </span>
+                            <Icon name="ph:download-simple" class="h-4 w-4 text-slate-400" aria-hidden="true" />
                         </button>
                     </div>
                 </div>
             </template>
 
             <div v-else class="grow flex flex-col items-center justify-center text-center text-gray-400 gap-3 px-8">
-                <span class="flex items-center justify-center w-[74px] h-[74px] rounded-full bg-primary/5 text-primary">
+                <span class="flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-50 text-primary">
                     <Icon name="ph:paper-plane-tilt" class="h-8 w-8" aria-hidden="true" />
                 </span>
-                <p class="text-base font-semibold text-gray-500">{{ $t('mail.content.selectAMessage') }}</p>
+                <p class="text-sm font-medium text-slate-500">{{ $t('mail.content.selectAMessage') }}</p>
             </div>
         </div>
 
@@ -281,10 +273,10 @@ function downloadAttachment(attachment: any) {
 }
 
 .mail-body {
-    font-size: 14px;
-    line-height: 1.6;
-    color: #2a3948;
-    max-width: 68ch;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #1a2332;
+    max-width: 72ch;
     overflow-wrap: break-word;
     animation: fadeUp 0.3s cubic-bezier(.22, .61, .36, 1);
 }

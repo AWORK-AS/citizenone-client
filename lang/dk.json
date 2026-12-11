@@ -10532,7 +10532,11 @@
                 "attachFiles": "Vedhæft filer",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "@.capitalize:terms.citizen{'filer'}",
-                "organizationFiles": "Organisationsfiler"
+                "organizationFiles": "Organisationsfiler",
+                "sourceComputer": "Computer",
+                "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
+                "sourceOrganization": "Organisationens mappe",
+                "chooseFiles": "Klik for at vælge filer"
             },
             "confirmCode": "Bekræft koden",
             "createCode": "Lav en kode for at åbne den sikre mail",
@@ -10547,7 +10551,8 @@
             "subject": "Emne",
             "to": "Til",
             "trustedNoCode": "Alle modtagere er betroede samarbejdspartnere. De får et personligt link og skal ikke bruge en adgangskode.",
-            "trustedSomeNoCode": "Modtagere på betroede partnerdomæner får et link uden adgangskode. De andre skal bruge adgangskoden."
+            "trustedSomeNoCode": "Modtagere på betroede partnerdomæner får et link uden adgangskode. De andre skal bruge adgangskoden.",
+            "secureTitle": "Sendes som Sikker Mail"
         },
         "forward": "Videre",
         "inbox": "Indbakke",
