@@ -4,7 +4,7 @@
         <div v-if="state.phase === 'prejoin' || state.phase === 'waiting'"
             class="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-6 md:gap-10 items-center">
             <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#0f2b46] shadow-sm">
-                <video ref="previewEl" autoplay muted playsinline class="w-full h-full object-cover -scale-x-100"
+                <video ref="previewEl" autoplay muted playsinline :class="['w-full h-full object-cover', !pictureBackground && '-scale-x-100']"
                     v-show="state.cameraOn && state.hasPreview" />
                 <div v-if="!state.cameraOn || !state.hasPreview"
                     class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
@@ -23,9 +23,10 @@
                         :aria-pressed="!state.cameraOn" @click="state.cameraOn = !state.cameraOn">
                         <Icon :name="state.cameraOn ? 'ph:video-camera' : 'ph:video-camera-slash'" class="h-5 w-5" />
                     </button>
-                    <button v-if="state.blurSupported" type="button" :class="roundButton(false, true, state.blur)"
-                        :disabled="!state.cameraOn" :aria-pressed="state.blur"
-                        :title="state.blur ? $t('meetings.room.blurOn') : $t('meetings.room.blurOff')" @click="toggleBlur">
+                    <button v-if="state.backgroundSupported" type="button"
+                        :class="roundButton(false, true, state.background !== 'none' || state.backgroundsOpen)"
+                        :disabled="!state.cameraOn" :aria-pressed="state.backgroundsOpen" aria-haspopup="dialog" data-background-toggle
+                        :title="$t('meetings.room.background')" @click="state.backgroundsOpen = !state.backgroundsOpen">
                         <Icon name="ph:person-simple-circle" class="h-5 w-5" />
                     </button>
                     <button type="button" :class="roundButton(false, true, state.showSettings)" :aria-pressed="state.showSettings"
@@ -40,6 +41,11 @@
                     <h3 class="text-2xl font-semibold text-[#0f2b46]">{{ $t('meetings.room.ready') }}</h3>
                     <slot name="info" />
                 </div>
+
+                <MeetingBackgroundPicker v-if="state.backgroundsOpen && state.backgroundSupported && state.cameraOn"
+                    class="!w-full border border-gray-200 !shadow-none" :model-value="state.background" :custom="state.customBackground"
+                    :busy="state.backgroundBusy" :error="state.backgroundError" @select="chooseBackground" @upload="uploadBackground"
+                    @remove-custom="removeOwnBackground" @close="state.backgroundsOpen = false" />
 
                 <div v-if="state.showSettings" class="space-y-3 rounded-xl border border-gray-200 p-4">
                     <label class="block space-y-1">
@@ -118,19 +124,19 @@
                     <!-- A shared screen, or the person in focus, is shown large and everyone else beside it. -->
                     <div v-if="mainTile" class="grid grid-cols-1 xl:grid-cols-4 gap-3">
                         <MeetingTile class="xl:col-span-3" :key="mainTile.key" :track="mainTile.track" :label="mainTile.label"
-                            :is-local="mainTile.isLocal" :is-screen="mainTile.isScreen" :microphone-muted="mainTile.microphoneMuted"
+                            :is-local="mainTile.isLocal" :no-mirror="pictureBackground" :is-screen="mainTile.isScreen" :microphone-muted="mainTile.microphoneMuted"
                             :speaking="mainTile.speaking" :hand-raised="mainTile.handRaised" :reaction="state.reactions[mainTile.identity]?.emoji"
                             focusable :focused="state.focused === mainTile.key" @toggle-focus="toggleFocus(mainTile.key)" />
                         <div class="grid grid-cols-2 xl:grid-cols-1 gap-3 content-start">
                             <MeetingTile v-for="tile in sideTiles" :key="tile.key" :track="tile.track" :label="tile.label"
-                                :is-local="tile.isLocal" :is-screen="tile.isScreen" :microphone-muted="tile.microphoneMuted" :speaking="tile.speaking"
+                                :is-local="tile.isLocal" :no-mirror="pictureBackground" :is-screen="tile.isScreen" :microphone-muted="tile.microphoneMuted" :speaking="tile.speaking"
                                 :hand-raised="tile.handRaised" :reaction="state.reactions[tile.identity]?.emoji"
                                 focusable :focused="false" @toggle-focus="toggleFocus(tile.key)" />
                         </div>
                     </div>
                     <div v-else class="grid gap-3" :class="gridClass">
                         <MeetingTile v-for="tile in cameraTiles" :key="tile.key" :track="tile.track" :label="tile.label"
-                            :is-local="tile.isLocal" :microphone-muted="tile.microphoneMuted" :speaking="tile.speaking"
+                            :is-local="tile.isLocal" :no-mirror="pictureBackground" :microphone-muted="tile.microphoneMuted" :speaking="tile.speaking"
                             :hand-raised="tile.handRaised" :reaction="state.reactions[tile.identity]?.emoji"
                             :focusable="cameraTiles.length > 1" :focused="false" @toggle-focus="toggleFocus(tile.key)" />
                     </div>
@@ -258,10 +264,17 @@
                     :aria-pressed="!state.cameraOn" @click="toggleCamera">
                     <Icon :name="state.cameraOn ? 'ph:video-camera' : 'ph:video-camera-slash'" class="h-5 w-5" />
                 </button>
-                <button v-if="state.blurSupported && state.cameraOn" type="button" :class="roundButton(false, false, state.blur)"
-                    :aria-pressed="state.blur" :title="state.blur ? $t('meetings.room.blurOn') : $t('meetings.room.blurOff')" @click="toggleBlur">
-                    <Icon name="ph:person-simple-circle" class="h-5 w-5" />
-                </button>
+                <div v-if="state.backgroundSupported && state.cameraOn" class="relative">
+                    <button type="button" :class="roundButton(false, false, state.background !== 'none' || state.backgroundsOpen)"
+                        :aria-pressed="state.backgroundsOpen" aria-haspopup="dialog" data-background-toggle :title="$t('meetings.room.background')"
+                        @click="state.backgroundsOpen = !state.backgroundsOpen">
+                        <Icon name="ph:person-simple-circle" class="h-5 w-5" />
+                    </button>
+                    <MeetingBackgroundPicker v-if="state.backgroundsOpen" class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-20"
+                        :model-value="state.background" :custom="state.customBackground" :busy="state.backgroundBusy"
+                        :error="state.backgroundError" @select="chooseBackground" @upload="uploadBackground"
+                        @remove-custom="removeOwnBackground" @close="state.backgroundsOpen = false" />
+                </div>
                 <button v-if="screenShareAllowed" type="button" :class="roundButton(false, false, state.screenSharing)"
                     :aria-pressed="state.screenSharing"
                     :title="state.screenSharing ? $t('meetings.room.stopSharing') : $t('meetings.room.shareScreen')"
@@ -341,6 +354,11 @@ import {
 } from 'livekit-client'
 import MeetingTile from '@/components/modules/shared/meeting/tile.vue'
 import MeetingPollCard from '@/components/modules/shared/meeting/poll-card.vue'
+import MeetingBackgroundPicker from '@/components/modules/shared/meeting/background-picker.vue'
+import {
+    BLUR_RADIUS, backgroundImage, loadBackgroundChoice, prepareCustomBackground, removeCustomBackground,
+    saveBackgroundChoice, saveCustomBackground, type MeetingBackground,
+} from '@/utils/meetingBackgrounds'
 import { formatFileSize } from '@/utils/meetings'
 
 /**
@@ -417,8 +435,13 @@ const state = reactive({
     consentRequestFrom: '',
     notice: '',
     errorMessage: '',
-    blur: false,
-    blurSupported: false,
+    // The background behind the camera picture (blur or a picture).
+    background: 'none' as MeetingBackground,
+    customBackground: '',
+    backgroundSupported: false,
+    backgroundsOpen: false,
+    backgroundBusy: false,
+    backgroundError: '',
     chatOpen: false,
     messages: [] as { name: string, text: string, time: string, mine: boolean, file?: { name: string, size: number, url: string, sending?: boolean } }[],
     showSettings: false,
@@ -517,13 +540,16 @@ const gridClass = computed(() => {
 })
 
 onMounted(async () => {
+    const saved = loadBackgroundChoice()
+    state.customBackground = saved.custom
+    try {
+        state.backgroundSupported = (await loadBackgroundLibrary()).supportsBackgroundProcessors()
+    } catch {
+        state.backgroundSupported = false
+    }
+    if (state.backgroundSupported) state.background = saved.choice
     await loadDevices()
     await startPreview()
-    try {
-        state.blurSupported = (await loadBlurLibrary()).supportsBackgroundProcessors()
-    } catch {
-        state.blurSupported = false
-    }
 })
 
 onBeforeUnmount(() => {
@@ -558,7 +584,7 @@ async function startPreview() {
                 : false,
         })
         const video = previewTracks.find((track) => track.kind === Track.Kind.Video) as LocalVideoTrack | undefined
-        if (video && state.blur) await applyBlur(video)
+        if (video && state.background !== 'none') await applyBackground(video)
         state.hasPreview = !!video
         await nextTick()
         if (video && previewEl.value) video.attach(previewEl.value)
@@ -571,48 +597,94 @@ async function startPreview() {
 }
 
 /*
- * Background blur runs in the browser (MediaPipe selfie segmentation via
- * @livekit/track-processors); only the blurred picture is sent. The library
- * and its model are loaded the first time blur is switched on.
+ * Backgrounds run in the browser (MediaPipe selfie segmentation via
+ * @livekit/track-processors); only the finished picture is sent. The library
+ * is loaded when the room opens to check browser support; the model only
+ * when a background is used. An own picture stays in this browser
+ * (utils/meetingBackgrounds).
  */
-let blurLibrary: typeof import('@livekit/track-processors') | null = null
+let backgroundLibrary: typeof import('@livekit/track-processors') | null = null
 
-async function loadBlurLibrary() {
-    blurLibrary ??= await import('@livekit/track-processors')
-    return blurLibrary
+async function loadBackgroundLibrary() {
+    backgroundLibrary ??= await import('@livekit/track-processors')
+    return backgroundLibrary
 }
 
 function cameraTrack(): LocalVideoTrack | undefined {
     return room.value?.localParticipant.getTrackPublication(Track.Source.Camera)?.track as LocalVideoTrack | undefined
 }
 
-async function applyBlur(track?: LocalVideoTrack) {
+function currentVideoTrack(): LocalVideoTrack | undefined {
+    return state.phase === 'connected'
+        ? cameraTrack()
+        : previewTracks.find((t) => t.kind === Track.Kind.Video) as LocalVideoTrack | undefined
+}
+
+// Text on a picture background (the CitizenOne logo) must read the right way
+// round in the own view too, so the self view is not mirrored then.
+const pictureBackground = computed(() => !['none', 'blur'].includes(state.background))
+
+function backgroundOptions() {
+    return state.background === 'blur'
+        ? { mode: 'background-blur' as const, blurRadius: BLUR_RADIUS }
+        : { mode: 'virtual-background' as const, imagePath: backgroundImage(state.background, state.customBackground) }
+}
+
+async function applyBackground(track?: LocalVideoTrack) {
     if (!track) return
+    if (state.background === 'none') {
+        await removeBackground(track)
+        return
+    }
     try {
-        const { BackgroundProcessor } = await loadBlurLibrary()
-        await track.setProcessor(BackgroundProcessor({ mode: 'background-blur', blurRadius: 12 }))
+        const { BackgroundProcessor, BackgroundProcessorWrapper } = await loadBackgroundLibrary()
+        const current = track.getProcessor()
+        // Switching the running processor avoids a black flash between choices.
+        if (current instanceof BackgroundProcessorWrapper) await current.switchTo(backgroundOptions())
+        else await track.setProcessor(BackgroundProcessor(backgroundOptions()))
     } catch {
-        state.blur = false
-        state.notice = t('meetings.room.blurUnavailable')
+        state.background = 'none'
+        state.notice = t('meetings.room.backgroundUnavailable')
+        await removeBackground(track)
     }
 }
 
-async function removeBlur(track?: LocalVideoTrack) {
+async function removeBackground(track?: LocalVideoTrack) {
     try {
-        await track?.stopProcessor()
+        if (track?.getProcessor()) await track.stopProcessor()
     } catch {
         // Nothing to stop.
     }
 }
 
-async function toggleBlur() {
-    state.blur = !state.blur
-    const track = state.phase === 'connected'
-        ? cameraTrack()
-        : previewTracks.find((t) => t.kind === Track.Kind.Video) as LocalVideoTrack | undefined
-    if (state.blur) await applyBlur(track)
-    else await removeBlur(track)
+async function chooseBackground(choice: MeetingBackground) {
+    state.backgroundError = ''
+    state.background = choice
+    saveBackgroundChoice(choice)
+    await applyBackground(currentVideoTrack())
     refresh()
+}
+
+async function uploadBackground(file: File) {
+    state.backgroundError = ''
+    state.backgroundBusy = true
+    try {
+        const dataUrl = await prepareCustomBackground(file)
+        const remembered = saveCustomBackground(dataUrl)
+        state.customBackground = dataUrl
+        await chooseBackground('custom')
+        if (!remembered) state.backgroundError = t('meetings.room.backgroundNotRemembered')
+    } catch {
+        state.backgroundError = t('meetings.room.backgroundUploadFailed')
+    } finally {
+        state.backgroundBusy = false
+    }
+}
+
+async function removeOwnBackground() {
+    removeCustomBackground()
+    state.customBackground = ''
+    if (state.background === 'custom') await chooseBackground('none')
 }
 
 function stopPreview() {
@@ -680,7 +752,7 @@ async function enableDevices(r: Room) {
     }
     try {
         await r.localParticipant.setCameraEnabled(state.cameraOn)
-        if (state.cameraOn && state.blur) await applyBlur(cameraTrack())
+        if (state.cameraOn && state.background !== 'none') await applyBackground(cameraTrack())
     } catch {
         state.cameraOn = false
         state.notice = t('meetings.room.cameraFailed')
@@ -1042,7 +1114,7 @@ async function toggleMicrophone() {
 async function toggleCamera() {
     state.cameraOn = !state.cameraOn
     await room.value?.localParticipant.setCameraEnabled(state.cameraOn)
-    if (state.cameraOn && state.blur) await applyBlur(cameraTrack())
+    if (state.cameraOn && state.background !== 'none') await applyBackground(cameraTrack())
     refresh()
 }
 
