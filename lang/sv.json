@@ -10699,6 +10699,14 @@
         "linkedCitizen": {
             "label": "Kopplad",
             "open": "Öppna insatsens e-post"
+        },
+        "account": {
+            "connectedAs": "Ansluten som",
+            "change": "Byt e-postkonto",
+            "disconnect": "Koppla från e-post",
+            "disconnectConfirmation": "Vill du koppla från {address}? Ingen e-post raderas i ditt e-postkonto, men CitizenOne kan inte längre läsa eller skicka från det. Du kan sedan ansluta ett annat e-postkonto.",
+            "disconnectedTitle": "E-post frånkopplad",
+            "disconnectedMessage": "Du kan nu ansluta ett annat e-postkonto."
         }
     },
     "massUnits": {

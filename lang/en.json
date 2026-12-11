@@ -10699,6 +10699,14 @@
         "linkedCitizen": {
             "label": "Linked",
             "open": "Open the intervention's mails"
+        },
+        "account": {
+            "connectedAs": "Connected as",
+            "change": "Change mail account",
+            "disconnect": "Disconnect mail",
+            "disconnectConfirmation": "Disconnect {address}? No mail is deleted from your mail account, but CitizenOne can no longer read or send from it. You can connect another mail account afterwards.",
+            "disconnectedTitle": "Mail disconnected",
+            "disconnectedMessage": "You can now connect another mail account."
         }
     },
     "massUnits": {
