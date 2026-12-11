@@ -34,6 +34,10 @@ import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { Error } from '@/types'
 
+// Saved journal titles are offered to everyone, so only an Admin adds or
+// changes them (AW-2026-11640). The API enforces the same rule.
+definePageMeta({ middleware: 'require-admin' })
+
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
 const { t } = useI18n()
