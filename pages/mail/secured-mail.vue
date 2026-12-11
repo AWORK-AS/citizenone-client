@@ -58,7 +58,8 @@
                                             :connectedAddress="connectedAddress"
                                             @openSignatures="state.slideOver.isSignaturesOpen = true"
                                             @changeAccount="state.modal.isChooseEmailConfiguration = true"
-                                            @disconnected="fetchEmailConfiguration" />
+                                            @disconnected="fetchEmailConfiguration"
+                                            @switched="fetchEmailConfiguration" />
                                     </template>
                                 </ModulesUserMailSidebar>
                                 <div class="grow flex items-center justify-center" v-if="state.loading.isEmailsLoading">

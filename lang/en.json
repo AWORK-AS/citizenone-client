@@ -10484,7 +10484,8 @@
             "otherTitle": "Other mail provider",
             "otherHint": "E.g. Gmail, Simply, One.com or your own server. Needs IMAP and SMTP details.",
             "otherAction": "Enter details",
-            "replaces": "You are connected as {address}. The account you choose now replaces it. Your mails stay on the mail server, and you can switch back at any time."
+            "addsNext": "You are connected as {address}. The account you choose now is added next to it, and you switch between them at the bottom of Mail. Your mails stay on the mail server.",
+            "addTitle": "Add mail account"
         },
         "compose": "Compose",
         "connectYourMail": "Connect your mail",
@@ -10718,11 +10719,13 @@
         },
         "account": {
             "connectedAs": "Connected as",
-            "change": "Change mail account",
             "disconnect": "Disconnect mail",
-            "disconnectConfirmation": "Disconnect {address}? No mail is deleted from your mail account, but CitizenOne can no longer read or send from it. You can connect another mail account afterwards.",
+            "disconnectConfirmation": "Disconnect {address}? No mail is deleted from your mail account, but CitizenOne can no longer read or send from it. If you have other mail accounts, Mail switches to one of them.",
             "disconnectedTitle": "Mail disconnected",
-            "disconnectedMessage": "You can now connect another mail account."
+            "disconnectedMessage": "You can now connect another mail account.",
+            "add": "Add mail account",
+            "accounts": "Mail accounts",
+            "switchedTo": "Mail now shows {address}"
         },
         "emptySent": "No sent mail yet",
         "dayGroups": {

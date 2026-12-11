@@ -10484,7 +10484,8 @@
             "otherTitle": "Anden mailudbyder",
             "otherHint": "Fx Gmail, Simply, One.com eller jeres egen server. Kræver IMAP- og SMTP-oplysninger.",
             "otherAction": "Indtast oplysninger",
-            "replaces": "Du er forbundet som {address}. Den konto, du vælger nu, erstatter den. Dine mails bliver på mailserveren, og du kan altid skifte tilbage."
+            "addsNext": "Du er forbundet som {address}. Den konto, du vælger nu, bliver lagt til ved siden af, og du skifter mellem dem nederst i Mail. Dine mails bliver på mailserveren.",
+            "addTitle": "Tilføj mailkonto"
         },
         "compose": "Send e-mail",
         "connectYourMail": "Forbind din mail",
@@ -10718,11 +10719,13 @@
         },
         "account": {
             "connectedAs": "Tilknyttet som",
-            "change": "Skift mailkonto",
             "disconnect": "Frakobl mail",
-            "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Du kan bagefter tilknytte en anden mailkonto.",
+            "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Har du flere mailkonti, skifter Mail til en af de andre.",
             "disconnectedTitle": "Mail frakoblet",
-            "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto."
+            "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto.",
+            "add": "Tilføj mailkonto",
+            "accounts": "Mailkonti",
+            "switchedTo": "Mail viser nu {address}"
         },
         "emptySent": "Ingen sendte mails endnu",
         "dayGroups": {

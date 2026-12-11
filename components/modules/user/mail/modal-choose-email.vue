@@ -1,11 +1,11 @@
 <template>
     <div>
-        <Modal size="md" :title="$t('mail.chooseYourEmailConfiguration.chooseYourEmailConfiguration')"
+        <Modal size="md" :title="props.connectedAddress ? $t('mail.chooseYourEmailConfiguration.addTitle') : $t('mail.chooseYourEmailConfiguration.chooseYourEmailConfiguration')"
             :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
                 <p v-if="props.connectedAddress" class="-mt-1 mb-4 flex items-start gap-2 rounded-lg bg-surface-50 px-3 py-2 text-[13px] text-slate-600">
                     <Icon name="ph:info" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                    <span>{{ $t('mail.chooseYourEmailConfiguration.replaces', { address: props.connectedAddress }) }}</span>
+                    <span>{{ $t('mail.chooseYourEmailConfiguration.addsNext', { address: props.connectedAddress }) }}</span>
                 </p>
                 <p v-else class="-mt-1 mb-4 text-[13.5px] text-slate-500">
                     {{ $t('mail.chooseYourEmailConfiguration.intro') }}

@@ -10484,7 +10484,8 @@
             "otherTitle": "Annen e-postleverandør",
             "otherHint": "F.eks. Gmail, Simply, One.com eller deres egen server. Krever IMAP- og SMTP-opplysninger.",
             "otherAction": "Skriv inn opplysninger",
-            "replaces": "Du er koblet til som {address}. Kontoen du velger nå, erstatter den. E-postene dine blir liggende på e-postserveren, og du kan alltid bytte tilbake."
+            "addsNext": "Du er koblet til som {address}. Kontoen du velger nå, legges til ved siden av, og du bytter mellom dem nederst i E-post. E-postene dine blir liggende på e-postserveren.",
+            "addTitle": "Legg til e-postkonto"
         },
         "compose": "Send e-post",
         "connectYourMail": "Koble din e-post",
@@ -10718,11 +10719,13 @@
         },
         "account": {
             "connectedAs": "Koblet til som",
-            "change": "Bytt e-postkonto",
             "disconnect": "Koble fra e-post",
-            "disconnectConfirmation": "Vil du koble fra {address}? Ingen e-post slettes i e-postkontoen din, men CitizenOne kan ikke lenger lese eller sende fra den. Du kan deretter koble til en annen e-postkonto.",
+            "disconnectConfirmation": "Vil du koble fra {address}? Ingen e-post slettes i e-postkontoen din, men CitizenOne kan ikke lenger lese eller sende fra den. Har du flere e-postkontoer, bytter E-post til en av dem.",
             "disconnectedTitle": "E-post koblet fra",
-            "disconnectedMessage": "Du kan nå koble til en annen e-postkonto."
+            "disconnectedMessage": "Du kan nå koble til en annen e-postkonto.",
+            "add": "Legg til e-postkonto",
+            "accounts": "E-postkontoer",
+            "switchedTo": "E-post viser nå {address}"
         },
         "emptySent": "Ingen sendt e-post ennå",
         "dayGroups": {

@@ -10484,7 +10484,8 @@
             "otherTitle": "Annan mejlleverantör",
             "otherHint": "T.ex. Gmail, Simply, One.com eller er egen server. Kräver IMAP- och SMTP-uppgifter.",
             "otherAction": "Ange uppgifter",
-            "replaces": "Du är ansluten som {address}. Kontot du väljer nu ersätter det. Dina mejl ligger kvar på mejlservern, och du kan alltid byta tillbaka."
+            "addsNext": "Du är ansluten som {address}. Kontot du väljer nu läggs till bredvid, och du byter mellan dem längst ner i E-post. Dina mejl ligger kvar på mejlservern.",
+            "addTitle": "Lägg till e-postkonto"
         },
         "compose": "Skicka e-post",
         "connectYourMail": "Anslut din e-post",
@@ -10718,11 +10719,13 @@
         },
         "account": {
             "connectedAs": "Ansluten som",
-            "change": "Byt e-postkonto",
             "disconnect": "Koppla från e-post",
-            "disconnectConfirmation": "Vill du koppla från {address}? Ingen e-post raderas i ditt e-postkonto, men CitizenOne kan inte längre läsa eller skicka från det. Du kan sedan ansluta ett annat e-postkonto.",
+            "disconnectConfirmation": "Vill du koppla från {address}? Ingen e-post raderas i ditt e-postkonto, men CitizenOne kan inte längre läsa eller skicka från det. Har du fler e-postkonton byter E-post till ett av dem.",
             "disconnectedTitle": "E-post frånkopplad",
-            "disconnectedMessage": "Du kan nu ansluta ett annat e-postkonto."
+            "disconnectedMessage": "Du kan nu ansluta ett annat e-postkonto.",
+            "add": "Lägg till e-postkonto",
+            "accounts": "E-postkonton",
+            "switchedTo": "E-post visar nu {address}"
         },
         "emptySent": "Inga skickade e-postmeddelanden ännu",
         "dayGroups": {
