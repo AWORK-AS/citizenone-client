@@ -10,8 +10,7 @@ import { useMailCompose } from '@/composables/useMailCompose'
 const emit = defineEmits(['refreshSentEmails'])
 const compose = useMailCompose()
 
-// Leaving the mail pages closes it; a draft has already been kept.
-onBeforeRouteLeave((to) => {
-    if (!String(to.name ?? '').startsWith('mail-')) compose.close()
-})
+// Going to another page or folder closes it, so the folder is shown at once.
+// What was written is kept as a draft when the form unmounts.
+onBeforeRouteLeave(() => { compose.close() })
 </script>

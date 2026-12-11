@@ -11,6 +11,7 @@
         </button>
 
         <NuxtLink v-for="folder in folders" :key="folder.route" :to="folder.href"
+            @click="compose.close()"
             :aria-current="$route.name === folder.route ? 'page' : undefined"
             class="flex h-10 items-center gap-x-3 rounded-lg px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             :class="$route.name === folder.route

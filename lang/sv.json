@@ -10747,7 +10747,8 @@
             "sourceGone": "Det ursprungliga e-postmeddelandet hittades inte i inkorgen.",
             "savedOn": "Sparat {date}"
         },
-        "markUnread": "Markera som oläst"
+        "markUnread": "Markera som oläst",
+        "quickReply": "Svara {name} …"
     },
     "massUnits": {
         "addNewMassUnit": "Lägg till ny masseenhed",

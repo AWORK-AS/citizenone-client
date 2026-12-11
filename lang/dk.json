@@ -10747,7 +10747,8 @@
             "sourceGone": "Den oprindelige mail kunne ikke findes i indbakken.",
             "savedOn": "Gemt {date}"
         },
-        "markUnread": "Marker som ulæst"
+        "markUnread": "Marker som ulæst",
+        "quickReply": "Svar {name} …"
     },
     "massUnits": {
         "addNewMassUnit": "Tilføj ny masseenhed",

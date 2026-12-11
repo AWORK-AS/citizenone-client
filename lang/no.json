@@ -10747,7 +10747,8 @@
             "sourceGone": "Den opprinnelige e-posten ble ikke funnet i innboksen.",
             "savedOn": "Lagret {date}"
         },
-        "markUnread": "Merk som ulest"
+        "markUnread": "Merk som ulest",
+        "quickReply": "Svar {name} …"
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

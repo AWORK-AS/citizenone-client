@@ -10747,7 +10747,8 @@
             "sourceGone": "The original mail could not be found in the inbox.",
             "savedOn": "Saved {date}"
         },
-        "markUnread": "Mark as unread"
+        "markUnread": "Mark as unread",
+        "quickReply": "Reply to {name} …"
     },
     "massUnits": {
         "addNewMassUnit": "Add new mass unit",

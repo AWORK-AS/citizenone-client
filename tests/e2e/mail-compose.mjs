@@ -148,6 +148,27 @@ try {
   ok('dropped file is attached', await page.getByText('e2e-bilag.txt').count() === 1)
   await page.keyboard.press('Escape')
 
+  // --- A folder click while writing shows that folder, not the new mail
+  await page.locator('body').press('c')
+  await page.locator('#subject').waitFor()
+  await page.locator('aside, nav').getByRole('link', { name: /Sendt|Sent/ }).first().click()
+  await page.waitForURL(/\/mail\/sent/)
+  await page.waitForTimeout(1500)
+  ok('folder click closes the new mail', await page.locator('#subject').count() === 0)
+  ok('folder list is not folded away', await page.locator('.mail-list-collapsed').count() === 0)
+  await page.getByRole('button', { name: /Send e-mail|Send email/ }).first().click()
+  await page.locator('#subject').waitFor()
+  await page.locator('aside, nav').getByRole('link', { name: /Indbakke|Inbox/ }).first().click()
+  await page.waitForURL(/\/mail\/inbox/)
+  await page.getByText('E2E handleplan').first().waitFor()
+  ok('back in the inbox the list shows', await page.getByText('E2E handleplan').first().isVisible())
+
+  // --- The reply field at the bottom opens the reply in place
+  await page.getByText('E2E handleplan').first().click()
+  await page.locator('button.quick-reply').click()
+  ok('reply field at the bottom opens the reply', await page.locator('#reply-content').isVisible())
+  await page.keyboard.press('Escape')
+
   ok('no page errors', errors.length === 0)
 } finally {
   // Remove only the drafts this run made.

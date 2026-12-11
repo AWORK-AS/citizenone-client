@@ -219,6 +219,14 @@
                         :replyToName="senderName(state.selectedEmail)" :replyToAddress="state.selectedEmail?.sender?.emailAddress?.address ?? ''"
                         @close="state.showReplyForm = false; state.showForwardForm = false" />
                 </div>
+                <!-- Always a place to answer at the bottom, as in a conversation. -->
+                <div v-else class="shrink-0 border-t border-surface-200 bg-surface-50/60 px-6 py-4">
+                    <button type="button" class="quick-reply flex w-full items-center gap-3 rounded-xl border border-surface-200 bg-white px-4 py-3 text-left text-sm text-gray-500 shadow-sm transition-colors hover:border-primary-200 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
+                        @click="state.showForwardForm = false; state.showReplyForm = true">
+                        <Icon name="ph:arrow-bend-up-left" class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span class="truncate">{{ $t('mail.quickReply', { name: senderName(state.selectedEmail) }) }}</span>
+                    </button>
+                </div>
             </template>
 
             <div v-else class="grow flex flex-col items-center justify-center text-center text-gray-400 gap-3 px-8">
