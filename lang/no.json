@@ -10550,7 +10550,7 @@
             "trustedSomeNoCode": "Mottakere på betrodde partnerdomener får en lenke uten passord. De andre trenger passordet."
         },
         "forward": "Videre",
-        "inbox": "Indbakke",
+        "inbox": "Innboks",
         "insertSignature": "Lim inn signatur",
         "loadMore": "Last mer",
         "loading": {
@@ -10694,7 +10694,8 @@
                 "step3": "Velg «Opprett et nytt apppassord», og kopier passordet Microsoft viser (du ser det bare én gang).",
                 "step4": "Skriv inn din fullstendige e-postadresse som brukernavn og apppassordet som passord her.",
                 "workAccountNote": "Jobb- eller skolekonto? IT-administratoren din må tillate apppassord og SMTP-pålogging. Fungerer det ikke, spør vedkommende, eller bruk «Logg inn via Microsoft»."
-            }
+            },
+            "hostNotAddress": "Skriv inn servernavnet, f.eks. imap.gmail.com, ikke e-postadressen din."
         },
         "emptyInbox": "Innboksen din er tom",
         "linkedCitizen": {
@@ -10708,7 +10709,8 @@
             "disconnectConfirmation": "Vil du koble fra {address}? Ingen e-post slettes i e-postkontoen din, men CitizenOne kan ikke lenger lese eller sende fra den. Du kan deretter koble til en annen e-postkonto.",
             "disconnectedTitle": "E-post koblet fra",
             "disconnectedMessage": "Du kan nå koble til en annen e-postkonto."
-        }
+        },
+        "emptySent": "Ingen sendt e-post ennå"
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

@@ -93,6 +93,9 @@
                                 :class="isUnread(email) ? 'font-semibold text-gray-900' : 'text-gray-600'">
                                 {{ email?.header?.subject }}
                             </p>
+                            <p class="truncate text-[12px] text-gray-500 mt-0.5" v-if="mailPreview(email)">
+                                {{ mailPreview(email) }}
+                            </p>
                             <ModulesUserMailLinkedCitizenBadge :links="linkedCitizens.forUid(email?.header?.uid)" />
                             <div class="mt-1" v-if="email?.attachments?.length">
                                 <span
@@ -142,7 +145,7 @@
                                 {{ senderName(state.selectedEmail?.header?.from) }}
                             </p>
                             <p class="text-xs text-gray-500 truncate">
-                                {{ state.selectedEmail?.header?.from }}
+                                {{ state.selectedEmail?.header?.from_email ?? state.selectedEmail?.header?.from }}
                             </p>
                         </div>
                         <p class="text-xs text-gray-400 tabular-nums whitespace-nowrap">
@@ -219,6 +222,7 @@ import { useLinkedCitizens } from '@/composables/useLinkedCitizens'
 import { mailSMTPService } from "@/components/api/user/MailSMTPService"
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { fileHelper } from '@/composables/fileHelper'
+import { mailPreview } from '@/composables/useMailPreview'
 import type { Error } from '@/types'
 
 const emit = defineEmits(['setUnreadEmailsCount'])

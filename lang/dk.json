@@ -10694,7 +10694,8 @@
                 "step3": "Vælg “Opret en ny app-adgangskode”, og kopiér den adgangskode, Microsoft viser (du ser den kun én gang).",
                 "step4": "Skriv din fulde mailadresse som brugernavn og app-adgangskoden som adgangskode her.",
                 "workAccountNote": "Arbejds- eller skolekonto? Din it-administrator skal tillade app-adgangskoder og SMTP-login. Virker det ikke, så spørg dem, eller brug “Log ind via Microsoft”."
-            }
+            },
+            "hostNotAddress": "Skriv serverens navn, fx imap.simply.com, ikke din mailadresse."
         },
         "emptyInbox": "Din indbakke er tom",
         "linkedCitizen": {
@@ -10708,7 +10709,8 @@
             "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Du kan bagefter tilknytte en anden mailkonto.",
             "disconnectedTitle": "Mail frakoblet",
             "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto."
-        }
+        },
+        "emptySent": "Ingen sendte mails endnu"
     },
     "massUnits": {
         "addNewMassUnit": "Tilføj ny masseenhed",

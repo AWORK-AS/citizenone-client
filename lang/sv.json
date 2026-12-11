@@ -10550,7 +10550,7 @@
             "trustedSomeNoCode": "Mottagare på betrodda partnerdomäner får en länk utan lösenord. De andra behöver lösenordet."
         },
         "forward": "Vidare",
-        "inbox": "Indbakke",
+        "inbox": "Inkorg",
         "insertSignature": "Infoga underskrift",
         "loadMore": "Ladda mer",
         "loading": {
@@ -10694,7 +10694,8 @@
                 "step3": "Välj ”Skapa ett nytt applösenord” och kopiera lösenordet som Microsoft visar (du ser det bara en gång).",
                 "step4": "Ange din fullständiga e-postadress som användarnamn och applösenordet som lösenord här.",
                 "workAccountNote": "Jobb- eller skolkonto? Din IT-administratör måste tillåta applösenord och SMTP-inloggning. Fungerar det inte, fråga dem eller använd ”Logga in via Microsoft”."
-            }
+            },
+            "hostNotAddress": "Ange serverns namn, t.ex. imap.gmail.com, inte din e-postadress."
         },
         "emptyInbox": "Din inkorg är tom",
         "linkedCitizen": {
@@ -10708,7 +10709,8 @@
             "disconnectConfirmation": "Vill du koppla från {address}? Ingen e-post raderas i ditt e-postkonto, men CitizenOne kan inte längre läsa eller skicka från det. Du kan sedan ansluta ett annat e-postkonto.",
             "disconnectedTitle": "E-post frånkopplad",
             "disconnectedMessage": "Du kan nu ansluta ett annat e-postkonto."
-        }
+        },
+        "emptySent": "Inga skickade e-postmeddelanden ännu"
     },
     "massUnits": {
         "addNewMassUnit": "Lägg till ny masseenhed",

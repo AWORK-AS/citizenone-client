@@ -10694,7 +10694,8 @@
                 "step3": "Choose “Create a new app password” and copy the password Microsoft shows (you only see it once).",
                 "step4": "Enter your full email address as username and the app password as password here.",
                 "workAccountNote": "Work or school account? Your IT administrator must allow app passwords and SMTP sign-in. If it does not work, ask them or use “Login via Microsoft”."
-            }
+            },
+            "hostNotAddress": "Enter the server name, e.g. imap.gmail.com, not your email address."
         },
         "emptyInbox": "Your inbox is empty",
         "linkedCitizen": {
@@ -10708,7 +10709,8 @@
             "disconnectConfirmation": "Disconnect {address}? No mail is deleted from your mail account, but CitizenOne can no longer read or send from it. You can connect another mail account afterwards.",
             "disconnectedTitle": "Mail disconnected",
             "disconnectedMessage": "You can now connect another mail account."
-        }
+        },
+        "emptySent": "No sent mail yet"
     },
     "massUnits": {
         "addNewMassUnit": "Add new mass unit",
