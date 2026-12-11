@@ -10699,6 +10699,14 @@
         "linkedCitizen": {
             "label": "Tilknyttet",
             "open": "Åpne innsatsens e-poster"
+        },
+        "account": {
+            "connectedAs": "Koblet til som",
+            "change": "Bytt e-postkonto",
+            "disconnect": "Koble fra e-post",
+            "disconnectConfirmation": "Vil du koble fra {address}? Ingen e-post slettes i e-postkontoen din, men CitizenOne kan ikke lenger lese eller sende fra den. Du kan deretter koble til en annen e-postkonto.",
+            "disconnectedTitle": "E-post koblet fra",
+            "disconnectedMessage": "Du kan nå koble til en annen e-postkonto."
         }
     },
     "massUnits": {

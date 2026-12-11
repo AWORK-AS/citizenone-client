@@ -10699,6 +10699,14 @@
         "linkedCitizen": {
             "label": "Tilknyttet",
             "open": "Åbn indsatsens mails"
+        },
+        "account": {
+            "connectedAs": "Tilknyttet som",
+            "change": "Skift mailkonto",
+            "disconnect": "Frakobl mail",
+            "disconnectConfirmation": "Vil du frakoble {address}? Mails slettes ikke i din mailkonto, men CitizenOne kan ikke længere læse eller sende fra den. Du kan bagefter tilknytte en anden mailkonto.",
+            "disconnectedTitle": "Mail frakoblet",
+            "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto."
         }
     },
     "massUnits": {
