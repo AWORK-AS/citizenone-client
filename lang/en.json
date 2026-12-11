@@ -10759,7 +10759,23 @@
             "done": "Draft by Cody. Read it through and edit it before you send.",
             "retry": "Try again",
             "quick": "Let Cody reply",
-            "failed": "Cody could not write a draft right now. Try again."
+            "failed": "Cody could not write a draft right now. Try again.",
+            "usesCitizen": "Cody also uses what you may see about {name}."
+        },
+        "folders": {
+            "trash": "Trash",
+            "archive": "Archive",
+            "archiveAction": "Archive",
+            "deleteAction": "Delete",
+            "toInbox": "Move to inbox",
+            "deleteForever": "Delete forever",
+            "deleteForeverConfirm": "The mail is deleted forever and cannot be recovered. Delete it?",
+            "deletedForever": "The mail is deleted forever",
+            "movedTo": {
+                "inbox": "Moved to Inbox",
+                "trash": "Moved to Trash",
+                "archive": "Archived"
+            }
         }
     },
     "massUnits": {

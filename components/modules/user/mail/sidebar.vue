@@ -61,6 +61,8 @@ const folders = computed(() => [
         : []),
     { route: 'mail-sent', href: '/mail/sent', icon: 'ph:paper-plane-tilt', label: 'mail.sent', unread: 0 },
     { route: 'mail-drafts', href: '/mail/drafts', icon: 'ph:file-dashed', label: 'mail.drafts.folder', unread: 0, count: draftCount.value },
+    { route: 'mail-archive', href: '/mail/archive', icon: 'ph:archive', label: 'mail.folders.archive', unread: 0 },
+    { route: 'mail-trash', href: '/mail/trash', icon: 'ph:trash', label: 'mail.folders.trash', unread: 0 },
 ])
 
 // Drafts are a count, not unread mail, so they get a quiet grey number.

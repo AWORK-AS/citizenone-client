@@ -43,6 +43,7 @@ const inbox = [
 ]
 const unreadCalls = []
 const codyCalls = []
+const moveCalls = []
 
 // A default signature of our own, so the reply test does not depend on the user's.
 const SIGNATURE = 'E2E Hilsen Mette'
@@ -58,9 +59,22 @@ const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 
 try {
-  await page.route(/\/api\/user\/emails(\?.*)?$/, (r) => r.request().method() === 'GET'
-    ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { data: inbox, current_page: 1, last_page: 1 }, unread_emails: 1 }) })
-    : r.continue())
+  // Each folder has its own mails; Papirkurv holds one with the same UID as an inbox mail.
+  const trash = [{ header: { uid: 990001, from: 'Gammel Afsender', from_email: 'old@example.dk', subject: 'E2E slettet', date: now.toISOString() },
+    flags: { seen: 'Seen' }, attachments: [], bodies: { html: '<p>Slettet</p>' } }]
+  await page.route(/\/api\/user\/emails(\?.*)?$/, (r) => {
+    if (r.request().method() !== 'GET') return r.continue()
+    const folder = new URL(r.request().url()).searchParams.get('folder') ?? 'inbox'
+    const mails = folder === 'trash' ? trash : folder === 'archive' ? [] : inbox
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { data: mails, current_page: 1, last_page: 1 }, unread_emails: 1 }) })
+  })
+  await page.route(/\/api\/user\/emails\/\d+\/(move|forever)/, (r) => {
+    moveCalls.push({ url: r.request().url(), method: r.request().method(), body: r.request().postDataJSON?.() ?? null })
+    r.fulfill({ contentType: 'application/json', body: '{"data":{"moved":true}}' })
+  })
+  // E2E handleplan is linked to a citizen; Cody should get that citizen.
+  await page.route(/\/api\/user\/citizen-emails\/linked/, (r) => r.fulfill({ contentType: 'application/json',
+    body: JSON.stringify({ data: [{ source_uid: '990001', citizen_uuid: '11111111-2222-3333-4444-555555555555', citizen_name: 'Anna Hansen', case_number: 'SAG-1' }] }) }))
   // Cody: the user gets a seat, and the draft endpoint answers without OpenAI.
   await page.route(/\/api\/user(\?.*)?$/, async (r) => {
     if (r.request().method() !== 'GET') return r.continue()
@@ -190,6 +204,8 @@ try {
   ok('Cody keeps the signature under the draft', codyReply.trim().endsWith(SIGNATURE))
   const replyCall = codyCalls.at(-1) ?? {}
   ok('Cody gets the mail text, not its markup', replyCall.mode === 'reply' && !String(replyCall.source_text ?? '').includes('<') && replyCall.recipient_name === 'Lotte Vind')
+  ok('Cody gets the linked citizen', replyCall.citizen_uuid === '11111111-2222-3333-4444-555555555555')
+  ok('Cody says which citizen it uses', await page.getByText(/Anna Hansen/).filter({ hasText: /Cody/ }).count() >= 1)
   ok('Cody says to read the draft through', await page.getByText(/Udkast fra Cody|Draft by Cody/).isVisible())
   await page.keyboard.press('Escape')
 
@@ -202,6 +218,34 @@ try {
   ok('Cody writes a new mail into the editor', await page.locator('.ck-editor__editable').getByText('Mødet flyttes til fredag.').count() === 1)
   ok('Cody gets subject and instruction', codyCalls.at(-1)?.mode === 'new' && codyCalls.at(-1)?.subject === 'Møde' && codyCalls.at(-1)?.instruction === 'Mødet flyttes til fredag')
   await page.keyboard.press('Escape')
+
+  // --- Arkivér: the mail leaves the inbox and moves on the server
+  await page.goto(`${BASE}/mail/inbox`, { waitUntil: 'domcontentloaded' })
+  await page.getByText('E2E ulæst').first().click()
+  await page.getByRole('button', { name: /^(Arkivér|Archive)$/ }).first().click()
+  await page.waitForTimeout(800)
+  const archived = moveCalls.find((c) => c.url.includes('/990002/move'))
+  ok('Arkivér moves the mail from inbox to archive', archived?.method === 'PUT' && archived?.body?.from === 'inbox' && archived?.body?.to === 'archive')
+  ok('archived mail leaves the list', await page.locator('button.mail-row, [role="option"], li').getByText('E2E ulæst').count() === 0)
+
+  // --- Papirkurv: its own mails; same UID as an inbox mail, but no citizen link and no inbox draft
+  await page.locator('aside, nav').getByRole('link', { name: /Papirkurv|Trash/ }).first().click()
+  await page.waitForURL(/\/mail\/trash/)
+  await page.getByText('E2E slettet').first().waitFor()
+  ok('Papirkurv shows its own mails', await page.getByRole('heading', { name: /Papirkurv|Trash/ }).count() >= 1 && await page.getByText('E2E handleplan').count() === 0)
+  await page.getByText('E2E slettet').first().click()
+  ok('no citizen link borrowed from the inbox mail with the same UID', await page.getByText('Anna Hansen').count() === 0)
+  ok('Papirkurv offers move back and delete forever', await page.getByRole('button', { name: /Flyt til indbakke|Move to inbox/ }).count() === 1 && await page.getByRole('button', { name: /Slet for altid|Delete forever/ }).count() === 1)
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: /Slet for altid|Delete forever/ }).click()
+  await page.waitForTimeout(800)
+  ok('Slet for altid asks first, then deletes', moveCalls.some((c) => c.url.includes('/990001/forever') && c.method === 'DELETE'))
+
+  // --- Arkiv: empty folder, page works
+  await page.locator('aside, nav').getByRole('link', { name: /Arkiv|Archive/ }).first().click()
+  await page.waitForURL(/\/mail\/archive/)
+  await page.waitForTimeout(1500)
+  ok('Arkiv opens', await page.getByRole('heading', { name: /Arkiv|Archive/ }).count() >= 1)
 
   ok('no page errors', errors.length === 0)
 } finally {

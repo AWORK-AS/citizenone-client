@@ -36,6 +36,7 @@
                     <ModulesUserMailCodyDraft v-if="hasCody && ready" class="mx-4 mt-3" mode="reply"
                         :subject="props.sourceSubject" :source="props.sourceText" :recipientName="props.replyToName"
                         :typed="typedText()" :autoStart="props.autoCody"
+                        :citizenUuid="props.citizenUuid" :citizenName="props.citizenName"
                         @draft="useCodyDraft" />
                     <label for="reply-content" class="sr-only">{{ $t('mail.form.message') }}</label>
                     <textarea id="reply-content" ref="textareaRef" v-model="state.form.content" rows="5"
@@ -111,12 +112,15 @@ const props = defineProps({
     mode: { type: String as PropType<'reply' | 'forward'>, required: true },
     provider: { type: String as PropType<MailProvider>, required: true },
     sourceUid: { type: [String, Number], required: true },
-    sourceFolder: { type: String, default: 'INBOX' },
+    sourceFolder: { type: String, default: 'inbox' },
     sourceSubject: { type: String, default: '' },
     replyToName: { type: String, default: '' },
     replyToAddress: { type: String, default: '' },
     /** The mail being answered, for Cody. */
     sourceText: { type: String, default: '' },
+    /** The citizen the mail is linked to, for Cody. */
+    citizenUuid: { type: String, default: '' },
+    citizenName: { type: String, default: '' },
     /** Opened with "Lad Cody svare": Cody starts on a draft at once. */
     autoCody: { type: Boolean, default: false },
 })
@@ -192,7 +196,7 @@ watch(() => [state.form.content, state.form.recipients.length], () => {
 
 onMounted(async () => {
     try {
-        const response = await mailDraftService.getDraftForSource({ kind: props.mode, provider: props.provider, source_uid: String(props.sourceUid) })
+        const response = await mailDraftService.getDraftForSource({ kind: props.mode, provider: props.provider, source_uid: String(props.sourceUid), source_folder: props.sourceFolder })
         const saved = response?.data
         if (saved) {
             draft.adopt(saved)
@@ -274,8 +278,8 @@ async function submit() {
         const secure = { password: state.form.password, password_hint: state.form.password_hint }
         const service: any = props.provider === 'entra' ? mailEntraService : mailSMTPService
         const response = props.mode === 'reply'
-            ? await service.replyMail(uid, { message: state.form.content, ...secure })
-            : await service.forwardMail(uid, { email: state.form.recipients, ...secure })
+            ? await service.replyMail(uid, { message: state.form.content, folder: props.sourceFolder, ...secure })
+            : await service.forwardMail(uid, { email: state.form.recipients, folder: props.sourceFolder, ...secure })
         if (response) {
             successAlert(`${t('alert.success')}!`, `${t('mail.form.alert.emailSuccessfullySent')}.`)
             finished = true

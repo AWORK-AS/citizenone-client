@@ -6,7 +6,7 @@
             <div class="px-4 pt-4 pb-3 border-b border-surface-200 flex flex-col gap-3">
                 <div class="flex items-baseline gap-2">
                     <h2 class="text-base font-bold text-gray-900">
-                        {{ $t('mail.inbox') }}
+                        {{ $t(FOLDER_TITLES[props.folder]) }}
                     </h2>
                     <span class="inline-flex h-5 items-center rounded-full bg-surface-100 px-2 text-[11px] font-semibold text-slate-500 tabular-nums" v-if="state.emails.length">
                         {{ state.emails.length }}
@@ -193,7 +193,9 @@
                 <div class="shrink-0 max-h-[65%] overflow-y-auto border-t border-surface-200 bg-surface-50/60 px-6 py-4"
                     v-if="state.showReplyForm || state.showForwardForm">
                     <ModulesUserMailReplyComposer :key="(state.showReplyForm ? 'reply-' : 'forward-') + state.selectedEmail?.id"
-                        :mode="state.showReplyForm ? 'reply' : 'forward'" :sourceText="state.selectedEmail?.body?.content ?? ''" :autoCody="state.autoCody" provider="entra"
+                        :mode="state.showReplyForm ? 'reply' : 'forward'" :sourceText="state.selectedEmail?.body?.content ?? ''" :autoCody="state.autoCody" :sourceFolder="props.folder"
+                        :citizenUuid="linkedCitizens.forUid(state.selectedEmail?.id)[0]?.citizen_uuid || ''"
+                        :citizenName="linkedCitizens.forUid(state.selectedEmail?.id)[0]?.citizen_name || ''" provider="entra"
                         :sourceUid="state.selectedEmail?.id ?? ''" :sourceSubject="state.selectedEmail?.subject ?? ''"
                         :replyToName="senderName(state.selectedEmail)" :replyToAddress="state.selectedEmail?.sender?.emailAddress?.address ?? ''"
                         @close="state.showReplyForm = false; state.showForwardForm = false; state.autoCody = false" />
@@ -209,12 +211,29 @@
                         <Icon name="ph:link" class="h-4 w-4" aria-hidden="true" />
                         {{ $t('citizens.emails.linkToCitizen') }}
                     </FormButton>
-                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
-                        :title="`${$t('mail.markUnread')} (U)`" @click="markUnread(state.selectedEmail)">
-                        <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
-                        {{ $t('mail.markUnread') }}
+                    <FormButton v-if="props.folder === 'inbox'" buttonStyle="white" class="w-fit !rounded-lg !py-2 !px-2.5 border border-surface-200 hover:border-primary-200"
+                        :title="`${$t('mail.folders.archiveAction')} (E)`" @click="moveTo(state.selectedEmail, 'archive')" :aria-label="$t('mail.folders.archiveAction')">
+                        <Icon name="ph:archive" class="h-4 w-4" aria-hidden="true" />
                     </FormButton>
-                    <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.id ?? ''" folder="inbox"
+                    <FormButton v-if="props.folder !== 'inbox'" buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
+                        @click="moveTo(state.selectedEmail, 'inbox')">
+                        <Icon name="ph:tray-arrow-up" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.folders.toInbox') }}
+                    </FormButton>
+                    <FormButton v-if="props.folder !== 'trash'" buttonStyle="white" class="w-fit !rounded-lg !py-2 !px-2.5 border border-surface-200 hover:border-danger-line hover:text-danger-ink"
+                        :title="`${$t('mail.folders.deleteAction')} (Delete)`" @click="moveTo(state.selectedEmail, 'trash')" :aria-label="$t('mail.folders.deleteAction')">
+                        <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />
+                    </FormButton>
+                    <FormButton v-else buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-danger-line !text-danger-ink hover:bg-danger-soft"
+                        @click="deleteForever(state.selectedEmail)">
+                        <Icon name="ph:trash" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.folders.deleteForever') }}
+                    </FormButton>
+                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 !px-2.5 border border-surface-200 hover:border-primary-200"
+                        :title="`${$t('mail.markUnread')} (U)`" @click="markUnread(state.selectedEmail)" :aria-label="$t('mail.markUnread')">
+                        <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
+                    </FormButton>
+                    <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.id ?? ''" :folder="props.folder" compact
                         :subject="state.selectedEmail?.subject ?? ''" openDirection="up" />
                     </div>
                     <div class="flex items-stretch gap-2">
@@ -254,6 +273,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAlert } from '@/composables/alert'
 import { useUserStore } from '@/store/user'
 import { useMailCompose } from '@/composables/useMailCompose'
 import { useI18n } from "vue-i18n"
@@ -265,6 +285,12 @@ import { groupMailsByDay } from '@/composables/useMailDayGroups'
 import type { Error } from '@/types'
 
 const compose = useMailCompose()
+const { successAlert } = useAlert()
+/** Indbakke, Papirkurv or Arkiv: the same list and reading pane for each. */
+const props = defineProps({
+    folder: { type: String as PropType<'inbox' | 'trash' | 'archive'>, default: 'inbox' },
+})
+const FOLDER_TITLES: Record<string, string> = { inbox: 'mail.inbox', trash: 'mail.folders.trash', archive: 'mail.folders.archive' }
 const emit = defineEmits(['setUnreadEmailsCount', 'requestReconnect'])
 const { formatDateTimeToReadable } = useDatetimeFormatter()
 const { t } = useI18n()
@@ -408,6 +434,8 @@ function onKeydown(ev: KeyboardEvent) {
     else if (key === 'f' && mail) { ev.preventDefault(); compose.close(); state.showReplyForm = false; state.showForwardForm = true }
     else if (key === 'c') { ev.preventDefault(); compose.open() }
     else if (key === 'u' && mail) { ev.preventDefault(); markUnread(mail) }
+    else if (key === 'e' && mail && props.folder === 'inbox') { ev.preventDefault(); moveTo(mail, 'archive') }
+    else if ((key === 'Delete' || key === '#') && mail && props.folder !== 'trash') { ev.preventDefault(); moveTo(mail, 'trash') }
     else if (key === 'Escape') {
         if (state.showReplyForm || state.showForwardForm) { state.showReplyForm = false; state.showForwardForm = false }
         else if (compose.state.value.isOpen) compose.close()
@@ -471,7 +499,7 @@ async function fetchEmails(page: any) {
         // numbers - only ever forward a real continuation link the previous
         // response gave us. Sending anything else (including a bare `page`
         // key) makes the backend silently fall back to page one.
-        const params: any = {}
+        const params: any = { folder: props.folder }
         if (page) params.page = page
         if (!page && searchTerm.value) params.search = searchTerm.value
         const response = await mailEntraService.getMails(params)
@@ -511,6 +539,51 @@ function openDraftFromRoute() {
         state.showReplyForm = mode === 'reply'
         state.showForwardForm = mode === 'forward'
     })
+}
+
+function mailId(email: any) {
+    return email?.id
+}
+
+/** The next mail to show once this one has left the folder: the one below, else the one above. */
+function nextAfter(email: any) {
+    const list = visibleEmails.value
+    const i = list.findIndex((m: any) => mailId(m) === mailId(email))
+    return i < 0 ? null : (list[i + 1] ?? list[i - 1] ?? null)
+}
+
+/** Arkivér, Slet (to Papirkurv) or Flyt til indbakke: gone from this list at once. */
+async function moveTo(email: any, to: 'inbox' | 'trash' | 'archive') {
+    if (!email || to === props.folder) return
+    const next = nextAfter(email)
+    state.error = {}
+    state.showReplyForm = false
+    state.showForwardForm = false
+    state.emails = state.emails.filter((m: any) => mailId(m) !== mailId(email))
+    if (next) setSelectedEmail(next); else state.selectedEmail = null
+    try {
+        await mailEntraService.moveMail(mailId(email), { from: props.folder, to })
+        successAlert(t(`mail.folders.movedTo.${to}`))
+    } catch (error: any) {
+        state.error = error
+        fetchEmails(1)
+    }
+}
+
+/** Only from Papirkurv, and only after saying it cannot be undone. */
+async function deleteForever(email: any) {
+    if (!email || props.folder !== 'trash') return
+    if (!window.confirm(t('mail.folders.deleteForeverConfirm'))) return
+    const next = nextAfter(email)
+    state.emails = state.emails.filter((m: any) => mailId(m) !== mailId(email))
+    if (next) setSelectedEmail(next); else state.selectedEmail = null
+    try {
+        await mailEntraService.deleteForever(mailId(email))
+        successAlert(t('mail.folders.deletedForever'))
+    } catch (error: any) {
+        state.error = error
+        fetchEmails(1)
+    }
 }
 
 /** Back to unread, and back to the list, so opening it does not mark it read again at once. */

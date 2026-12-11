@@ -28,6 +28,11 @@
                 {{ $t('mail.cody.retry') }}
             </button>
         </div>
+
+        <!-- Where Cody's knowledge comes from, before and after: the writer judges the draft by it. -->
+        <p v-if="props.citizenName && !error" class="mt-1 text-xs text-ai-ink/80">
+            {{ $t('mail.cody.usesCitizen', { name: props.citizenName }) }}
+        </p>
     </div>
 </template>
 
@@ -43,6 +48,9 @@ const props = defineProps({
     recipientName: { type: String, default: '' },
     /** What the writer has typed so far: used as the instruction when none is given. */
     typed: { type: String, default: '' },
+    /** The citizen the mail is linked to: Cody reads their record too. */
+    citizenUuid: { type: String, default: '' },
+    citizenName: { type: String, default: '' },
     /** Start at once (the "Lad Cody svare" button under a mail). */
     autoStart: { type: Boolean, default: false },
 })
@@ -73,6 +81,7 @@ async function generate() {
             source_text: props.mode === 'reply' ? toText(props.source).slice(0, 60000) : undefined,
             instruction: (instruction.value.trim() || props.typed.trim()) || undefined,
             recipient_name: props.recipientName || undefined,
+            citizen_uuid: props.citizenUuid || undefined,
         })
         const draft = response?.data?.draft
         if (!draft) throw new Error()

@@ -10759,7 +10759,23 @@
             "done": "Utkast fra Cody. Les gjennom og rett til før du sender.",
             "retry": "Prøv igjen",
             "quick": "La Cody svare",
-            "failed": "Cody kunne ikke lage et utkast akkurat nå. Prøv igjen."
+            "failed": "Cody kunne ikke lage et utkast akkurat nå. Prøv igjen.",
+            "usesCitizen": "Cody bruker også det du har tilgang til om {name}."
+        },
+        "folders": {
+            "trash": "Papirkurv",
+            "archive": "Arkiv",
+            "archiveAction": "Arkiver",
+            "deleteAction": "Slett",
+            "toInbox": "Flytt til innboksen",
+            "deleteForever": "Slett for alltid",
+            "deleteForeverConfirm": "E-posten slettes for alltid og kan ikke gjenopprettes. Vil du slette den?",
+            "deletedForever": "E-posten er slettet for alltid",
+            "movedTo": {
+                "inbox": "Flyttet til Innboks",
+                "trash": "Flyttet til Papirkurv",
+                "archive": "Arkivert"
+            }
         }
     },
     "massUnits": {

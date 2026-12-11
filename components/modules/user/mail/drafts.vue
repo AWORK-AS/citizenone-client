@@ -179,7 +179,9 @@ function keepWriting(d: MailDraft) {
         compose.open(d)
         return
     }
-    navigateTo({ path: '/mail/inbox', query: { draft: d.source_uid ?? '', mode: d.kind } })
+    // Back to the folder the mail was in: a UID only means something there.
+    const folder = ['trash', 'archive'].includes(String(d.source_folder ?? '').toLowerCase()) ? String(d.source_folder).toLowerCase() : 'inbox'
+    navigateTo({ path: `/mail/${folder}`, query: { draft: d.source_uid ?? '', mode: d.kind } })
 }
 
 async function discard(d: MailDraft) {

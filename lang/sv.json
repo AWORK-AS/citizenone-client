@@ -10759,7 +10759,23 @@
             "done": "Utkast från Cody. Läs igenom och justera innan du skickar.",
             "retry": "Försök igen",
             "quick": "Låt Cody svara",
-            "failed": "Cody kunde inte skriva ett utkast just nu. Försök igen."
+            "failed": "Cody kunde inte skriva ett utkast just nu. Försök igen.",
+            "usesCitizen": "Cody använder också det du får se om {name}."
+        },
+        "folders": {
+            "trash": "Papperskorg",
+            "archive": "Arkiv",
+            "archiveAction": "Arkivera",
+            "deleteAction": "Radera",
+            "toInbox": "Flytta till inkorgen",
+            "deleteForever": "Radera för alltid",
+            "deleteForeverConfirm": "Mejlet raderas för alltid och kan inte återställas. Vill du radera det?",
+            "deletedForever": "Mejlet är raderat för alltid",
+            "movedTo": {
+                "inbox": "Flyttat till Inkorgen",
+                "trash": "Flyttat till Papperskorgen",
+                "archive": "Arkiverat"
+            }
         }
     },
     "massUnits": {

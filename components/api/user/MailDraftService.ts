@@ -22,7 +22,7 @@ class MailDraftService extends BaseAPIService {
         return await this.request(`/user/mail-drafts`, 'GET', params)
     }
 
-    async getDraftForSource(params: { kind: MailDraftKind; provider: MailProvider; source_uid: string }): Promise<any> {
+    async getDraftForSource(params: { kind: MailDraftKind; provider: MailProvider; source_uid: string; source_folder?: string }): Promise<any> {
         return await this.request(`/user/mail-drafts/for-source`, 'GET', params)
     }
 

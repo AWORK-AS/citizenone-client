@@ -9,6 +9,16 @@ class MailEntraService extends BaseAPIService {
         return await this.request(`/user/entra/fetch/sent-emails`, 'GET', params)
     }
 
+    /** Arkivér, Slet (to Papirkurv) or Flyt til indbakke; the backend knows the mailbox type. */
+    async moveMail(emailId: any, params: { from: string, to: string }): Promise<any> {
+        return await this.request(`/user/emails/${encodeURIComponent(emailId)}/move`, 'PUT', params)
+    }
+
+    /** Only from Papirkurv. */
+    async deleteForever(emailId: any): Promise<any> {
+        return await this.request(`/user/emails/${encodeURIComponent(emailId)}/forever`, 'DELETE')
+    }
+
     async markUnread(emailId: any): Promise<any> {
         return await this.request(`/user/entra/${emailId}/mark-as-unread`, 'PUT')
     }

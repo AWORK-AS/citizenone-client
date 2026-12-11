@@ -33,12 +33,22 @@ class MailSMTPService extends BaseAPIService {
         return await this.request(`/user/encrypted-emails/${emailUuid}/send-reply`, 'POST', params)
     }
 
-    async markUnread(emailUid: any): Promise<any> {
-        return await this.request(`/user/emails/${emailUid}/mark-unread`, 'PUT')
+    /** Arkivér, Slet (to Papirkurv) or Flyt til indbakke; the backend knows the mailbox type. */
+    async moveMail(emailId: any, params: { from: string, to: string }): Promise<any> {
+        return await this.request(`/user/emails/${encodeURIComponent(emailId)}/move`, 'PUT', params)
     }
 
-    async readMail(emailUid: any): Promise<any> {
-        return await this.request(`/user/emails/${emailUid}/mark-read`, 'PUT')
+    /** Only from Papirkurv. */
+    async deleteForever(emailId: any): Promise<any> {
+        return await this.request(`/user/emails/${encodeURIComponent(emailId)}/forever`, 'DELETE')
+    }
+
+    async markUnread(emailUid: any, folder: string = 'inbox'): Promise<any> {
+        return await this.request(`/user/emails/${emailUid}/mark-unread?folder=${folder}`, 'PUT')
+    }
+
+    async readMail(emailUid: any, folder: string = 'inbox'): Promise<any> {
+        return await this.request(`/user/emails/${emailUid}/mark-read?folder=${folder}`, 'PUT')
     }
 
     async readSecuredMail(emailUuid: any): Promise<any> {

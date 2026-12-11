@@ -2,10 +2,12 @@
     <div>
         <Menu as="div" class="relative inline-block text-left">
             <MenuButton as="template">
-                <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" :disabled="state.isDownloading">
+                <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
+                    :class="props.compact && '!px-2.5'" :disabled="state.isDownloading"
+                    :title="props.compact ? $t('mail.pdf.saveAsPdf') : undefined" :aria-label="props.compact ? $t('mail.pdf.saveAsPdf') : undefined">
                     <Icon v-if="state.isDownloading" name="ph:spinner-gap" class="h-4 w-4 animate-spin" aria-hidden="true" />
                     <Icon v-else name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
-                    {{ $t('mail.pdf.saveAsPdf') }}
+                    <span v-if="!props.compact">{{ $t('mail.pdf.saveAsPdf') }}</span>
                 </FormButton>
             </MenuButton>
 
@@ -54,8 +56,13 @@ const props = defineProps({
         type: String,
         required: true,
     },
+    /** Icon only, with the label as tooltip: for the action row under a mail. */
+    compact: {
+        type: Boolean,
+        default: false,
+    },
     folder: {
-        type: String as () => 'inbox' | 'sent',
+        type: String as () => 'inbox' | 'sent' | 'trash' | 'archive',
         required: true,
     },
     subject: {
