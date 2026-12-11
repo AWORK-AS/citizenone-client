@@ -79,7 +79,10 @@ async function generate() {
         emit('draft', draft)
         status.value = 'done'
     } catch (e: any) {
-        error.value = e?.message || t('mail.cody.failed')
+        // Limits and access say what to do in their own words; anything else is
+        // the general AI error, whose chat wording ("omformuler dit spørgsmål") fits no mail.
+        const own = e?.status === 429 || e?.status === 403 || e?.response?.status === 429
+        error.value = own && e?.message ? e.message : t('mail.cody.failed')
         status.value = 'idle'
     }
 }

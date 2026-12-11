@@ -68,7 +68,8 @@
                     </div>
                 </div>
 
-                <footer class="flex flex-wrap items-center gap-2 border-t border-surface-200 px-4 py-2.5">
+                <!-- Stays in view while the reply scrolls, so Send is never out of reach. -->
+                <footer class="sticky bottom-0 z-[1] flex flex-wrap items-center gap-2 rounded-b-xl border-t border-surface-200 bg-white px-4 py-2.5">
                     <p class="mr-auto text-xs text-slate-500 tabular-nums" aria-live="polite">
                         <template v-if="draft.saving.value">{{ $t('mail.drafts.saving') }}</template>
                         <span v-else-if="draft.failed.value" class="text-red-600">{{ $t('mail.drafts.saveFailed') }}</span>
