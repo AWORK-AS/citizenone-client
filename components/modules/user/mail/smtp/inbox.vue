@@ -68,41 +68,46 @@
                 </div>
 
                 <div v-else class="grow overflow-y-auto scroll-smooth p-2 space-y-0.5">
-                    <button v-for="(email, emailIndex) in visibleEmails" :key="email?.header?.uid ?? emailIndex"
-                        :data-uid="email?.header?.uid" :style="{ animationDelay: (Math.min(emailIndex, 10) * 40) + 'ms' }"
-                        @click="setSelectedEmail(email)"
-                        class="mail-row group relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                        :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'"
-                        :aria-current="isSelected(email) ? 'true' : undefined">
-                        <div class="relative">
-                            <img :src="avatarUrl(`${senderName(email?.header?.from)}`)"
-                                class="rounded-full w-9 h-9 object-cover ring-2 ring-white" alt="" />
-                            <span v-if="isUnread(email)" aria-hidden="true"
-                                class="unread-dot absolute -left-1 top-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-baseline gap-2">
-                                <span class="grow truncate text-[13.5px]"
-                                    :class="isUnread(email) ? 'font-bold text-slate-900' : 'font-medium text-slate-700'">
-                                    {{ senderName(email?.header?.from) }}
-                                </span>
-                                <Icon v-if="email?.attachments?.length" name="ph:paperclip"
-                                    class="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                                <span class="shrink-0 text-[11.5px] tabular-nums"
-                                    :class="isUnread(email) ? 'font-semibold text-primary' : 'text-slate-400'">
-                                    {{ formatShort(email?.header?.date) }}
-                                </span>
+                    <template v-for="group in groupedEmails" :key="group.key">
+                        <h3 class="sticky -top-2 z-[1] -mx-2 bg-white/95 px-5 pt-3 pb-1.5 text-[12px] font-semibold text-slate-500 backdrop-blur-sm">
+                            {{ $t(`mail.dayGroups.${group.key}`) }}
+                        </h3>
+                        <button v-for="(email, emailIndex) in group.items" :key="email?.header?.uid ?? emailIndex"
+                            :data-uid="email?.header?.uid"
+                            @click="setSelectedEmail(email)"
+                            class="mail-row group relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'"
+                            :aria-current="isSelected(email) ? 'true' : undefined">
+                            <div class="relative">
+                                <img :src="avatarUrl(`${senderName(email?.header?.from)}`)"
+                                    class="rounded-full w-9 h-9 object-cover ring-2 ring-white" alt="" />
+                                <span v-if="isUnread(email)" aria-hidden="true"
+                                    class="unread-dot absolute -left-1 top-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
                             </div>
-                            <p class="truncate text-[13px] mt-0.5"
-                                :class="isUnread(email) ? 'font-semibold text-slate-900' : 'text-slate-700'">
-                                {{ email?.header?.subject }}
-                            </p>
-                            <p class="line-clamp-2 text-[12.5px] leading-snug text-slate-500 mt-0.5" v-if="mailPreview(email)">
-                                {{ mailPreview(email) }}
-                            </p>
-                            <ModulesUserMailLinkedCitizenBadge :links="linkedCitizens.forUid(email?.header?.uid)" />
-                        </div>
-                    </button>
+                            <div class="min-w-0">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="grow truncate text-[13.5px]"
+                                        :class="isUnread(email) ? 'font-bold text-slate-900' : 'font-medium text-slate-700'">
+                                        {{ senderName(email?.header?.from) }}
+                                    </span>
+                                    <Icon v-if="email?.attachments?.length" name="ph:paperclip"
+                                        class="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                    <span class="shrink-0 text-[11.5px] tabular-nums"
+                                        :class="isUnread(email) ? 'font-semibold text-primary' : 'text-slate-400'">
+                                        {{ formatShort(email?.header?.date) }}
+                                    </span>
+                                </div>
+                                <p class="truncate text-[13px] mt-0.5"
+                                    :class="isUnread(email) ? 'font-semibold text-slate-900' : 'text-slate-700'">
+                                    {{ email?.header?.subject }}
+                                </p>
+                                <p class="line-clamp-2 text-[12.5px] leading-snug text-slate-500 mt-0.5" v-if="mailPreview(email)">
+                                    {{ mailPreview(email) }}
+                                </p>
+                                <ModulesUserMailLinkedCitizenBadge :links="linkedCitizens.forUid(email?.header?.uid)" />
+                            </div>
+                        </button>
+                    </template>
 
                     <div class="text-center py-3 text-gray-500 text-sm" v-if="state.loading.isEmailsLoadingMore">
                         {{ $t('mail.loading.loadingYourEmails') }}
@@ -148,6 +153,8 @@
                             </p>
                         </div>
                     </div>
+                    <ModulesUserMailLinkedCitizenBadge variant="pane" class="mt-4"
+                        :links="linkedCitizens.forUid(state.selectedEmail?.header?.uid)" />
                     <div class="mt-4 flex flex-wrap items-center gap-2" v-if="!state.showReplyForm && !state.showForwardForm">
                         <FormButton buttonStyle="primary" class="w-fit !rounded-lg" @click="state.showReplyForm = true">
                             <Icon name="ph:arrow-bend-up-left" class="h-4 w-4" aria-hidden="true" />
@@ -220,6 +227,7 @@ import { useLinkedCitizens } from '@/composables/useLinkedCitizens'
 import { mailSMTPService } from "@/components/api/user/MailSMTPService"
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { fileHelper } from '@/composables/fileHelper'
+import { groupMailsByDay } from '@/composables/useMailDayGroups'
 import { mailPreview } from '@/composables/useMailPreview'
 import type { Error } from '@/types'
 
@@ -253,6 +261,8 @@ const state = reactive({
     unreadEmails: 0,
     unreadSecuredMessage: 0,
 })
+
+const groupedEmails = computed(() => groupMailsByDay(visibleEmails.value, (email: any) => email?.header?.date))
 
 const DK_MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
@@ -486,23 +496,6 @@ function downloadAttachment(attachment: any) {
 .dot5 {
     animation: blink 1.4s infinite both;
     animation-delay: 0.8s;
-}
-
-@keyframes rowIn {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-.mail-row {
-    opacity: 0;
-    animation: rowIn 0.4s cubic-bezier(.22, .61, .36, 1) forwards;
 }
 
 @keyframes unreadPulse {

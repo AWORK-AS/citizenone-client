@@ -10715,7 +10715,13 @@
             "disconnectedTitle": "E-post koblet fra",
             "disconnectedMessage": "Du kan nå koble til en annen e-postkonto."
         },
-        "emptySent": "Ingen sendt e-post ennå"
+        "emptySent": "Ingen sendt e-post ennå",
+        "dayGroups": {
+            "today": "I dag",
+            "yesterday": "I går",
+            "thisWeek": "Tidligere denne uken",
+            "older": "Eldre"
+        }
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

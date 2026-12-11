@@ -10715,7 +10715,13 @@
             "disconnectedTitle": "E-post frånkopplad",
             "disconnectedMessage": "Du kan nu ansluta ett annat e-postkonto."
         },
-        "emptySent": "Inga skickade e-postmeddelanden ännu"
+        "emptySent": "Inga skickade e-postmeddelanden ännu",
+        "dayGroups": {
+            "today": "I dag",
+            "yesterday": "I går",
+            "thisWeek": "Tidigare i veckan",
+            "older": "Äldre"
+        }
     },
     "massUnits": {
         "addNewMassUnit": "Lägg till ny masseenhed",

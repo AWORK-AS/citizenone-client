@@ -10715,7 +10715,13 @@
             "disconnectedTitle": "Mail frakoblet",
             "disconnectedMessage": "Du kan nu tilknytte en anden mailkonto."
         },
-        "emptySent": "Ingen sendte mails endnu"
+        "emptySent": "Ingen sendte mails endnu",
+        "dayGroups": {
+            "today": "I dag",
+            "yesterday": "I går",
+            "thisWeek": "Tidligere i ugen",
+            "older": "Ældre"
+        }
     },
     "massUnits": {
         "addNewMassUnit": "Tilføj ny masseenhed",

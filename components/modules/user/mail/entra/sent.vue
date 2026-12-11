@@ -32,36 +32,40 @@
                 </div>
 
                 <div v-else class="grow overflow-y-auto scroll-smooth p-2 space-y-0.5">
-                    <button v-for="(email, emailIndex) in state.sentEmails" :key="email?.id ?? emailIndex"
-                        :style="{ animationDelay: (Math.min(emailIndex, 10) * 40) + 'ms' }"
-                        @click="state.selectedEmail = email"
-                        class="mail-row relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                        :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'">
-                        <img :src="avatarUrl(`${recipientNames(email)}`)"
-                            class="rounded-full w-9 h-9 object-cover ring-2 ring-white" alt="" />
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="grow truncate text-[13.5px] font-medium text-slate-700">
-                                    <span class="text-gray-400 font-normal">{{ $t('mail.content.to') }}:</span>
-                                    {{ recipientNames(email) }}
-                                </span>
-                                <Tooltip :text="$t('mail.secured.securedMail')" position="left" v-if="false">
-                                    <Icon name="ph:lock-simple" class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                                </Tooltip>
-                                <Icon v-if="email?.hasAttachments" name="ph:paperclip"
-                                    class="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                                <span class="shrink-0 text-[11.5px] text-slate-400 tabular-nums">
-                                    {{ formatShort(email?.createdDateTime) }}
-                                </span>
+                    <template v-for="group in groupedEmails" :key="group.key">
+                        <h3 class="sticky -top-2 z-[1] -mx-2 bg-white/95 px-5 pt-3 pb-1.5 text-[12px] font-semibold text-slate-500 backdrop-blur-sm">
+                            {{ $t(`mail.dayGroups.${group.key}`) }}
+                        </h3>
+                        <button v-for="(email, emailIndex) in group.items" :key="email?.id ?? emailIndex"
+                            @click="state.selectedEmail = email"
+                            class="mail-row relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'">
+                            <img :src="avatarUrl(`${recipientNames(email)}`)"
+                                class="rounded-full w-9 h-9 object-cover ring-2 ring-white" alt="" />
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="grow truncate text-[13.5px] font-medium text-slate-700">
+                                        <span class="text-gray-400 font-normal">{{ $t('mail.content.to') }}:</span>
+                                        {{ recipientNames(email) }}
+                                    </span>
+                                    <Tooltip :text="$t('mail.secured.securedMail')" position="left" v-if="false">
+                                        <Icon name="ph:lock-simple" class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                                    </Tooltip>
+                                    <Icon v-if="email?.hasAttachments" name="ph:paperclip"
+                                        class="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                    <span class="shrink-0 text-[11.5px] text-slate-400 tabular-nums">
+                                        {{ formatShort(email?.createdDateTime) }}
+                                    </span>
+                                </div>
+                                <p class="truncate text-[13px] mt-0.5 text-slate-700">
+                                    {{ email?.subject }}
+                                </p>
+                                <p class="line-clamp-2 text-[12.5px] leading-snug text-slate-500 mt-0.5" v-if="email?.bodyPreview">
+                                    {{ email?.bodyPreview }}
+                                </p>
                             </div>
-                            <p class="truncate text-[13px] mt-0.5 text-slate-700">
-                                {{ email?.subject }}
-                            </p>
-                            <p class="line-clamp-2 text-[12.5px] leading-snug text-slate-500 mt-0.5" v-if="email?.bodyPreview">
-                                {{ email?.bodyPreview }}
-                            </p>
-                        </div>
-                    </button>
+                        </button>
+                    </template>
 
                     <div class="text-center py-3 text-gray-500 text-sm" v-if="state.loading.isEmailsLoadingMore">
                         {{ $t('mail.loading.loadingYourEmails') }}
@@ -161,6 +165,7 @@
 import { mailEntraService } from "@/components/api/user/MailEntraService"
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { fileHelper } from '@/composables/fileHelper'
+import { groupMailsByDay } from '@/composables/useMailDayGroups'
 import type { Error } from '@/types'
 
 const { formatDateTimeToReadable } = useDatetimeFormatter()
@@ -181,6 +186,8 @@ const state = reactive({
     selectedEmail: null as any,
     sentEmails: [] as any,
 })
+
+const groupedEmails = computed(() => groupMailsByDay(state.sentEmails, (email: any) => email?.createdDateTime))
 
 const DK_MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
@@ -278,16 +285,6 @@ function downloadAttachment(attachment: any) {
 .dot3 { animation: blink 1.4s infinite both; animation-delay: 0.4s; }
 .dot4 { animation: blink 1.4s infinite both; animation-delay: 0.6s; }
 .dot5 { animation: blink 1.4s infinite both; animation-delay: 0.8s; }
-
-@keyframes rowIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
-}
-
-.mail-row {
-    opacity: 0;
-    animation: rowIn 0.4s cubic-bezier(.22, .61, .36, 1) forwards;
-}
 
 @keyframes fadeUp {
     from { opacity: 0; transform: translateY(8px); }

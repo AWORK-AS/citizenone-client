@@ -10715,7 +10715,13 @@
             "disconnectedTitle": "Mail disconnected",
             "disconnectedMessage": "You can now connect another mail account."
         },
-        "emptySent": "No sent mail yet"
+        "emptySent": "No sent mail yet",
+        "dayGroups": {
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "thisWeek": "Earlier this week",
+            "older": "Older"
+        }
     },
     "massUnits": {
         "addNewMassUnit": "Add new mass unit",
