@@ -202,7 +202,8 @@ try {
   await page.getByText('E2E handleplan').first().click()
   await page.locator('button.quick-reply').click()
   ok('reply field at the bottom opens the reply', await page.locator('#reply-content').isVisible())
-  await page.keyboard.press('Escape')
+  await page.locator('button.reply-back').click()
+  ok('the back arrow closes the reply', await page.locator('#reply-content').count() === 0 && await page.locator('button.quick-reply').isVisible())
 
   // --- Cody: "Lad Cody svare" writes the reply above the signature
   await page.locator('button.cody-reply').click()

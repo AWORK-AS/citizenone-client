@@ -6,8 +6,11 @@
         <LoadingSpinner :isActive="state.isSending">
             <form @submit.prevent="submit" class="flex flex-col">
                 <header class="flex items-center gap-2 border-b border-surface-200 px-4 py-2.5">
-                    <Icon :name="props.mode === 'reply' ? 'ph:arrow-bend-up-left' : 'ph:arrow-bend-up-right'"
-                        class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <!-- Back to the mail; like the X, it keeps what was written as a draft. -->
+                    <button type="button" @click="close" :title="$t('mail.backToMail')" :aria-label="$t('mail.backToMail')"
+                        class="reply-back -ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-primary hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                        <Icon name="ph:arrow-left" class="h-4 w-4" aria-hidden="true" />
+                    </button>
                     <p class="min-w-0 grow truncate text-sm text-slate-900">
                         <span class="font-semibold">{{ title }}</span>
                         <span v-if="props.mode === 'reply' && props.replyToAddress" class="text-slate-500">

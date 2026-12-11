@@ -10807,7 +10807,8 @@
                 "trash": "{count} e-poster flyttet til Papirkurv",
                 "archive": "{count} e-poster arkivert"
             }
-        }
+        },
+        "backToMail": "Tilbake til e-posten"
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

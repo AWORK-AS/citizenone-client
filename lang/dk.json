@@ -10807,7 +10807,8 @@
                 "trash": "{count} mails flyttet til Papirkurv",
                 "archive": "{count} mails arkiveret"
             }
-        }
+        },
+        "backToMail": "Tilbage til mailen"
     },
     "massUnits": {
         "addNewMassUnit": "Tilføj ny masseenhed",

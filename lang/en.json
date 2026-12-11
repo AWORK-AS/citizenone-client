@@ -10807,7 +10807,8 @@
                 "trash": "{count} mails moved to Trash",
                 "archive": "{count} mails archived"
             }
-        }
+        },
+        "backToMail": "Back to the mail"
     },
     "massUnits": {
         "addNewMassUnit": "Add new mass unit",
