@@ -1948,6 +1948,11 @@
         "journalNotified": {
             "title": "underrettede dig om en journalnote",
             "description": "underrettede dig om en note i {citizen}s journal"
+        },
+        "ownShift": {
+            "created": "Oprettede en vagt til sig selv",
+            "moved": "Flyttede sin vagt",
+            "cancelled": "Aflyste sin vagt"
         }
     },
     "bookingSettings": {
@@ -14352,7 +14357,8 @@
         "dentalOverview": "Klinikoverblik",
         "invoicing": "Fakturering",
         "plansAndGoalsExport": "Eksport af planer og mål",
-        "Tasks": "Opgavetavler"
+        "Tasks": "Opgavetavler",
+        "myShifts": "Mine vagter"
     },
     "somethingWentWrong": "Noget gik galt",
     "storage": {
@@ -25211,6 +25217,39 @@
             "status": "Status",
             "citizen": "@.capitalize:terms.citizen{''}",
             "treatment": "Behandling"
+        }
+    },
+    "myShifts": {
+        "title": "Mine vagter",
+        "subtitle": "Dine vagter de næste 4 uger. Du kan selv tilføje, flytte og aflyse besøg hos dine borgere.",
+        "newShift": "Ny vagt",
+        "move": "Flyt",
+        "cancel": "Aflys",
+        "keep": "Behold vagten",
+        "cancelTitle": "Aflys vagt",
+        "cancelConfirm": "Vil du aflyse vagten {time}? Din administrator får besked.",
+        "empty": "Du har ingen vagter de næste 4 uger.",
+        "today": "I dag",
+        "tomorrow": "I morgen",
+        "form": {
+            "newTitle": "Ny vagt",
+            "moveTitle": "Flyt vagt",
+            "citizen": "Borger",
+            "noCitizens": "Du er ikke tilknyttet nogen borgere endnu.",
+            "shiftType": "Vagttype",
+            "date": "Dato",
+            "timeIn": "Fra",
+            "timeOut": "Til",
+            "endsNextDay": "Vagten slutter næste dag.",
+            "note": "Note",
+            "adminsTold": "Din administrator får besked, når du opretter, flytter eller aflyser en vagt.",
+            "create": "Opret vagt",
+            "move": "Flyt vagt"
+        },
+        "alert": {
+            "created": "Vagten er oprettet.",
+            "moved": "Vagten er flyttet.",
+            "cancelled": "Vagten er aflyst."
         }
     },
     "danmark": {

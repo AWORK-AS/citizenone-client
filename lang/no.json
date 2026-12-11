@@ -1948,6 +1948,11 @@
         "journalNotified": {
             "title": "varslet deg om et journalnotat",
             "description": "varslet deg om et notat i {citizen}s journal"
+        },
+        "ownShift": {
+            "created": "Opprettet en vakt til seg selv",
+            "moved": "Flyttet vakten sin",
+            "cancelled": "Avlyste vakten sin"
         }
     },
     "bookingSettings": {
@@ -14321,7 +14326,8 @@
         "dentalOverview": "Klinikkoversikt",
         "invoicing": "Fakturering",
         "plansAndGoalsExport": "Eksport av planer og mål",
-        "Tasks": "Oppgavetavler"
+        "Tasks": "Oppgavetavler",
+        "myShifts": "Mine vakter"
     },
     "somethingWentWrong": "Noe gik galt",
     "storage": {
@@ -25126,6 +25132,39 @@
             "status": "Status",
             "citizen": "@.capitalize:terms.citizen{''}",
             "treatment": "Behandling"
+        }
+    },
+    "myShifts": {
+        "title": "Mine vakter",
+        "subtitle": "Dine vakter de neste 4 ukene. Du kan selv legge til, flytte og avlyse besøk hos brukerne dine.",
+        "newShift": "Ny vakt",
+        "move": "Flytt",
+        "cancel": "Avlys",
+        "keep": "Behold vakten",
+        "cancelTitle": "Avlys vakt",
+        "cancelConfirm": "Vil du avlyse vakten {time}? Administratoren din får beskjed.",
+        "empty": "Du har ingen vakter de neste 4 ukene.",
+        "today": "I dag",
+        "tomorrow": "I morgen",
+        "form": {
+            "newTitle": "Ny vakt",
+            "moveTitle": "Flytt vakt",
+            "citizen": "Bruker",
+            "noCitizens": "Du er ikke tilknyttet noen brukere ennå.",
+            "shiftType": "Vakttype",
+            "date": "Dato",
+            "timeIn": "Fra",
+            "timeOut": "Til",
+            "endsNextDay": "Vakten slutter neste dag.",
+            "note": "Notat",
+            "adminsTold": "Administratoren din får beskjed når du oppretter, flytter eller avlyser en vakt.",
+            "create": "Opprett vakt",
+            "move": "Flytt vakt"
+        },
+        "alert": {
+            "created": "Vakten er opprettet.",
+            "moved": "Vakten er flyttet.",
+            "cancelled": "Vakten er avlyst."
         }
     },
     "danmark": {

@@ -1948,6 +1948,11 @@
         "journalNotified": {
             "title": "aviserade dig om en journalanteckning",
             "description": "aviserade dig om en anteckning i {citizen}s journal"
+        },
+        "ownShift": {
+            "created": "Skapade ett pass åt sig själv",
+            "moved": "Flyttade sitt pass",
+            "cancelled": "Avbokade sitt pass"
         }
     },
     "bookingSettings": {
@@ -14321,7 +14326,8 @@
         "dentalOverview": "Kliniköversikt",
         "invoicing": "Fakturering",
         "plansAndGoalsExport": "Export av planer och mål",
-        "Tasks": "Uppgiftstavlor"
+        "Tasks": "Uppgiftstavlor",
+        "myShifts": "Mina pass"
     },
     "somethingWentWrong": "Något gik galt",
     "storage": {
@@ -25126,6 +25132,39 @@
             "status": "Status",
             "citizen": "@.capitalize:terms.citizen{''}",
             "treatment": "Behandling"
+        }
+    },
+    "myShifts": {
+        "title": "Mina pass",
+        "subtitle": "Dina pass de kommande 4 veckorna. Du kan själv lägga till, flytta och avboka besök hos dina klienter.",
+        "newShift": "Nytt pass",
+        "move": "Flytta",
+        "cancel": "Avboka",
+        "keep": "Behåll passet",
+        "cancelTitle": "Avboka pass",
+        "cancelConfirm": "Vill du avboka passet {time}? Din administratör får besked.",
+        "empty": "Du har inga pass de kommande 4 veckorna.",
+        "today": "I dag",
+        "tomorrow": "I morgon",
+        "form": {
+            "newTitle": "Nytt pass",
+            "moveTitle": "Flytta pass",
+            "citizen": "Klient",
+            "noCitizens": "Du är inte kopplad till några klienter än.",
+            "shiftType": "Passtyp",
+            "date": "Datum",
+            "timeIn": "Från",
+            "timeOut": "Till",
+            "endsNextDay": "Passet slutar nästa dag.",
+            "note": "Anteckning",
+            "adminsTold": "Din administratör får besked när du skapar, flyttar eller avbokar ett pass.",
+            "create": "Skapa pass",
+            "move": "Flytta pass"
+        },
+        "alert": {
+            "created": "Passet har skapats.",
+            "moved": "Passet har flyttats.",
+            "cancelled": "Passet har avbokats."
         }
     },
     "danmark": {

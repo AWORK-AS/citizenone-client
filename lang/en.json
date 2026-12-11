@@ -1948,6 +1948,11 @@
         "journalNotified": {
             "title": "notified you about a journal note",
             "description": "notified you about a note in {citizen}’s journal"
+        },
+        "ownShift": {
+            "created": "Created a shift for themselves",
+            "moved": "Moved their shift",
+            "cancelled": "Cancelled their shift"
         }
     },
     "bookingSettings": {
@@ -14352,7 +14357,8 @@
         "dentalOverview": "Clinic overview",
         "invoicing": "Invoicing",
         "plansAndGoalsExport": "Plans and goals export",
-        "Tasks": "Task boards"
+        "Tasks": "Task boards",
+        "myShifts": "My shifts"
     },
     "somethingWentWrong": "Something went wrong",
     "storage": {
@@ -25211,6 +25217,39 @@
             "status": "Status",
             "citizen": "@.capitalize:terms.citizen{''}",
             "treatment": "Treatment"
+        }
+    },
+    "myShifts": {
+        "title": "My shifts",
+        "subtitle": "Your shifts for the next 4 weeks. You can add, move and cancel visits with your citizens yourself.",
+        "newShift": "New shift",
+        "move": "Move",
+        "cancel": "Cancel shift",
+        "keep": "Keep shift",
+        "cancelTitle": "Cancel shift",
+        "cancelConfirm": "Do you want to cancel the shift {time}? Your administrator will be told.",
+        "empty": "You have no shifts in the next 4 weeks.",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "form": {
+            "newTitle": "New shift",
+            "moveTitle": "Move shift",
+            "citizen": "Citizen",
+            "noCitizens": "You are not assigned to any citizens yet.",
+            "shiftType": "Shift type",
+            "date": "Date",
+            "timeIn": "From",
+            "timeOut": "To",
+            "endsNextDay": "The shift ends the next day.",
+            "note": "Note",
+            "adminsTold": "Your administrator is told when you create, move or cancel a shift.",
+            "create": "Create shift",
+            "move": "Move shift"
+        },
+        "alert": {
+            "created": "The shift has been created.",
+            "moved": "The shift has been moved.",
+            "cancelled": "The shift has been cancelled."
         }
     },
     "danmark": {
