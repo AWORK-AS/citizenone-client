@@ -17,6 +17,10 @@
                 <span class="h-2 w-2 rounded-full bg-secondary"></span>
                 <span>{{ $t('events.holidays') }}</span>
             </div>
+            <div v-if="birthdaysOf(props.myCalendarEvents).length" class="flex items-center gap-x-1.5">
+                <span aria-hidden="true">🎂</span>
+                <span>{{ $t('calendar.birthdays.title') }}</span>
+            </div>
         </div>
         <div class="mt-3 flex h-full flex-col">
             <header class="flex flex-none items-center justify-between py-4">
@@ -85,6 +89,12 @@
 
             <!-- Mobile: agenda list -->
             <ol class="mt-4 space-y-2 text-sm leading-6 lg:hidden" v-if="selectedDay">
+                <!-- Roadmap #307: the week's birthdays, listed like the holidays above the events. -->
+                <li v-for="birthday in birthdaysOf(props.myCalendarEvents)" :key="'birthday-' + birthday.type + birthday.uuid + birthday.date"
+                    class="border-rose-300 pl-4 border-l-4 py-1 space-y-0.5">
+                    <ModulesUserMyCalendarBirthdayChip :birthday="birthday" class="w-fit" />
+                    <time :datetime="birthday.date" class="block text-xs text-gray-500">{{ formatDateToReadable(birthday.date) }}</time>
+                </li>
                 <li v-for="(holiday, holidayIndex) in props.myCalendarEvents?.holidays" :key="holidayIndex"
                     class="border-secondary pl-4 border-l-4">
                     <div class="py-2">
@@ -276,6 +286,7 @@ import { canManageEvent } from '@/composables/calendarOwnership'
 import { useUserStore } from '@/store/user'
 import { useI18n } from 'vue-i18n'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
+import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
 
 const { t } = useI18n()
 const DOW: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }
@@ -414,6 +425,7 @@ const timeGridDays = computed(() => weekDays.value.map((d: any, i: number) => ({
     weekdayLabel: t(`calendar.week.short.${DOW[d.longName]}`),
     dayNumber: d.date,
     events: (eventsByDay.value[i] || []).filter((e: any) => !e.is_shift),
+    birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), d.fullDate),
 })))
 
 function setSelectedDay(day: any) {

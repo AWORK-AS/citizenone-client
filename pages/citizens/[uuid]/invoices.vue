@@ -158,6 +158,10 @@
                                 </dl>
                             </div>
 
+                            <!-- Re-read when a payment or credit changes what can be sent. -->
+                            <ModulesUserInvoicingDanmarkPanel v-if="userStore.getUser?.has_danmark_app && invoice.booked_at"
+                                :key="`${invoice.uuid}-${invoice.status}-${invoice.paid_amount}`" :invoiceUuid="invoice.uuid" />
+
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <FormButton buttonStyle="action" buttonSize="xs" @click="downloadPdf(invoice)">
                                     <Icon name="ph:file-pdf" class="size-4" />

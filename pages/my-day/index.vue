@@ -113,8 +113,14 @@
                             <div class="flex items-center gap-2 mb-3">
                                 <Icon name="ph:clock" class="size-5 text-tertiary" />
                                 <h3 class="font-semibold text-gray-900">{{ $t('myDay.shifts') }}</h3>
-                                <NuxtLink v-if="showDutyScheduleLink" to="/schedules"
+                                <!-- AW-2026-11672: own shifts on own citizens. -->
+                                <NuxtLink v-if="can('manage_own_schedule')" to="/my-shifts"
                                     class="ml-auto inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                                    <Icon name="ph:plus" class="size-3.5" aria-hidden="true" />
+                                    {{ $t('myShifts.title') }}
+                                </NuxtLink>
+                                <NuxtLink v-if="showDutyScheduleLink" :class="{ 'ml-auto': !can('manage_own_schedule') }" to="/schedules"
+                                    class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
                                     {{ $t('sidebar.dutySchedules') }}
                                     <Icon name="ph:arrow-right" class="size-3.5" aria-hidden="true" />
                                 </NuxtLink>

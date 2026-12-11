@@ -192,6 +192,8 @@
 
                 <ModulesUserInvoicingReports v-else-if="state.tab === 'reports'" />
 
+                <ModulesUserInvoicingDanmarkSettings v-else-if="state.tab === 'danmark' && hasDanmark" />
+
                 <ModulesUserInvoicingSettingsForm v-else @saved="onSettingsSaved" />
 
                 <DialogConfirmation :isModalOpen="state.isConfirmOpen"
@@ -246,12 +248,16 @@ watch(() => userStore.getUser, (user: any) => {
     if (user?.uuid && !user?.has_invoice_app) navigateTo('/apps')
 }, { immediate: true })
 
+const hasDanmark = computed(() => !!userStore.getUser?.has_danmark_app)
+
 const tabs = computed(() => [
     { value: 'invoices', label: t('invoicing.tabs.invoices') },
     { value: 'services', label: t('invoicing.tabs.services') },
     { value: 'templates', label: t('invoicing.tabs.templates') },
     { value: 'reports', label: t('invoicing.tabs.reports') },
     { value: 'settings', label: t('invoicing.tabs.settings') },
+    // Sygeforsikringen "danmark" rides on invoicing, for clinics with the app.
+    ...(hasDanmark.value ? [{ value: 'danmark', label: t('invoicing.tabs.danmark') }] : []),
 ])
 
 // The month everyone is asked about, plus the two figures that are chased no
