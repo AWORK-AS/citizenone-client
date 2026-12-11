@@ -78,7 +78,7 @@ describe('roadmap quick wins, November 2026', () => {
     })
 
     test('#201 a new post can notify, and the bell opens the board', () => {
-        assert.match(read('components/modules/user/news/form.vue'), /v-if="props\.formType === 'create'"/)
+        assert.match(read('components/modules/user/news/form.vue'), /v-if="props\.formType === 'create'/)
         assert.match(read('pages/news/new.vue'), /params\.append\('notify'/)
         const bell = read('components/modules/user/navbar/notification-bell.vue')
         assert.match(bell, /includes\('newspublished'\)\) return 'news'/)

@@ -1676,6 +1676,7 @@
             "taggedRecords": "Taggede poster"
         },
         "history": {
+            "justNow": "nu",
             "newChat": "Ny chat",
             "viewHistory": "Se historik",
             "backToChat": "Tilbage til chat",
@@ -14362,6 +14363,8 @@
     },
     "somethingWentWrong": "Noget gik galt",
     "storage": {
+        "ofWhichCodyFiles": "Heraf Cody AI-filer {size}",
+        "oneDriveDocuments": "OneDrive-dokumenter",
         "alert": {
             "messageSuccessfullySent": "Besked sendt succesfuldt"
         },
@@ -17308,7 +17311,7 @@
                 "send": "Send opfølgning",
                 "sent": "Opfølgningen er sendt til {to}.",
                 "source": {
-                    "summary": "Opsummeringen er Codys resumé af optagelsen. Læs den igennem, før du sender.",
+                    "summary": "Opsummeringen er Cody AI's resumé af optagelsen. Læs den igennem, før du sender.",
                     "notes": "Opsummeringen er mødets noter. Læs dem igennem, før du sender.",
                     "none": "Der er hverken resumé eller noter fra mødet. Skriv selv kort, hvad I talte om."
                 }
@@ -23825,8 +23828,8 @@
         },
         "brief": {
             "prepare": "Forbered med Cody AI",
-            "working": "Cody forbereder ...",
-            "hint": "Cody læser journal, mål og sidste møde om borgeren.",
+            "working": "Cody AI forbereder ...",
+            "hint": "Cody AI læser journal, mål og sidste møde om borgeren.",
             "byCody": "Cody AI har læst {journals} journalnotater og {goals} mål. Tjek det, før du bruger det.",
             "suggestedAgenda": "Forslag til dagsorden",
             "useAgenda": "Brug som dagsorden",
@@ -23840,7 +23843,7 @@
             "include": "Medtag",
             "description": "Beskrivelse (valgfri)",
             "assignee": "Ansvarlig",
-            "codySays": "Cody: {owner}",
+            "codySays": "Cody AI: {owner}",
             "nobody": "Ingen",
             "due": "Frist",
             "board": "Opgavetavle",
