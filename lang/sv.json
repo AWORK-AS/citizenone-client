@@ -8718,6 +8718,7 @@
             "noFileSelected": "Inga fil vald",
             "updateExisting": "Uppdatera befintliga medarbetare",
             "updateExistingHelp": "Kryssa i för att uppdatera medarbetare som redan finns (hittas via e-post). Tomma celler behåller det befintliga värdet.",
+            "downloadWithArchived": "Ladda ner medarbetarlistan inkl. arkiverade",
             "exportedFileHint": "Du kan också importera en fil som du har exporterat från medarbetarlistan."
         },
         "inviteEmployee": "Inviter anställd",

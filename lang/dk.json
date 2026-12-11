@@ -8718,6 +8718,7 @@
             "noFileSelected": "Ingen fil valgt",
             "updateExisting": "Opdater eksisterende medarbejdere",
             "updateExistingHelp": "Sæt kryds for at opdatere medarbejdere, der allerede findes (fundet via e-mail). Tomme celler beholder den eksisterende værdi.",
+            "downloadWithArchived": "Download medarbejderlisten inkl. arkiverede",
             "exportedFileHint": "Du kan også importere en fil, du har eksporteret fra medarbejderlisten."
         },
         "inviteEmployee": "Inviter medarbejder",
