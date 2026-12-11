@@ -26,7 +26,7 @@
                     <h3 class="sticky -top-2 z-[1] -mx-2 bg-white/95 px-5 pt-3 pb-1.5 text-[12px] font-semibold text-slate-500 backdrop-blur-sm">
                         {{ $t(`mail.dayGroups.${group.key}`) }}
                     </h3>
-                    <button v-for="item in group.items" :key="item.uuid" @click="state.selected = item"
+                    <button v-for="item in group.items" :key="item.uuid" @click="compose.close(); state.selected = item"
                         class="mail-row w-full text-left rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                         :class="state.selected?.uuid === item.uuid ? 'bg-primary-50' : 'hover:bg-surface-50'"
                         :aria-current="state.selected?.uuid === item.uuid ? 'true' : undefined">
@@ -49,7 +49,8 @@
 
         <!-- ===================== PREVIEW PANE ===================== -->
         <div class="grow flex flex-col min-w-0 bg-white">
-            <template v-if="state.selected">
+            <ModulesUserMailComposePane v-if="compose.state.value.isOpen" />
+            <template v-else-if="state.selected">
                 <div class="px-8 pt-6 pb-5 border-b border-surface-200">
                     <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
                         <Icon :name="kindIcon(state.selected.kind)" class="h-4 w-4" aria-hidden="true" />
@@ -87,13 +88,11 @@
                 <p class="text-sm font-medium text-slate-500">{{ $t('mail.drafts.selectDraft') }}</p>
             </div>
         </div>
-
-        <ModulesUserMailModalSendEmail :isModalOpen="state.isComposeOpen" :draft="state.composeDraft"
-            @close="onComposeClose" />
     </div>
 </template>
 
 <script setup lang="ts">
+import { useMailCompose } from '@/composables/useMailCompose'
 import { mailDraftService } from '@/components/api/user/MailDraftService'
 import type { MailDraft } from '@/components/api/user/MailDraftService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
@@ -101,6 +100,7 @@ import { groupMailsByDay } from '@/composables/useMailDayGroups'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
 
+const compose = useMailCompose()
 const { formatDateTimeToReadable } = useDatetimeFormatter()
 const { t } = useI18n()
 
@@ -109,8 +109,6 @@ const state = reactive({
     loading: true,
     drafts: [] as MailDraft[],
     selected: null as MailDraft | null,
-    isComposeOpen: false,
-    composeDraft: null as MailDraft | null,
 })
 
 const groupedDrafts = computed(() => groupMailsByDay(state.drafts, (d) => d.updated_at))
@@ -177,8 +175,7 @@ function formatShort(value: string | null | undefined): string {
 /** A new mail opens in the compose window; a reply or forward opens under its mail in the inbox. */
 function keepWriting(d: MailDraft) {
     if (d.kind === 'new') {
-        state.composeDraft = d
-        state.isComposeOpen = true
+        compose.open(d)
         return
     }
     navigateTo({ path: '/mail/inbox', query: { draft: d.source_uid ?? '', mode: d.kind } })
@@ -190,11 +187,6 @@ async function discard(d: MailDraft) {
     } catch { /* already gone */ }
     state.selected = null
     window.dispatchEvent(new CustomEvent('mail-drafts-changed'))
-}
-
-function onComposeClose() {
-    state.isComposeOpen = false
-    state.composeDraft = null
 }
 </script>
 

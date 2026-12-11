@@ -1,7 +1,8 @@
 <template>
     <div>
-        <Modal size="lg" :title="$t('mail.compose')" titleIcon="ph:pencil-simple" titleIconColor="0f4c75"
-            :show="props.isModalOpen" @close="closeAndKeepDraft">
+        <!-- In the mail pages it fills the reading pane; elsewhere (citizen contacts) it is a pop-up. -->
+        <component :is="props.inline ? InlineShell : Modal" size="lg" :title="$t('mail.compose')"
+            titleIcon="ph:pencil-simple" titleIconColor="0f4c75" :show="props.isModalOpen" @close="closeAndKeepDraft">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
                     <form @submit.prevent="submitForm()" id="formEmail">
@@ -160,7 +161,8 @@
                                 </div>
                             </fieldset>
                         </div>
-                        <div class="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-surface-200 pt-4">
+                        <div class="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-surface-200 pt-4"
+                            :class="props.inline && 'sticky bottom-0 z-[2] -mx-8 bg-white px-8 pb-4'">
                             <p class="mr-auto text-xs text-slate-500 tabular-nums" aria-live="polite">
                                 <template v-if="draft.saving.value">{{ $t('mail.drafts.saving') }}</template>
                                 <span v-else-if="draft.failed.value" class="text-red-600">{{ $t('mail.drafts.saveFailed') }}</span>
@@ -186,7 +188,7 @@
                 <ModulesUserMailSignatureModalInsertSignature :isModalOpen="state.modal.isInsertSignatureOpen"
                     @close="state.modal.isInsertSignatureOpen = false" @setSignature="setSignature" />
             </template>
-        </Modal>
+        </component>
     </div>
 </template>
 
@@ -216,6 +218,11 @@ const props = defineProps({
     selectedContact: {
         type: Object,
         required: false,
+    },
+    /** Shown in the mail window's reading pane instead of as a pop-up. */
+    inline: {
+        type: Boolean,
+        default: false,
     },
     /** A saved draft to keep writing, from the Kladder folder. */
     draft: {
@@ -349,29 +356,38 @@ const rules = computed(() => {
 
 const v$ = useVuelidate(rules, state)
 
-watch(() => props.isModalOpen, async (isModalOpen: boolean) => {
-    if (isModalOpen) {
-        fetchTrustedDomains()
-        draftReady = false
-        if (props.draft) {
-            draft.adopt(props.draft)
-            state.formEmail.recipient = [...(props.draft.recipients ?? [])]
-            state.formEmail.subject = props.draft.subject ?? ''
-            state.formEmail.content = props.draft.content ?? ''
-        }
-        const userSignature = props.draft ? null : userStore.getUser?.default_signature?.signature
-        if (userSignature) {
-            const signatureDelimiter = '\n------------------------------\n'
-            state.formEmail.content = state.formEmail.content.replace(/\n?------------------------------.*$/, '')
-            await nextTick()
-            if (!state.formEmail.content.includes(signatureDelimiter + userSignature)) {
-                state.formEmail.content += signatureDelimiter + userSignature
-            }
-        }
-        await nextTick()
-        draftReady = true
-    }
+const Modal = resolveComponent('Modal')
+const InlineShell = resolveComponent('ModulesUserMailComposeShell')
+
+watch(() => props.isModalOpen, (isModalOpen: boolean) => {
+    if (isModalOpen) onOpen()
 })
+// Inline it is mounted already open, so the watcher above never fires.
+onMounted(() => {
+    if (props.inline && props.isModalOpen) onOpen()
+})
+
+async function onOpen() {
+    fetchTrustedDomains()
+    draftReady = false
+    if (props.draft) {
+        draft.adopt(props.draft)
+        state.formEmail.recipient = [...(props.draft.recipients ?? [])]
+        state.formEmail.subject = props.draft.subject ?? ''
+        state.formEmail.content = props.draft.content ?? ''
+    }
+    const userSignature = props.draft ? null : userStore.getUser?.default_signature?.signature
+    if (userSignature) {
+        const signatureDelimiter = '\n------------------------------\n'
+        state.formEmail.content = state.formEmail.content.replace(/\n?------------------------------.*$/, '')
+        await nextTick()
+        if (!state.formEmail.content.includes(signatureDelimiter + userSignature)) {
+            state.formEmail.content += signatureDelimiter + userSignature
+        }
+    }
+    await nextTick()
+    draftReady = true
+}
 
 // Drafts: saved on the server a moment after typing stops, and when the window
 // is closed with something written. Codes and attachments are not part of a draft.
@@ -405,6 +421,11 @@ async function discardDraft() {
     resetForm()
     closeModal()
 }
+
+// Inline, picking another mail closes the pane: keep what was written.
+onBeforeUnmount(() => {
+    if (props.inline && draftReady && hasDraftContent()) draft.save(draftFields())
+})
 
 /** Closing keeps what was written as a draft, so nothing is lost by a stray click. */
 async function closeAndKeepDraft() {

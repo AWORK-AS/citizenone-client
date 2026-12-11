@@ -85,7 +85,7 @@
                         </h3>
                         <button v-for="(email, emailIndex) in group.items" :key="email?.id ?? emailIndex"
                             :data-uid="email?.id"
-                            @click="setSelectedEmail(email)"
+                            @click="compose.close(); setSelectedEmail(email)"
                             class="mail-row relative w-full text-left grid grid-cols-[36px_1fr] gap-3 rounded-xl px-3 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                             :class="isSelected(email) ? 'bg-primary-50' : 'hover:bg-surface-50'"
                             :aria-current="isSelected(email) ? 'true' : undefined">
@@ -139,7 +139,8 @@
 
         <!-- ===================== READING PANE ===================== -->
         <div class="grow flex flex-col min-w-0 bg-white">
-            <template v-if="state.selectedEmail">
+            <ModulesUserMailComposePane v-if="compose.state.value.isOpen" />
+            <template v-else-if="state.selectedEmail">
                 <div class="px-8 pt-6 pb-5 border-b border-surface-200">
                     <button
                         class="md:hidden mb-3 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary focus:outline-none"
@@ -234,6 +235,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMailCompose } from '@/composables/useMailCompose'
 import { useI18n } from "vue-i18n"
 import { useLinkedCitizens } from '@/composables/useLinkedCitizens'
 import { mailEntraService } from "@/components/api/user/MailEntraService"
@@ -242,6 +244,7 @@ import { fileHelper } from '@/composables/fileHelper'
 import { groupMailsByDay } from '@/composables/useMailDayGroups'
 import type { Error } from '@/types'
 
+const compose = useMailCompose()
 const emit = defineEmits(['setUnreadEmailsCount', 'requestReconnect'])
 const { formatDateTimeToReadable } = useDatetimeFormatter()
 const { t } = useI18n()
