@@ -9,6 +9,10 @@ class MailEntraService extends BaseAPIService {
         return await this.request(`/user/entra/fetch/sent-emails`, 'GET', params)
     }
 
+    async markUnread(emailId: any): Promise<any> {
+        return await this.request(`/user/entra/${emailId}/mark-as-unread`, 'PUT')
+    }
+
     async readMail(emailId: any): Promise<any> {
         return await this.request(`/user/entra/${emailId}/mark-as-read`, 'PUT')
     }

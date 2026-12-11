@@ -24,8 +24,12 @@ if (!TOKEN) {
 const results = []
 const ok = (name, cond) => { results.push(cond); console.log(`${cond ? '✅' : '❌'} ${name}`) }
 
-const api = async (method, urlPath) => {
-  const res = await fetch(`${API}/api/user${urlPath}`, { method, headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/json' } })
+const api = async (method, urlPath, body) => {
+  const res = await fetch(`${API}/api/user${urlPath}`, {
+    method,
+    headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
   return res.status === 204 ? null : res.json()
 }
 const draftUuids = async () => ((await api('GET', '/mail-drafts'))?.data ?? []).map((d) => d.uuid)
@@ -34,7 +38,15 @@ const now = new Date()
 const inbox = [
   { header: { uid: 990001, from: 'Lotte Vind', from_email: 'lotte@example.dk', subject: 'E2E handleplan', date: now.toISOString() },
     flags: { seen: 'Seen' }, attachments: [], bodies: { html: '<p>Hej</p>' } },
+  { header: { uid: 990002, from: 'Henrik Bach', from_email: 'henrik@example.dk', subject: 'E2E ulæst', date: now.toISOString() },
+    flags: { seen: '' }, attachments: [], bodies: { html: '<p>Hej igen</p>' } },
 ]
+const unreadCalls = []
+
+// A default signature of our own, so the reply test does not depend on the user's.
+const SIGNATURE = 'E2E Hilsen Mette'
+const ownSignature = (await api('POST', '/mail-signatures', { name: 'E2E', signature: `<p>${SIGNATURE}</p>`, is_default: true }))?.data
+const signatureBefore = ((await api('GET', '/mail-signatures/all/list'))?.data ?? []).find((sig) => sig.is_default && sig.uuid !== ownSignature?.uuid)
 
 const before = new Set(await draftUuids())
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
@@ -46,8 +58,10 @@ page.on('pageerror', (e) => errors.push(e.message))
 
 try {
   await page.route(/\/api\/user\/emails(\?.*)?$/, (r) => r.request().method() === 'GET'
-    ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { data: inbox, current_page: 1, last_page: 1 }, unread_emails: 0 }) })
+    ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { data: inbox, current_page: 1, last_page: 1 }, unread_emails: 1 }) })
     : r.continue())
+  await page.route(/\/api\/user\/emails\/\d+\/mark-read/, (r) => r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }))
+  await page.route(/\/api\/user\/emails\/\d+\/mark-unread/, (r) => { unreadCalls.push(r.request().url()); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }) })
   await page.goto(`${BASE}/settings/profile`, { waitUntil: 'domcontentloaded' })
   await page.evaluate((tk) => localStorage.setItem('_token', tk), TOKEN)
   await page.goto(`${BASE}/mail/inbox`, { waitUntil: 'domcontentloaded' })
@@ -83,19 +97,63 @@ try {
   const afterType = (await draftUuids()).filter((u) => !before.has(u))
   ok('typing saves a draft on the server', afterType.length === 1)
 
+  // --- While writing, the mail list folds away; closing brings it back
+  ok('mail list folds away while writing', !(await page.getByText('E2E handleplan').first().isVisible()))
+  await page.locator('#subject').press('Escape')
+  ok('Esc closes the new mail', await page.locator('#subject').count() === 0)
+  await page.getByText('E2E handleplan').first().waitFor()
+  ok('mail list is back after closing', await page.getByText('E2E handleplan').first().isVisible())
+
   // --- Reply panel opens under the mail with its own draft
   await page.getByText('E2E handleplan').first().click()
-  ok('picking a mail closes the new-mail pane', await page.locator('#subject').count() === 0)
   await page.getByRole('button', { name: /^(Svar|Reply)$/ }).first().click()
   await page.locator('#reply-content').fill('E2E svar')
   await page.waitForTimeout(4000)
   const afterReply = (await draftUuids()).filter((u) => !before.has(u))
   ok('reply saves its own draft', afterReply.length === 2)
 
+  // --- Default signature under a new reply, cursor above it
+  await page.keyboard.press('Escape')
+  ok('tab shows the unread count', /^\(1\) /.test(await page.title()))
+  await page.getByText('E2E ulæst').first().click()
+  await page.locator('body').press('r')
+  await page.locator('#reply-content').waitFor()
+  // The panel looks up a saved draft first, then adds the signature.
+  await page.waitForFunction(() => document.querySelector('#reply-content')?.value?.length > 0, null, { timeout: 8000 }).catch(() => {})
+  const replyText = await page.locator('#reply-content').inputValue()
+  if (process.env.E2E_DEBUG) console.log('DEBUG reply', JSON.stringify(replyText), JSON.stringify(ownSignature))
+  ok('R opens the reply with the default signature', replyText.trim() === SIGNATURE && replyText.startsWith('\n'))
+  await page.keyboard.press('Escape')
+  ok('Esc closes the reply', await page.locator('#reply-content').count() === 0)
+
+  // --- Mark as unread
+  await page.getByRole('button', { name: /Marker som ulæst|Mark as unread/ }).first().click()
+  ok('mark as unread calls the API', unreadCalls.some((u) => u.includes('/990002/mark-unread')))
+  ok('mark as unread returns to the list', await page.locator('#reply-content, [aria-current="true"]').count() === 0)
+
+  // --- C opens a new mail; no row looks opened meanwhile
+  await page.getByText('E2E handleplan').first().click()
+  await page.locator('body').press('c')
+  await page.locator('#subject').waitFor()
+  ok('C opens a new mail', true)
+  ok('no row highlighted while writing', await page.locator('button.mail-row[aria-current="true"]').count() === 0)
+
+  // --- Dropping a file attaches it
+  await page.evaluate(() => {
+    const dt = new DataTransfer()
+    dt.items.add(new File(['hej'], 'e2e-bilag.txt', { type: 'text/plain' }))
+    const form = document.querySelector('#formEmail')
+    for (const type of ['dragenter', 'dragover', 'drop']) form.dispatchEvent(new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }))
+  })
+  ok('dropped file is attached', await page.getByText('e2e-bilag.txt').count() === 1)
+  await page.keyboard.press('Escape')
+
   ok('no page errors', errors.length === 0)
 } finally {
   // Remove only the drafts this run made.
   for (const uuid of (await draftUuids()).filter((u) => !before.has(u))) await api('DELETE', `/mail-drafts/${uuid}`)
+  if (ownSignature?.uuid) await api('DELETE', `/mail-signatures/${ownSignature.uuid}`)
+  if (signatureBefore?.uuid) await api('PUT', `/mail-signatures/${signatureBefore.uuid}/set-default`)
   await browser.close()
 }
 

@@ -1,7 +1,8 @@
 <template>
     <div class="grow flex mail-pane-height min-w-0">
         <!-- ===================== LIST COLUMN ===================== -->
-        <div class="w-[21rem] xl:w-[25rem] shrink-0 flex flex-col bg-white border-r border-surface-200 min-w-0">
+        <div class="w-[21rem] xl:w-[25rem] shrink-0 flex flex-col transition-[width,opacity] duration-300 ease-out motion-reduce:transition-none bg-white border-r border-surface-200 min-w-0"
+            :class="compose.state.value.isOpen && 'mail-list-collapsed'" :aria-hidden="compose.state.value.isOpen ? 'true' : undefined">
             <div class="px-4 pt-4 pb-3 border-b border-surface-200 flex flex-col gap-3">
                 <div class="flex items-baseline gap-2">
                     <h2 class="text-base font-bold text-gray-900">
@@ -157,17 +158,22 @@
                     <ModulesUserMailLinkedCitizenBadge variant="pane" class="mt-4"
                         :links="linkedCitizens.forUid(state.selectedEmail?.header?.uid)" />
                     <div class="mt-4 flex flex-wrap items-center gap-2" v-if="!state.showReplyForm && !state.showForwardForm">
-                        <FormButton buttonStyle="primary" class="w-fit !rounded-lg" @click="state.showReplyForm = true">
+                        <FormButton buttonStyle="primary" class="w-fit !rounded-lg" :title="`${$t('mail.reply')} (R)`" @click="state.showReplyForm = true">
                             <Icon name="ph:arrow-bend-up-left" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('mail.reply') }}
                         </FormButton>
-                        <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" @click="state.showForwardForm = true">
+                        <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" :title="`${$t('mail.forward')} (F)`" @click="state.showForwardForm = true">
                             <Icon name="ph:arrow-bend-up-right" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('mail.forward') }}
                         </FormButton>
                         <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" @click="state.modal.isLinkToCitizen = true">
                             <Icon name="ph:link" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('citizens.emails.linkToCitizen') }}
+                        </FormButton>
+                        <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
+                            :title="`${$t('mail.markUnread')} (U)`" @click="markUnread(state.selectedEmail)">
+                            <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
+                            {{ $t('mail.markUnread') }}
                         </FormButton>
                         <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" folder="inbox"
                             :subject="state.selectedEmail?.header?.subject ?? ''" openDirection="down" />
@@ -278,7 +284,8 @@ function isUnread(email: any): boolean {
 }
 
 function isSelected(email: any): boolean {
-    return !!state.selectedEmail && state.selectedEmail?.header?.uid === email?.header?.uid
+    // While a new mail is open in the pane, no row should look opened.
+    return !!state.selectedEmail && !compose.state.value.isOpen && state.selectedEmail?.header?.uid === email?.header?.uid
 }
 
 const unreadCount = computed(() => state.emails.filter((e: any) => isUnread(e)).length)
@@ -348,15 +355,33 @@ function moveSelection(delta: number) {
     })
 }
 
+/**
+ * Mail shortcuts, as in other mail programs: arrows move, Enter or R replies,
+ * F forwards, C writes a new mail, U marks as unread, Esc closes what is open.
+ * Typing in a field, or anything inside a dialog, is never taken over.
+ */
 function onKeydown(ev: KeyboardEvent) {
-    const t = ev.target as HTMLElement
-    const tag = (t?.tagName || '').toLowerCase()
-    if (tag === 'input' || tag === 'textarea' || t?.isContentEditable) return
-    // A focused button or anything in the composer or a dialog keeps its own Enter.
-    if (tag === 'button' || tag === 'a' || t?.closest?.('.reply-composer, [role="dialog"]')) return
-    if (ev.key === 'ArrowDown') { ev.preventDefault(); moveSelection(1) }
-    else if (ev.key === 'ArrowUp') { ev.preventDefault(); moveSelection(-1) }
-    else if (ev.key === 'Enter' && state.selectedEmail) { ev.preventDefault(); state.showReplyForm = true; state.showForwardForm = false }
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return
+    const el = ev.target as HTMLElement
+    const tag = (el?.tagName || '').toLowerCase()
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || el?.isContentEditable) return
+    if (el?.closest?.('[role="dialog"]')) return
+    const onButton = tag === 'button' || tag === 'a'
+    const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key
+    const mail = state.selectedEmail
+
+    if (key === 'ArrowDown') { ev.preventDefault(); moveSelection(1) }
+    else if (key === 'ArrowUp') { ev.preventDefault(); moveSelection(-1) }
+    else if ((key === 'Enter' && !onButton && mail) || (key === 'r' && mail)) {
+        ev.preventDefault(); compose.close(); state.showForwardForm = false; state.showReplyForm = true
+    }
+    else if (key === 'f' && mail) { ev.preventDefault(); compose.close(); state.showReplyForm = false; state.showForwardForm = true }
+    else if (key === 'c') { ev.preventDefault(); compose.open() }
+    else if (key === 'u' && mail) { ev.preventDefault(); markUnread(mail) }
+    else if (key === 'Escape') {
+        if (state.showReplyForm || state.showForwardForm) { state.showReplyForm = false; state.showForwardForm = false }
+        else if (compose.state.value.isOpen) compose.close()
+    }
 }
 
 function runSearch() {
@@ -451,6 +476,23 @@ function openDraftFromRoute() {
         state.showReplyForm = mode === 'reply'
         state.showForwardForm = mode === 'forward'
     })
+}
+
+/** Back to unread, and back to the list, so opening it does not mark it read again at once. */
+async function markUnread(email: any) {
+    if (!email || email?.flags?.seen !== 'Seen') return
+    state.error = {}
+    if (email?.flags) email.flags.seen = ''
+    state.selectedEmail = null
+    state.showReplyForm = false
+    state.showForwardForm = false
+    state.unreadEmails++
+    emit('setUnreadEmailsCount', { unreadEmails: state.unreadEmails, unreadSecuredMessage: state.unreadSecuredMessage })
+    try {
+        await mailSMTPService.markUnread(email?.header?.uid)
+    } catch (error: any) {
+        state.error = error
+    }
 }
 
 async function setSelectedEmail(email: any) {

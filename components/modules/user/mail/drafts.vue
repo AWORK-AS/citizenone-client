@@ -1,7 +1,8 @@
 <template>
     <div class="grow flex mail-pane-height min-w-0">
         <!-- ===================== LIST COLUMN ===================== -->
-        <div class="w-[21rem] xl:w-[25rem] shrink-0 flex flex-col bg-white border-r border-surface-200 min-w-0">
+        <div class="w-[21rem] xl:w-[25rem] shrink-0 flex flex-col transition-[width,opacity] duration-300 ease-out motion-reduce:transition-none bg-white border-r border-surface-200 min-w-0"
+            :class="compose.state.value.isOpen && 'mail-list-collapsed'" :aria-hidden="compose.state.value.isOpen ? 'true' : undefined">
             <div class="px-4 pt-4 pb-3 border-b border-surface-200">
                 <div class="flex items-baseline gap-2">
                     <h2 class="text-base font-bold text-slate-900">{{ $t('mail.drafts.folder') }}</h2>

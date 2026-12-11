@@ -10536,7 +10536,8 @@
                 "sourceComputer": "Computer",
                 "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
                 "sourceOrganization": "Organisationens mappe",
-                "chooseFiles": "Vælg filer"
+                "chooseFiles": "Vælg filer",
+                "dropHere": "Slip filerne for at vedhæfte dem"
             },
             "confirmCode": "Bekræft koden",
             "createCode": "Lav en kode for at åbne den sikre mail",
@@ -10745,7 +10746,8 @@
             "keepWriting": "Skriv videre",
             "sourceGone": "Den oprindelige mail kunne ikke findes i indbakken.",
             "savedOn": "Gemt {date}"
-        }
+        },
+        "markUnread": "Marker som ulæst"
     },
     "massUnits": {
         "addNewMassUnit": "Tilføj ny masseenhed",

@@ -5,7 +5,16 @@
             titleIcon="ph:pencil-simple" titleIconColor="0f4c75" :show="props.isModalOpen" @close="closeAndKeepDraft">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
-                    <form @submit.prevent="submitForm()" id="formEmail">
+                    <form @submit.prevent="submitForm()" id="formEmail" class="relative"
+                        @dragenter.prevent="onDragEnter" @dragover.prevent @dragleave="onDragLeave" @drop.prevent="onDrop">
+                        <!-- Dropping files anywhere on the mail attaches them. -->
+                        <div v-if="state.isDraggingFiles" aria-hidden="true"
+                            class="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center rounded-2xl border-2 border-dashed border-primary-300 bg-primary-25/90">
+                            <p class="flex items-center gap-2 text-sm font-semibold text-primary">
+                                <Icon name="ph:paperclip" class="h-5 w-5" />
+                                {{ $t('mail.form.attachFiles.dropHere') }}
+                            </p>
+                        </div>
                         <Alert type="danger" :text="state?.error?.message"
                             v-if="state.error?.message && state.error.message.length > 0" />
                         <div class="space-y-4">
@@ -283,6 +292,7 @@ const state = reactive({
     modal: {
         isInsertSignatureOpen: false,
     },
+    isDraggingFiles: false,
     options: {
         attachFilesOptions: [
             { id: 'Attach file from computer', title: 'Attach file from computer' },
@@ -482,6 +492,28 @@ const attachSources = [
     { id: 'Attach file from citizen\'s folder', icon: 'ph:user-circle', label: 'mail.form.attachFiles.sourceCitizen' },
     { id: 'Attach file from organization\'s folder', icon: 'ph:buildings', label: 'mail.form.attachFiles.sourceOrganization' },
 ]
+
+// Drag and drop: dragenter/leave fire for every child, so count them to know when the files left the form.
+let dragDepth = 0
+const hasFiles = (ev: DragEvent) => Array.from(ev.dataTransfer?.types ?? []).includes('Files')
+function onDragEnter(ev: DragEvent) {
+    if (!hasFiles(ev)) return
+    dragDepth++
+    state.isDraggingFiles = true
+}
+function onDragLeave(ev: DragEvent) {
+    if (!hasFiles(ev)) return
+    dragDepth = Math.max(0, dragDepth - 1)
+    if (dragDepth === 0) state.isDraggingFiles = false
+}
+function onDrop(ev: DragEvent) {
+    dragDepth = 0
+    state.isDraggingFiles = false
+    const files = Array.from(ev.dataTransfer?.files ?? [])
+    if (!files.length) return
+    state.formEmail.fileOption = 'Attach file from computer'
+    state.formEmail.files = [...state.formEmail.files, ...files]
+}
 
 function removeFile(index: number) {
     state.formEmail.files = state.formEmail.files.filter((_: any, i: number) => i !== index)

@@ -2,7 +2,7 @@
     <!-- Reply or forward, docked under the open mail like in a mail program.
          Replaces the four separate smtp/entra reply and forward forms. -->
     <section class="reply-composer rounded-xl border border-surface-200 bg-white shadow-sm"
-        :aria-label="title">
+        :aria-label="title" @keydown.esc.stop="close">
         <LoadingSpinner :isActive="state.isSending">
             <form @submit.prevent="submit" class="flex flex-col">
                 <header class="flex items-center gap-2 border-b border-surface-200 px-4 py-2.5">
@@ -98,6 +98,7 @@ import { mailDraftService } from '@/components/api/user/MailDraftService'
 import type { MailProvider } from '@/components/api/user/MailDraftService'
 import { useMailDraft } from '@/composables/useMailDraft'
 import { useAlert } from '@/composables/alert'
+import { useUserStore } from '@/store/user'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
 
@@ -136,7 +137,25 @@ const draft = useMailDraft(() => ({
 }))
 
 const draftFields = () => ({ content: state.form.content, recipients: state.form.recipients })
-const hasContent = () => !!state.form.content.trim() || state.form.recipients.length > 0
+
+// The default signature goes under a new reply, as in a new mail. Replies are
+// plain text, so the signature's HTML is turned into lines of text.
+const userStore = useUserStore() as any
+const signatureText = (() => {
+    const html = userStore.getUser?.default_signature?.signature
+    if (!html || !import.meta.client) return ''
+    const doc = new DOMParser().parseFromString(
+        String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h[1-6])>/gi, '\n'), 'text/html')
+    return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim()
+})()
+const SIGNATURE_GAP = '\n\n'
+
+/** Something worth keeping: more than the signature on its own. */
+const hasContent = () => {
+    const text = state.form.content.trim()
+    const typed = !!text && (!signatureText || text !== signatureText)
+    return typed || state.form.recipients.length > 0
+}
 
 const savedTime = computed(() => draft.savedAt.value
     ? draft.savedAt.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -160,12 +179,17 @@ onMounted(async () => {
             }
         }
     } catch { /* start empty */ }
+    if (props.mode === 'reply' && !draft.uuid.value && !state.form.content && signatureText) {
+        state.form.content = SIGNATURE_GAP + signatureText
+    }
     await nextTick()
     loading = false
     // Typing that happened before the lookup finished is saved now, not lost.
     if (hasContent()) draft.scheduleSave(draftFields(), true)
     autoGrow()
     textareaRef.value?.focus()
+    // Start writing above the signature.
+    if (state.form.content.startsWith(SIGNATURE_GAP)) textareaRef.value?.setSelectionRange(0, 0)
 })
 
 function autoGrow() {
@@ -197,6 +221,7 @@ async function saveDraft() {
 }
 
 async function discardDraft() {
+    finished = true
     await draft.discard()
     state.form.content = ''
     state.form.recipients = []
@@ -208,6 +233,12 @@ async function close() {
     if (hasContent()) await draft.save(draftFields())
     emit('close')
 }
+
+// Closed some other way (Esc in the list, another mail picked): keep what was written.
+let finished = false
+onBeforeUnmount(() => {
+    if (!finished && !loading && hasContent()) draft.save(draftFields())
+})
 
 async function submit() {
     state.error = {}
@@ -222,6 +253,7 @@ async function submit() {
             : await service.forwardMail(uid, { email: state.form.recipients, ...secure })
         if (response) {
             successAlert(`${t('alert.success')}!`, `${t('mail.form.alert.emailSuccessfullySent')}.`)
+            finished = true
             await draft.discard()
             emit('sent')
             emit('close')

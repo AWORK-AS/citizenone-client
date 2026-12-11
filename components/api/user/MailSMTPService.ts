@@ -33,6 +33,10 @@ class MailSMTPService extends BaseAPIService {
         return await this.request(`/user/encrypted-emails/${emailUuid}/send-reply`, 'POST', params)
     }
 
+    async markUnread(emailUid: any): Promise<any> {
+        return await this.request(`/user/emails/${emailUid}/mark-unread`, 'PUT')
+    }
+
     async readMail(emailUid: any): Promise<any> {
         return await this.request(`/user/emails/${emailUid}/mark-read`, 'PUT')
     }

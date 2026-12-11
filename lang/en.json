@@ -10536,7 +10536,8 @@
                 "sourceComputer": "Computer",
                 "sourceCitizen": "@.capitalize:terms.citizen{''}'s folder",
                 "sourceOrganization": "Organisation's folder",
-                "chooseFiles": "Choose files"
+                "chooseFiles": "Choose files",
+                "dropHere": "Drop the files to attach them"
             },
             "confirmCode": "Confirm the code",
             "createCode": "Create a code to open the secure email",
@@ -10745,7 +10746,8 @@
             "keepWriting": "Keep writing",
             "sourceGone": "The original mail could not be found in the inbox.",
             "savedOn": "Saved {date}"
-        }
+        },
+        "markUnread": "Mark as unread"
     },
     "massUnits": {
         "addNewMassUnit": "Add new mass unit",

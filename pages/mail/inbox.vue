@@ -3,7 +3,8 @@
         <NuxtLayout name="user">
 
             <Head>
-                <Title>{{ $t('mail.inbox') }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <!-- The unread count in the tab shows new mail while you work elsewhere. -->
+                <Title>{{ state.unreadEmails > 0 ? `(${state.unreadEmails > 99 ? '99+' : state.unreadEmails}) ` : '' }}{{ $t('mail.inbox') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
 

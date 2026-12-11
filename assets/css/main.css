@@ -1481,6 +1481,18 @@ body > .multiselect-dropdown { z-index: 106 !important; }
     min-height: 28rem;
 }
 
+/* Writing a new mail folds the mail list away, so the mail gets the room; closing it brings the list back. */
+.mail-list-collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    opacity: 0;
+    border-right-width: 0 !important;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    transition: width 300ms ease-out, opacity 150ms ease-out, visibility 0s linear 300ms;
+}
+
 /* Mail has no page heading (the folder column says where you are), so its panes get that room. */
 .mail-pane-height {
     height: calc(100dvh - 9.25rem);

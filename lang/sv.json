@@ -10536,7 +10536,8 @@
                 "sourceComputer": "Dator",
                 "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mapp",
                 "sourceOrganization": "Organisationens mapp",
-                "chooseFiles": "Välj filer"
+                "chooseFiles": "Välj filer",
+                "dropHere": "Släpp filerna för att bifoga dem"
             },
             "confirmCode": "Bekräfta koden",
             "createCode": "Låg en kod för att öppna den sikre e-post",
@@ -10745,7 +10746,8 @@
             "keepWriting": "Skriv vidare",
             "sourceGone": "Det ursprungliga e-postmeddelandet hittades inte i inkorgen.",
             "savedOn": "Sparat {date}"
-        }
+        },
+        "markUnread": "Markera som oläst"
     },
     "massUnits": {
         "addNewMassUnit": "Lägg till ny masseenhed",

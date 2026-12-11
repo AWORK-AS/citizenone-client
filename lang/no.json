@@ -10536,7 +10536,8 @@
                 "sourceComputer": "Datamaskin",
                 "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mappe",
                 "sourceOrganization": "Organisasjonens mappe",
-                "chooseFiles": "Velg filer"
+                "chooseFiles": "Velg filer",
+                "dropHere": "Slipp filene for å legge dem ved"
             },
             "confirmCode": "Bekreft koden",
             "createCode": "Lav en kode for at åpne den sikre e-post",
@@ -10745,7 +10746,8 @@
             "keepWriting": "Skriv videre",
             "sourceGone": "Den opprinnelige e-posten ble ikke funnet i innboksen.",
             "savedOn": "Lagret {date}"
-        }
+        },
+        "markUnread": "Merk som ulest"
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

@@ -1,5 +1,6 @@
 <template>
-    <section class="relative grow flex flex-col min-h-0 bg-surface-50" :aria-label="props.title">
+    <section class="relative grow flex flex-col min-h-0 bg-surface-50" :aria-label="props.title"
+        @keydown.esc.stop="emit('close')">
         <!-- No title bar: the pane is obviously a new mail. The heading stays for screen readers. -->
         <h1 class="sr-only">{{ props.title }}</h1>
         <button type="button" @click="emit('close')" :aria-label="$t('close')"
