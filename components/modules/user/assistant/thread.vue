@@ -12,11 +12,22 @@
                     <div class="max-w-[85%] rounded-[15px] rounded-br-[4px] bg-primary px-3.5 py-2">
                     <div v-if="message.files && message.files.length > 0"
                         class="flex flex-wrap gap-1.5 justify-end mb-2">
-                        <div v-for="(file, fIdx) in message.files" :key="fIdx"
-                            class="flex items-center gap-1.5 text-xs bg-white/20 text-white px-2.5 py-1.5 rounded-md">
-                            <Icon name="ph:file" class="h-3.5 w-3.5 shrink-0" />
+                        <!-- A kept file downloads from the company's storage; one Cody
+                        could not read says so, so the answer is not taken as having
+                        read it. -->
+                        <component :is="file.uuid ? 'button' : 'div'" v-for="(file, fIdx) in message.files" :key="fIdx"
+                            :type="file.uuid ? 'button' : undefined"
+                            :title="file.readable === false ? $t('assistants.fileNotRead') : (file.uuid ? $t('assistants.downloadFile') : undefined)"
+                            class="flex items-center gap-1.5 text-xs bg-white/20 text-white px-2.5 py-1.5 rounded-md"
+                            :class="file.uuid ? 'hover:bg-white/30 cursor-pointer' : ''"
+                            @click="file.uuid && downloadFile(file)">
+                            <Icon :name="file.readable === false ? 'ph:warning' : 'ph:file'" class="h-3.5 w-3.5 shrink-0" />
                             <span class="max-w-[150px] truncate">{{ file.name }}</span>
-                        </div>
+                            <Icon v-if="file.uuid" name="ph:download-simple" class="h-3.5 w-3.5 shrink-0 opacity-80" />
+                        </component>
+                        <p v-if="message.files.some(f => f.readable === false)" class="basis-full text-right text-[11px] text-white/80">
+                            {{ $t('assistants.fileNotRead') }}
+                        </p>
                     </div>
                     <div class="text-sm text-white leading-relaxed whitespace-pre-wrap">{{ message?.text }}</div>
                     </div>
@@ -351,6 +362,7 @@ const {
     regenerateAnswer,
     useStarter,
     stopGenerating,
+    downloadFile,
 } = useCodyChat()
 
 /**

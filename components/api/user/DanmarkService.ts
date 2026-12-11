@@ -1,0 +1,49 @@
+import BaseAPIService from '@/components/api/BaseAPIService'
+
+/** Sygeforsikringen "danmark": settings, ydelser and the bill for an invoice. */
+class DanmarkService extends BaseAPIService {
+    async getSettings(): Promise<any> {
+        return await this.request(`/user/danmark-settings`, 'GET')
+    }
+
+    async updateSettings(params: object): Promise<any> {
+        return await this.request(`/user/danmark-settings`, 'PUT', params)
+    }
+
+    /** One ydernummer per licence of the app. */
+    async createProviderNumber(params: object): Promise<any> {
+        return await this.request(`/user/danmark-provider-numbers`, 'POST', params)
+    }
+
+    async updateProviderNumber(uuid: string, params: object): Promise<any> {
+        return await this.request(`/user/danmark-provider-numbers/${uuid}`, 'PUT', params)
+    }
+
+    async deleteProviderNumber(uuid: string): Promise<any> {
+        return await this.request(`/user/danmark-provider-numbers/${uuid}`, 'DELETE')
+    }
+
+    /** Has the clinic approved CitizenOne in d-service to report on this ydernummer? */
+    async checkPermission(uuid: string): Promise<any> {
+        return await this.request(`/user/danmark-provider-numbers/${uuid}/check-permission`, 'POST')
+    }
+
+    async getTreatmentTypes(): Promise<any> {
+        return await this.request(`/user/danmark/treatment-types`, 'GET')
+    }
+
+    /** What would be sent for the invoice, what stops it, and what was sent before. */
+    async getInvoice(invoiceUuid: string): Promise<any> {
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'GET')
+    }
+
+    async submit(invoiceUuid: string, providerUuid: string | null = null): Promise<any> {
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'POST', providerUuid ? { provider_uuid: providerUuid } : {})
+    }
+
+    async refresh(invoiceUuid: string): Promise<any> {
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark/refresh`, 'POST')
+    }
+}
+
+export const danmarkService = new DanmarkService()

@@ -4,10 +4,17 @@
             @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
-                    <div class="flex justify-end">
+                    <div class="flex flex-col items-end gap-y-1">
                         <button type="button" class="text-sm text-right text-primary hover:text-primary-700"
                             @click="downloadTemplate">
                             {{ $t('employees.importEmployees.downloadTemplate') }}
+                        </button>
+                        <!-- Every employee, archived too, in the import's own columns: fill in and import back with
+                             "Update existing" ticked (Memox AW-2026-11532). HR data, like the export button. -->
+                        <button v-if="seesHrData()" type="button" data-testid="download-employees-with-archived"
+                            class="text-sm text-right text-primary hover:text-primary-700"
+                            @click="downloadEmployeesWithArchived">
+                            {{ $t('employees.importEmployees.downloadWithArchived') }}
                         </button>
                     </div>
                     <p class="mt-2 text-xs text-gray-500">
@@ -68,6 +75,7 @@ import { employeeService } from '@/components/api/user/EmployeeService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
 import { saveAs } from 'file-saver'
+import { usePermissions } from '@/composables/usePermissions'
 
 const { successAlert } = useAlert()
 const props = defineProps({
@@ -78,6 +86,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const { seesHrData } = usePermissions()
 const emit = defineEmits(['close'])
 const fileUpload = ref<HTMLInputElement | null>(null)
 
@@ -111,6 +120,20 @@ function handleFileChange(event: Event) {
     if (target.files && target.files.length > 0) {
         state.formImport.file = target.files[0]
     }
+}
+
+async function downloadEmployeesWithArchived() {
+    state.isPageLoading = true
+    state.error = {}
+    try {
+        const response = await employeeService.exportEmployees({ include_archived: 1 })
+        if (response) {
+            saveAs(response, `${t('employees.employees')}`)
+        }
+    } catch (error: any) {
+        state.error.message = error?.message || translateMessage('apiErrors.downloadFailed', 'An error occurred during the download.')
+    }
+    state.isPageLoading = false
 }
 
 async function downloadTemplate() {
