@@ -1,4 +1,7 @@
 import { aIAssistantService } from '@/components/api/user/AIAssistantService'
+import { saveAs } from 'file-saver'
+import { fileSelectionProblem, filesFromHistory, markKeptFiles, MAX_FILES } from '@/composables/codyFiles'
+import type { CodyFile } from '@/composables/codyFiles'
 import { useIsDesktopApp } from '@/composables/useIsDesktopApp'
 import { ANSWER_FEEDBACK_REASONS, nextFeedback } from '@/composables/codyFeedback'
 import type { AnswerRating, AnswerFeedbackReason } from '@/composables/codyFeedback'
@@ -81,7 +84,11 @@ export interface AnswerCard {
 export interface CodyMessage {
     type: 'user' | 'bot'
     text: string
-    files?: Array<{ name: string, size: number }>
+    /**
+     * Attached files. uuid is set once the server has kept the file, so it can
+     * be downloaded again; readable is false when Cody could not read it.
+     */
+    files?: CodyFile[]
     sources?: Array<{ uuid: string, name: string }>
     /** "Kilde": the records the answer rests on, as links the server built. */
     sourceLinks?: SourceLink[]
@@ -131,7 +138,6 @@ export function useCodyChat(): CodyChat {
     return chat
 }
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024
 
 /**
  * The card types this client can draw. Listed rather than accepted blindly,
@@ -490,6 +496,7 @@ export function createCodyChat() {
             state.messages = messages.map((m: any) => ({
                 type: m.role === 'user' ? 'user' : 'bot',
                 text: m.content,
+                files: filesFromHistory(m.attachments),
                 uuid: m.uuid ?? null,
                 feedback: m.feedback ?? null,
                 feedbackReason: m.feedback_reason ?? null,
@@ -773,6 +780,8 @@ export function createCodyChat() {
     }
 
     function applyAnswer(response: any) {
+        // The question's chips get their download and whether Cody read them.
+        markKeptFiles([...state.messages].reverse().find(m => m.type === 'user')?.files, response?.uploads)
         const memoryNote = memoryNoteFor(response?.cody_memory, { storageFullShown: state.memoryStorageFullShown })
         if (memoryNote?.kind === 'storage_full') state.memoryStorageFullShown = true
 
@@ -924,19 +933,16 @@ export function createCodyChat() {
 
     // ------------------------------------------------------------------- files
 
-    function getTotalFilesSize(files: File[]) {
-        return files.reduce((total, file) => total + file.size, 0)
-    }
-
     function onFilesSelected(event: Event) {
         const input = event.target as HTMLInputElement
         if (input.files) {
             const newFiles = Array.from(input.files)
-            const currentSize = getTotalFilesSize(state.files)
-            const incomingSize = getTotalFilesSize(newFiles)
+            const problem = fileSelectionProblem(state.files.length, newFiles)
 
-            if (currentSize + incomingSize > MAX_FILE_SIZE) {
-                errorAlert(t('alert.error'), t('assistants.fileSizeExceeds'))
+            if (problem) {
+                errorAlert(t('alert.error'), problem === 'too_many'
+                    ? t('assistants.tooManyFiles', { max: MAX_FILES })
+                    : t('assistants.fileSizeExceeds'))
                 input.value = ''
                 return
             }
@@ -944,6 +950,16 @@ export function createCodyChat() {
             state.files.push(...newFiles)
         }
         input.value = ''
+    }
+
+    async function downloadFile(file: CodyFile) {
+        if (!file.uuid) return
+        try {
+            const blob = await aIAssistantService.downloadUpload(file.uuid)
+            if (blob) saveAs(blob, file.name)
+        } catch {
+            errorAlert(t('alert.error'), t('assistants.downloadFailed'))
+        }
     }
 
     function removeFile(index: number) {
@@ -1051,6 +1067,7 @@ export function createCodyChat() {
         handleEnterKey,
         onFilesSelected,
         removeFile,
+        downloadFile,
         selectMention,
         removeMentionedEntity,
         insertMentionTrigger,

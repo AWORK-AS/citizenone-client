@@ -1,6 +1,12 @@
 import BaseAPIService from '@/components/api/BaseAPIService'
 
 class AIAssistantService extends BaseAPIService {
+    // A file the user attached in Cody earlier, kept in the company's storage.
+    // The server only hands it to the user who uploaded it.
+    async downloadUpload(uuid: string): Promise<Blob | null> {
+        return await this.requestBlob(`/user/chat-gpt/uploads/${uuid}`, 'GET')
+    }
+
     async sendMessage(params: object): Promise<any> {
         return await this.request(`/user/chat-gpt`, 'POST', params)
     }

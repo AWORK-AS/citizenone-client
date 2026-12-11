@@ -1662,7 +1662,11 @@
         "dataGovernanceNotice": "Läs hur CitizenOne skyddar dina uppgifter i vår",
         "previewBeforeSending": "Se exakt vad som skickas till AI innan du skickar frågan",
         "previewShort": "Se vad som skickas",
-        "fileSizeExceeds": "Den samlade filstörrelse får inte overstige 10MB",
+        "fileSizeExceeds": "En fil får vara högst 20 MB",
+        "tooManyFiles": "Du kan bifoga högst {max} filer åt gången",
+        "fileNotRead": "Cody AI kunde inte läsa den här filen",
+        "downloadFile": "Ladda ner filen",
+        "downloadFailed": "Filen kunde inte laddas ner. Försök igen.",
         "generatingResponse": "Genererer svar. Vent vänligen",
         "helloHowCanIAssistYouToday": "Hej, hur kan jag hjälpa dig idag",
         "send": "Skicka",
@@ -15555,7 +15559,8 @@
                     "company_files": "Företagsfiler",
                     "nursing_areas": "Vårdområden",
                     "ai_conversations": "AI-samtal",
-                    "cody_memories": "Cody AI-minne"
+                    "cody_memories": "Cody AI-minne",
+                    "cody_uploads": "Cody AI-filer"
                 }
             },
             "contract": {

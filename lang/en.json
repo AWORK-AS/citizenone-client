@@ -1662,7 +1662,11 @@
         "dataGovernanceNotice": "Read how CitizenOne protects your data in our",
         "previewBeforeSending": "See exactly what is sent to the AI before you send the question",
         "previewShort": "See what is sent",
-        "fileSizeExceeds": "Total file size must not exceed 10MB",
+        "fileSizeExceeds": "A file can be at most 20 MB",
+        "tooManyFiles": "You can attach at most {max} files at a time",
+        "fileNotRead": "Cody AI could not read this file",
+        "downloadFile": "Download the file",
+        "downloadFailed": "The file could not be downloaded. Please try again.",
         "generatingResponse": "Generating response. Please wait",
         "helloHowCanIAssistYouToday": "Hello, how can I assist you today",
         "send": "Send",
@@ -15563,7 +15567,8 @@
                     "company_files": "Company files",
                     "nursing_areas": "Nursing areas",
                     "ai_conversations": "AI conversations",
-                    "cody_memories": "Cody AI memory"
+                    "cody_memories": "Cody AI memory",
+                    "cody_uploads": "Cody AI files"
                 }
             },
             "contract": {
