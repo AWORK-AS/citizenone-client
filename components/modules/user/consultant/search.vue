@@ -142,7 +142,8 @@
                             :placeholder="$t('consultantMatch.form.distanceFromPlaceholder')" />
                         <p class="mt-1 text-[11px] text-slate-400">
                             {{ state.locationMeta && !state.locationMeta.geocoded
-                                ? $t(state.locationMeta.enabled === false ? 'inquiryMatchNeeds.unavailable' : 'consultantMatch.form.distanceFromNotFound')
+                                ? $t(state.locationMeta.enabled === false ? 'inquiryMatchNeeds.unavailable'
+                                    : state.locationMeta.unavailable ? 'inquiryMatchNeeds.lookupFailed' : 'consultantMatch.form.distanceFromNotFound')
                                 : $t('consultantMatch.form.distanceFromHint') }}
                         </p>
                         <div v-if="state.locationGeocoded"
@@ -525,6 +526,9 @@ const locationStatus = computed(() => {
 
     if (state.inquiry?.location_geocoded_at) return t('inquiryMatchNeeds.notFound')
 
+    // The search tried to place it and the map service refused (AW-2026-11749).
+    if (state.locationMeta?.unavailable) return t('inquiryMatchNeeds.lookupFailed')
+
     // Nothing will ever place it without a geocoding token; say so rather than
     // promising a point that never comes.
     return state.inquiry?.location_geocoding_enabled === false ? t('inquiryMatchNeeds.unavailable') : t('inquiryMatchNeeds.pending')
@@ -887,6 +891,12 @@ async function search() {
         state.drivingValues = response?.meta?.driving_willingness_values ?? state.drivingValues
         state.locationGeocoded = !!response?.meta?.location?.geocoded
         state.locationMeta = response?.meta?.location ?? null
+        // The search places an inquiry that was never placed; show it as placed.
+        if (state.inquiry && state.locationMeta?.geocoded && !state.inquiry.location_geocoded) {
+            state.inquiry.location_geocoded = true
+            state.inquiry.location_geocoded_at = new Date().toISOString()
+            state.inquiry.location_geocode_source = state.locationMeta.source
+        }
         state.hasSearched = true
         // A new result set makes an old selection meaningless.
         state.picked = []

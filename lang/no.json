@@ -22710,7 +22710,8 @@
             "address": "Plassert ut fra adressen",
             "place": "Plassert ut fra området",
             "postal_code": "Plassert ut fra postnummeret (omtrentlig)"
-        }
+        },
+        "lookupFailed": "Kartoppslaget svarer ikke akkurat nå, så ingen avstand vises. Prøv igjen om litt."
     },
     "wellbeing": {
         "ruler": {

@@ -22795,7 +22795,8 @@
             "address": "Placed from the address",
             "place": "Placed from the area",
             "postal_code": "Placed from the postal code (approximate)"
-        }
+        },
+        "lookupFailed": "The map lookup is not answering right now, so no distance is shown. Try again shortly."
     },
     "wellbeing": {
         "ruler": {

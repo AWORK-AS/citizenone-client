@@ -22795,7 +22795,8 @@
             "address": "Placeret ud fra adressen",
             "place": "Placeret ud fra området",
             "postal_code": "Placeret ud fra postnummeret (omtrentligt)"
-        }
+        },
+        "lookupFailed": "Kortopslaget svarer ikke lige nu, så der vises ingen afstand. Prøv igen om lidt."
     },
     "wellbeing": {
         "ruler": {
