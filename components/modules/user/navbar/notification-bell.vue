@@ -221,6 +221,7 @@ function getCategory(type: string): string {
     if (type.toLowerCase().includes('journalmention')) return 'journal_mention'
     if (type.toLowerCase().includes('carehourrejected')) return 'care_hour_rejected'
     if (type.toLowerCase().includes('shiftrequest')) return 'shift_request'
+    if (type.toLowerCase().includes('ownshiftchanged')) return 'own_shift'
     if (type.toLowerCase().includes('inquiryrecruitment')) return 'inquiry_recruitment'
     if (type.toLowerCase().includes('certificateexpiry')) return 'certificate_expiry'
     if (type.toLowerCase().includes('cvoutdated')) return 'cv_outdated'
@@ -256,6 +257,7 @@ const categoryStyles: Record<string, { bg: string; icon: string; color: string }
     journal_mention: { bg: 'bg-secondary/10', icon: 'ph:at', color: 'text-secondary' },
     care_hour_rejected: { bg: 'bg-accent-orange/10', icon: 'ph:prohibit', color: 'text-accent-orange' },
     shift_request: { bg: 'bg-primary/10', icon: 'mdi:calendar-plus', color: 'text-primary' },
+    own_shift: { bg: 'bg-primary/10', icon: 'ph:calendar-plus', color: 'text-primary' },
     inquiry_recruitment: { bg: 'bg-secondary/10', icon: 'ph:user-plus', color: 'text-secondary' },
     certificate_expiry: { bg: 'bg-accent-orange/10', icon: 'ph:certificate', color: 'text-accent-orange' },
     cv_outdated: { bg: 'bg-accent-orange/10', icon: 'ph:file-text', color: 'text-accent-orange' },
@@ -366,6 +368,20 @@ function getNotifDescription(notif: any): string {
     }
     if (getCategory(notif.type) === 'news') {
         return data.content?.author ? t('bellNotification.news.description', { author: data.content.author }) : ''
+    }
+    // AW-2026-11672: an employee created, moved or cancelled their own shift.
+    if (getCategory(notif.type) === 'own_shift') {
+        const shift = data.content?.shift ?? {}
+        const start = shift.date_time_start ? new Date(shift.date_time_start.replace(' ', 'T')) : null
+        const end = shift.date_time_end ? new Date(shift.date_time_end.replace(' ', 'T')) : null
+        const pad = (n: number) => String(n).padStart(2, '0')
+        const day = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`
+        const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
+        const when = start && end
+            ? `${day(start)} ${clock(start)}–${day(start) === day(end) ? '' : day(end) + ' '}${clock(end)}`
+            : ''
+        const citizens = (shift.citizens ?? []).map((c: any) => c.name).join(', ')
+        return [t(`bellNotification.ownShift.${data.content?.action ?? 'created'}`), citizens, when].filter(Boolean).join(' · ')
     }
     if (getCategory(notif.type) === 'journal_mention') {
         // Picked in "Notify colleagues": there is no @ in the note, so it must
@@ -581,6 +597,23 @@ async function handleNotifClick(notif: any) {
         return
     }
     if (getCategory(notif.type) === 'schedule_updated') {
+        if (!notif.read_at) {
+            try {
+                const response = await notificationService.markSystemNotificationAsRead(notif.id)
+                if (response) {
+                    const index = state.notifications.findIndex((n: any) => n.id === notif.id)
+                    if (index !== -1) state.notifications[index].read_at = new Date().toISOString()
+                    await refreshUnreadCount()
+                }
+            } catch (error: any) {
+                state.error = error
+            }
+        }
+        state.isOpen = false
+        navigateTo('/schedules')
+        return
+    }
+    if (getCategory(notif.type) === 'own_shift') {
         if (!notif.read_at) {
             try {
                 const response = await notificationService.markSystemNotificationAsRead(notif.id)

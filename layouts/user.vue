@@ -1461,6 +1461,10 @@ function generateSidebarLinks(user: any) {
             })
         }
     }
+    // AW-2026-11672: own shifts on own citizens, without the Duty Schedule page.
+    if (companyHasModule("Duty Schedule") && vagtplanEnabled && can('manage_own_schedule')) {
+        nav.push({ name: 'My shifts', href: '/my-shifts', icon: 'ph:calendar-plus', group: 'daily', activeRouteNames: ['my-shifts'] })
+    }
     if (companyHasModule('Messages')) {
         nav.push({
             name: 'Messages',

@@ -21,6 +21,7 @@ export const SECTION_LABEL_KEYS: Record<string, string> = {
     'forms': 'sidebar.forms',
     'schedules': 'sidebar.dutySchedules',
     'my-availability': 'sidebar.myAvailability',
+    'my-shifts': 'sidebar.myShifts',
     'my-shift-evaluations': 'sidebar.myShiftEvaluations',
     'mail': 'sidebar.mail',
     'reports': 'sidebar.reports',

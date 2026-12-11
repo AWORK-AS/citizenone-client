@@ -23,6 +23,7 @@ export function getSidebarNavItemLabel(item: any, t: (key: string) => string, cu
     if (item.name === 'ReportAnonymously') return t('whistleblower.reportAnonymously')
     if (item.name === 'Duty schedules') return customPagesStore.getCustomPagesName?.dutySchedules || t('sidebar.dutySchedules')
     if (item.name === 'My availability') return t('sidebar.myAvailability')
+    if (item.name === 'My shifts') return t('sidebar.myShifts')
     if (item.name === 'My shift evaluations') return t('sidebar.myShiftEvaluations')
     if (item.name === 'Messages') return t('sidebar.messages')
     if (item.name === 'Procedures') return t('sidebar.procedures') || 'Procedurer'
