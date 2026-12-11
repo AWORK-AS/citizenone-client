@@ -21731,11 +21731,15 @@
             "drivingWillingnessPlaceholder": "F.eks. gerne, kun i nærområdet",
             "profileText": "Konsulentprofiltekst",
             "profileTextPlaceholder": "Kort beskrivelse af konsulenten: erfaring, kompetencer, sprog...",
-            "profileTextHint": "Vises i konsulentsøgningen og ved de adspurgte konsulenter, og sættes ind i tilbuddet, når konsulenten vælges."
+            "profileTextHint": "Vises i konsulentsøgningen og ved de adspurgte konsulenter, og sættes ind i tilbuddet, når konsulenten vælges.",
+            "comment": "Kommentar",
+            "commentPlaceholder": "F.eks. på ferie til 6. januar",
+            "commentHint": "Til teamet. Vises i konsulentsøgningen."
         },
         "statuses": {
             "available": "Ledig",
             "partially_available": "Delvist ledig",
+            "on_vacation": "På ferie",
             "unavailable": "Ikke ledig",
             "inactive": "Inaktiv"
         },
@@ -22012,7 +22016,11 @@
             "needsDriversLicense": "Skal have kørekort",
             "drivingWillingness": "Villighed til at køre",
             "secondaryHint": "Et plus. Tæller ikke imod konsulenten.",
-            "withinTravelRangeOnly": "Kun konsulenter inden for deres køreafstand"
+            "withinTravelRangeOnly": "Kun konsulenter inden for deres køreafstand",
+            "distanceFrom": "Afstand fra",
+            "distanceFromPlaceholder": "Adresse, by eller postnummer",
+            "distanceFromHint": "Udfyld for at se afstanden til konsulenterne og sortere efter Nærmest.",
+            "distanceFromNotFound": "Stedet blev ikke fundet. Prøv en adresse med husnummer eller et postnummer."
         },
         "criteriaNames": {
             "skill_uuids": "Kompetencer",
@@ -22787,7 +22795,8 @@
             "address": "Placeret ud fra adressen",
             "place": "Placeret ud fra området",
             "postal_code": "Placeret ud fra postnummeret (omtrentligt)"
-        }
+        },
+        "lookupFailed": "Kortopslaget svarer ikke lige nu, så der vises ingen afstand. Prøv igen om lidt."
     },
     "wellbeing": {
         "ruler": {

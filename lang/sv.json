@@ -21646,11 +21646,15 @@
             "drivingWillingnessPlaceholder": "T.ex. gärna, bara i närområdet",
             "profileText": "Konsultprofiltext",
             "profileTextPlaceholder": "Kort beskrivning av konsulten: erfarenhet, kompetenser, språk...",
-            "profileTextHint": "Visas i konsultsökningen och hos de tillfrågade konsulterna, och sätts in i offerten när konsulten väljs."
+            "profileTextHint": "Visas i konsultsökningen och hos de tillfrågade konsulterna, och sätts in i offerten när konsulten väljs.",
+            "comment": "Kommentar",
+            "commentPlaceholder": "T.ex. på semester till 6 januari",
+            "commentHint": "För teamet. Visas i konsultsökningen."
         },
         "statuses": {
             "available": "Ledig",
             "partially_available": "Delvis ledig",
+            "on_vacation": "På semester",
             "unavailable": "Inte ledig",
             "inactive": "Inaktiv"
         },
@@ -21927,7 +21931,11 @@
             "needsDriversLicense": "Måste ha körkort",
             "drivingWillingness": "Villighet att köra",
             "secondaryHint": "Ett plus. Räknas inte emot konsulten.",
-            "withinTravelRangeOnly": "Endast konsulter inom sitt köravstånd"
+            "withinTravelRangeOnly": "Endast konsulter inom sitt köravstånd",
+            "distanceFrom": "Avstånd från",
+            "distanceFromPlaceholder": "Adress, ort eller postnummer",
+            "distanceFromHint": "Fyll i för att se avståndet till konsulterna och sortera efter Närmast.",
+            "distanceFromNotFound": "Platsen hittades inte. Prova en adress med husnummer eller ett postnummer."
         },
         "criteriaNames": {
             "skill_uuids": "Kompetenser",
@@ -22702,7 +22710,8 @@
             "address": "Placerad utifrån adressen",
             "place": "Placerad utifrån området",
             "postal_code": "Placerad utifrån postnumret (ungefärligt)"
-        }
+        },
+        "lookupFailed": "Kartuppslaget svarar inte just nu, så inget avstånd visas. Försök igen om en stund."
     },
     "wellbeing": {
         "ruler": {

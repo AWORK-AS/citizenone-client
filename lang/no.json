@@ -21646,11 +21646,15 @@
             "drivingWillingnessPlaceholder": "F.eks. gjerne, bare i nærområdet",
             "profileText": "Konsulentprofiltekst",
             "profileTextPlaceholder": "Kort beskrivelse av konsulenten: erfaring, kompetanser, språk...",
-            "profileTextHint": "Vises i konsulentsøket og hos de forespurte konsulentene, og settes inn i tilbudet når konsulenten velges."
+            "profileTextHint": "Vises i konsulentsøket og hos de forespurte konsulentene, og settes inn i tilbudet når konsulenten velges.",
+            "comment": "Kommentar",
+            "commentPlaceholder": "F.eks. på ferie til 6. januar",
+            "commentHint": "For teamet. Vises i konsulentsøket."
         },
         "statuses": {
             "available": "Ledig",
             "partially_available": "Delvis ledig",
+            "on_vacation": "På ferie",
             "unavailable": "Ikke ledig",
             "inactive": "Inaktiv"
         },
@@ -21927,7 +21931,11 @@
             "needsDriversLicense": "Må ha førerkort",
             "drivingWillingness": "Villighet til å kjøre",
             "secondaryHint": "Et pluss. Teller ikke mot konsulenten.",
-            "withinTravelRangeOnly": "Kun konsulenter innenfor sin kjøreavstand"
+            "withinTravelRangeOnly": "Kun konsulenter innenfor sin kjøreavstand",
+            "distanceFrom": "Avstand fra",
+            "distanceFromPlaceholder": "Adresse, by eller postnummer",
+            "distanceFromHint": "Fyll ut for å se avstanden til konsulentene og sortere etter Nærmest.",
+            "distanceFromNotFound": "Stedet ble ikke funnet. Prøv en adresse med husnummer eller et postnummer."
         },
         "criteriaNames": {
             "skill_uuids": "Kompetanser",
@@ -22702,7 +22710,8 @@
             "address": "Plassert ut fra adressen",
             "place": "Plassert ut fra området",
             "postal_code": "Plassert ut fra postnummeret (omtrentlig)"
-        }
+        },
+        "lookupFailed": "Kartoppslaget svarer ikke akkurat nå, så ingen avstand vises. Prøv igjen om litt."
     },
     "wellbeing": {
         "ruler": {
