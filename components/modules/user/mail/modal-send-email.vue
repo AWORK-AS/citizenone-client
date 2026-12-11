@@ -31,15 +31,14 @@
                             <FormError :error="v$?.formEmail?.subject?.$errors[0]?.$message.toString()" />
                             <FormError :error="state?.error?.errors?.subject?.[0]" />
 
-                            <div class="compose-editor">
-                                <div class="flex justify-end -mb-1">
-                                    <button type="button"
-                                        class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded px-1"
-                                        @click="state.modal.isInsertSignatureOpen = true">
-                                        <Icon name="ph:signature" class="h-4 w-4" aria-hidden="true" />
-                                        {{ $t('mail.insertSignature') }}
-                                    </button>
-                                </div>
+                            <!-- The signature button sits inside the editor's toolbar, on its right. -->
+                            <div class="compose-editor relative">
+                                <button type="button"
+                                    class="absolute right-2 top-[5px] z-[1] inline-flex h-[30px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-primary hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                    @click="state.modal.isInsertSignatureOpen = true">
+                                    <Icon name="ph:signature" class="h-4 w-4" aria-hidden="true" />
+                                    {{ $t('mail.insertSignature') }}
+                                </button>
                                 <ckeditor :editor="editor" v-model="state.formEmail.content"
                                     :config="editorContentConfig">
                                 </ckeditor>
@@ -656,6 +655,8 @@ function resetForm() {
 #formEmail .compose-editor .ck.ck-toolbar {
     border-radius: 12px 12px 0 0 !important;
     background: #f8fafc !important;
+    /* Room on the right for "Indsæt underskrift", so formatting buttons never run under it. */
+    padding-right: 11rem !important;
 }
 
 #formEmail .compose-editor .ck.ck-editor__main > .ck-editor__editable {
