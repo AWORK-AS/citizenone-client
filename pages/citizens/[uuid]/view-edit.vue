@@ -455,8 +455,12 @@ async function archiveCitizen() {
         }
     } catch (error: any) {
         // A refusal (e.g. a 403 from a tab opened before the permission was
-        // taken away) is a toast: it isn't about a form field.
-        errorAlert(`${t('alert.somethingWentWrong')}!`, error?.message ?? '')
+        // taken away, or a contract still running) is a toast: it isn't about
+        // a form field.
+        const title = error?.code === 'running_contract'
+            ? t('citizens.alert.cannotArchive')
+            : `${t('alert.somethingWentWrong')}!`
+        errorAlert(title, error?.message ?? '')
     }
     state.isPageLoading = false
 }

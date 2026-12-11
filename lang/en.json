@@ -2602,7 +2602,8 @@
         "addictions": "Substance abuse",
         "address": "Address",
         "alert": {
-            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} successfully archived"
+            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} successfully archived",
+            "cannotArchive": "Cannot be archived"
         },
         "archiveCitizen": "Archive @:terms.citizen{''}",
         "archivedCitizens": "Archived @:terms.citizens{''}",

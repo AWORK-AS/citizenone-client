@@ -2602,7 +2602,8 @@
         "addictions": "Substansmissbruk",
         "address": "Adress",
         "alert": {
-            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} arkiverad"
+            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} arkiverad",
+            "cannotArchive": "Kan inte arkiveras"
         },
         "archiveCitizen": "Arkiver @:terms.citizen{''}",
         "archivedCitizens": "Arkiverade @:terms.citizens{''}",
