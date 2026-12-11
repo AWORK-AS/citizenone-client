@@ -33,6 +33,10 @@
                 <FormError class="px-4" :error="fieldError('recipients') || state.error?.errors?.email?.[0]" />
 
                 <template v-if="props.mode === 'reply'">
+                    <ModulesUserMailCodyDraft v-if="hasCody && ready" class="mx-4 mt-3" mode="reply"
+                        :subject="props.sourceSubject" :source="props.sourceText" :recipientName="props.replyToName"
+                        :typed="typedText()" :autoStart="props.autoCody"
+                        @draft="useCodyDraft" />
                     <label for="reply-content" class="sr-only">{{ $t('mail.form.message') }}</label>
                     <textarea id="reply-content" ref="textareaRef" v-model="state.form.content" rows="5"
                         :placeholder="$t('mail.drafts.writeReply')"
@@ -110,6 +114,10 @@ const props = defineProps({
     sourceSubject: { type: String, default: '' },
     replyToName: { type: String, default: '' },
     replyToAddress: { type: String, default: '' },
+    /** The mail being answered, for Cody. */
+    sourceText: { type: String, default: '' },
+    /** Opened with "Lad Cody svare": Cody starts on a draft at once. */
+    autoCody: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'sent'])
 const { successAlert } = useAlert()
@@ -162,6 +170,21 @@ const savedTime = computed(() => draft.savedAt.value
     : '')
 
 let loading = true
+// Reactive twin of !loading, so Cody waits for a saved draft before offering to write.
+const ready = ref(false)
+const hasCody = computed(() => !!userStore.getUser?.has_ai_access)
+
+/** What the writer typed, without the signature. */
+function typedText(): string {
+    const text = state.form.content.trim()
+    return signatureText && text.endsWith(signatureText) ? text.slice(0, -signatureText.length).trim() : text
+}
+
+/** Cody's draft goes above the signature; the writer edits it before sending. */
+function useCodyDraft(text: string) {
+    state.form.content = text.trim() + (signatureText ? SIGNATURE_GAP + signatureText : '')
+    nextTick(() => { autoGrow(); textareaRef.value?.focus(); textareaRef.value?.setSelectionRange(0, 0) })
+}
 watch(() => [state.form.content, state.form.recipients.length], () => {
     if (!loading) draft.scheduleSave(draftFields(), hasContent())
 })
@@ -184,6 +207,7 @@ onMounted(async () => {
     }
     await nextTick()
     loading = false
+    ready.value = true
     // Typing that happened before the lookup finished is saved now, not lost.
     if (hasContent()) draft.scheduleSave(draftFields(), true)
     autoGrow()

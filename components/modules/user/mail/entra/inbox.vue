@@ -193,10 +193,10 @@
                 <div class="shrink-0 max-h-[65%] overflow-y-auto border-t border-surface-200 bg-surface-50/60 px-6 py-4"
                     v-if="state.showReplyForm || state.showForwardForm">
                     <ModulesUserMailReplyComposer :key="(state.showReplyForm ? 'reply-' : 'forward-') + state.selectedEmail?.id"
-                        :mode="state.showReplyForm ? 'reply' : 'forward'" provider="entra"
+                        :mode="state.showReplyForm ? 'reply' : 'forward'" :sourceText="state.selectedEmail?.body?.content ?? ''" :autoCody="state.autoCody" provider="entra"
                         :sourceUid="state.selectedEmail?.id ?? ''" :sourceSubject="state.selectedEmail?.subject ?? ''"
                         :replyToName="senderName(state.selectedEmail)" :replyToAddress="state.selectedEmail?.sender?.emailAddress?.address ?? ''"
-                        @close="state.showReplyForm = false; state.showForwardForm = false" />
+                        @close="state.showReplyForm = false; state.showForwardForm = false; state.autoCody = false" />
                 </div>
                 <!-- Answer and the other actions sit together at the bottom, where the reply is written. -->
                 <div v-else class="shrink-0 border-t border-surface-200 bg-surface-50/60 px-6 py-4">
@@ -217,11 +217,20 @@
                     <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.id ?? ''" folder="inbox"
                         :subject="state.selectedEmail?.subject ?? ''" openDirection="up" />
                     </div>
-                    <button type="button" :title="`${$t('mail.reply')} (R)`" class="quick-reply flex w-full items-center gap-3 rounded-xl border border-surface-200 bg-white px-4 py-3 text-left text-sm text-gray-500 shadow-sm transition-colors hover:border-primary-200 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
-                        @click="state.showForwardForm = false; state.showReplyForm = true">
+                    <div class="flex items-stretch gap-2">
+                    <button type="button" :title="`${$t('mail.reply')} (R)`" class="quick-reply flex min-w-0 grow items-center gap-3 rounded-xl border border-surface-200 bg-white px-4 py-3 text-left text-sm text-gray-500 shadow-sm transition-colors hover:border-primary-200 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
+                        @click="state.autoCody = false; state.showForwardForm = false; state.showReplyForm = true">
                         <Icon name="ph:arrow-bend-up-left" class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         <span class="truncate">{{ $t('mail.quickReply', { name: senderName(state.selectedEmail) }) }}</span>
                     </button>
+                    <!-- With Cody: one click and the reply starts as a draft to read through. -->
+                    <button v-if="userStore.getUser?.has_ai_access" type="button"
+                        class="cody-reply inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-ai-border bg-ai-bg px-4 text-sm font-semibold text-ai-ink shadow-sm transition-colors hover:border-ai focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ai/40"
+                        @click="state.autoCody = true; state.showForwardForm = false; state.showReplyForm = true">
+                        <Icon name="ph:sparkle" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.cody.quick') }}
+                    </button>
+                    </div>
                 </div>
             </template>
 
@@ -245,6 +254,7 @@
 </template>
 
 <script setup lang="ts">
+import { useUserStore } from '@/store/user'
 import { useMailCompose } from '@/composables/useMailCompose'
 import { useI18n } from "vue-i18n"
 import { useLinkedCitizens } from '@/composables/useLinkedCitizens'
@@ -278,7 +288,9 @@ let searchTimer: ReturnType<typeof setTimeout> | null = null
 // choice (see backend/dev-entra-reconnect-message-wrong-locale.md).
 const RECONNECT_ERROR_CODES = ['entra_not_connected', 'entra_reauthorization_required']
 
+const userStore = useUserStore() as any
 const state = reactive({
+    autoCody: false,
     error: {} as Error,
     reconnectRequired: false,
     emails: [] as any,

@@ -40,6 +40,9 @@
                                 </div>
                             </div>
 
+                            <ModulesUserMailCodyDraft v-if="userStore.getUser?.has_ai_access" class="mt-3" mode="new"
+                                :subject="state.formEmail.subject" :typed="typedText()" @draft="useCodyDraft" />
+
                             <!-- The signature button sits inside the editor's toolbar, on its right. -->
                             <div class="compose-editor relative mt-3">
                                 <button type="button"
@@ -473,6 +476,19 @@ watch(() => state.formEmail.citizens_uuid, () => {
 
 function closeModal() {
     emit('close')
+}
+
+const SIGNATURE_PART = /\n?------------------------------[\s\S]*$/
+
+/** What the writer typed, without the signature, as plain text. */
+function typedText(): string {
+    return (state.formEmail.content || '').replace(SIGNATURE_PART, '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+/** Cody's draft replaces the text above the signature; the signature stays. */
+function useCodyDraft(html: string) {
+    const signature = (state.formEmail.content || '').match(SIGNATURE_PART)?.[0] ?? ''
+    state.formEmail.content = html + signature
 }
 
 function setSignature(signature: any) {

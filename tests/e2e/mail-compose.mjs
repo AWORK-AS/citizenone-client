@@ -42,6 +42,7 @@ const inbox = [
     flags: { seen: '' }, attachments: [], bodies: { html: '<p>Hej igen</p>' } },
 ]
 const unreadCalls = []
+const codyCalls = []
 
 // A default signature of our own, so the reply test does not depend on the user's.
 const SIGNATURE = 'E2E Hilsen Mette'
@@ -60,6 +61,18 @@ try {
   await page.route(/\/api\/user\/emails(\?.*)?$/, (r) => r.request().method() === 'GET'
     ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { data: inbox, current_page: 1, last_page: 1 }, unread_emails: 1 }) })
     : r.continue())
+  // Cody: the user gets a seat, and the draft endpoint answers without OpenAI.
+  await page.route(/\/api\/user(\?.*)?$/, async (r) => {
+    if (r.request().method() !== 'GET') return r.continue()
+    const res = await r.fetch(); const body = await res.json()
+    if (body?.data) body.data.has_ai_access = true
+    r.fulfill({ response: res, body: JSON.stringify(body) })
+  })
+  await page.route(/\/api\/user\/chat-gpt\/mail-draft/, (r) => {
+    codyCalls.push(r.request().postDataJSON())
+    const mode = r.request().postDataJSON()?.mode
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { draft: mode === 'new' ? '<p>Hej Henrik</p><p>Mødet flyttes til fredag.</p>' : 'Hej Lotte\n\nTak, fredag passer fint.' } }) })
+  })
   await page.route(/\/api\/user\/emails\/\d+\/mark-read/, (r) => r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }))
   await page.route(/\/api\/user\/emails\/\d+\/mark-unread/, (r) => { unreadCalls.push(r.request().url()); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }) })
   await page.goto(`${BASE}/settings/profile`, { waitUntil: 'domcontentloaded' })
@@ -167,6 +180,27 @@ try {
   await page.getByText('E2E handleplan').first().click()
   await page.locator('button.quick-reply').click()
   ok('reply field at the bottom opens the reply', await page.locator('#reply-content').isVisible())
+  await page.keyboard.press('Escape')
+
+  // --- Cody: "Lad Cody svare" writes the reply above the signature
+  await page.locator('button.cody-reply').click()
+  await page.waitForFunction(() => document.querySelector('#reply-content')?.value?.startsWith('Hej Lotte'), null, { timeout: 8000 }).catch(() => {})
+  const codyReply = await page.locator('#reply-content').inputValue()
+  ok('Lad Cody svare fills the reply', codyReply.startsWith('Hej Lotte\n\nTak, fredag passer fint.'))
+  ok('Cody keeps the signature under the draft', codyReply.trim().endsWith(SIGNATURE))
+  const replyCall = codyCalls.at(-1) ?? {}
+  ok('Cody gets the mail text, not its markup', replyCall.mode === 'reply' && !String(replyCall.source_text ?? '').includes('<') && replyCall.recipient_name === 'Lotte Vind')
+  ok('Cody says to read the draft through', await page.getByText(/Udkast fra Cody|Draft by Cody/).isVisible())
+  await page.keyboard.press('Escape')
+
+  // --- Cody in a new mail: the draft goes into the editor
+  await page.getByRole('button', { name: /Send e-mail|Send email/ }).first().click()
+  await page.locator('#subject').fill('Møde')
+  await page.locator('.cody-draft input').fill('Mødet flyttes til fredag')
+  await page.locator('.cody-draft button.cody-make').click()
+  await page.getByText('Mødet flyttes til fredag.').waitFor({ timeout: 8000 }).catch(() => {})
+  ok('Cody writes a new mail into the editor', await page.locator('.ck-editor__editable').getByText('Mødet flyttes til fredag.').count() === 1)
+  ok('Cody gets subject and instruction', codyCalls.at(-1)?.mode === 'new' && codyCalls.at(-1)?.subject === 'Møde' && codyCalls.at(-1)?.instruction === 'Mødet flyttes til fredag')
   await page.keyboard.press('Escape')
 
   ok('no page errors', errors.length === 0)

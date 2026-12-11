@@ -10748,7 +10748,19 @@
             "savedOn": "Lagret {date}"
         },
         "markUnread": "Merk som ulest",
-        "quickReply": "Svar {name} …"
+        "quickReply": "Svar {name} …",
+        "cody": {
+            "ask": "Skal Cody lage et utkast?",
+            "instructionLabel": "Hva skal e-posten si?",
+            "replyPlaceholder": "Hva skal svaret si? (valgfritt)",
+            "newPlaceholder": "Hva handler e-posten om?",
+            "make": "Lag utkast",
+            "writing": "Cody skriver …",
+            "done": "Utkast fra Cody. Les gjennom og rett til før du sender.",
+            "retry": "Prøv igjen",
+            "quick": "La Cody svare",
+            "failed": "Cody kunne ikke lage et utkast akkurat nå. Prøv igjen."
+        }
     },
     "massUnits": {
         "addNewMassUnit": "Legg til ny masseenhed",

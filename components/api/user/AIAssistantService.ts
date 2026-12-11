@@ -21,6 +21,11 @@ class AIAssistantService extends BaseAPIService {
         return await this.request(`/user/chat-gpt/journal-prompt`, 'POST', params)
     }
 
+    /** "Skal Cody lave udkast?": a first draft of a mail, for the writer to read and edit. */
+    async mailDraft(params: { mode: 'reply' | 'new', subject?: string, source_text?: string, instruction?: string, recipient_name?: string }): Promise<any> {
+        return await this.request(`/user/chat-gpt/mail-draft`, 'POST', params)
+    }
+
     async deleteThread(conversationId: string, params: object): Promise<any> {
         return await this.request(`/user/chat-gpt/thread/${conversationId}`, 'DELETE', params)
     }

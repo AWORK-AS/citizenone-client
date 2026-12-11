@@ -10748,7 +10748,19 @@
             "savedOn": "Sparat {date}"
         },
         "markUnread": "Markera som oläst",
-        "quickReply": "Svara {name} …"
+        "quickReply": "Svara {name} …",
+        "cody": {
+            "ask": "Ska Cody skriva ett utkast?",
+            "instructionLabel": "Vad ska mejlet säga?",
+            "replyPlaceholder": "Vad ska svaret säga? (valfritt)",
+            "newPlaceholder": "Vad handlar mejlet om?",
+            "make": "Skriv utkast",
+            "writing": "Cody skriver …",
+            "done": "Utkast från Cody. Läs igenom och justera innan du skickar.",
+            "retry": "Försök igen",
+            "quick": "Låt Cody svara",
+            "failed": "Cody kunde inte skriva ett utkast just nu. Försök igen."
+        }
     },
     "massUnits": {
         "addNewMassUnit": "Lägg till ny masseenhed",
