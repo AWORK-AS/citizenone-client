@@ -106,7 +106,7 @@ try {
 
   // --- Reply panel opens under the mail with its own draft
   await page.getByText('E2E handleplan').first().click()
-  await page.getByRole('button', { name: /^(Svar|Reply)$/ }).first().click()
+  await page.locator('button.quick-reply').click()
   await page.locator('#reply-content').fill('E2E svar')
   await page.waitForTimeout(4000)
   const afterReply = (await draftUuids()).filter((u) => !before.has(u))

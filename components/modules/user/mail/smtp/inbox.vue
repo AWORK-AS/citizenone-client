@@ -157,27 +157,6 @@
                     </div>
                     <ModulesUserMailLinkedCitizenBadge variant="pane" class="mt-4"
                         :links="linkedCitizens.forUid(state.selectedEmail?.header?.uid)" />
-                    <div class="mt-4 flex flex-wrap items-center gap-2" v-if="!state.showReplyForm && !state.showForwardForm">
-                        <FormButton buttonStyle="primary" class="w-fit !rounded-lg" :title="`${$t('mail.reply')} (R)`" @click="state.showReplyForm = true">
-                            <Icon name="ph:arrow-bend-up-left" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('mail.reply') }}
-                        </FormButton>
-                        <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" :title="`${$t('mail.forward')} (F)`" @click="state.showForwardForm = true">
-                            <Icon name="ph:arrow-bend-up-right" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('mail.forward') }}
-                        </FormButton>
-                        <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" @click="state.modal.isLinkToCitizen = true">
-                            <Icon name="ph:link" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('citizens.emails.linkToCitizen') }}
-                        </FormButton>
-                        <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
-                            :title="`${$t('mail.markUnread')} (U)`" @click="markUnread(state.selectedEmail)">
-                            <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
-                            {{ $t('mail.markUnread') }}
-                        </FormButton>
-                        <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" folder="inbox"
-                            :subject="state.selectedEmail?.header?.subject ?? ''" openDirection="down" />
-                    </div>
                 </div>
 
                 <div class="grow overflow-y-auto px-8 py-6 bg-surface-50/40">
@@ -210,9 +189,26 @@
                         :replyToName="senderName(state.selectedEmail?.header?.from)" :replyToAddress="state.selectedEmail?.header?.from_email ?? ''"
                         @close="state.showReplyForm = false; state.showForwardForm = false" />
                 </div>
-                <!-- Always a place to answer at the bottom, as in a conversation. -->
+                <!-- Answer and the other actions sit together at the bottom, where the reply is written. -->
                 <div v-else class="shrink-0 border-t border-surface-200 bg-surface-50/60 px-6 py-4">
-                    <button type="button" class="quick-reply flex w-full items-center gap-3 rounded-xl border border-surface-200 bg-white px-4 py-3 text-left text-sm text-gray-500 shadow-sm transition-colors hover:border-primary-200 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
+                    <div class="mb-3 flex flex-wrap items-center gap-2">
+                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" :title="`${$t('mail.forward')} (F)`" @click="state.showForwardForm = true">
+                        <Icon name="ph:arrow-bend-up-right" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.forward') }}
+                    </FormButton>
+                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200" @click="state.modal.isLinkToCitizen = true">
+                        <Icon name="ph:link" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('citizens.emails.linkToCitizen') }}
+                    </FormButton>
+                    <FormButton buttonStyle="white" class="w-fit !rounded-lg !py-2 border border-surface-200 hover:border-primary-200"
+                        :title="`${$t('mail.markUnread')} (U)`" @click="markUnread(state.selectedEmail)">
+                        <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('mail.markUnread') }}
+                    </FormButton>
+                    <ModulesUserMailSavePdfMenu :messageId="state.selectedEmail?.header?.uid ?? ''" folder="inbox"
+                        :subject="state.selectedEmail?.header?.subject ?? ''" openDirection="up" />
+                    </div>
+                    <button type="button" :title="`${$t('mail.reply')} (R)`" class="quick-reply flex w-full items-center gap-3 rounded-xl border border-surface-200 bg-white px-4 py-3 text-left text-sm text-gray-500 shadow-sm transition-colors hover:border-primary-200 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
                         @click="state.showForwardForm = false; state.showReplyForm = true">
                         <Icon name="ph:arrow-bend-up-left" class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         <span class="truncate">{{ $t('mail.quickReply', { name: senderName(state.selectedEmail?.header?.from) }) }}</span>
