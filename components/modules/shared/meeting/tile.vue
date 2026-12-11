@@ -1,7 +1,7 @@
 <template>
     <div class="group relative bg-gray-900 rounded-lg overflow-hidden aspect-video">
         <video ref="videoEl" autoplay playsinline :muted="isLocal" v-show="hasVideo"
-            class="w-full h-full" :class="[isScreen ? 'object-contain' : 'object-cover', isLocal && !isScreen && '-scale-x-100']" />
+            class="w-full h-full" :class="[isScreen ? 'object-contain' : 'object-cover', isLocal && !isScreen && !noMirror && '-scale-x-100']" />
         <div v-if="!hasVideo" class="absolute inset-0 flex items-center justify-center">
             <div class="h-16 w-16 rounded-full bg-gray-700 text-gray-100 flex items-center justify-center text-xl font-semibold">
                 {{ initials }}
@@ -45,6 +45,8 @@ const props = defineProps<{
     label: string
     isLocal?: boolean
     isScreen?: boolean
+    // A picture background would read backwards in a mirrored self view.
+    noMirror?: boolean
     microphoneMuted?: boolean
     speaking?: boolean
     handRaised?: boolean

@@ -10,38 +10,10 @@
                  the h1 no longer repeats it. -->
             <template #header>{{ $t('sidebar.mail') }}</template>
             <template #settings>
-                <Menu as="div" class="relative inline-block text-left z-20">
-                    <div>
-                        <MenuButton>
-                            <Tooltip :text="$t('mail.settings.settings')">
-                                <FormButton :aria-label="$t('mail.settings.settings')" buttonStyle="action">
-                                    <Icon name="ph:gear" class="h-4 w-4" aria-hidden="true" />
-                                </FormButton>
-                            </Tooltip>
-                        </MenuButton>
-                    </div>
-
-                    <transition enter-active-class="transition duration-100 ease-out"
-                        enter-from-class="transform scale-95 opacity-0" enter-to-class="transform scale-100 opacity-100"
-                        leave-active-class="transition duration-75 ease-in"
-                        leave-from-class="transform scale-100 opacity-100"
-                        leave-to-class="transform scale-95 opacity-0">
-                        <MenuItems
-                            class="absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none">
-                            <div class="px-1 py-1">
-                                <MenuItem v-slot="{ active }" @click="state.slideOver.isSignaturesOpen = true">
-                                <button :class="[
-                                    active && 'bg-gray-100',
-                                    'group flex w-full items-center rounded-md px-2 py-2.5 text-sm',
-                                ]">
-                                    <Icon name="ph:signature" class="mr-2 h-5 w-5" aria-hidden="true" />
-                                    {{ $t('mail.settings.signatures.signatures') }}
-                                </button>
-                                </MenuItem>
-                            </div>
-                        </MenuItems>
-                    </transition>
-                </Menu>
+                <ModulesUserMailAccountMenu :hasAccount="hasEmailConfiguration" :connectedAddress="connectedAddress"
+                    @openSignatures="state.slideOver.isSignaturesOpen = true"
+                    @changeAccount="state.modal.isChooseEmailConfiguration = true"
+                    @disconnected="fetchEmailConfiguration" />
             </template>
 
             <Alert type="danger" :text="state?.error?.message"
@@ -117,7 +89,6 @@
 </template>
 
 <script setup lang="ts">
-import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 import { mailSettingService } from "@/components/api/user/MailSettingService"
 import { useUserStore } from '@/store/user'
 import { useAlert } from '@/composables/alert'
@@ -156,6 +127,14 @@ const state = reactive({
 const emailConfigurationType = computed(() => {
     const data = state.emailConfiguration?.data
     return Array.isArray(data) ? null : (data?.type ?? null)
+})
+
+// Address shown in the settings menu so the user can see which mailbox is
+// connected before changing or disconnecting it.
+const connectedAddress = computed(() => {
+    const data = state.emailConfiguration?.data
+    if (!data || Array.isArray(data)) return ''
+    return data.type === 'entra' ? (data.ms_email ?? '') : (data.smtp_username ?? data.imap_username ?? '')
 })
 
 const hasEmailConfiguration = computed(() => {

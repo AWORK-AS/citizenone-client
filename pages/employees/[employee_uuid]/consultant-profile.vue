@@ -131,6 +131,16 @@
                         <p class="mt-1 text-xs text-gray-400">{{ $t('consultantProfile.form.profileTextHint') }}</p>
                     </div>
 
+                    <!-- For the teams planning cases, e.g. how long a holiday lasts.
+                         Shown in the consultant search (AW-2026-11749). -->
+                    <div class="mt-4">
+                        <FormLabel for="consultant-comment" :label="$t('consultantProfile.form.comment')" />
+                        <FormTextArea id="consultant-comment" name="consultant-comment" :rows="3"
+                            :placeholder="$t('consultantProfile.form.commentPlaceholder')"
+                            v-model="state.form.consultant_comment" />
+                        <p class="mt-1 text-xs text-gray-400">{{ $t('consultantProfile.form.commentHint') }}</p>
+                    </div>
+
                     <!-- Whether they may be contacted at all, and why they are inactive.
                          "Må ikke kontaktes" keeps them out of the match, invitations and
                          reactivation. Only shown when the backend reports it. -->
@@ -336,6 +346,7 @@ const state = reactive({
         step_assessment: null as number | null,
         desired_weekly_hours: '',
         consultant_profile_text: '',
+        consultant_comment: '',
         onboarding_status: null as string | null,
         do_not_contact: false,
         status_reason: null as string | null,
@@ -352,7 +363,7 @@ const regionOptions = computed(() =>
     state.regions.map((r: any) => ({ value: r.uuid, label: r.name }))
 )
 const statusOptions = computed(() =>
-    ['available', 'partially_available', 'unavailable', 'inactive']
+    ['available', 'partially_available', 'on_vacation', 'unavailable', 'inactive']
         .map((value) => ({ value, label: t('consultantProfile.statuses.' + value) }))
 )
 const reasonOptions = computed(() =>
@@ -488,6 +499,7 @@ function applyProfile(data: any) {
         step_assessment: profile.step_assessment ?? null,
         desired_weekly_hours: profile.desired_weekly_hours === null || profile.desired_weekly_hours === undefined ? '' : String(profile.desired_weekly_hours),
         consultant_profile_text: profile.consultant_profile_text ?? '',
+        consultant_comment: profile.consultant_comment ?? '',
         onboarding_status: profile.onboarding_status ?? null,
         do_not_contact: !!profile.do_not_contact,
         status_reason: profile.status_reason ?? null,
@@ -525,6 +537,7 @@ async function saveProfile() {
             desired_weekly_hours: state.form.desired_weekly_hours === '' ? null : Number(state.form.desired_weekly_hours),
             // Sent empty clears it.
             consultant_profile_text: state.form.consultant_profile_text?.trim() || null,
+            consultant_comment: state.form.consultant_comment?.trim() || null,
             onboarding_status: state.form.onboarding_status,
             // Only to a backend that knows them; an empty reason or note clears it.
             ...(state.hasContactStatus ? {

@@ -54,6 +54,7 @@ test('the pages only use meetings keys that exist', () => {
         'pages/meetings/statistics.vue',
         'components/modules/user/my-calendar/form.vue',
         'components/modules/shared/meeting/room.vue',
+        'components/modules/shared/meeting/background-picker.vue',
         'components/modules/user/meetings/form.vue',
     ]
     const known = new Set(flatten(load('dk').meetings).map(([key]) => `meetings.${key}`))
@@ -62,6 +63,21 @@ test('the pages only use meetings keys that exist', () => {
         const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
         for (const [, key] of source.matchAll(/t\('(meetings\.[\w.]+)'/g)) {
             assert.ok(known.has(key), `${file}: ${key} is not translated`)
+        }
+    }
+})
+
+test('every built-in meeting background has a name and both pictures', async () => {
+    const source = readFileSync(new URL('../../utils/meetingBackgrounds.ts', import.meta.url), 'utf8')
+    const names = [...source.match(/BUILT_IN_BACKGROUNDS = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1])
+    assert.ok(names.length > 0)
+    for (const locale of locales) {
+        const labels = load(locale).meetings.room.backgrounds
+        for (const name of names) assert.ok(labels[name], `${locale}: backgrounds.${name}`)
+    }
+    for (const name of names) {
+        for (const file of [`${name}.jpg`, `${name}-thumb.jpg`]) {
+            assert.ok(readFileSync(new URL(`../../public/img/meeting-backgrounds/${file}`, import.meta.url)).length > 0, file)
         }
     }
 })

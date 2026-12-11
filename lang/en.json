@@ -1676,6 +1676,7 @@
             "taggedRecords": "Tagged records"
         },
         "history": {
+            "justNow": "now",
             "newChat": "New chat",
             "viewHistory": "View history",
             "backToChat": "Back to chat",
@@ -10699,6 +10700,14 @@
         "linkedCitizen": {
             "label": "Linked",
             "open": "Open the intervention's mails"
+        },
+        "account": {
+            "connectedAs": "Connected as",
+            "change": "Change mail account",
+            "disconnect": "Disconnect mail",
+            "disconnectConfirmation": "Disconnect {address}? No mail is deleted from your mail account, but CitizenOne can no longer read or send from it. You can connect another mail account afterwards.",
+            "disconnectedTitle": "Mail disconnected",
+            "disconnectedMessage": "You can now connect another mail account."
         }
     },
     "massUnits": {
@@ -14362,6 +14371,8 @@
     },
     "somethingWentWrong": "Something went wrong",
     "storage": {
+        "ofWhichCodyFiles": "Of which Cody AI files {size}",
+        "oneDriveDocuments": "OneDrive documents",
         "alert": {
             "messageSuccessfullySent": "Message successfully sent"
         },
@@ -17308,7 +17319,7 @@
                 "send": "Send follow-up",
                 "sent": "The follow-up has been sent to {to}.",
                 "source": {
-                    "summary": "The recap is Cody's summary of the recording. Read it through before sending.",
+                    "summary": "The recap is Cody AI's summary of the recording. Read it through before sending.",
                     "notes": "The recap is the meeting notes. Read them through before sending.",
                     "none": "There is no summary or notes from the meeting. Add a short recap yourself."
                 }
@@ -21731,11 +21742,15 @@
             "drivingWillingnessPlaceholder": "E.g. happy to, only locally",
             "profileText": "Consultant profile text",
             "profileTextPlaceholder": "A short description of the consultant: experience, competences, languages...",
-            "profileTextHint": "Shown in the consultant search and with the invited consultants, and put in the offer when the consultant is chosen."
+            "profileTextHint": "Shown in the consultant search and with the invited consultants, and put in the offer when the consultant is chosen.",
+            "comment": "Comment",
+            "commentPlaceholder": "E.g. on holiday until 6 January",
+            "commentHint": "For the team. Shown in the consultant search."
         },
         "statuses": {
             "available": "Available",
             "partially_available": "Partly available",
+            "on_vacation": "On holiday",
             "unavailable": "Unavailable",
             "inactive": "Inactive"
         },
@@ -22012,7 +22027,11 @@
             "needsDriversLicense": "Must have a driving licence",
             "drivingWillingness": "Willingness to drive",
             "secondaryHint": "A plus. Never counts against the consultant.",
-            "withinTravelRangeOnly": "Only consultants within their travel distance"
+            "withinTravelRangeOnly": "Only consultants within their travel distance",
+            "distanceFrom": "Distance from",
+            "distanceFromPlaceholder": "Address, town or postal code",
+            "distanceFromHint": "Fill in to see the distance to the consultants and sort by Nearest.",
+            "distanceFromNotFound": "The place was not found. Try an address with a house number or a postal code."
         },
         "criteriaNames": {
             "skill_uuids": "Skills",
@@ -22787,7 +22806,8 @@
             "address": "Placed from the address",
             "place": "Placed from the area",
             "postal_code": "Placed from the postal code (approximate)"
-        }
+        },
+        "lookupFailed": "The map lookup is not answering right now, so no distance is shown. Try again shortly."
     },
     "wellbeing": {
         "ruler": {
@@ -23825,8 +23845,8 @@
         },
         "brief": {
             "prepare": "Prepare with Cody AI",
-            "working": "Cody is preparing ...",
-            "hint": "Cody reads the journal, goals and last meeting about the citizen.",
+            "working": "Cody AI is preparing ...",
+            "hint": "Cody AI reads the journal, goals and last meeting about the citizen.",
             "byCody": "Cody AI read {journals} journal notes and {goals} goals. Check it before you use it.",
             "suggestedAgenda": "Suggested agenda",
             "useAgenda": "Use as agenda",
@@ -23840,7 +23860,7 @@
             "include": "Include",
             "description": "Description (optional)",
             "assignee": "Responsible",
-            "codySays": "Cody: {owner}",
+            "codySays": "Cody AI: {owner}",
             "nobody": "Nobody",
             "due": "Due",
             "board": "Task board",
@@ -23912,9 +23932,24 @@
             "chatNotSaved": "Chat and files are not saved when the meeting ends. Save what you need.",
             "raiseHand": "Raise hand",
             "lowerHand": "Lower hand",
-            "blurOn": "Background blurred",
-            "blurOff": "Blur background",
-            "blurUnavailable": "Background blur does not work in this browser.",
+            "background": "Background",
+            "closeBackground": "Close backgrounds",
+            "backgroundNone": "None",
+            "backgroundBlur": "Blur",
+            "backgroundOwn": "Your own picture",
+            "backgroundRemoveOwn": "Remove your picture",
+            "backgroundUpload": "Use your own picture",
+            "backgroundUploadShort": "Upload",
+            "backgroundPrivacy": "The background is made in your browser. Your own picture stays on this computer and is not sent to us.",
+            "backgroundUnavailable": "Backgrounds do not work in this browser.",
+            "backgroundUploadFailed": "The picture could not be used. Try a JPG or PNG.",
+            "backgroundNotRemembered": "The picture is in use, but the browser cannot remember it for the next meeting.",
+            "backgrounds": {
+                "citizenone": "CitizenOne",
+                "light": "Light",
+                "teal": "Teal",
+                "warm": "Warm wall"
+            },
             "ready": "Ready to join?",
             "cameraIsOff": "Your camera is off",
             "settings": "Audio and video",
