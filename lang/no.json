@@ -4602,6 +4602,17 @@
                     "activeProblem": "Aktivt problem",
                     "notAnActiveProblem": "Ikke et aktivt problem",
                     "potentialProblem": "Potentielt problem"
+                },
+                "sidePanel": {
+                    "selectedArea": "Valgt område",
+                    "chooseArea": "Velg et område for å se vurdering, siste status, åpne mål og tiltak her.",
+                    "inThisRecord": "I denne journalføringen",
+                    "latestStatus": "Siste status",
+                    "noStatusYet": "Ingen status ennå",
+                    "openGoals": "Åpne mål",
+                    "openTreatments": "Åpne tiltak",
+                    "otherAreas": "Andre områder i denne journalføringen",
+                    "loadFailed": "Områdeoversikten kunne ikke lastes inn."
                 }
             },
             "table": {

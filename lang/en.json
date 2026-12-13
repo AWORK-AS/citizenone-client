@@ -4602,6 +4602,17 @@
                     "activeProblem": "Active problem",
                     "notAnActiveProblem": "Not an active problem",
                     "potentialProblem": "Potential problem"
+                },
+                "sidePanel": {
+                    "selectedArea": "Selected area",
+                    "chooseArea": "Choose an area to see its assessment, latest status, open goals and treatments here.",
+                    "inThisRecord": "In this record",
+                    "latestStatus": "Latest status",
+                    "noStatusYet": "No status yet",
+                    "openGoals": "Open goals",
+                    "openTreatments": "Open treatments",
+                    "otherAreas": "Other areas in this record",
+                    "loadFailed": "The area overview could not be loaded."
                 }
             },
             "table": {
