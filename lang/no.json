@@ -11087,6 +11087,12 @@
             "groupLabel": "Gruppe: {name}",
             "membersManagedBy": "Medlemmer styres av {name}.",
             "archived": "Denne chatten er arkivert fordi avdelingen eller medarbeidergruppen er slettet. Du kan lese den, men ikke skrive."
+        },
+        "filter": {
+            "label": "Vis samtaler",
+            "all": "Alle",
+            "unread": "Uleste",
+            "noUnread": "Ingen uleste samtaler."
         }
     },
     "map": {

@@ -11087,6 +11087,12 @@
             "groupLabel": "Grupp: {name}",
             "membersManagedBy": "Medlemmar styrs av {name}.",
             "archived": "Den här chatten är arkiverad eftersom avdelningen eller medarbetargruppen har tagits bort. Du kan läsa den, men inte skriva."
+        },
+        "filter": {
+            "label": "Visa konversationer",
+            "all": "Alla",
+            "unread": "Olästa",
+            "noUnread": "Inga olästa konversationer."
         }
     },
     "map": {

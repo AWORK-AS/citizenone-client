@@ -1,29 +1,35 @@
 <template>
     <div class="flex flex-col h-full" @click="state.openChatMenuUuid = null">
         <!-- Sidebar Header -->
-        <div class="px-5 pt-5 pb-4 border-b border-gray-100">
+        <div class="px-4 pt-4 pb-3">
             <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="font-bold text-gray-900 text-base leading-tight">{{ $t('messages.messages') }}</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">{{ $t('messages.conversationsAndMessaging') }}</p>
-                </div>
+                <h2 class="text-[17px] font-semibold text-slate-900">{{ $t('sidebar.messages') }}</h2>
                 <button
-                    class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                    class="w-8 h-8 rounded-full bg-primary-50 text-primary hover:bg-primary-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     @click.stop="state.modal.isNewChatOpen = true" :aria-label="$t('messages.newMessage')"
                     :title="$t('messages.newMessage')">
-                    <Icon name="ph:plus" class="w-4 h-4 text-gray-600" aria-hidden="true" />
+                    <Icon name="ph:plus" class="w-4 h-4" aria-hidden="true" />
                 </button>
             </div>
         </div>
 
         <!-- Search -->
-        <div class="px-4 py-3 border-b border-gray-100">
+        <div class="px-4 pb-3 border-b border-gray-100 space-y-2.5">
             <div class="relative">
                 <Icon name="ph:magnifying-glass"
                     class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
                     aria-hidden="true" />
                 <input v-model="state.searchQuery" type="text" :placeholder="$t('messages.searchConversations')"
-                    class="w-full pl-9 pr-3 py-2 bg-gray-100 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 border-0 transition-all" />
+                    class="w-full pl-9 pr-3 py-2 bg-surface-50 border border-surface-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" />
+            </div>
+            <!-- Same chips as Mail: every conversation, or only the ones with something new. -->
+            <div class="flex gap-1.5" role="group" :aria-label="$t('messages.filter.label')">
+                <button v-for="option in ['all', 'unread']" :key="option" type="button"
+                    class="chat-filter rounded-full border px-3 py-1 text-[12.5px] font-medium transition-colors"
+                    :class="state.filter === option ? 'border-primary bg-primary text-white' : 'border-surface-200 bg-white text-slate-600 hover:border-primary-200'"
+                    :aria-pressed="state.filter === option" :data-filter="option" @click="state.filter = option as 'all' | 'unread'">
+                    {{ $t(`messages.filter.${option}`) }}<span v-if="option === 'unread' && unreadCount > 0" class="ml-1">{{ unreadCount }}</span>
+                </button>
             </div>
         </div>
 
@@ -32,37 +38,26 @@
             <template v-for="(chat, index) in filteredChats" :key="chat.uuid">
             <!-- Section labels, shown only when there are pinned chats -->
             <li v-if="chat.pinned_at && index === 0"
-                class="flex items-center gap-1.5 px-4 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                class="flex items-center gap-1.5 px-4 pt-2.5 pb-1 text-[12px] font-medium text-slate-500">
                 <Icon name="mdi:pin" class="inline-block rotate-45 w-3 h-3" aria-hidden="true" />
                 {{ $t('messages.pinnedChats') }}
             </li>
             <li v-else-if="!chat.pinned_at && index > 0 && filteredChats[index - 1]?.pinned_at"
-                class="px-4 pt-3 pb-1 mt-1 border-t border-gray-100 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                class="px-4 pt-3 pb-1 mt-1 border-t border-gray-100 text-[12px] font-medium text-slate-500">
                 {{ $t('messages.allChats') }}
             </li>
             <li @click="openChat(chat)" :class="[
-                'flex items-center gap-3 px-4 py-4 md:py-3 cursor-pointer transition-all relative group/chat',
+                'chat-row flex items-center gap-3 px-4 py-3.5 md:py-3 cursor-pointer transition-colors relative group/chat',
                 props.activeChatUuid === chat.uuid
                     ? 'bg-primary/8 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-0.5 before:bg-primary'
                     : 'hover:bg-gray-50',
-                chat?.unread_messages > 0 && props.activeChatUuid !== chat.uuid ? 'bg-blue-50/40' : ''
+                chat?.unread_messages > 0 && props.activeChatUuid !== chat.uuid ? 'bg-primary-50/40' : ''
             ]">
                 <!-- Icon / Avatar -->
-                <div class="flex-shrink-0">
-                    <!-- Group Chat -->
-                    <div v-if="chat.type === 'group'"
-                        class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Icon name="ph:users-three" class="w-5 h-5 text-primary" aria-hidden="true" />
-                    </div>
-                    <!-- Direct Message -->
-                    <div v-else class="relative w-9 h-9">
-                        <img :src="getChatAvatar(chat)" alt="avatar" class="w-9 h-9 rounded-full object-cover" />
-                        <span :class="[
-                            'absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white',
-                            getChatOnlineStatus(chat) ? 'bg-green-500' : 'bg-gray-300'
-                        ]" />
-                    </div>
-                </div>
+                <ModulesUserMessagesAvatar :size="40" :group="chat.type === 'group'"
+                    :image="chat.type === 'group' ? null : getChatAvatar(chat)"
+                    :name="chat.type === 'group' ? (chat.name || '') : getChatDisplayName(chat)"
+                    :online="chat.type === 'group' ? null : getChatOnlineStatus(chat)" />
 
                 <!-- Info -->
                 <div class="flex-1 min-w-0">
@@ -81,7 +76,7 @@
                         <!-- Time (hidden on hover) / Menu button (shown on hover) -->
                         <div class="flex-shrink-0 relative">
                             <span class="text-xs text-gray-400 group-hover/chat:hidden">
-                                {{ formatChatTime(chat?.updated_at) }}
+                                {{ listTime(chat?.last_message_at ?? chat?.latest_message?.created_at) }}
                             </span>
                             <button
                                 class="hidden group-hover/chat:flex w-6 h-6 rounded-md hover:bg-gray-200 items-center justify-center transition-colors"
@@ -108,15 +103,19 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between mt-0.5">
-                        <p class="text-xs text-gray-400 truncate">
-                            <span v-if="chat.type === 'direct'">{{ $t('messages.directMessage') }}</span>
-                            <!-- Roadmap #501: a chat that follows a department or an employee group. -->
-                            <span v-else-if="linkedChatLabel(chat, t)" class="text-primary" data-testid="chat-list-linked-label">
+                    <div class="flex items-center justify-between mt-0.5 gap-2">
+                        <p class="text-[12.5px] truncate" :class="chat?.unread_messages > 0 ? 'text-slate-700' : 'text-slate-500'">
+                            <!-- Roadmap #501: a chat that follows a department or an employee group keeps its label. -->
+                            <span v-if="linkedChatLabel(chat, t)" class="text-primary" data-testid="chat-list-linked-label">
                                 <Icon :name="chat.archived_at ? 'ph:archive' : 'ph:link'" class="h-3 w-3 inline -mt-0.5" aria-hidden="true" />
-                                {{ linkedChatLabel(chat, t) }}
+                                {{ linkedChatLabel(chat, t) }}<span v-if="chat.latest_message" class="text-slate-400"> · </span>
                             </span>
-                            <span v-else>{{ chat?.chat_members?.length || 0 }} {{ $t('messages.members') }}</span>
+                            <!-- The newest message, so the list says what is going on without opening it. -->
+                            <span v-if="chat.latest_message" class="chat-preview">
+                                <span v-if="previewSender(chat)" class="text-slate-600">{{ previewSender(chat) }}: </span>{{ chat.latest_message.body }}
+                            </span>
+                            <span v-else-if="chat.type === 'direct'">{{ $t('messages.directMessage') }}</span>
+                            <span v-else-if="!linkedChatLabel(chat, t)">{{ chat?.chat_members?.length || 0 }} {{ $t('messages.members') }}</span>
                         </p>
                         <span v-if="chat?.unread_messages > 0"
                             class="flex-shrink-0 ml-1 bg-primary text-white text-[10px] rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 font-semibold">
@@ -128,8 +127,8 @@
             </template>
 
             <!-- Empty search result -->
-            <li v-if="filteredChats.length === 0 && state.searchQuery" class="px-4 py-8 text-center">
-                <p class="text-sm text-gray-400">{{ $t('messages.noConversationsFound') }}</p>
+            <li v-if="filteredChats.length === 0 && (state.searchQuery || state.filter === 'unread')" class="px-4 py-8 text-center">
+                <p class="text-sm text-gray-400">{{ state.filter === 'unread' && !state.searchQuery ? $t('messages.filter.noUnread') : $t('messages.noConversationsFound') }}</p>
             </li>
 
             <!-- Load More -->
@@ -162,6 +161,7 @@ import { messageService } from '@/components/api/user/MessageService'
 import { linkedChatLabel } from '@/composables/linkedChat'
 import { useAlert } from '@/composables/alert'
 import { useChatDraftStore } from '@/store/chat-draft'
+import { useChatFormat } from '@/composables/chatFormat'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -193,7 +193,22 @@ const state = reactive({
         isDeleteChatOpen: false,
     },
     searchQuery: '',
+    filter: 'all' as 'all' | 'unread',
 })
+
+const { listTime } = useChatFormat()
+
+const unreadCount = computed(() => (props.chats?.data || []).filter((chat: any) => chat?.unread_messages > 0).length)
+
+// "Dig: ..." for your own last message, the sender's first name in a group; a
+// one-to-one chat from the other person needs no name.
+function previewSender(chat: any): string {
+    const latest = chat?.latest_message
+    if (!latest) return ''
+    if (latest.sender_id === userStore.getUser?.id && String(latest.sender_type ?? '').endsWith('User')) return t('messages.you')
+    if (chat.type !== 'group') return ''
+    return String(latest.sender_name ?? '').split(' ')[0] || ''
+}
 
 // A message Cody AI drafted for a colleague with no conversation yet opens the
 // new-conversation form, which picks the draft up (see modal-new-chat). Watched
@@ -255,11 +270,13 @@ async function deleteChat() {
 }
 
 const filteredChats = computed(() => {
-    const chats = props.chats?.data || []
+    let chats = props.chats?.data || []
+    if (state.filter === 'unread') chats = chats.filter((chat: any) => chat?.unread_messages > 0)
     if (!state.searchQuery) return chats
     const q = state.searchQuery.toLowerCase()
     return chats.filter((chat: any) => {
         return getChatDisplayName(chat).toLowerCase().includes(q)
+            || String(chat?.latest_message?.body ?? '').toLowerCase().includes(q)
     })
 })
 
@@ -287,20 +304,6 @@ function getChatOnlineStatus(chat: any): boolean {
     const others = excludeCurrentUserFromChatMembers(chat?.chat_members || [])
     if (others.length > 0) return others[0]?.user?.is_online ?? false
     return true
-}
-
-function formatChatTime(dateStr: string): string {
-    if (!dateStr) return ''
-    const date = new Date(dateStr)
-    const now = new Date()
-    const diff = now.getTime() - date.getTime()
-    const minutes = Math.floor(diff / 60000)
-    const hours = Math.floor(diff / 3600000)
-    const days = Math.floor(diff / 86400000)
-    if (minutes < 60) return `${minutes}m`
-    if (hours < 24) return `${hours}h`
-    if (days < 7) return `${days}d`
-    return date.toLocaleDateString('en', { month: 'short', day: 'numeric' })
 }
 
 function chatToSelf(chatMembers: any) {

@@ -10,8 +10,7 @@
                 v-if="state.error?.message && state.error.message.length > 0" />
 
             <!-- Two-Panel Chat Layout -->
-            <div class="flex bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
-                style="height: 82vh;">
+            <div class="chat-shell flex bg-white rounded-xl border border-surface-200 overflow-hidden">
 
                 <!-- Left Sidebar -->
                 <div

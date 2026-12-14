@@ -37,9 +37,7 @@
                     <component :is="chatCitizenLink ? NuxtLink : 'div'" :to="chatCitizenLink || undefined"
                         :title="chatCitizenLink ? chatCitizenLinkLabel : undefined"
                         class="flex items-center gap-3 min-w-0 group/citizen">
-                        <div class="relative">
-                            <img :src="getChatHeaderAvatar()" alt="avatar" class="w-9 h-9 rounded-full object-cover" />
-                        </div>
+                        <ModulesUserMessagesAvatar :size="38" :image="getChatHeaderAvatar()" :name="getChatHeaderName()" />
                         <div class="min-w-0">
                             <h4 class="font-semibold text-sm text-gray-900 flex items-center gap-1"
                                 :class="{ 'group-hover/citizen:text-primary group-hover/citizen:underline': chatCitizenLink }">
@@ -54,9 +52,7 @@
 
                 <!-- Group Chat Header -->
                 <div v-if="state.chat?.data?.type === 'group'" class="flex items-center gap-3 flex-1 min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Icon name="ph:users-three" class="w-5 h-5 text-primary" aria-hidden="true" />
-                    </div>
+                    <ModulesUserMessagesAvatar :size="38" group :name="state.chat?.data?.name || ''" />
                     <div class="min-w-0">
                         <Tooltip :text="state.chat?.data?.name || chatGroupMembers(state.chat?.data)" position="bottom">
                             <h4 class="font-semibold text-sm text-gray-900 line-clamp-1">
@@ -128,7 +124,7 @@
                 @go-to="goToPinnedMessage" @unpin="(pin: any) => togglePinMessage(pin, true)" />
 
             <!-- Messages Area -->
-            <div class="flex-1 overflow-y-auto px-3 md:px-5 py-4 space-y-1" ref="scrollableChatHistory"
+            <div class="flex-1 overflow-y-auto px-3 md:px-5 py-4" ref="scrollableChatHistory"
                 @scroll="handleScroll" @click="state.openMessageMenuIndex = null">
                 <!-- Load more indicator -->
                 <div v-if="state.isLastPage && currentPage !== 1" class="text-center text-gray-400 text-xs py-2">
@@ -155,21 +151,17 @@
 
                     <!-- Sent Message (Right) -->
                     <div v-if="message?.sender?.id === userStore.getUser?.id"
-                        class="flex flex-col items-end mb-3 group/msg">
-                        <!-- Header: name + time + avatar -->
-                        <div class="flex items-center gap-2 mb-1">
-                            <p class="text-xs text-gray-500 font-medium flex items-center gap-1">
-                                <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
-                                    :aria-label="$t('messages.pinnedMessage')" />
-                                {{ $t('messages.you') }}
-                                <span class="text-gray-400 font-normal">{{
-                                    formatMessageTime(message?.created_at) }}</span>
-                            </p>
-                            <img :src="message?.sender?.profile_image ?? '/img/avatars/user.svg'" alt="User"
-                                class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
-                        </div>
+                        class="chat-message chat-message--own flex flex-col items-end group/msg"
+                        :class="continuesRun(Number(index)) ? 'mt-0.5' : 'mt-3'">
+                        <!-- Your own messages need no name or picture: the time is enough, once per run. -->
+                        <p v-if="!continuesRun(Number(index))" class="mb-1 flex items-center gap-1 text-[11.5px] text-slate-400">
+                            <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
+                                :aria-label="$t('messages.pinnedMessage')" />
+                            <span class="sr-only">{{ $t('messages.you') }}</span>
+                            {{ clock(message?.created_at) }}
+                        </p>
                         <!-- Bubble row -->
-                        <div class="mr-10 max-w-[85%] md:max-w-[70%] flex flex-col items-end gap-1">
+                        <div class="max-w-[85%] md:max-w-[70%] flex flex-col items-end gap-1">
                             <!-- Bubble with action button anchored to its left center -->
                             <div class="relative group/bubble">
                                 <!-- Hover action buttons -->
@@ -227,8 +219,8 @@
                                         </div>
                                     </div>
                                     <!-- Text -->
-                                    <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="text-sm leading-relaxed"
-                                        v-safe-html="message?.message?.replace(/\n/g, '<br>')" />
+                                    <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="chat-text text-sm leading-relaxed"
+                                        v-safe-html="chatMessageHtml(message?.message)" />
                                 </div>
                             </div>
                             <!-- Seen indicator -->
@@ -249,15 +241,15 @@
                     </div>
 
                     <!-- Received Message (Left) -->
-                    <div v-else class="flex flex-col items-start mb-3 group/msg">
-                        <!-- Header: avatar + name + time -->
-                        <div class="flex items-center gap-2 mb-1">
-                            <img :src="senderAvatar(message)" alt="User"
-                                class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+                    <div v-else class="chat-message flex flex-col items-start group/msg"
+                        :class="continuesRun(Number(index)) ? 'mt-0.5' : 'mt-3'">
+                        <!-- Header: avatar + name + time, once for messages written in a row -->
+                        <div v-if="!continuesRun(Number(index))" class="flex items-center gap-2 mb-1">
+                            <ModulesUserMessagesAvatar :size="32" :image="senderAvatar(message)" :name="senderDisplayName(message)" />
                             <p class="text-xs font-medium flex items-center gap-1">
                                 <span :class="senderColor(message)">{{ senderDisplayName(message) }}</span>
-                                <span class="text-gray-400 font-normal">{{
-                                    formatMessageTime(message?.created_at) }}</span>
+                                <span class="text-slate-400 font-normal">{{
+                                    clock(message?.created_at) }}</span>
                                 <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
                                     :aria-label="$t('messages.pinnedMessage')" />
                             </p>
@@ -305,8 +297,8 @@
                                     </div>
                                 </div>
                                 <!-- Text -->
-                                <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="text-sm leading-relaxed"
-                                    v-safe-html="message?.message?.replace(/\n/g, '<br>')" />
+                                <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="chat-text text-sm leading-relaxed"
+                                    v-safe-html="chatMessageHtml(message?.message)" />
                             </div>
                         </div>
                     </div>
@@ -419,6 +411,7 @@ import { useChatDraftStore } from '@/store/chat-draft'
 import { jumpToPinnedMessage, pinnedMessagesOf, syncPinnedAt } from '@/composables/pinnedMessages'
 import { mergeIntoField } from '@/composables/codyChatDraft'
 import { saveAs } from 'file-saver'
+import { useChatFormat, chatMessageHtml } from '@/composables/chatFormat'
 import type { Error } from '@/types'
 
 const { formatDateToReadable } = useDatetimeFormatter()
@@ -587,8 +580,21 @@ function toggleMessageMenu(index: any) {
     state.openMessageMenuIndex = state.openMessageMenuIndex === index ? null : index
 }
 
-function formatMessageTime(datetime: string): string {
-    return moment(datetime).format('hh:mm A')
+const { clock } = useChatFormat()
+
+/**
+ * Messages one person writes in a row (same day, under five minutes apart)
+ * share one name and time, as in any chat app, rather than repeating them.
+ */
+function continuesRun(index: number): boolean {
+    if (index === 0 || shouldShowDateDivider(index)) return false
+    const current = state.messages[index]
+    const previous = state.messages[index - 1]
+    if (!current || !previous) return false
+    const sameSender = (current?.sender?.id ?? current?.sender_id) === (previous?.sender?.id ?? previous?.sender_id)
+        && current?.sender_type === previous?.sender_type
+    const minutes = (new Date(current?.created_at).getTime() - new Date(previous?.created_at).getTime()) / 60000
+    return sameSender && minutes >= 0 && minutes < 5
 }
 
 function getMessageDateLabel(datetime: string): string {

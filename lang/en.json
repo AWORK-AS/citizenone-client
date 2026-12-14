@@ -11087,6 +11087,12 @@
             "groupLabel": "Group: {name}",
             "membersManagedBy": "Members are managed by {name}.",
             "archived": "This chat is archived because its department or employee group was deleted. You can read it, but not write."
+        },
+        "filter": {
+            "label": "Show conversations",
+            "all": "All",
+            "unread": "Unread",
+            "noUnread": "No unread conversations."
         }
     },
     "map": {

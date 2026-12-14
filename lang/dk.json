@@ -11087,6 +11087,12 @@
             "groupLabel": "Gruppe: {name}",
             "membersManagedBy": "Medlemmer styres af {name}.",
             "archived": "Denne chat er arkiveret, fordi afdelingen eller medarbejdergruppen er slettet. Du kan læse den, men ikke skrive."
+        },
+        "filter": {
+            "label": "Vis samtaler",
+            "all": "Alle",
+            "unread": "Ulæste",
+            "noUnread": "Ingen ulæste samtaler."
         }
     },
     "map": {

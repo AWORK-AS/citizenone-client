@@ -1,0 +1,82 @@
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+/**
+ * Times and links in Chat, in the reader's own language.
+ *
+ * The chat used to print "09:40 AM" in a Danish interface and "5m", "2h", "3d"
+ * and an English "Dec 12" in the list. These follow the language the user has
+ * chosen in CitizenOne, 24-hour clock where that language uses it.
+ */
+const INTL_LOCALE: Record<string, string> = { dk: 'da-DK', da: 'da-DK', no: 'nb-NO', nb: 'nb-NO', sv: 'sv-SE', en: 'en-GB' }
+
+export function useChatFormat() {
+    const { t, locale } = useI18n()
+    const intlLocale = computed(() => INTL_LOCALE[String(locale.value)] ?? 'da-DK')
+
+    function startOfDay(date: Date): number {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+    }
+
+    /** "10:46" */
+    function clock(value: string | Date | null | undefined): string {
+        if (!value) return ''
+        const date = new Date(value)
+        if (isNaN(date.getTime())) return ''
+        // HH:mm with a colon in every language, the same as Mail and the calendar.
+        return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+    }
+
+    /** In the conversation list: "10:46", "I går", "man.", "12. dec.", "12. dec. 2025". */
+    function listTime(value: string | Date | null | undefined): string {
+        if (!value) return ''
+        const date = new Date(value)
+        if (isNaN(date.getTime())) return ''
+        const now = new Date()
+        const days = Math.round((startOfDay(now) - startOfDay(date)) / 86400000)
+        if (days <= 0) return clock(date)
+        if (days === 1) return t('messages.yesterday')
+        if (days < 7) return new Intl.DateTimeFormat(intlLocale.value, { weekday: 'short' }).format(date)
+        const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
+        if (date.getFullYear() !== now.getFullYear()) options.year = 'numeric'
+        return new Intl.DateTimeFormat(intlLocale.value, options).format(date)
+    }
+
+    return { clock, listTime }
+}
+
+/** "Mette Holm" -> "MH", "Dagholdet" -> "DA", "Sommerferie 2026" -> "SO". */
+export function initialsOf(name: string | null | undefined): string {
+    // Words that start with a letter: "Sommerferie 2026" is "SO", not "S2".
+    const words = String(name ?? '').trim().split(/\s+/).filter((word) => /^\p{L}/u.test(word))
+    if (words.length === 0) return '?'
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase()
+}
+
+const ESCAPE: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+
+/**
+ * A chat message as HTML: line breaks kept and web addresses made clickable.
+ * Only the text between tags is touched, so a link already in the message is
+ * left alone. The result still goes through v-safe-html, which also makes every
+ * link open in a new tab without access to this one.
+ */
+export function chatMessageHtml(message: string | null | undefined): string {
+    const html = String(message ?? '')
+    let insideLink = 0
+
+    return html.split(/(<[^>]+>)/g).map((part) => {
+        if (part.startsWith('<')) {
+            if (/^<a[\s>]/i.test(part)) insideLink++
+            else if (/^<\/a>/i.test(part)) insideLink = Math.max(0, insideLink - 1)
+            return part
+        }
+        const withBreaks = part.replace(/\n/g, '<br>')
+        if (insideLink) return withBreaks
+        return withBreaks.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/gi, (url) => {
+            const href = url.replace(/[&<>"']/g, (c) => ESCAPE[c])
+            return `<a href="${href}" class="chat-link">${href}</a>`
+        })
+    }).join('')
+}
