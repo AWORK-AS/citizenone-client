@@ -10477,7 +10477,14 @@
                 "troubleshoot2A": "Din webbläsare kan ha blockerat omdirigeringen. Inaktivera popup-blockerare för den här webbplatsen och försök igen.",
                 "troubleshoot3Q": "\"Du har inte behörighet att komma åt detta\"",
                 "troubleshoot3A": "Din IT-administratör måste bevilja administratörsmedgivande för CitizenOne i din organisations Azure-portal."
-            }
+            },
+            "intro": "Anslut mejlen du använder i jobbet, så kan du läsa och skicka den här i CitizenOne.",
+            "microsoftTitle": "Microsoft 365 / Outlook",
+            "microsoftHint": "Jobbmejl från Microsoft. Du loggar in hos Microsoft, inget lösenord sparas här.",
+            "otherTitle": "Annan mejlleverantör",
+            "otherHint": "T.ex. Gmail, Simply, One.com eller er egen server. Kräver IMAP- och SMTP-uppgifter.",
+            "otherAction": "Ange uppgifter",
+            "replaces": "Du är ansluten som {address}. Kontot du väljer nu ersätter det. Dina mejl ligger kvar på mejlservern, och du kan alltid byta tillbaka."
         },
         "compose": "Skicka e-post",
         "connectYourMail": "Anslut din e-post",
@@ -10532,7 +10539,12 @@
                 "attachFiles": "Bifoga filer",
                 "citizen": "@.capitalize:terms.citizen{''}",
                 "citizenFiles": "Borgerfiler",
-                "organizationFiles": "Organisationsfiler"
+                "organizationFiles": "Organisationsfiler",
+                "sourceComputer": "Dator",
+                "sourceCitizen": "@.capitalize:terms.citizenDefinite{'s'} mapp",
+                "sourceOrganization": "Organisationens mapp",
+                "chooseFiles": "Välj filer",
+                "dropHere": "Släpp filerna för att bifoga dem"
             },
             "confirmCode": "Bekräfta koden",
             "createCode": "Låg en kod för att öppna den sikre e-post",
@@ -10547,10 +10559,12 @@
             "subject": "Emne",
             "to": "Till",
             "trustedNoCode": "Alla mottagare är betrodda samarbetspartner. De får en personlig länk och behöver inget lösenord.",
-            "trustedSomeNoCode": "Mottagare på betrodda partnerdomäner får en länk utan lösenord. De andra behöver lösenordet."
+            "trustedSomeNoCode": "Mottagare på betrodda partnerdomäner får en länk utan lösenord. De andra behöver lösenordet.",
+            "secureTitle": "Skickas som Säker e-post",
+            "messagePlaceholder": "Skriv ditt meddelande …"
         },
         "forward": "Vidare",
-        "inbox": "Indbakke",
+        "inbox": "Inkorg",
         "insertSignature": "Infoga underskrift",
         "loadMore": "Ladda mer",
         "loading": {
@@ -10694,7 +10708,8 @@
                 "step3": "Välj ”Skapa ett nytt applösenord” och kopiera lösenordet som Microsoft visar (du ser det bara en gång).",
                 "step4": "Ange din fullständiga e-postadress som användarnamn och applösenordet som lösenord här.",
                 "workAccountNote": "Jobb- eller skolkonto? Din IT-administratör måste tillåta applösenord och SMTP-inloggning. Fungerar det inte, fråga dem eller använd ”Logga in via Microsoft”."
-            }
+            },
+            "hostNotAddress": "Ange serverns namn, t.ex. imap.gmail.com, inte din e-postadress."
         },
         "emptyInbox": "Din inkorg är tom",
         "linkedCitizen": {
@@ -10708,7 +10723,92 @@
             "disconnectConfirmation": "Vill du koppla från {address}? Ingen e-post raderas i ditt e-postkonto, men CitizenOne kan inte längre läsa eller skicka från det. Du kan sedan ansluta ett annat e-postkonto.",
             "disconnectedTitle": "E-post frånkopplad",
             "disconnectedMessage": "Du kan nu ansluta ett annat e-postkonto."
-        }
+        },
+        "emptySent": "Inga skickade e-postmeddelanden ännu",
+        "dayGroups": {
+            "today": "I dag",
+            "yesterday": "I går",
+            "thisWeek": "Tidigare i veckan",
+            "older": "Äldre"
+        },
+        "drafts": {
+            "folder": "Utkast",
+            "save": "Spara utkast",
+            "saving": "Sparar utkast …",
+            "savedAt": "Utkast sparat kl. {time}",
+            "saveFailed": "Utkastet kunde inte sparas. Försök igen.",
+            "savedToast": "Utkastet är sparat.",
+            "discard": "Kasta",
+            "replyTo": "Svara {name}",
+            "forwardTitle": "Vidarebefordra e-post",
+            "writeReply": "Skriv ditt svar …",
+            "encrypted": "Skickas krypterat. Mottagaren öppnar e-posten med koden, och tipset hjälper dem att komma ihåg den.",
+            "empty": "Inga utkast. När du sparar ett e-postmeddelande som utkast hittar du det här.",
+            "kindNew": "Nytt e-postmeddelande",
+            "kindReply": "Svar",
+            "kindForward": "Vidarebefordran",
+            "noSubject": "(inget ämne)",
+            "noRecipient": "(ingen mottagare)",
+            "selectDraft": "Välj ett utkast för att skriva vidare",
+            "keepWriting": "Skriv vidare",
+            "sourceGone": "Det ursprungliga e-postmeddelandet hittades inte i inkorgen.",
+            "savedOn": "Sparat {date}"
+        },
+        "markUnread": "Markera som oläst",
+        "quickReply": "Svara {name} …",
+        "cody": {
+            "ask": "Ska Cody skriva ett utkast?",
+            "instructionLabel": "Vad ska mejlet säga?",
+            "replyPlaceholder": "Vad ska svaret säga? (valfritt)",
+            "newPlaceholder": "Vad handlar mejlet om?",
+            "make": "Skriv utkast",
+            "writing": "Cody skriver …",
+            "done": "Utkast från Cody. Läs igenom och justera innan du skickar.",
+            "retry": "Försök igen",
+            "quick": "Låt Cody svara",
+            "failed": "Cody kunde inte skriva ett utkast just nu. Försök igen.",
+            "usesCitizen": "Cody använder också det du får se om {name}.",
+            "styleLabel": "Ändra ton",
+            "styles": {
+                "shorter": "Kortare",
+                "friendlier": "Vänligare",
+                "formal": "Mer formell"
+            }
+        },
+        "folders": {
+            "trash": "Papperskorg",
+            "archive": "Arkiv",
+            "archiveAction": "Arkivera",
+            "deleteAction": "Radera",
+            "toInbox": "Flytta till inkorgen",
+            "deleteForever": "Radera för alltid",
+            "deleteForeverConfirm": "Mejlet raderas för alltid och kan inte återställas. Vill du radera det?",
+            "deletedForever": "Mejlet är raderat för alltid",
+            "movedTo": {
+                "inbox": "Flyttat till Inkorgen",
+                "trash": "Flyttat till Papperskorgen",
+                "archive": "Arkiverat"
+            },
+            "undo": "Ångra",
+            "emptyTrash": "Töm papperskorgen",
+            "emptyTrashConfirm": "Alla mejl i papperskorgen raderas för alltid och kan inte återställas. Vill du tömma den?",
+            "trashEmptied": "Papperskorgen är tömd",
+            "dropHere": "Släpp för att flytta hit"
+        },
+        "select": {
+            "one": "Välj ”{subject}”",
+            "all": "Välj alla",
+            "clear": "Avmarkera",
+            "toolbar": "Valda mejl",
+            "count": "{count} valda",
+            "deleteForeverConfirm": "De {count} mejlen raderas för alltid och kan inte återställas. Vill du radera dem?",
+            "movedMany": {
+                "inbox": "{count} mejl flyttade till Inkorgen",
+                "trash": "{count} mejl flyttade till Papperskorgen",
+                "archive": "{count} mejl arkiverade"
+            }
+        },
+        "backToMail": "Tillbaka till meddelandet"
     },
     "massUnits": {
         "addNewMassUnit": "Lägg till ny masseenhed",

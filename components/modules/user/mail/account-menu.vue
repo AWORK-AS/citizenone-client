@@ -1,7 +1,20 @@
 <template>
     <div>
-        <Menu as="div" class="relative inline-block text-left z-20">
-            <div>
+        <Menu as="div" class="relative text-left z-20" :class="props.variant === 'footer' ? 'block' : 'inline-block'">
+            <!-- Footer variant: the folder column's last row, showing which mailbox is connected. -->
+            <MenuButton v-if="props.variant === 'footer'"
+                class="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                :aria-label="$t('mail.settings.settings')">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary">
+                    <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span class="min-w-0 grow">
+                    <span class="block text-[11px] text-slate-500">{{ props.connectedAddress ? $t('mail.account.connectedAs') : $t('mail.settings.settings') }}</span>
+                    <span class="block truncate text-[12.5px] font-medium text-slate-800" v-if="props.connectedAddress">{{ props.connectedAddress }}</span>
+                </span>
+                <Icon name="ph:gear" class="h-4 w-4 shrink-0 text-slate-400 group-hover:text-primary" aria-hidden="true" />
+            </MenuButton>
+            <div v-else>
                 <MenuButton>
                     <Tooltip :text="$t('mail.settings.settings')">
                         <FormButton :aria-label="$t('mail.settings.settings')" buttonStyle="action">
@@ -16,8 +29,9 @@
                 leave-active-class="transition duration-75 ease-in" leave-from-class="transform scale-100 opacity-100"
                 leave-to-class="transform scale-95 opacity-0">
                 <MenuItems
-                    class="absolute right-0 mt-2 w-64 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none">
-                    <div v-if="props.connectedAddress" class="px-3 py-2.5 text-xs text-gray-500">
+                    class="absolute w-64 divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none"
+                    :class="props.variant === 'footer' ? 'left-0 bottom-full mb-2 origin-bottom-left' : 'right-0 mt-2 origin-top-right'">
+                    <div v-if="props.connectedAddress && props.variant !== 'footer'" class="px-3 py-2.5 text-xs text-gray-500">
                         {{ $t('mail.account.connectedAs') }}
                         <span class="block truncate text-sm font-medium text-gray-900">{{ props.connectedAddress }}</span>
                     </div>
@@ -75,6 +89,7 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps({
     hasAccount: { type: Boolean, default: false },
     connectedAddress: { type: String, default: '' },
+    variant: { type: String, default: 'button' },
 })
 
 const emit = defineEmits(['openSignatures', 'changeAccount', 'disconnected'])
