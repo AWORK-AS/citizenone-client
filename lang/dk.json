@@ -18580,6 +18580,14 @@
         "offersPage": {
             "title": "Tilbud",
             "intro": "Dine tilbud på tværs af kunder. Tilbud med ulæste beskeder fra kunden står øverst.",
+            "create": {
+                "button": "Opret tilbud",
+                "label": "Hvilken kunde?",
+                "placeholder": "Søg på navn eller CVR",
+                "none": "Ingen kunder fundet.",
+                "newCustomer": "Ny kunde? Opret den fra en",
+                "inquiries": "henvendelse"
+            },
             "badgeHint": "Ulæste beskeder fra kunder på dine tilbud",
             "whose": "Hvis tilbud",
             "which": "Hvilke tilbud",

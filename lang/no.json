@@ -18495,6 +18495,14 @@
         "offersPage": {
             "title": "Tilbud",
             "intro": "Tilbudene dine på tvers av kunder. Tilbud med uleste meldinger fra kunden står øverst.",
+            "create": {
+                "button": "Opprett tilbud",
+                "label": "Hvilken kunde?",
+                "placeholder": "Søk på navn eller CVR",
+                "none": "Ingen kunder funnet.",
+                "newCustomer": "Ny kunde? Opprett den fra en",
+                "inquiries": "henvendelse"
+            },
             "badgeHint": "Uleste meldinger fra kunder på tilbudene dine",
             "whose": "Hvem sine tilbud",
             "which": "Hvilke tilbud",

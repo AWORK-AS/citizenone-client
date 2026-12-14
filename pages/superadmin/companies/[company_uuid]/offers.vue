@@ -13,11 +13,12 @@
 
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <p class="text-[13px] text-ink-muted max-w-3xl">{{ $t('superadmin.companyOffers.intro') }}</p>
-                    <NuxtLink :to="`/superadmin/companies/${companyUuid}/license-overview`"
-                        class="inline-flex items-center gap-1 text-[12px] text-secondary hover:underline">
-                        <Icon name="ph:plus" class="w-3.5 h-3.5" aria-hidden="true" />
-                        {{ $t('superadmin.companyOffers.new') }}
-                    </NuxtLink>
+                    <!-- Straight to a new order for this customer, ready for products -->
+                    <FormButton v-if="can('manage_financials')" buttonStyle="primary" :disabled="creating" @click="createOffer"
+                        data-testid="company-offers-create">
+                        <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.offersPage.create.button') }}
+                    </FormButton>
                 </div>
 
                 <LoadingSpinner :isActive="state.loading">
@@ -98,12 +99,27 @@ import { companyOrderService } from '@/components/api/superadmin/CompanyOrderSer
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { orderStatusKey, orderStatusVariant } from '@/composables/superadminOrder'
 import { daysLeft } from '@/composables/customerOffer'
+import { usePermissions } from '@/composables/usePermissions'
 
 const runtimeConfig = useRuntimeConfig()
 const route = useRoute()
 const { t } = useI18n()
 const { formatDateToReadable } = useDatetimeFormatter()
 const companyUuid = String(route.params.company_uuid ?? '')
+const { can } = usePermissions()
+const creating = ref(false)
+
+async function createOffer() {
+    if (creating.value) return
+    creating.value = true
+    try {
+        const response = await companyOrderService.create(companyUuid)
+        await navigateTo(`/superadmin/companies/${companyUuid}/orders/${response?.data?.uuid}`)
+    } catch (error: any) {
+        state.error = error?.message || t('superadmin.companyOrders.saveFailed')
+    }
+    creating.value = false
+}
 
 const state = reactive({
     offers: [] as any[],
