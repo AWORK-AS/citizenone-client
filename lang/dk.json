@@ -2602,7 +2602,8 @@
         "addictions": "Stofmisbrug",
         "address": "Adresse",
         "alert": {
-            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} arkiveret med succes"
+            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} arkiveret med succes",
+            "cannotArchive": "Kan ikke arkiveres"
         },
         "archiveCitizen": "Arkiver @:terms.citizen{''}",
         "archivedCitizens": "Arkiverede @:terms.citizens{''}",

@@ -2602,7 +2602,8 @@
         "addictions": "Rusmisbruk",
         "address": "Adresse",
         "alert": {
-            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} arkivert vellykket"
+            "citizenSuccessfullyArchived": "@.capitalize:terms.citizen{''} arkivert vellykket",
+            "cannotArchive": "Kan ikke arkiveres"
         },
         "archiveCitizen": "Arkiver @:terms.citizen{''}",
         "archivedCitizens": "Arkiverte @:terms.citizens{''}",
