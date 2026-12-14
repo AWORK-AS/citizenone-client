@@ -3,18 +3,10 @@
         <NuxtLayout name="user">
 
             <Head>
-                <Title>{{ $t('mail.inbox') }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <!-- The unread count in the tab shows new mail while you work elsewhere. -->
+                <Title>{{ state.unreadEmails > 0 ? `(${state.unreadEmails > 99 ? '99+' : state.unreadEmails}) ` : '' }}{{ $t('mail.inbox') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
-            <!-- The page is Mail; the folder is named by the list column below, so
-                 the h1 no longer repeats it. -->
-            <template #header>{{ $t('sidebar.mail') }}</template>
-            <template #settings>
-                <ModulesUserMailAccountMenu :hasAccount="hasEmailConfiguration" :connectedAddress="connectedAddress"
-                    @openSignatures="state.slideOver.isSignaturesOpen = true"
-                    @changeAccount="state.modal.isChooseEmailConfiguration = true"
-                    @disconnected="fetchEmailConfiguration" />
-            </template>
 
             <Alert type="danger" :text="state?.error?.message"
                 v-if="state.error?.message && state.error.message.length > 0" />
@@ -55,9 +47,21 @@
                             </div>
                         </div>
                         <div v-else>
-                            <div class="flex bg-white rounded-xl border border-surface-200 overflow-hidden">
+                            <h1 class="sr-only">{{ $t('sidebar.mail') }}</h1>
+                            <!-- Pulled up into the layout's top padding: Mail has no breadcrumb or title to fill it. -->
+                            <div class="mail-shell flex bg-white rounded-xl border border-surface-200 overflow-hidden">
                                 <ModulesUserMailSidebar :unreadMessage="state.unreadEmails"
-                                    :unreadSecuredMessage="state.unreadSecuredMessage" />
+                                    :unreadSecuredMessage="state.unreadSecuredMessage">
+                                    <template #footer>
+                                        <ModulesUserMailAccountMenu variant="footer"
+                                            :hasAccount="hasEmailConfiguration"
+                                            :connectedAddress="connectedAddress"
+                                            @openSignatures="state.slideOver.isSignaturesOpen = true"
+                                            @changeAccount="state.modal.isChooseEmailConfiguration = true"
+                                            @disconnected="fetchEmailConfiguration"
+                                            @switched="fetchEmailConfiguration" />
+                                    </template>
+                                </ModulesUserMailSidebar>
                                 <ModulesUserMailSmtpInbox v-if="emailConfigurationType === 'smtp'"
                                     @setUnreadEmailsCount="setUnreadEmailsCount" />
                                 <ModulesUserMailEntraInbox v-else-if="emailConfigurationType === 'entra'"
@@ -78,7 +82,7 @@
                     </div>
                 </div>
             </div>
-            <ModulesUserMailModalChooseEmail :isModalOpen="state.modal.isChooseEmailConfiguration" formType="create"
+            <ModulesUserMailModalChooseEmail :isModalOpen="state.modal.isChooseEmailConfiguration" :connectedAddress="hasEmailConfiguration ? connectedAddress : ''" formType="create"
                 @close="state.modal.isChooseEmailConfiguration = false" @refreshEmailConfig="fetchEmailConfiguration" />
             <ModulesUserMailModalSendEmail :isModalOpen="state.modal.isSendEmailOpen"
                 @close="state.modal.isSendEmailOpen = false" />
