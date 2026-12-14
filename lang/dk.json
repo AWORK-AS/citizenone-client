@@ -94,6 +94,19 @@
             "all": "Alle"
         }
     },
+    "attachFromDocuments": {
+        "computer": "Fra computer",
+        "documents": "Fra @:terms.citizenDefinite{''}s dokumenter",
+        "title": "Vælg fra @:terms.citizenDefinite{''}s dokumenter",
+        "search": "Søg i dokumenterne",
+        "root": "Dokumenter",
+        "empty": "Ingen dokumenter her.",
+        "noResults": "Ingen dokumenter matcher søgningen.",
+        "hint": "Der gemmes en kopi ved notatet. Dokumentet bliver liggende, hvor det er.",
+        "selected": "{count} valgt",
+        "attach": "Vedhæft",
+        "failed": "Kunne ikke vedhæfte: {names}."
+    },
     "firstSteps": {
         "help": "Husk, Milo er lige her, hvis du har brug for hjælp.",
         "askMilo": "Spørg Milo",

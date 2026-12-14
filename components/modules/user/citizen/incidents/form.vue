@@ -27,13 +27,16 @@
                     <div class="flex-1 flex justify-end">
                         <input ref="descriptionFileInput" type="file" @change="handleDescriptionFileChange"
                             class="hidden" />
-                        <div class="w-fit flex gap-2 item-center text-end text-sm cursor-pointer text-primary hover:text-primary-700"
-                            @click="triggerDescriptionFileInput">
-                            <div>
-                                <Icon name="ph:upload" class="h-4 w-4" aria-hidden="true" />
+                        <ModulesUserCitizenDocumentsAttachFileMenu :citizenUuid="citizenUuid ? String(citizenUuid) : null" multiple
+                            @computer="triggerDescriptionFileInput" @documents="attachDocuments">
+                            <div data-testid="incident-description-attach"
+                                class="w-fit flex gap-2 item-center text-end text-sm cursor-pointer text-primary hover:text-primary-700">
+                                <div>
+                                    <Icon name="ph:upload" class="h-4 w-4" aria-hidden="true" />
+                                </div>
+                                {{ $t('citizens.citizenJournals.form.attachFile') }}
                             </div>
-                            {{ $t('citizens.citizenJournals.form.attachFile') }}
-                        </div>
+                        </ModulesUserCitizenDocumentsAttachFileMenu>
                     </div>
                 </div>
                 <ckeditor :editor="editor" v-model="state.formIncident.description" :config="editorDescriptionConfig">
@@ -118,6 +121,7 @@ import { incidentService } from '@/components/api/user/IncidentService'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from "vue-i18n"
+import { attachEach, attachFailure, attachFormData, attachmentLinkHtml, type PickedDocument } from '@/utils/attachFromDocuments'
 import type { Error } from '@/types'
 
 const isDesktopApp = useIsDesktopApp()
@@ -274,6 +278,24 @@ const uploadContentAttachment = async (file: any) => {
             state.modal.isUpgradeStorageOpen = true
         }
     }
+    emit('isPageLoading', false)
+}
+
+// Roadmap #172: files from the citizen's documents, copied by the backend and
+// linked in the description the same way as an upload.
+const attachDocuments = async (documents: PickedDocument[]) => {
+    emit('isPageLoading', true)
+    state.error = {}
+    const result = await attachEach(documents, (document) =>
+        incidentService.uploadIncidentFile(attachFormData(document, { citizen_uuid: String(citizenUuid) })))
+    for (const response of result.attached as any[]) {
+        if (response?.data?.file_url) {
+            state.formIncident.description = (state.formIncident.description ?? '') + attachmentLinkHtml(response.data.file_url, response.data.file_name)
+        }
+    }
+    const failure = attachFailure(result, (names) => t('attachFromDocuments.failed', { names }))
+    if (failure) state.error = failure as any
+    if (result.storageFull) state.modal.isUpgradeStorageOpen = true
     emit('isPageLoading', false)
 }
 

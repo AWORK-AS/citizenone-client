@@ -94,6 +94,19 @@
             "all": "Alla"
         }
     },
+    "attachFromDocuments": {
+        "computer": "Från datorn",
+        "documents": "Från @:terms.citizenDefinite{''}s dokument",
+        "title": "Välj från @:terms.citizenDefinite{''}s dokument",
+        "search": "Sök i dokumenten",
+        "root": "Dokument",
+        "empty": "Inga dokument här.",
+        "noResults": "Inga dokument matchar sökningen.",
+        "hint": "En kopia sparas med anteckningen. Dokumentet ligger kvar där det är.",
+        "selected": "{count} valda",
+        "attach": "Bifoga",
+        "failed": "Kunde inte bifoga: {names}."
+    },
     "firstSteps": {
         "help": "Kom ihåg att Milo finns här om du behöver hjälp.",
         "askMilo": "Fråga Milo",

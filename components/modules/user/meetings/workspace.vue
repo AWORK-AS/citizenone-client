@@ -131,7 +131,7 @@
                 <MeetingNotesPanel :meeting="meeting" @filed="load" @changed="load" />
             </div>
 
-            <MeetingCitizenFilePicker v-if="meeting.citizen" :show="state.pickFile" :citizenUuid="meeting.citizen.uuid"
+            <ModulesUserCitizenDocumentsFilePicker v-if="meeting.citizen" mode="file" :show="state.pickFile" :citizenUuid="meeting.citizen.uuid"
                 @close="state.pickFile = false" @picked="(file: File) => roomRef?.shareFile(file)" />
 
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -269,7 +269,6 @@ import { initials } from '@/utils/meetings'
 import MeetingNotesPanel from '@/components/modules/user/meetings/notes-panel.vue'
 import MeetingActionItemsModal from '@/components/modules/user/meetings/action-items-modal.vue'
 import { downloadMeetingMinutes } from '@/composables/meetingMinutes'
-import MeetingCitizenFilePicker from '@/components/modules/user/meetings/citizen-file-picker.vue'
 import { meetingService as appMeetingService, staffHostMeetingService } from '@/components/api/user/MeetingService'
 import { provideMeetingApi } from '@/composables/meetingApi'
 import { userService } from '@/components/api/user/UserService'

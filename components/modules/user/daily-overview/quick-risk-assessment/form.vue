@@ -132,13 +132,16 @@
                         <div class="flex-1 flex items-center gap-x-4 justify-end">
                             <input ref="riskAssessmentFileInput" type="file" @change="handleRiskAssessmentFileChange"
                                 class="hidden" />
-                            <div class="w-fit flex gap-2 item-center text-end text-sm cursor-pointer text-primary hover:text-primary-700"
-                                @click="triggerRiskAssessmentFileInput">
-                                <div class="flex items-center">
-                                    <Icon name="ph:upload" class="h-4 w-4" aria-hidden="true" />
+                            <ModulesUserCitizenDocumentsAttachFileMenu :citizenUuid="state.formRiskAssessment.citizen_uuid || null" multiple
+                                @computer="triggerRiskAssessmentFileInput" @documents="attachDocuments">
+                                <div data-testid="quick-risk-note-attach"
+                                    class="w-fit flex gap-2 item-center text-end text-sm cursor-pointer text-primary hover:text-primary-700">
+                                    <div class="flex items-center">
+                                        <Icon name="ph:upload" class="h-4 w-4" aria-hidden="true" />
+                                    </div>
+                                    {{ $t('overview.quickRiskAssessment.form.attachFile') }}
                                 </div>
-                                {{ $t('overview.quickRiskAssessment.form.attachFile') }}
-                            </div>
+                            </ModulesUserCitizenDocumentsAttachFileMenu>
                             <FormButton buttonStyle="AI" buttonSize="xs" class="px-4"
                                 v-if="userStore.getUser?.has_ai_access" @click="generateNoteForRiskAssessmentNote">
                                 <div class="flex items-center">
@@ -199,6 +202,7 @@ import { useCitizenStore } from '@/store/citizen'
 import { useDepartmentStore } from '@/store/department'
 import { useUserStore } from '@/store/user'
 import { useI18n } from "vue-i18n"
+import { attachEach, attachFailure, attachFormData, attachmentLinkHtml, type PickedDocument } from '@/utils/attachFromDocuments'
 import type { Error } from '@/types'
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { usePermissions } from '@/composables/usePermissions'
@@ -312,6 +316,25 @@ function submitForm() {
 function closeUpgradeStorageModal() {
     state.modal.isUpgradeStorageOpen = false
     state.error = {}
+}
+
+// Roadmap #172: files from the citizen's documents, copied by the backend and
+// linked in the note the same way as an upload.
+const attachDocuments = async (documents: PickedDocument[]) => {
+    const citizenUuid = String(state.formRiskAssessment.citizen_uuid)
+    emit('isPageLoading', true)
+    state.error = {}
+    const result = await attachEach(documents, (document) =>
+        journalService.uploadJournalFile(attachFormData(document, { citizen_uuid: citizenUuid })))
+    for (const response of result.attached as any[]) {
+        if (response?.data?.file_url) {
+            state.formRiskAssessment.note = (state.formRiskAssessment.note ?? '') + attachmentLinkHtml(response.data.file_url, response.data.file_name)
+        }
+    }
+    const failure = attachFailure(result, (names) => t('attachFromDocuments.failed', { names }))
+    if (failure) state.error = failure as any
+    if (result.storageFull) state.modal.isUpgradeStorageOpen = true
+    emit('isPageLoading', false)
 }
 
 const triggerRiskAssessmentFileInput = () => {
