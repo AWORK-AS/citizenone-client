@@ -17,7 +17,9 @@
                     <div class="space-y-1">
                         <div class="flex justify-between items-center py-0.5">
                             <FormLabel for="title" :label="$t('overview.quickRiskAssessment.form.title')" />
-                            <span class="text-xs cursor-pointer text-tertiary hover:text-tertiary-800"
+                            <!-- Saved titles are shared by everyone, so only an Admin adds
+                                 one (AW-2026-11640); anyone can still type their own. -->
+                            <span v-if="isAtLeast('Admin')" class="text-xs cursor-pointer text-tertiary hover:text-tertiary-800"
                                 @click="state.modal.isAddJournalTitleOpen = true">
                                 {{ $t('journalTitles.addNewJournalTitle') }}
                             </span>
@@ -199,6 +201,7 @@ import { useUserStore } from '@/store/user'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
 import { useCustomPagesStore } from '@/store/custom-pages'
+import { usePermissions } from '@/composables/usePermissions'
 
 const isDesktopApp = useIsDesktopApp()
 
@@ -222,6 +225,7 @@ const departmentStore = useDepartmentStore()
 const userStore = useUserStore() as any
 
 const { t } = useI18n()
+const { isAtLeast } = usePermissions()
 const customPagesStore = useCustomPagesStore() as any
 const router = useRouter()
 const contentFileInput = ref(null) as any
