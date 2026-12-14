@@ -11165,7 +11165,21 @@
             "failed": "The reply could not be sent"
         },
         "closeNewConversation": "Close new conversation",
-        "addWholeGroup": "Add everyone in an employee group"
+        "addWholeGroup": "Add everyone in an employee group",
+        "dock": {
+            "region": "Open chats",
+            "keep": "Keep open at the bottom",
+            "removeHere": "Remove from the bottom",
+            "added": "The chat now stays at the bottom of every page",
+            "addedReplaced": "The chat now stays at the bottom. The oldest was removed, as there can be 3 at most.",
+            "openFull": "Open the full chat",
+            "remove": "Remove from the bottom",
+            "loading": "Loading messages …",
+            "empty": "No messages yet.",
+            "attachment": "Attachment",
+            "placeholder": "Write a message …",
+            "unavailable": "The chat cannot be opened"
+        }
     },
     "map": {
         "layers": {

@@ -747,6 +747,8 @@
         survives navigation and the content area can make room for it. -->
         <ModulesUserCodyAccessPrompt />
         <ModulesUserAssistantPanel v-if="userStore.getUser?.has_ai_access && aiAssistantEnabled" />
+        <!-- Chats kept open at the bottom ("Hold åben i bunden" in a chat). -->
+        <ModulesUserMessagesDock />
         <ModulesUserOwnChatGptSyncProgressBar />
 
         <!-- "Nyt fra CitizenOne": try the new app, news and tips, one at a time in the lower left corner -->
