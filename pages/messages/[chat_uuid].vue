@@ -37,9 +37,7 @@
                     <component :is="chatCitizenLink ? NuxtLink : 'div'" :to="chatCitizenLink || undefined"
                         :title="chatCitizenLink ? chatCitizenLinkLabel : undefined"
                         class="flex items-center gap-3 min-w-0 group/citizen">
-                        <div class="relative">
-                            <img :src="getChatHeaderAvatar()" alt="avatar" class="w-9 h-9 rounded-full object-cover" />
-                        </div>
+                        <ModulesUserMessagesAvatar :size="38" :image="getChatHeaderAvatar()" :name="getChatHeaderName()" />
                         <div class="min-w-0">
                             <h4 class="font-semibold text-sm text-gray-900 flex items-center gap-1"
                                 :class="{ 'group-hover/citizen:text-primary group-hover/citizen:underline': chatCitizenLink }">
@@ -47,6 +45,11 @@
                                 <Icon v-if="chatCitizenLink" name="ph:arrow-up-right"
                                     class="h-3.5 w-3.5 text-gray-400 group-hover/citizen:text-primary" aria-hidden="true" />
                             </h4>
+                            <p v-if="headerShift" class="text-xs line-clamp-1 flex items-center gap-1" data-testid="chat-header-shift"
+                                :class="headerShiftOn ? 'text-green-700' : 'text-slate-500'">
+                                <span class="h-1.5 w-1.5 rounded-full" :class="headerShiftOn ? 'bg-green-500' : 'bg-slate-300'" aria-hidden="true"></span>
+                                {{ headerShift }}
+                            </p>
                             <p class="text-xs text-gray-400 line-clamp-1">{{ state.chat?.data?.subject }}</p>
                         </div>
                     </component>
@@ -54,9 +57,7 @@
 
                 <!-- Group Chat Header -->
                 <div v-if="state.chat?.data?.type === 'group'" class="flex items-center gap-3 flex-1 min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Icon name="ph:users-three" class="w-5 h-5 text-primary" aria-hidden="true" />
-                    </div>
+                    <ModulesUserMessagesAvatar :size="38" group :name="state.chat?.data?.name || ''" />
                     <div class="min-w-0">
                         <Tooltip :text="state.chat?.data?.name || chatGroupMembers(state.chat?.data)" position="bottom">
                             <h4 class="font-semibold text-sm text-gray-900 line-clamp-1">
@@ -70,9 +71,6 @@
                         </p>
                         <p class="text-xs text-gray-400">
                             {{ state.chat?.data?.chat_members?.length || 0 }} {{ $t('messages.members') }}
-                            <span v-if="state.chat?.data?.unread_messages > 0" class="ml-1 text-primary font-medium">
-                                · {{ state.chat?.data?.unread_messages }} {{ $t('messages.unread') }}
-                            </span>
                         </p>
                     </div>
                 </div>
@@ -128,7 +126,13 @@
                 @go-to="goToPinnedMessage" @unpin="(pin: any) => togglePinMessage(pin, true)" />
 
             <!-- Messages Area -->
-            <div class="flex-1 overflow-y-auto px-3 md:px-5 py-4 space-y-1" ref="scrollableChatHistory"
+            <div class="relative flex-1 min-h-0 flex flex-col">
+            <!-- The day you are reading, kept in view while scrolling back (as in Slack). -->
+            <div v-if="state.stickyDate" aria-hidden="true" data-testid="chat-sticky-date"
+                class="pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-full border border-surface-200 bg-white/95 px-3 py-0.5 text-xs font-medium text-slate-500 shadow-sm">
+                {{ state.stickyDate }}
+            </div>
+            <div class="flex-1 overflow-y-auto px-3 md:px-5 py-4" ref="scrollableChatHistory"
                 @scroll="handleScroll" @click="state.openMessageMenuIndex = null">
                 <!-- Load more indicator -->
                 <div v-if="state.isLastPage && currentPage !== 1" class="text-center text-gray-400 text-xs py-2">
@@ -153,39 +157,69 @@
                         <div class="flex-1 h-px bg-gray-200"></div>
                     </div>
 
+                    <!-- Where you got to: the first message that was unread when the chat was opened. -->
+                    <div v-if="message?.uuid && message.uuid === state.firstUnreadUuid" data-testid="chat-new-divider"
+                        class="chat-new-divider flex items-center gap-3 pt-3 pb-1">
+                        <div class="flex-1 h-px bg-primary-200"></div>
+                        <span class="text-xs font-semibold text-primary flex-shrink-0">{{ $t('messages.newMessagesDivider') }}</span>
+                        <div class="flex-1 h-px bg-primary-200"></div>
+                    </div>
+
                     <!-- Sent Message (Right) -->
                     <div v-if="message?.sender?.id === userStore.getUser?.id"
-                        class="flex flex-col items-end mb-3 group/msg">
-                        <!-- Header: name + time + avatar -->
-                        <div class="flex items-center gap-2 mb-1">
-                            <p class="text-xs text-gray-500 font-medium flex items-center gap-1">
-                                <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
-                                    :aria-label="$t('messages.pinnedMessage')" />
-                                {{ $t('messages.you') }}
-                                <span class="text-gray-400 font-normal">{{
-                                    formatMessageTime(message?.created_at) }}</span>
-                            </p>
-                            <img :src="message?.sender?.profile_image ?? '/img/avatars/user.svg'" alt="User"
-                                class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
-                        </div>
+                        class="chat-message chat-message--own flex flex-col items-end group/msg"
+                        :class="continuesRun(Number(index)) ? 'mt-0.5' : 'mt-3'">
+                        <!-- Your own messages need no name or picture: the time is enough, once per run. -->
+                        <p v-if="!continuesRun(Number(index))" class="mb-1 flex items-center gap-1 text-[11.5px] text-slate-400">
+                            <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
+                                :aria-label="$t('messages.pinnedMessage')" />
+                            <span class="sr-only">{{ $t('messages.you') }}</span>
+                            <Icon v-if="message?.saved" name="ph:bookmark-simple-fill" class="h-3 w-3 text-primary" :aria-label="$t('messages.saved.marked')" />
+                            {{ clock(message?.created_at) }}
+                        </p>
                         <!-- Bubble row -->
-                        <div class="mr-10 max-w-[85%] md:max-w-[70%] flex flex-col items-end gap-1">
+                        <div class="max-w-[85%] md:max-w-[70%] flex flex-col items-end gap-1">
                             <!-- Bubble with action button anchored to its left center -->
                             <div class="relative group/bubble">
                                 <!-- Hover action buttons -->
-                                <div
-                                    class="hidden group-hover/msg:flex items-center gap-0.5 absolute right-full pr-2 top-1/2 -translate-y-1/2">
+                                <div class="chat-actions flex items-center gap-1 absolute right-full pr-2 top-1/2 -translate-y-1/2"
+                                    :class="actionsClass(Number(index))">
+                                    <span v-if="continuesRun(Number(index))" class="text-[11px] text-slate-400 whitespace-nowrap">{{ clock(message?.created_at) }}</span>
+                                    <span class="chat-quick-reactions flex items-center rounded-lg border border-surface-200 bg-white px-0.5 shadow-sm">
+                                        <button v-for="emoji in REACTION_EMOJIS" :key="emoji" type="button"
+                                            class="h-7 w-7 rounded-md text-[15px] hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                            :aria-label="$t('messages.reactions.add', { emoji })" @click.stop="react(message, emoji)">{{ emoji }}</button>
+                                    </span>
                                     <div class="relative">
                                         <button @click.stop="toggleMessageMenu(Number(index))"
-                                            class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
-                                            :title="$t('messages.actions.more')">
+                                            class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                            :title="$t('messages.actions.more')" :aria-label="$t('messages.actions.more')"
+                                            :aria-expanded="state.openMessageMenuIndex === index" aria-haspopup="menu">
                                             <Icon name="ph:dots-three" class="h-4 w-4 text-gray-400"
                                                 aria-hidden="true" />
                                         </button>
                                         <!-- Dropdown -->
                                         <div v-if="state.openMessageMenuIndex === index"
                                             class="absolute right-0 bottom-full mb-1 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-20"
-                                            @click.stop>
+                                            role="menu" @click.stop>
+                                            <button v-if="message?.message" role="menuitem"
+                                                class="chat-copy w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                                @click="copyMessage(message)">
+                                                <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                {{ $t('messages.actions.copy') }}
+                                            </button>
+                                            <button v-if="canThread" role="menuitem"
+                                                class="chat-reply-thread w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                                @click="openThread(message)">
+                                                <Icon name="ph:chats-circle" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                {{ $t('messages.thread.reply') }}
+                                            </button>
+                                            <button role="menuitem"
+                                                class="chat-save w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                                @click="toggleSaved(message)">
+                                                <Icon :name="message?.saved ? 'ph:bookmark-simple-fill' : 'ph:bookmark-simple'" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                {{ message?.saved ? $t('messages.saved.remove') : $t('messages.saved.add') }}
+                                            </button>
                                             <button
                                                 class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                                 @click="togglePinMessage(message)">
@@ -227,12 +261,21 @@
                                         </div>
                                     </div>
                                     <!-- Text -->
-                                    <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="text-sm leading-relaxed"
-                                        v-safe-html="message?.message?.replace(/\n/g, '<br>')" />
+                                    <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="chat-text text-sm leading-relaxed"
+                                        v-safe-html="chatMessageHtml(message?.message, mentionNames)" />
                                 </div>
                             </div>
+                            <ModulesUserMessagesReactions :reactions="message?.reactions" align-end @react="react(message, $event)" />
+                            <button v-if="message?.reply_count > 0" type="button" data-testid="chat-thread-link"
+                                class="chat-thread-link mt-1 ml-auto flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                @click="openThread(message)">
+                                <Icon name="ph:chats-circle" class="h-3.5 w-3.5" aria-hidden="true" />
+                                {{ $t('messages.thread.replies', message.reply_count, { count: message.reply_count }) }}
+                                <span v-if="message?.last_reply_at" class="font-normal text-slate-400">· {{ $t('messages.thread.lastAt', { time: listTime(message.last_reply_at) }) }}</span>
+                            </button>
+                            
                             <!-- Seen indicator -->
-                            <ModulesUserMessagesTooltipSeenBy v-if="message?.receipts?.length > 0"
+                            <ModulesUserMessagesTooltipSeenBy v-if="Number(index) === lastOwnIndex && message?.receipts?.length > 0"
                                 :receipts="message.receipts">
                                 <div class="flex items-center gap-1">
                                     <span class="text-xs text-gray-400">{{ $t('messages.seen') }}</span>
@@ -249,33 +292,56 @@
                     </div>
 
                     <!-- Received Message (Left) -->
-                    <div v-else class="flex flex-col items-start mb-3 group/msg">
-                        <!-- Header: avatar + name + time -->
-                        <div class="flex items-center gap-2 mb-1">
-                            <img :src="senderAvatar(message)" alt="User"
-                                class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+                    <div v-else class="chat-message flex flex-col items-start group/msg"
+                        :class="continuesRun(Number(index)) ? 'mt-0.5' : 'mt-3'">
+                        <!-- Header: avatar + name + time, once for messages written in a row -->
+                        <div v-if="!continuesRun(Number(index))" class="flex items-center gap-2 mb-1">
+                            <ModulesUserMessagesPersonCard :name="senderDisplayName(message)" :image="senderAvatar(message)"
+                                v-bind="personDetails(message)">
+                                <ModulesUserMessagesAvatar :size="32" :image="senderAvatar(message)" :name="senderDisplayName(message)" />
+                                <span class="text-xs font-medium hover:underline" :class="senderColor(message)">{{ senderDisplayName(message) }}</span>
+                            </ModulesUserMessagesPersonCard>
                             <p class="text-xs font-medium flex items-center gap-1">
-                                <span :class="senderColor(message)">{{ senderDisplayName(message) }}</span>
-                                <span class="text-gray-400 font-normal">{{
-                                    formatMessageTime(message?.created_at) }}</span>
+                                <span class="text-slate-400 font-normal">{{
+                                    clock(message?.created_at) }}</span>
                                 <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
                                     :aria-label="$t('messages.pinnedMessage')" />
+                                <Icon v-if="message?.saved" name="ph:bookmark-simple-fill" class="h-3 w-3 text-primary" :aria-label="$t('messages.saved.marked')" />
                             </p>
                         </div>
                         <!-- Bubble -->
                         <div class="max-w-[85%] md:max-w-[70%] ml-10 relative">
                             <!-- Hover action: pin only (editing and deleting stay with the sender) -->
-                            <div
-                                class="hidden group-hover/msg:flex items-center gap-0.5 absolute left-full pl-2 top-1/2 -translate-y-1/2">
+                            <div class="chat-actions flex items-center gap-1 absolute left-full pl-2 top-1/2 -translate-y-1/2"
+                                :class="actionsClass(Number(index))">
                                 <div class="relative">
                                     <button @click.stop="toggleMessageMenu(Number(index))"
-                                        class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
-                                        :title="$t('messages.actions.more')">
+                                        class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                        :title="$t('messages.actions.more')" :aria-label="$t('messages.actions.more')"
+                                        :aria-expanded="state.openMessageMenuIndex === index" aria-haspopup="menu">
                                         <Icon name="ph:dots-three" class="h-4 w-4 text-gray-400" aria-hidden="true" />
                                     </button>
                                     <div v-if="state.openMessageMenuIndex === index"
                                         class="absolute left-0 bottom-full mb-1 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-20"
-                                        @click.stop>
+                                        role="menu" @click.stop>
+                                        <button v-if="message?.message" role="menuitem"
+                                            class="chat-copy w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                            @click="copyMessage(message)">
+                                            <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            {{ $t('messages.actions.copy') }}
+                                        </button>
+                                        <button v-if="canThread" role="menuitem"
+                                            class="chat-reply-thread w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                            @click="openThread(message)">
+                                            <Icon name="ph:chats-circle" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            {{ $t('messages.thread.reply') }}
+                                        </button>
+                                        <button role="menuitem"
+                                            class="chat-save w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                            @click="toggleSaved(message)">
+                                            <Icon :name="message?.saved ? 'ph:bookmark-simple-fill' : 'ph:bookmark-simple'" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            {{ message?.saved ? $t('messages.saved.remove') : $t('messages.saved.add') }}
+                                        </button>
                                         <button
                                             class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                             @click="togglePinMessage(message)">
@@ -285,8 +351,15 @@
                                         </button>
                                     </div>
                                 </div>
+                                <span class="chat-quick-reactions flex items-center rounded-lg border border-surface-200 bg-white px-0.5 shadow-sm">
+                                    <button v-for="emoji in REACTION_EMOJIS" :key="emoji" type="button"
+                                        class="h-7 w-7 rounded-md text-[15px] hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                        :aria-label="$t('messages.reactions.add', { emoji })" @click.stop="react(message, emoji)">{{ emoji }}</button>
+                                </span>
+                                <span v-if="continuesRun(Number(index))" class="text-[11px] text-slate-400 whitespace-nowrap">{{ clock(message?.created_at) }}</span>
                             </div>
-                            <div class="bg-gray-100 text-gray-800 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm">
+                            <div class="text-gray-800 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm"
+                                :class="mentionsMe(message) ? 'bg-amber-50 ring-1 ring-amber-200' : 'bg-gray-100'">
                                 <!-- Attachments -->
                                 <div v-if="message?.chat_message_attachments?.length > 0" class="space-y-2">
                                     <div v-for="(attachment, aIndex) in message?.chat_message_attachments"
@@ -305,12 +378,30 @@
                                     </div>
                                 </div>
                                 <!-- Text -->
-                                <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="text-sm leading-relaxed"
-                                    v-safe-html="message?.message?.replace(/\n/g, '<br>')" />
+                                <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="chat-text text-sm leading-relaxed"
+                                    v-safe-html="chatMessageHtml(message?.message, mentionNames)" />
                             </div>
+                            <ModulesUserMessagesReactions :reactions="message?.reactions" @react="react(message, $event)" />
+                            <button v-if="message?.reply_count > 0" type="button" data-testid="chat-thread-link"
+                                class="chat-thread-link mt-1 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                @click="openThread(message)">
+                                <Icon name="ph:chats-circle" class="h-3.5 w-3.5" aria-hidden="true" />
+                                {{ $t('messages.thread.replies', message.reply_count, { count: message.reply_count }) }}
+                                <span v-if="message?.last_reply_at" class="font-normal text-slate-400">· {{ $t('messages.thread.lastAt', { time: listTime(message.last_reply_at) }) }}</span>
+                            </button>
+                            
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- New messages arrived while you were reading further up. -->
+            <button v-if="state.newWhileAway > 0" type="button" data-testid="chat-jump-new"
+                class="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-md hover:bg-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                @click="jumpToNewest">
+                <Icon name="ph:arrow-down" class="h-3.5 w-3.5" aria-hidden="true" />
+                {{ $t('messages.newBelow', state.newWhileAway, { count: state.newWhileAway }) }}
+            </button>
             </div>
 
             <!-- Roadmap #501: the department or group was deleted; the chat can be read only. -->
@@ -322,7 +413,49 @@
 
             <!-- Message Input -->
             <div v-else class="flex-shrink-0 border-t border-gray-100 px-4 py-3 bg-white">
-                <div class="flex items-end gap-2">
+                <!-- Your planned messages in this chat, with a way to call them back. -->
+                <details v-if="state.scheduled.length" class="mb-2 rounded-lg border border-surface-200 bg-surface-50 text-xs" data-testid="chat-scheduled">
+                    <summary class="flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-slate-600">
+                        <Icon name="ph:clock" class="h-3.5 w-3.5" aria-hidden="true" />
+                        {{ $t('messages.schedule.waiting', state.scheduled.length, { count: state.scheduled.length }) }}
+                        <span class="text-slate-400">· {{ $t('messages.schedule.nextAt', { when: scheduledWhen(state.scheduled[0].send_at) }) }}</span>
+                    </summary>
+                    <ul class="border-t border-surface-200">
+                        <li v-for="item in state.scheduled" :key="item.uuid" class="flex items-start gap-2 px-3 py-2">
+                            <span class="shrink-0 font-medium text-slate-600">{{ scheduledWhen(item.send_at) }}</span>
+                            <span class="min-w-0 flex-1 truncate text-slate-700">{{ item.message }}</span>
+                            <button type="button" class="shrink-0 text-red-600 hover:underline" @click="cancelScheduled(item)">{{ $t('messages.schedule.cancel') }}</button>
+                        </li>
+                    </ul>
+                </details>
+                <!-- Files wait here until you press send, so a wrong screenshot can be taken back. -->
+                <ul v-if="state.pendingFiles.length" class="mb-2 flex flex-wrap gap-2" data-testid="chat-pending-files"
+                    :aria-label="$t('messages.pendingFiles.label')">
+                    <li v-for="(pending, pIndex) in state.pendingFiles" :key="pending.url"
+                        class="chat-pending-file relative flex items-center gap-2 rounded-lg border border-surface-200 bg-surface-50 py-1.5 pl-1.5 pr-8 max-w-[240px]">
+                        <img v-if="pending.isImage" :src="pending.url" alt="" class="h-10 w-10 rounded object-cover" />
+                        <Icon v-else name="ph:file" class="h-8 w-8 text-slate-400 shrink-0" aria-hidden="true" />
+                        <span class="truncate text-xs text-slate-700">{{ pending.file.name }}</span>
+                        <button type="button" class="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:bg-surface-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            :aria-label="$t('messages.pendingFiles.remove', { name: pending.file.name })" @click="removePendingFile(Number(pIndex))">
+                            <Icon name="ph:x" class="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                    </li>
+                </ul>
+                <div class="relative flex items-end gap-2">
+                    <!-- @mention: the colleagues in this chat whose name starts with what you typed. -->
+                    <ul v-if="mentionMatches.length" id="chat-mention-list" role="listbox" data-testid="chat-mention-list"
+                        class="absolute bottom-full left-0 mb-2 w-72 max-h-60 overflow-y-auto rounded-xl border border-surface-200 bg-white py-1 shadow-lg z-30">
+                        <li v-for="(person, mIndex) in mentionMatches" :key="person.uuid" :id="`chat-mention-${mIndex}`" role="option"
+                            :aria-selected="mIndex === state.mentionIndex"
+                            class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm"
+                            :class="mIndex === state.mentionIndex ? 'bg-primary-50 text-primary' : 'text-slate-700 hover:bg-surface-50'"
+                            @mousedown.prevent="pickMention(person)">
+                            <ModulesUserMessagesAvatar :size="24" :image="person.image" :name="person.name" />
+                            <span class="min-w-0 flex-1 truncate">{{ person.name }}</span>
+                            <span v-if="shiftLabel(state.shiftStatus[person.uuid])" class="shrink-0 text-[11px] text-slate-500">{{ shiftLabel(state.shiftStatus[person.uuid]) }}</span>
+                        </li>
+                    </ul>
                     <!-- Attachment Button -->
                     <input ref="fileInput" type="file" multiple @change="handleFileChange" class="hidden" />
                     <button type="button"
@@ -341,15 +474,24 @@
                     <textarea ref="messageTextarea" rows="1"
                         class="flex-1 min-h-10 max-h-40 px-4 py-2.5 bg-gray-100 rounded-md text-sm text-gray-800 placeholder-gray-400 resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 border-0 leading-tight overflow-y-hidden"
                         :placeholder="$t('messages.typeAMessage')" v-model="state.message"
-                        @keydown.enter.exact.prevent="sendMessage" />
+                        :aria-describedby="'chat-send-hint'"
+                        role="combobox" :aria-expanded="mentionMatches.length > 0" aria-controls="chat-mention-list"
+                        :aria-activedescendant="mentionMatches.length ? `chat-mention-${state.mentionIndex}` : undefined"
+                        @keydown.enter.exact.prevent="onEnter" @keydown.tab="onTab" @keydown.up="onArrowUp" @keydown.down="onArrowDown"
+                        @keydown.esc="state.mentionQuery = null" @input="updateMentionQuery" @click="updateMentionQuery" @paste="handlePaste" />
 
+                    <!-- Send later (text only) -->
+                    <ModulesUserMessagesScheduleMenu :disabled="state.isPageLoading || !state.message.trim() || state.pendingFiles.length > 0"
+                        @schedule="scheduleMessage" />
                     <!-- Send Button -->
                     <button type="button"
-                        class="w-10 h-10 rounded-lg bg-primary hover:bg-primary-600 flex items-center justify-center transition-colors flex-shrink-0 disabled:opacity-50"
-                        @click="sendMessage" :disabled="state.isPageLoading || !state.message.trim()">
-                        <Icon name="ph:paper-plane-tilt" class="w-4 h-4 text-white" aria-hidden="true" />
+                        class="chat-send w-10 h-10 rounded-lg bg-primary text-white hover:bg-primary-600 flex items-center justify-center transition-colors flex-shrink-0 disabled:bg-primary-50 disabled:text-primary-300 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        @click="sendMessage" :disabled="state.isPageLoading || (!state.message.trim() && state.pendingFiles.length === 0)"
+                        :title="$t('messages.send')" :aria-label="$t('messages.send')">
+                        <Icon name="ph:paper-plane-tilt" class="w-4 h-4" aria-hidden="true" />
                     </button>
                 </div>
+                <p v-show="state.message" id="chat-send-hint" class="mt-1.5 hidden md:block text-[11.5px] text-slate-400">{{ $t('messages.enterHint') }}</p>
             </div>
 
         </div>
@@ -399,6 +541,9 @@
             </div>
         </div>
 
+        <ModulesUserMessagesThreadPanel v-if="state.thread.parent" :parent="state.thread.parent" :replies="state.thread.replies"
+            :loading="state.thread.loading" :sending="state.thread.sending" :mentions="mentionNames"
+            :sender-name="threadSenderName" @close="closeThread" @send="sendThreadReply" />
     </div>
 </template>
 
@@ -416,9 +561,11 @@ import { useIsDesktopApp, openInNewDesktopWindow } from '@/composables/useIsDesk
 import { useUserStore } from '@/store/user'
 import { useCitizenFirstPage } from '@/composables/citizenFirstPage'
 import { useChatDraftStore } from '@/store/chat-draft'
+import { useChatUnsentStore } from '@/store/chat-unsent'
 import { jumpToPinnedMessage, pinnedMessagesOf, syncPinnedAt } from '@/composables/pinnedMessages'
 import { mergeIntoField } from '@/composables/codyChatDraft'
 import { saveAs } from 'file-saver'
+import { useChatFormat, chatMessageHtml, firstUnreadUuidOf, mentionsName } from '@/composables/chatFormat'
 import type { Error } from '@/types'
 
 const { formatDateToReadable } = useDatetimeFormatter()
@@ -457,6 +604,25 @@ const state = reactive({
     openMessageMenuIndex: null as number | null,
     highlightedMessageUuid: null as string | null,
     isJumpingToPin: false,
+    // The first message that was unread when the chat was opened, frozen so
+    // the "Nye beskeder" line does not move as more arrive.
+    firstUnreadUuid: null as string | null,
+    // Messages that arrived while you were scrolled up, for the "↓ N nye" button.
+    newWhileAway: 0,
+    // Picked, pasted or dropped files not sent yet.
+    pendingFiles: [] as { file: File, url: string, isImage: boolean }[],
+    // The date of the topmost message in view while scrolled back.
+    stickyDate: '' as string,
+    // @mention being typed (text after @), the highlighted suggestion and who was picked.
+    mentionQuery: null as string | null,
+    mentionIndex: 0,
+    mentions: {} as Record<string, string>,
+    // user uuid -> { on_shift, until, next_start } from the published schedule.
+    shiftStatus: {} as Record<string, any>,
+    // Your messages planned for later in this chat.
+    scheduled: [] as { uuid: string, message: string, send_at: string }[],
+    // The open thread (staff chats): its first message and the replies.
+    thread: { parent: null as any, replies: [] as any[], loading: false, sending: false },
     modal: {
         isDeleteConfirmationOpen: false,
         isEditChatMessageOpen: false,
@@ -489,6 +655,13 @@ function closeImagePreview() {
 // reload); the broadcast of that same message is then skipped by uuid.
 function addMessage(message: any) {
     if (!message?.uuid || state.messages.some((existing: any) => existing?.uuid === message.uuid)) return false
+    // A thread reply: counted on its first message, shown in the panel when open.
+    // The live broadcast carries the raw model (thread_parent.uuid), the API the resource.
+    if (!message.thread_parent_uuid && message.thread_parent?.uuid) message.thread_parent_uuid = message.thread_parent.uuid
+    if (message.thread_parent_uuid) {
+        addThreadReply(message)
+        return false
+    }
     state.messages.push(message)
 
     return true
@@ -497,14 +670,20 @@ function addMessage(message: any) {
 function subscribeToChat() {
     channel = pusher.subscribe('citizenone.' + chatUuid)
     channel.bind('chat-message', (response: any) => {
+        const wasNearBottom = isNearBottom()
         if (!addMessage(response?.data)) return
-        scrollToBottom()
+        // Reading further up: leave the scroll alone and count it on the button instead.
+        if (wasNearBottom || response?.data?.sender?.id === userStore.getUser?.id) scrollToBottom()
+        else state.newWhileAway++
         notifyIfBackgrounded(response?.data)
     })
     // Roadmap #375: someone pinned or unpinned a message. The public channel
     // carries only the uuid and the new state, so the pins are fetched again
     // through the authenticated chat endpoint.
     channel.bind('chat-message-pinned', () => refreshPinnedMessages())
+    // Someone reacted: fetch that one message again (the channel is public and
+    // carries the uuid only).
+    channel.bind('chat-message-reacted', (event: any) => refreshReactions(event?.message_uuid))
 }
 
 // Only for the chat currently open - a full "any new message anywhere"
@@ -526,13 +705,34 @@ function notifyIfBackgrounded(message: any) {
 }
 
 function loadChat() {
+    closeThread()
+    clearPendingFiles()
+    state.mentions = {}
+    state.mentionQuery = null
+    state.shiftStatus = {}
+    loadShiftStatus(chatUuid)
+    state.scheduled = []
+    loadScheduled(chatUuid)
+    state.message = unsentStore.get(chatUuid)
+    state.stickyDate = ''
     state.messages = []
     state.isLastPage = false
+    state.firstUnreadUuid = null
+    state.newWhileAway = 0
+    state.openMessageMenuIndex = null
     currentPage = 1
     subscribeToChat()
-    fetchChat()
-    fetchChatHistory().then(autoFillChatHistory)
-    readChat()
+    const uuid = chatUuid
+    // The unread count is read before the chat is marked as read, so the
+    // "Nye beskeder" line knows where you got to.
+    Promise.all([fetchChat(), fetchChatHistory()]).then(async ([, firstPageOk]) => {
+        if (uuid !== chatUuid) return
+        state.firstUnreadUuid = firstUnreadUuidOf(state.messages, Number(state.chat?.data?.unread_messages ?? 0), userStore.getUser?.id)
+        readChat()
+        await autoFillChatHistory(firstPageOk)
+        scrollToFirstUnread()
+        jumpToQueryMessage()
+    })
     takeCodyDraft()
     scrollHeight = scrollableChatHistory.value?.scrollHeight ?? 0
 
@@ -550,6 +750,7 @@ function loadChat() {
 // (store/chat-draft), not in the URL. Watched as well, for "Åbn i chat" pressed
 // while this conversation is already open.
 const chatDraftStore = useChatDraftStore()
+const unsentStore = useChatUnsentStore()
 
 function takeCodyDraft() {
     if (!chatUuid) return
@@ -565,6 +766,7 @@ watch(() => chatDraftStore.pending, takeCodyDraft)
 onMounted(loadChat)
 
 onBeforeUnmount(() => {
+    clearPendingFiles()
     if (chatUuid) pusher.unsubscribe('citizenone.' + chatUuid)
 })
 
@@ -587,8 +789,327 @@ function toggleMessageMenu(index: any) {
     state.openMessageMenuIndex = state.openMessageMenuIndex === index ? null : index
 }
 
-function formatMessageTime(datetime: string): string {
-    return moment(datetime).format('hh:mm A')
+// The message actions show on hover, on keyboard focus and while their menu is open.
+function actionsClass(index: number) {
+    return state.openMessageMenuIndex === index
+        ? 'opacity-100'
+        : 'opacity-0 pointer-events-none group-hover/msg:opacity-100 group-hover/msg:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto'
+}
+
+// --- @mentions -------------------------------------------------------------
+// Colleagues in this chat (staff, not you). Citizens and relatives cannot be mentioned.
+const mentionCandidates = computed(() => (state.chat?.data?.chat_members || [])
+    .filter((m: any) => String(m?.user_type ?? '').endsWith('User') && m?.user_id !== userStore.getUser?.id && m?.user?.uuid)
+    .map((m: any) => ({
+        uuid: m.user.uuid,
+        name: `${m.user.firstname ?? ''} ${m.user.lastname ?? ''}`.trim(),
+        image: m.user.profile_image ?? null,
+    }))
+    .filter((p: any) => p.name))
+
+const myName = computed(() => `${userStore.getUser?.firstname ?? ''} ${userStore.getUser?.lastname ?? ''}`.trim())
+
+const mentionNames = computed(() => ({
+    names: [...mentionCandidates.value.map((p: any) => p.name), myName.value],
+    me: myName.value,
+}))
+
+const mentionMatches = computed(() => {
+    if (state.mentionQuery === null) return []
+    const q = state.mentionQuery.toLocaleLowerCase()
+    return mentionCandidates.value
+        .filter((p: any) => p.name.toLocaleLowerCase().split(/\s+/).some((part: string) => part.startsWith(q)) || p.name.toLocaleLowerCase().startsWith(q))
+        .slice(0, 8)
+})
+
+function mentionsMe(message: any): boolean {
+    return message?.sender?.id !== userStore.getUser?.id && mentionsName(message?.message, myName.value)
+}
+
+function updateMentionQuery() {
+    const el = messageTextarea.value
+    if (!el) return
+    const before = state.message.slice(0, el.selectionStart ?? state.message.length)
+    const match = before.match(/(?:^|\s)@([\p{L}\-]{0,30})$/u)
+    state.mentionQuery = match ? match[1] : null
+    state.mentionIndex = 0
+}
+
+function pickMention(person: { uuid: string, name: string }) {
+    const el = messageTextarea.value
+    const caret = el?.selectionStart ?? state.message.length
+    const before = state.message.slice(0, caret).replace(/@([\p{L}\-]{0,30})$/u, `@${person.name} `)
+    state.message = before + state.message.slice(caret)
+    state.mentions[person.uuid] = person.name
+    state.mentionQuery = null
+    nextTick(() => {
+        el?.focus()
+        el?.setSelectionRange(before.length, before.length)
+    })
+}
+
+// Picked people still named in the text, so deleting "@Lotte Vind" again drops her.
+function mentionUuidsIn(text: string): string[] {
+    return Object.entries(state.mentions).filter(([, name]) => mentionsName(text, name)).map(([uuid]) => uuid)
+}
+
+function onEnter() {
+    if (mentionMatches.value.length) pickMention(mentionMatches.value[state.mentionIndex] ?? mentionMatches.value[0])
+    else sendMessage()
+}
+
+function onTab(event: KeyboardEvent) {
+    if (!mentionMatches.value.length) return
+    event.preventDefault()
+    pickMention(mentionMatches.value[state.mentionIndex] ?? mentionMatches.value[0])
+}
+
+function onArrowUp(event: KeyboardEvent) {
+    if (mentionMatches.value.length) {
+        event.preventDefault()
+        state.mentionIndex = (state.mentionIndex - 1 + mentionMatches.value.length) % mentionMatches.value.length
+        return
+    }
+    editLastOwnMessage(event)
+}
+
+function onArrowDown(event: KeyboardEvent) {
+    if (!mentionMatches.value.length) return
+    event.preventDefault()
+    state.mentionIndex = (state.mentionIndex + 1) % mentionMatches.value.length
+}
+
+// Threads only between staff: a citizen or relative sees one flat conversation.
+const canThread = computed(() => {
+    const members = state.chat?.data?.chat_members || []
+    return members.length > 0 && members.every((m: any) => String(m?.user_type ?? '').endsWith('User'))
+})
+
+async function openThread(message: any) {
+    state.openMessageMenuIndex = null
+    const parent = message?.thread_parent_uuid ? state.messages.find((m: any) => m?.uuid === message.thread_parent_uuid) : message
+    if (!parent?.uuid) return
+    state.thread = { parent, replies: [], loading: true, sending: false }
+    try {
+        const response = await messageService.fetchChatHistory({ page: 1, chat_uuid: chatUuid, thread_uuid: parent.uuid })
+        // Newest first from the API; the panel reads top to bottom.
+        if (state.thread.parent?.uuid === parent.uuid) state.thread.replies = [...(response?.data || [])].reverse()
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.thread.failed'))
+    }
+    state.thread.loading = false
+}
+
+function closeThread() {
+    state.thread = { parent: null, replies: [], loading: false, sending: false }
+}
+
+function addThreadReply(reply: any) {
+    const parent = state.messages.find((m: any) => m?.uuid === reply.thread_parent_uuid)
+    const isOpen = state.thread.parent?.uuid === reply.thread_parent_uuid
+    if (isOpen && state.thread.replies.some((r: any) => r?.uuid === reply.uuid)) return
+    if (parent) {
+        parent.reply_count = (parent.reply_count || 0) + 1
+        parent.last_reply_at = reply.created_at
+    }
+    if (isOpen) state.thread.replies.push(reply)
+}
+
+async function sendThreadReply(text: string) {
+    const parent = state.thread.parent
+    if (!parent?.uuid || !(await confirmChatText(text))) return
+    state.thread.sending = true
+    try {
+        const response = await messageService.sendMessageViaChatUuid({ message: text, chat_uuid: chatUuid, thread_parent_uuid: parent.uuid, mentions: mentionUuidsIn(text) })
+        if (response?.data) {
+            addThreadReply(response.data)
+            fetchChats?.()
+        }
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.thread.failed'))
+    }
+    state.thread.sending = false
+}
+
+function threadSenderName(message: any): string {
+    return message?.sender?.id === userStore.getUser?.id ? t('messages.you') : senderDisplayName(message)
+}
+
+async function toggleSaved(message: any) {
+    state.openMessageMenuIndex = null
+    if (!message?.uuid) return
+    try {
+        const response = message.saved ? await messageService.unsaveMessage(message.uuid) : await messageService.saveMessage(message.uuid)
+        if (response?.data) {
+            message.saved = !!response.data.saved
+            successAlert(`${t('alert.success')}!`, message.saved ? t('messages.saved.added') : t('messages.saved.removed'))
+        }
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.saved.failed'))
+    }
+}
+
+// Opened from "Gemte" (?message=uuid): scroll to that message, loading older pages if needed.
+function jumpToQueryMessage() {
+    const wanted = router.currentRoute.value.query?.message
+    if (typeof wanted === 'string' && wanted) goToPinnedMessage(wanted)
+}
+
+const REACTION_EMOJIS = ['👍', '✅', '❤️', '😊', '👀']
+
+async function react(message: any, emoji: string) {
+    state.openMessageMenuIndex = null
+    if (!message?.uuid) return
+    try {
+        const response = await messageService.reactToMessage(message.uuid, emoji)
+        if (response?.data) message.reactions = response.data.reactions ?? []
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.reactions.failed'))
+    }
+}
+
+async function refreshReactions(messageUuid: string) {
+    const loaded = state.messages.find((m: any) => m?.uuid === messageUuid)
+    if (!loaded) return
+    try {
+        const response = await messageService.fetchChatMessage(messageUuid)
+        if (response?.data && Array.isArray(response.data.reactions)) loaded.reactions = response.data.reactions
+    } catch (error: any) { }
+}
+
+// Arrow up in an empty field edits your last message, as in Slack. Only text
+// messages can be edited, the same rule as the menu.
+function editLastOwnMessage(event: KeyboardEvent) {
+    if (state.message || state.pendingFiles.length) return
+    for (let i = state.messages.length - 1; i >= 0; i--) {
+        const message = state.messages[i]
+        if (message?.sender?.id !== userStore.getUser?.id) continue
+        if (message?.chat_message_attachments?.length > 0) return
+        event.preventDefault()
+        editChatMessage(i, message)
+        return
+    }
+}
+
+// What the name card can show: contact details for colleagues only, and the
+// one-to-one chat with them when there is one.
+const chatList = inject('chatList', computed(() => [] as any[])) as any
+function personDetails(message: any) {
+    const sender = message?.sender || {}
+    const isColleague = String(message?.sender_type ?? '').endsWith('User')
+    if (!isColleague) return {}
+    const direct = (chatList.value || []).find((chat: any) => chat?.type === 'direct'
+        && (chat?.chat_members || []).some((m: any) => m?.user_id === sender.id && String(m?.user_type ?? '').endsWith('User'))
+        && chat?.uuid !== chatUuid)
+    return {
+        email: sender.email ?? null,
+        phone: sender.phone ?? null,
+        online: typeof sender.is_online === 'boolean' ? sender.is_online : null,
+        directChatUuid: direct?.uuid ?? null,
+        shift: shiftLabel(state.shiftStatus[sender.uuid]),
+        onShift: !!state.shiftStatus[sender.uuid]?.on_shift,
+    }
+}
+
+// "Set af" belongs under your newest message only, not repeated down the thread.
+const lastOwnIndex = computed(() => {
+    for (let i = state.messages.length - 1; i >= 0; i--) {
+        if (state.messages[i]?.sender?.id === userStore.getUser?.id) return i
+    }
+    return -1
+})
+
+async function copyMessage(message: any) {
+    state.openMessageMenuIndex = null
+    const holder = document.createElement('div')
+    holder.innerHTML = String(message?.message ?? '').replace(/<br\s*\/?>/gi, '\n')
+    try {
+        await navigator.clipboard.writeText(holder.textContent ?? '')
+        successAlert(`${t('alert.success')}!`, t('messages.alert.messageCopied'))
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, t('messages.alert.copyFailed'))
+    }
+}
+
+// Esc closes the picture preview or an open message menu.
+function onEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    if (state.modal.isImagePreviewOpen) closeImagePreview()
+    else if (state.openMessageMenuIndex !== null) state.openMessageMenuIndex = null
+}
+
+onMounted(() => window.addEventListener('keydown', onEscape))
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
+
+const { clock, shiftLabel, whenAhead, listTime } = useChatFormat()
+
+async function loadScheduled(uuid: string) {
+    try {
+        const response = await messageService.fetchScheduled(uuid)
+        if (uuid === chatUuid && Array.isArray(response?.data)) state.scheduled = response.data
+    } catch (error: any) { }
+}
+
+async function scheduleMessage(sendAt: string) {
+    const text = state.message.trim()
+    if (!text || !(await confirmChatText(text))) return
+    try {
+        const response = await messageService.scheduleMessage({ chat_uuid: chatUuid, message: text, send_at: sendAt, mentions: mentionUuidsIn(text) })
+        if (response?.data) {
+            state.scheduled = [...state.scheduled, response.data].sort((a, b) => a.send_at.localeCompare(b.send_at))
+            state.message = ''
+            state.mentions = {}
+            successAlert(`${t('alert.success')}!`, t('messages.schedule.planned', { when: scheduledWhen(response.data.send_at) }))
+        }
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.schedule.failed'))
+    }
+}
+
+async function cancelScheduled(item: { uuid: string, message: string }) {
+    try {
+        await messageService.cancelScheduled(item.uuid)
+        state.scheduled = state.scheduled.filter((s) => s.uuid !== item.uuid)
+        // Back in the field, so it can be changed and sent or planned again.
+        if (!state.message.trim()) state.message = item.message
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.schedule.failed'))
+    }
+}
+
+function scheduledWhen(iso: string): string {
+    return whenAhead(iso)
+}
+
+async function loadShiftStatus(uuid: string) {
+    try {
+        const response = await messageService.fetchShiftStatus(uuid)
+        if (uuid !== chatUuid || !Array.isArray(response?.data)) return
+        state.shiftStatus = Object.fromEntries(response.data.map((row: any) => [row.user_uuid, row]))
+    } catch (error: any) { }
+}
+
+const headerPerson = computed(() => {
+    const others = excludeCurrentUserFromChatMembers(state.chat?.data?.chat_members || [])
+    const member = others[0]
+    return member && String(member?.user_type ?? '').endsWith('User') ? member.user : null
+})
+const headerShiftOn = computed(() => !!state.shiftStatus[headerPerson.value?.uuid]?.on_shift)
+const headerShift = computed(() => shiftLabel(state.shiftStatus[headerPerson.value?.uuid]))
+
+/**
+ * Messages one person writes in a row (same day, under five minutes apart)
+ * share one name and time, as in any chat app, rather than repeating them.
+ */
+function continuesRun(index: number): boolean {
+    if (index === 0 || shouldShowDateDivider(index)) return false
+    const current = state.messages[index]
+    const previous = state.messages[index - 1]
+    if (!current || !previous) return false
+    const sameSender = (current?.sender?.id ?? current?.sender_id) === (previous?.sender?.id ?? previous?.sender_id)
+        && current?.sender_type === previous?.sender_type
+    const minutes = (new Date(current?.created_at).getTime() - new Date(previous?.created_at).getTime()) / 60000
+    return sameSender && minutes >= 0 && minutes < 5
 }
 
 function getMessageDateLabel(datetime: string): string {
@@ -712,6 +1233,7 @@ function senderColor(message: any) {
 }
 
 watch(() => state.message, (value: string) => {
+    unsentStore.set(chatUuid, value)
     const replaced = replaceEmojiShortcodes(value)
     if (replaced !== value) {
         state.message = replaced
@@ -879,17 +1401,23 @@ async function readChat() {
 }
 
 async function sendMessage() {
+    if (state.pendingFiles.length > 0) {
+        if (state.message.trim() && !(await confirmChatText(state.message))) return
+        await uploadFiles(state.pendingFiles.map((pending) => pending.file), state.message.trim())
+        return
+    }
     if (state.message.trim() !== '') {
         if (!(await confirmChatText(state.message))) return
         state.isChatHistoryDividerLoading = true
         try {
-            const params = { message: state.message, chat_uuid: chatUuid }
+            const params = { message: state.message, chat_uuid: chatUuid, mentions: mentionUuidsIn(state.message) }
             const response = await messageService.sendMessageViaChatUuid(params)
             if (response) {
                 addMessage(response?.data)
                 fetchChats?.()
                 scrollToBottom()
                 state.message = ''
+                state.mentions = {}
             }
         } catch (error: any) {
             state.error = error
@@ -906,10 +1434,47 @@ function scrollToBottom() {
     })
 }
 
+function isNearBottom(): boolean {
+    const el = scrollableChatHistory.value
+    if (!el) return true
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 120
+}
+
+function updateStickyDate() {
+    const el = scrollableChatHistory.value
+    if (!el || el.scrollTop < 40) { state.stickyDate = ''; return }
+    const top = el.getBoundingClientRect().top
+    const rows = el.querySelectorAll('[data-uuid]')
+    for (const row of Array.from(rows)) {
+        if ((row as HTMLElement).getBoundingClientRect().bottom > top + 8) {
+            const message = state.messages.find((m: any) => m?.uuid === (row as HTMLElement).dataset.uuid)
+            state.stickyDate = message ? getMessageDateLabel(message.created_at) : ''
+            return
+        }
+    }
+}
+
+function jumpToNewest() {
+    state.newWhileAway = 0
+    scrollToBottom()
+}
+
+// Opens at the "Nye beskeder" line when it is further up than one screen.
+function scrollToFirstUnread() {
+    nextTick(() => {
+        const el = scrollableChatHistory.value
+        const divider = el?.querySelector('.chat-new-divider') as HTMLElement | null
+        if (!el || !divider) return
+        if (el.scrollHeight - divider.offsetTop > el.clientHeight) el.scrollTop = Math.max(0, divider.offsetTop - 16)
+    })
+}
+
 function handleScroll() {
     // "Go to message" is already loading older pages; a second loader would
     // fetch pages out of order.
     if (state.isJumpingToPin) return
+    if (state.newWhileAway > 0 && isNearBottom()) state.newWhileAway = 0
+    updateStickyDate()
     if (scrollableChatHistory.value) {
         if (scrollableChatHistory.value.scrollTop === 0 && !state.isLastPage) {
             const previousScrollHeight = scrollableChatHistory.value.scrollHeight
@@ -927,22 +1492,54 @@ function handleScroll() {
 
 const triggerFileInput = () => fileInput.value?.click()
 
-const handleFileChange = (event: any) => uploadFiles(event.target.files)
+const handleFileChange = (event: any) => {
+    addPendingFiles(event.target.files)
+    if (fileInput.value) fileInput.value.value = ''
+}
+
+function addPendingFiles(list: FileList | File[]) {
+    for (const file of Array.from(list ?? [])) {
+        const isImage = /^image\//.test(file.type) || isImageFile(file.name)
+        state.pendingFiles.push({ file, url: URL.createObjectURL(file), isImage })
+    }
+    nextTick(() => messageTextarea.value?.focus())
+}
+
+function removePendingFile(index: number) {
+    const [removed] = state.pendingFiles.splice(index, 1)
+    if (removed) URL.revokeObjectURL(removed.url)
+}
+
+function clearPendingFiles() {
+    state.pendingFiles.forEach((pending) => URL.revokeObjectURL(pending.url))
+    state.pendingFiles = []
+}
+
+// A screenshot pasted with Cmd+V / Ctrl+V is sent as a file, like the paperclip.
+// Pasted text is left to the field as usual.
+function handlePaste(event: ClipboardEvent) {
+    const pasted = Array.from(event.clipboardData?.files ?? [])
+    if (pasted.length === 0) return
+    event.preventDefault()
+    addPendingFiles(pasted)
+}
 
 const isDraggingFile = ref(false)
 
 async function handleFileDrop(event: DragEvent) {
     isDraggingFile.value = false
     const droppedFiles = event.dataTransfer?.files
-    if (droppedFiles && droppedFiles.length > 0) await uploadFiles(droppedFiles)
+    if (droppedFiles && droppedFiles.length > 0) addPendingFiles(droppedFiles)
 }
 
-const uploadFiles = async (files: any) => {
+const uploadFiles = async (files: any, message = '') => {
     state.isChatHistoryDividerLoading = true
     if (files.length > 0) {
         try {
             const params = new FormData()
             params.append('chat_uuid', chatUuid as any)
+            if (message) params.append('message', message)
+            if (message) mentionUuidsIn(message).forEach((uuid) => params.append('mentions[]', uuid))
             for (let i = 0; i < files.length; i++) {
                 params.append('file[]', files[i])
             }
@@ -951,7 +1548,8 @@ const uploadFiles = async (files: any) => {
                 addMessage(response?.data)
                 fetchChats?.()
                 scrollToBottom()
-                fileInput.value.value = ''
+                clearPendingFiles()
+                if (message) state.message = ''
             }
         } catch (error: any) {
             state.error = error

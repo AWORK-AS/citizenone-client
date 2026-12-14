@@ -10973,7 +10973,8 @@
             "delete": "Slett",
             "edit": "Rediger",
             "more": "Mer",
-            "download": "Last ned"
+            "download": "Last ned",
+            "copy": "Kopier tekst"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chat slettet vellykket",
@@ -10983,7 +10984,10 @@
             "messageSuccessfullyUpdated": "Melding oppdatert vellykket",
             "messagePinned": "Melding festet",
             "messageUnpinned": "Festing fjernet",
-            "pinLimitReached": "Du kan feste opptil 3 meldinger i en chat. Fjern en festing først."
+            "pinLimitReached": "Du kan feste opptil 3 meldinger i en chat. Fjern en festing først.",
+            "messageCopied": "Teksten er kopiert",
+            "copyFailed": "Teksten kunne ikke kopieres",
+            "allRead": "Alle samtaler er merket som lest"
         },
         "allChats": "Alle chatter",
         "allMessagesAreLoaded": "Alle meldinger er indlæst",
@@ -11088,7 +11092,7 @@
         "employeeGroupsHint": "Gruppens medlemmer legges inn som mottakere, og du kan endre listen etterpå.",
         "linkedChat": {
             "linkTo": "Knytt til",
-            "none": "Ingenting",
+            "none": "Velg selv",
             "department": "Avdeling",
             "employeeGroup": "Medarbeidergruppe",
             "chooseDepartment": "Velg avdeling",
@@ -11100,7 +11104,81 @@
             "groupLabel": "Gruppe: {name}",
             "membersManagedBy": "Medlemmer styres av {name}.",
             "archived": "Denne chatten er arkivert fordi avdelingen eller medarbeidergruppen er slettet. Du kan lese den, men ikke skrive."
-        }
+        },
+        "filter": {
+            "label": "Vis samtaler",
+            "all": "Alle",
+            "unread": "Uleste",
+            "noUnread": "Ingen uleste samtaler.",
+            "showAll": "Vis alle samtaler",
+            "saved": "Lagrede"
+        },
+        "newMessagesDivider": "Nye meldinger",
+        "newBelow": "1 ny melding | {count} nye meldinger",
+        "enterHint": "Enter sender. Shift+Enter gir ny linje. *fet* og _kursiv_ virker.",
+        "draftLabel": "Utkast",
+        "pendingFiles": {
+            "label": "Filer som sendes med meldingen",
+            "remove": "Fjern {name}"
+        },
+        "personCard": {
+            "open": "Vis kort for {name}",
+            "online": "Pålogget nå",
+            "offline": "Ikke pålogget",
+            "phone": "Telefon",
+            "email": "E-post",
+            "directMessage": "Send direktemelding"
+        },
+        "reactions": {
+            "add": "Reager med {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "Reaksjonen kunne ikke lagres"
+        },
+        "shift": {
+            "until": "På vakt til {time}",
+            "nextToday": "Neste vakt kl. {time}",
+            "nextTomorrow": "Neste vakt i morgen {time}",
+            "nextOn": "Neste vakt {day} {time}"
+        },
+        "schedule": {
+            "button": "Send senere",
+            "title": "Send meldingen",
+            "inOneHour": "Om en time",
+            "todayAt": "I dag kl. {time}",
+            "tomorrowAt": "I morgen {time}",
+            "custom": "Velg tidspunkt",
+            "plan": "Planlegg",
+            "waiting": "1 planlagt melding | {count} planlagte meldinger",
+            "nextAt": "neste {when}",
+            "cancel": "Trekk tilbake",
+            "planned": "Meldingen sendes {when}",
+            "failed": "Den planlagte meldingen kunne ikke lagres",
+            "tomorrowInline": "i morgen {time}"
+        },
+        "saved": {
+            "add": "Lagre til senere",
+            "remove": "Fjern fra lagrede",
+            "added": "Meldingen er lagret",
+            "removed": "Fjernet fra lagrede",
+            "failed": "Meldingen kunne ikke lagres",
+            "marked": "Lagret",
+            "empty": "Du har ikke lagret noen meldinger. Lagre en fra menyen på meldingen.",
+            "attachment": "Vedlagt fil"
+        },
+        "thread": {
+            "title": "Tråd",
+            "reply": "Svar i tråd",
+            "replies": "1 svar | {count} svar",
+            "lastAt": "sist {time}",
+            "close": "Lukk tråd",
+            "loading": "Henter svar …",
+            "empty": "Ingen svar ennå. Skriv det første nedenfor.",
+            "placeholder": "Svar i tråden …",
+            "send": "Send svar",
+            "failed": "Svaret kunne ikke sendes"
+        },
+        "closeNewConversation": "Lukk ny samtale",
+        "addWholeGroup": "Legg til alle i en medarbeidergruppe"
     },
     "map": {
         "layers": {
@@ -20650,7 +20728,9 @@
         "saved": "Varslingstyper lagret",
         "loadError": "Varslingstypene kunne ikke lastes inn.",
         "retry": "Prøv igjen",
-        "masterOffHint": "Noen brytere er nedtonet fordi den tilsvarende bryteren ovenfor (e-post- eller systemvarsler) er slått av."
+        "masterOffHint": "Noen brytere er nedtonet fordi den tilsvarende bryteren ovenfor (e-post- eller systemvarsler) er slått av.",
+        "onlyOnShift": "Bare mens jeg er på vakt",
+        "onlyOnShiftHint": "Utenfor vaktene dine i vaktplanen kommer det ingen push. Meldingene venter i appen, og en {'@'}omtale kommer alltid frem."
     },
     "epikrise": {
         "tab": "Epikriser",

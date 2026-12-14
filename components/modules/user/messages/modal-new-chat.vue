@@ -1,12 +1,15 @@
 <template>
-    <div>
-        <Modal size="md" :title="$t('messages.newConversation')" :show="props.isModalOpen" @close="closeModal">
+    <div :class="props.inline && 'flex h-full min-h-0 flex-col'">
+        <!-- Inline (/messages/new): the form opens beside the chat list like a conversation,
+             the same way Mail opens a new mail in the reading pane. Popup elsewhere. -->
+        <component :is="props.inline ? InlinePane : Modal" size="md" :title="$t('messages.newConversation')"
+            :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
                     <Alert type="danger" :text="state?.error?.message" class="mb-4"
                         v-if="state.error?.message && state.error.message.length > 0 && !state.error?.errors" />
                     <form @submit.prevent="sendMessage">
-                        <div class="flex items-start gap-3 mb-5">
+                        <div v-if="!props.inline" class="flex items-start gap-3 mb-5">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
                                 <Icon name="ph:chats-circle" class="h-5 w-5" aria-hidden="true" />
                             </span>
@@ -43,18 +46,20 @@
                                  employee group. Its members follow the department or
                                  group, so no recipients are picked by hand. -->
                             <div class="space-y-2" v-if="canLink" data-testid="chat-link">
-                                <FormLabel for="link_target" :label="$t('messages.linkedChat.linkTo')" />
-                                <div id="link_target" role="radiogroup" class="grid grid-cols-3 gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="link_target_label" class="text-sm font-medium text-slate-700">{{ $t('messages.linkedChat.linkTo') }}</span>
+                                <div id="link_target" role="radiogroup" aria-labelledby="link_target_label" class="inline-flex rounded-lg bg-surface-100 p-1">
                                     <button v-for="option in linkTargets" :key="option.value" type="button" role="radio"
                                         :aria-checked="state.link.target === option.value"
                                         :data-testid="`chat-link-${option.value}`"
                                         @click="setLinkTarget(option.value)"
-                                        :class="['rounded-lg border px-2 py-2 text-xs font-medium transition-colors',
+                                        :class="['rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
                                             state.link.target === option.value
-                                                ? 'border-primary bg-primary-50 text-primary'
-                                                : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300']">
+                                                ? 'bg-white text-primary shadow-sm'
+                                                : 'text-slate-500 hover:text-slate-800']">
                                         {{ option.label }}
                                     </button>
+                                </div>
                                 </div>
                                 <template v-if="isLinked">
                                     <FormSelect id="link_uuid" :options="linkOptions" v-model="state.link.uuid"
@@ -65,18 +70,6 @@
                                         {{ $t('messages.linkedChat.createHint') }}
                                     </p>
                                 </template>
-                            </div>
-
-                            <!-- Writing to a whole employee group: picking one fills the
-                                 recipients with its members, which stays editable
-                                 afterwards, so the group is a shortcut and not a
-                                 second kind of conversation. -->
-                            <div class="space-y-1" v-if="!isLinked && userStore.getUser?.company?.group_chat_enabled && state.recipientType === 'employees'">
-                                <FormLabel for="employee_groups" :label="$t('messages.employeeGroups')" />
-                                <FormSelectMultiple id="employee_groups" :options="state.options.employeeGroups"
-                                    :placeholder="$t('messages.selectEmployeeGroups')"
-                                    v-model="state.formChat.employeeGroups" />
-                                <p class="text-xs text-gray-500">{{ $t('messages.employeeGroupsHint') }}</p>
                             </div>
 
                             <div class="space-y-1" v-if="!isLinked">
@@ -90,6 +83,26 @@
                                     v-model="state.formChat.receivers" v-else />
                                 <FormError :error="v$?.formChat?.receivers?.$errors[0]?.$message.toString()" />
                                 <FormError :error="state?.error?.errors?.receiver_uuid?.[0]" />
+                            </div>
+
+                            <!-- Writing to a whole employee group: picking one fills the
+                                 recipients with its members, which stays editable
+                                 afterwards, so the group is a shortcut and not a
+                                 second kind of conversation. -->
+                            <div class="space-y-1" v-if="!isLinked && userStore.getUser?.company?.group_chat_enabled && state.recipientType === 'employees'">
+                                <button v-if="!state.showGroupPicker && !state.formChat.employeeGroups.length" type="button" data-testid="chat-add-group"
+                                    class="-mt-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                    @click="state.showGroupPicker = true">
+                                    <Icon name="ph:users-three" class="h-4 w-4" aria-hidden="true" />
+                                    {{ $t('messages.addWholeGroup') }}
+                                </button>
+                                <template v-else>
+                                <FormLabel for="employee_groups" :label="$t('messages.employeeGroups')" />
+                                <FormSelectMultiple id="employee_groups" :options="state.options.employeeGroups"
+                                    :placeholder="$t('messages.selectEmployeeGroups')"
+                                    v-model="state.formChat.employeeGroups" />
+                                <p class="text-xs text-gray-500">{{ $t('messages.employeeGroupsHint') }}</p>
+                                </template>
                             </div>
 
                             <!-- Said once more before sending: the message goes to a citizen, not a colleague. -->
@@ -108,24 +121,24 @@
 
                             <div class="space-y-1" v-if="!isLinked">
                                 <FormLabel for="message" :label="$t('messages.message')" />
-                                <FormTextArea id="message" name="message" :placeholder="$t('messages.messagePlaceholder')"
-                                    v-model="state.formChat.message" @keydown="handleKeydown" />
-                                <div class="flex items-center justify-between gap-2">
+                                <div class="rounded-xl border border-gray-200 bg-white transition-shadow focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+                                <FormTextArea id="message" name="message" :placeholder="$t('messages.messagePlaceholder')" :rows="props.inline ? 7 : 4"
+                                    class="!border-0 !ring-0 !rounded-b-none" v-model="state.formChat.message" @keydown="handleKeydown" />
+                                <div class="flex flex-wrap items-start gap-x-3 gap-y-1 border-t border-gray-100 px-2 py-1.5">
                                     <!-- Same quick replies as in an ongoing chat, so a conversation can open with one. -->
                                     <ModulesUserMessagesTemplatePicker class="-ml-2" @select="appendTemplate" />
                                     <FormError :error="v$?.formChat?.message?.$errors[0]?.$message.toString()" />
-                                    <span class="ml-auto text-[11px] text-gray-400">{{ $t('messages.sendHint') }}</span>
+                                    <ModulesCitizenMessagesAttachmentPicker v-if="!isLinked" v-model="state.formChat.files" class="pt-1.5" />
+                                    <span class="ml-auto pt-2 text-[11px] text-gray-400">{{ $t('messages.sendHint') }}</span>
                                 </div>
+                                </div>
+                                <FormError :error="attachmentError" />
                                 <FormError :error="state?.error?.errors?.message?.[0]" />
                             </div>
 
-                            <div class="space-y-1" v-if="!isLinked">
-                                <ModulesCitizenMessagesAttachmentPicker v-model="state.formChat.files" />
-                                <FormError :error="attachmentError" />
-                            </div>
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-2">
+                        <div class="mt-6 flex items-center justify-end gap-2" :class="props.inline && 'sticky bottom-0 -mx-6 border-t border-gray-100 bg-white px-6 py-3'">
                             <button type="button" @click="closeModal"
                                 class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
                                 {{ $t('cancel') }}
@@ -140,7 +153,7 @@
                     </form>
                 </LoadingSpinner>
             </template>
-        </Modal>
+        </component>
     </div>
 </template>
 
@@ -168,6 +181,35 @@ const props = defineProps({
         type: Boolean,
         required: true,
     },
+    inline: {
+        type: Boolean,
+        default: false,
+    },
+})
+
+const Modal = resolveComponent('Modal')
+
+// The pane around the form when it opens in the chat itself: a header with the
+// title and a close button, and the form scrolling below it.
+const InlinePane = defineComponent({
+    props: { title: { type: String, default: '' } },
+    emits: ['close'],
+    setup(paneProps, { slots, emit: paneEmit }) {
+        const { t: tr } = useI18n()
+        return () => h('section', { class: 'flex min-h-0 flex-1 flex-col', 'aria-label': paneProps.title, 'data-testid': 'chat-new-pane' }, [
+            h('header', { class: 'flex items-center justify-between border-b border-gray-100 px-6 py-4' }, [
+                h('h2', { class: 'text-base font-semibold text-slate-900' }, paneProps.title),
+                h('button', {
+                    type: 'button',
+                    class: 'flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                    'aria-label': tr('messages.closeNewConversation'),
+                    title: tr('messages.closeNewConversation'),
+                    onClick: () => paneEmit('close'),
+                }, [h(resolveComponent('Icon') as any, { name: 'ph:x', class: 'h-4 w-4', 'aria-hidden': 'true' })]),
+            ]),
+            h('div', { class: 'min-h-0 flex-1 overflow-y-auto px-6 pt-5' }, [h('div', { class: 'mx-auto max-w-2xl' }, slots['modal-body']?.())]),
+        ])
+    },
 })
 const emit = defineEmits(['close', 'chatCreated'])
 const { t } = useI18n()
@@ -178,6 +220,8 @@ const router = useRouter()
 const userUuid = router?.currentRoute?.value?.query?.user_uuid
 
 const state = reactive({
+    // "Tilføj alle i en medarbejdergruppe": the group picker shows when asked for.
+    showGroupPicker: false,
     error: {} as Error,
     formChat: {
         employeeGroups: [] as string[],
@@ -251,10 +295,11 @@ async function createLinkedChat() {
         state.link = { target: 'none', uuid: '' }
         state.formChat.subject = ''
         emit('chatCreated')
-        closeModal()
         if (response?.is_member && chatUuid) {
+            if (!props.inline) closeModal()
             navigateTo(`/messages/${chatUuid}`)
         } else {
+            closeModal()
             successAlert(`${t('alert.success')}!`, t('messages.linkedChat.createdNotMember', { count: response?.member_count ?? 0 }))
         }
     } catch (error: any) {
@@ -462,7 +507,8 @@ async function sendMessage() {
                 v$.value.$reset()
                 emit('chatCreated')
                 navigateTo(`/messages/${chatUuid}`)
-                closeModal()
+                // Inline, the navigation itself replaces the form; closing would go back to the list.
+                if (!props.inline) closeModal()
             }
         } catch (error: any) {
             state.error = error

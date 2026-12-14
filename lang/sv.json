@@ -10973,7 +10973,8 @@
             "delete": "Radera",
             "edit": "Redigera",
             "more": "Mer",
-            "download": "Ladda ner"
+            "download": "Ladda ner",
+            "copy": "Kopiera text"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chatt raderad",
@@ -10983,7 +10984,10 @@
             "messageSuccessfullyUpdated": "Meddelande uppdaterad",
             "messagePinned": "Meddelande fäst",
             "messageUnpinned": "Fästning borttagen",
-            "pinLimitReached": "Du kan fästa upp till 3 meddelanden i en chatt. Ta bort en fästning först."
+            "pinLimitReached": "Du kan fästa upp till 3 meddelanden i en chatt. Ta bort en fästning först.",
+            "messageCopied": "Texten är kopierad",
+            "copyFailed": "Texten kunde inte kopieras",
+            "allRead": "Alla konversationer är markerade som lästa"
         },
         "allChats": "Alla chattar",
         "allMessagesAreLoaded": "Alla meddelanden är indläst",
@@ -11088,7 +11092,7 @@
         "employeeGroupsHint": "Gruppens medlemmar läggs till som mottagare, och du kan ändra listan efteråt.",
         "linkedChat": {
             "linkTo": "Koppla till",
-            "none": "Inget",
+            "none": "Välj själv",
             "department": "Avdelning",
             "employeeGroup": "Medarbetargrupp",
             "chooseDepartment": "Välj avdelning",
@@ -11100,7 +11104,81 @@
             "groupLabel": "Grupp: {name}",
             "membersManagedBy": "Medlemmar styrs av {name}.",
             "archived": "Den här chatten är arkiverad eftersom avdelningen eller medarbetargruppen har tagits bort. Du kan läsa den, men inte skriva."
-        }
+        },
+        "filter": {
+            "label": "Visa konversationer",
+            "all": "Alla",
+            "unread": "Olästa",
+            "noUnread": "Inga olästa konversationer.",
+            "showAll": "Visa alla konversationer",
+            "saved": "Sparade"
+        },
+        "newMessagesDivider": "Nya meddelanden",
+        "newBelow": "1 nytt meddelande | {count} nya meddelanden",
+        "enterHint": "Enter skickar. Shift+Enter ger ny rad. *fet* och _kursiv_ fungerar.",
+        "draftLabel": "Utkast",
+        "pendingFiles": {
+            "label": "Filer som skickas med meddelandet",
+            "remove": "Ta bort {name}"
+        },
+        "personCard": {
+            "open": "Visa kort för {name}",
+            "online": "Online nu",
+            "offline": "Inte online",
+            "phone": "Telefon",
+            "email": "E-post",
+            "directMessage": "Skicka direktmeddelande"
+        },
+        "reactions": {
+            "add": "Reagera med {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "Reaktionen kunde inte sparas"
+        },
+        "shift": {
+            "until": "I tjänst till {time}",
+            "nextToday": "Nästa pass kl. {time}",
+            "nextTomorrow": "Nästa pass i morgon {time}",
+            "nextOn": "Nästa pass {day} {time}"
+        },
+        "schedule": {
+            "button": "Skicka senare",
+            "title": "Skicka meddelandet",
+            "inOneHour": "Om en timme",
+            "todayAt": "I dag kl. {time}",
+            "tomorrowAt": "I morgon {time}",
+            "custom": "Välj tid",
+            "plan": "Planera",
+            "waiting": "1 planerat meddelande | {count} planerade meddelanden",
+            "nextAt": "nästa {when}",
+            "cancel": "Dra tillbaka",
+            "planned": "Meddelandet skickas {when}",
+            "failed": "Det planerade meddelandet kunde inte sparas",
+            "tomorrowInline": "i morgon {time}"
+        },
+        "saved": {
+            "add": "Spara till senare",
+            "remove": "Ta bort från sparade",
+            "added": "Meddelandet är sparat",
+            "removed": "Borttaget från sparade",
+            "failed": "Meddelandet kunde inte sparas",
+            "marked": "Sparat",
+            "empty": "Du har inte sparat några meddelanden. Spara ett från menyn på meddelandet.",
+            "attachment": "Bifogad fil"
+        },
+        "thread": {
+            "title": "Tråd",
+            "reply": "Svara i tråd",
+            "replies": "1 svar | {count} svar",
+            "lastAt": "senast {time}",
+            "close": "Stäng tråd",
+            "loading": "Hämtar svar …",
+            "empty": "Inga svar ännu. Skriv det första nedan.",
+            "placeholder": "Svara i tråden …",
+            "send": "Skicka svar",
+            "failed": "Svaret kunde inte skickas"
+        },
+        "closeNewConversation": "Stäng ny konversation",
+        "addWholeGroup": "Lägg till alla i en medarbetargrupp"
     },
     "map": {
         "layers": {
@@ -20650,7 +20728,9 @@
         "saved": "Aviseringstyper sparade",
         "loadError": "Aviseringstyperna kunde inte läsas in.",
         "retry": "Försök igen",
-        "masterOffHint": "Vissa reglage är nedtonade eftersom motsvarande reglage ovan (e-post- eller systemaviseringar) är avstängt."
+        "masterOffHint": "Vissa reglage är nedtonade eftersom motsvarande reglage ovan (e-post- eller systemaviseringar) är avstängt.",
+        "onlyOnShift": "Bara när jag har pass",
+        "onlyOnShiftHint": "Utanför dina pass i schemat kommer ingen push. Meddelandena väntar i appen, och en {'@'}omnämning kommer alltid fram."
     },
     "epikrise": {
         "tab": "Epikriser",

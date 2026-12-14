@@ -40,6 +40,14 @@
                             <p v-if="category.description" class="text-xs text-gray-500 mt-0.5">
                                 {{ category.description }}
                             </p>
+                            <!-- Chat: push only while you are on shift (from the schedule). The bell keeps everything. -->
+                            <label v-if="category.supports_only_on_shift" class="mt-2 flex items-start gap-2 text-xs text-gray-700"
+                                data-testid="only-on-shift">
+                                <input type="checkbox" class="mt-0.5 rounded border-gray-300 text-primary focus:ring-primary/40"
+                                    v-model="category.only_on_shift" :disabled="!category.push_enabled || !systemMasterOn" />
+                                <span>{{ $t('notificationPreferences.onlyOnShift') }}
+                                    <span class="block text-gray-500">{{ $t('notificationPreferences.onlyOnShiftHint') }}</span></span>
+                            </label>
                         </div>
 
                         <div class="flex md:flex-col items-center md:justify-center gap-x-2 gap-y-1">
@@ -160,6 +168,7 @@ async function save() {
             push_enabled: isLocked(category) ? true : !!category.push_enabled,
             email_enabled: isLocked(category) && category.has_email ? true : !!category.email_enabled,
             frequency: category.frequency ?? 'instant',
+            only_on_shift: !!category.only_on_shift,
         }))
         const response = await notificationPreferenceService.update(preferences)
         if (response?.data) {

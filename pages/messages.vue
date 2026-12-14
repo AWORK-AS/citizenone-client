@@ -10,12 +10,11 @@
                 v-if="state.error?.message && state.error.message.length > 0" />
 
             <!-- Two-Panel Chat Layout -->
-            <div class="flex bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
-                style="height: 82vh;">
+            <div class="chat-shell flex bg-white rounded-xl border border-surface-200 overflow-hidden">
 
                 <!-- Left Sidebar -->
                 <div
-                    :class="route.params.chat_uuid ? 'hidden md:flex md:w-72 flex-shrink-0 border-r border-gray-100 flex-col relative overflow-hidden' : 'w-full md:w-72 flex-shrink-0 md:border-r border-gray-100 flex flex-col relative overflow-hidden'">
+                    :class="hasOpenPane ? 'hidden md:flex md:w-72 flex-shrink-0 border-r border-gray-100 flex-col relative overflow-hidden' : 'w-full md:w-72 flex-shrink-0 md:border-r border-gray-100 flex flex-col relative overflow-hidden'">
                     <div :class="state.isPageLoading ? 'opacity-20 pointer-events-none' : ''"
                         class="flex flex-col h-full">
                         <ModulesUserMessagesChats :chats="state.chats"
@@ -29,7 +28,7 @@
                 </div>
 
                 <!-- Right Panel -->
-                <div :class="route.params.chat_uuid ? 'flex' : 'hidden md:flex'"
+                <div :class="hasOpenPane ? 'flex' : 'hidden md:flex'"
                     class="flex-1 flex-col overflow-hidden h-full">
                     <NuxtPage />
                 </div>
@@ -46,6 +45,8 @@ import type { Error } from '@/types'
 
 const runtimeConfig = useRuntimeConfig()
 const route = useRoute()
+// A conversation or the new-conversation form is open on the right (on a phone it takes the screen).
+const hasOpenPane = computed(() => !!route.params.chat_uuid || route.path.endsWith('/messages/new'))
 let currentTablePage = 1
 
 provide('fetchChats', fetchChats)
@@ -56,6 +57,10 @@ const state = reactive({
     error: {} as Error,
     isPageLoading: false,
 })
+
+// The conversation page looks up the one-to-one chat with a colleague here (name card).
+provide('chatList', computed(() => state.chats?.data || []))
+
 
 onMounted(() => {
     fetchChats()

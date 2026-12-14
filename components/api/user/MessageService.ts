@@ -30,6 +30,7 @@ class MessageService extends BaseAPIService {
         return await this.request(`/user/chats/${chatUuid}/pin`, 'DELETE')
     }
 
+    // With thread_uuid: the replies in that thread (staff chats).
     async fetchChatHistory(params: object): Promise<any> {
         return await this.request(`/user/chat-messages`, 'GET', params)
     }
@@ -50,6 +51,46 @@ class MessageService extends BaseAPIService {
 
     async unpinChatMessage(messageUuid: string): Promise<PinnedChatMessageResponse> {
         return await this.request(`/user/chat-messages/${messageUuid}/pin`, 'DELETE')
+    }
+
+    // 👍 ✅ ... on a message: on, or off again when you already gave it.
+    async reactToMessage(messageUuid: string, emoji: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}/reactions`, 'POST', { emoji })
+    }
+
+    // "Gem til senere": personal bookmarks on messages.
+    async saveMessage(messageUuid: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}/save`, 'POST')
+    }
+
+    async unsaveMessage(messageUuid: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}/save`, 'DELETE')
+    }
+
+    async fetchSaved(): Promise<any> {
+        return await this.request(`/user/saved-chat-messages`, 'GET')
+    }
+
+    // "Send senere": your own planned messages in a chat.
+    async scheduleMessage(params: { chat_uuid: string, message: string, send_at: string, mentions?: string[] }): Promise<any> {
+        return await this.request(`/user/scheduled-chat-messages`, 'POST', params)
+    }
+
+    async fetchScheduled(chatUuid: string): Promise<any> {
+        return await this.request(`/user/scheduled-chat-messages?chat_uuid=${encodeURIComponent(chatUuid)}`, 'GET')
+    }
+
+    async cancelScheduled(uuid: string): Promise<any> {
+        return await this.request(`/user/scheduled-chat-messages/${uuid}`, 'DELETE')
+    }
+
+    // "På vagt til 15:00" for the colleagues in a chat (published work shifts only).
+    async fetchShiftStatus(chatUuid: string): Promise<any> {
+        return await this.request(`/user/chats/${chatUuid}/shift-status`, 'GET')
+    }
+
+    async fetchChatMessage(messageUuid: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}`, 'GET')
     }
 
     async updateGroupChatName(chatUuid: any, params: object): Promise<any> {

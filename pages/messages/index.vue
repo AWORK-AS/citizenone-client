@@ -12,33 +12,22 @@
             </div>
             <button
                 class="px-6 py-2.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-600 transition-colors shadow-sm"
-                @click="state.isNewChatOpen = true">
+                @click="navigateTo('/messages/new')">
                 {{ $t('messages.newConversation') }}
             </button>
         </div>
-
-        <ModulesUserMessagesModalNewChat :isModalOpen="state.isNewChatOpen" @close="state.isNewChatOpen = false"
-            @chatCreated="fetchChats?.()" />
     </div>
 </template>
 
 <script setup lang="ts">
-const fetchChats = inject('fetchChats') as any
 const route = useRoute()
 const router = useRouter()
-
-const state = reactive({
-    isNewChatOpen: false,
-})
 
 // Desktop Dock quick action ("Ny samtale") arrives as citizenone://messages?action=new,
 // which app.vue turns into a normal navigation with this query param - see
 // citizenone-desktop's Dock menu (main.ts). Cleared via replace so a later
-// refresh/back doesn't reopen the modal.
+// refresh/back doesn't reopen the form.
 onMounted(() => {
-    if (route.query.action === 'new') {
-        state.isNewChatOpen = true
-        router.replace({ query: {} })
-    }
+    if (route.query.action === 'new') router.replace('/messages/new')
 })
 </script>
