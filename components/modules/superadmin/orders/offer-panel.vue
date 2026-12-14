@@ -194,6 +194,10 @@
             </dl>
 
             <p v-if="offer.message" class="rounded-lg bg-surface-canvas px-3 py-2 whitespace-pre-line text-ink-body">{{ offer.message }}</p>
+            <FormButton v-if="!offer.acceptance" buttonStyle="link" class="!px-0 !py-1" :disabled="busy" @click="receipt" data-testid="offer-download">
+                <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
+                {{ $t('offers.download') }}
+            </FormButton>
 
             <Alert v-if="order.status === 'declined'" type="danger"
                 :text="$t('superadmin.companyOrders.offer.declined', { date: formatDate(offer.declined_at), reason: offer.decline_reason || '—' })" />
@@ -420,7 +424,7 @@ function withdraw() {
 async function receipt() {
     state.saving = true
     try {
-        downloadBlob(await companyOrderService.offerReceipt(props.order.uuid), `tilbud-kvittering-${props.order.uuid.slice(0, 8)}.pdf`)
+        downloadBlob(await companyOrderService.offerReceipt(props.order.uuid), `${props.order.offer?.acceptance ? 'tilbud-kvittering' : 'tilbud'}-${props.order.uuid.slice(0, 8)}.pdf`)
     } catch (error: any) {
         errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.loadFailed'))
     }

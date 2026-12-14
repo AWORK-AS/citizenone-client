@@ -24,7 +24,15 @@
         <!-- What is offered -->
         <section v-if="offer.quote" class="bg-white border border-line rounded-xl shadow-sm" data-testid="offer-quote">
             <div class="px-5 py-4 border-b border-line">
-                <h2 class="text-[13px] font-semibold text-ink">{{ $t('offers.quoteTitle', { company: offer.company?.name || '' }) }}</h2>
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <h2 class="text-[13px] font-semibold text-ink">{{ $t('offers.quoteTitle', { company: offer.company?.name || '' }) }}</h2>
+                    <!-- The offer as a PDF, to keep or pass on before answering; once accepted, the receipt below -->
+                    <FormButton v-if="!preview && !offer.acceptance" buttonStyle="link" class="!px-0 !py-0 text-[12px]" :disabled="busy"
+                        @click="emit('receipt')" data-testid="offer-download">
+                        <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('offers.download') }}
+                    </FormButton>
+                </div>
                 <p v-if="intro" class="text-[12px] text-ink-muted" data-testid="offer-intro">{{ intro }}</p>
                 <p v-if="offer.company?.cvr" class="text-[12px] text-ink-muted">{{ $t('offers.cvr', { cvr: offer.company.cvr }) }}</p>
             </div>

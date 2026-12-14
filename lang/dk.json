@@ -25358,6 +25358,7 @@
         "paymentFailed": "Betalingen gik ikke igennem. Prøv igen, evt. med et andet kort.",
         "paidToast": "Betalingen er gennemført, og licenserne er startet.",
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
+        "download": "Hent tilbud (PDF)",
         "previewBanner": "Forhåndsvisning: sådan ser kunden tilbuddet. Intet er sendt endnu, og kun du kan ændre det.",
         "cardFee": "Kortgebyr",
         "start": {
