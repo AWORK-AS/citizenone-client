@@ -18193,6 +18193,19 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per månad",
+            "copy": {
+                "button": "Kopiera erbjudande",
+                "title": "Kopiera erbjudande",
+                "intro": "Ett nytt utkast med samma produkter, antal, rabatter och avtalslängd. Den gamla ordern ändras inte.",
+                "who": "Vilken kund",
+                "same": "Samma kund ({company})",
+                "other": "En annan kund",
+                "note": "Produkter som inte längre säljs tas inte med. En annan kunds avtal blir 1 år.",
+                "cancel": "Avbryt",
+                "confirm": "Kopiera",
+                "done": "Utkastet har skapats.",
+                "doneSkipped": "Utkastet har skapats. Inte med, eftersom de inte längre säljs: {products}."
+            },
             "catalog": {
                 "open": "Produktkatalog",
                 "title": "Produktkatalog",
@@ -18641,6 +18654,9 @@
                 "newCustomer": "Ny kund? Skapa den från en",
                 "inquiries": "förfrågan"
             },
+            "period": "Period",
+            "lastDays": "Senaste {days} dagarna",
+            "pdf": "Hämta erbjudande till {company} (PDF)",
             "badgeHint": "Olästa meddelanden från kunder på dina offerter",
             "whose": "Vems offerter",
             "which": "Vilka offerter",

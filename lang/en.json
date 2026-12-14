@@ -18278,6 +18278,19 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per month",
+            "copy": {
+                "button": "Copy offer",
+                "title": "Copy offer",
+                "intro": "A new draft with the same products, quantities, discounts and contract length. The old order is not changed.",
+                "who": "Which customer",
+                "same": "Same customer ({company})",
+                "other": "Another customer",
+                "note": "Products no longer sold are left out. Another customer’s agreement becomes 1 year.",
+                "cancel": "Cancel",
+                "confirm": "Copy",
+                "done": "The draft has been created.",
+                "doneSkipped": "The draft has been created. Left out, as they are no longer sold: {products}."
+            },
             "catalog": {
                 "open": "Product catalogue",
                 "title": "Product catalogue",
@@ -18726,6 +18739,9 @@
                 "newCustomer": "New customer? Create it from an",
                 "inquiries": "inquiry"
             },
+            "period": "Period",
+            "lastDays": "Last {days} days",
+            "pdf": "Download offer for {company} (PDF)",
             "badgeHint": "Unread customer messages on your offers",
             "whose": "Whose offers",
             "which": "Which offers",
