@@ -371,6 +371,21 @@
 
             <!-- Message Input -->
             <div v-else class="flex-shrink-0 border-t border-gray-100 px-4 py-3 bg-white">
+                <!-- Your planned messages in this chat, with a way to call them back. -->
+                <details v-if="state.scheduled.length" class="mb-2 rounded-lg border border-surface-200 bg-surface-50 text-xs" data-testid="chat-scheduled">
+                    <summary class="flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-slate-600">
+                        <Icon name="ph:clock" class="h-3.5 w-3.5" aria-hidden="true" />
+                        {{ $t('messages.schedule.waiting', state.scheduled.length, { count: state.scheduled.length }) }}
+                        <span class="text-slate-400">· {{ $t('messages.schedule.nextAt', { when: scheduledWhen(state.scheduled[0].send_at) }) }}</span>
+                    </summary>
+                    <ul class="border-t border-surface-200">
+                        <li v-for="item in state.scheduled" :key="item.uuid" class="flex items-start gap-2 px-3 py-2">
+                            <span class="shrink-0 font-medium text-slate-600">{{ scheduledWhen(item.send_at) }}</span>
+                            <span class="min-w-0 flex-1 truncate text-slate-700">{{ item.message }}</span>
+                            <button type="button" class="shrink-0 text-red-600 hover:underline" @click="cancelScheduled(item)">{{ $t('messages.schedule.cancel') }}</button>
+                        </li>
+                    </ul>
+                </details>
                 <!-- Files wait here until you press send, so a wrong screenshot can be taken back. -->
                 <ul v-if="state.pendingFiles.length" class="mb-2 flex flex-wrap gap-2" data-testid="chat-pending-files"
                     :aria-label="$t('messages.pendingFiles.label')">
@@ -423,6 +438,9 @@
                         @keydown.enter.exact.prevent="onEnter" @keydown.tab="onTab" @keydown.up="onArrowUp" @keydown.down="onArrowDown"
                         @keydown.esc="state.mentionQuery = null" @input="updateMentionQuery" @click="updateMentionQuery" @paste="handlePaste" />
 
+                    <!-- Send later (text only) -->
+                    <ModulesUserMessagesScheduleMenu :disabled="state.isPageLoading || !state.message.trim() || state.pendingFiles.length > 0"
+                        @schedule="scheduleMessage" />
                     <!-- Send Button -->
                     <button type="button"
                         class="chat-send w-10 h-10 rounded-lg bg-primary text-white hover:bg-primary-600 flex items-center justify-center transition-colors flex-shrink-0 disabled:bg-primary-50 disabled:text-primary-300 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -556,6 +574,8 @@ const state = reactive({
     mentions: {} as Record<string, string>,
     // user uuid -> { on_shift, until, next_start } from the published schedule.
     shiftStatus: {} as Record<string, any>,
+    // Your messages planned for later in this chat.
+    scheduled: [] as { uuid: string, message: string, send_at: string }[],
     modal: {
         isDeleteConfirmationOpen: false,
         isEditChatMessageOpen: false,
@@ -636,6 +656,8 @@ function loadChat() {
     state.mentionQuery = null
     state.shiftStatus = {}
     loadShiftStatus(chatUuid)
+    state.scheduled = []
+    loadScheduled(chatUuid)
     state.message = unsentStore.get(chatUuid)
     state.stickyDate = ''
     state.messages = []
@@ -887,7 +909,45 @@ function onEscape(event: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
-const { clock, shiftLabel } = useChatFormat()
+const { clock, shiftLabel, whenAhead } = useChatFormat()
+
+async function loadScheduled(uuid: string) {
+    try {
+        const response = await messageService.fetchScheduled(uuid)
+        if (uuid === chatUuid && Array.isArray(response?.data)) state.scheduled = response.data
+    } catch (error: any) { }
+}
+
+async function scheduleMessage(sendAt: string) {
+    const text = state.message.trim()
+    if (!text || !(await confirmChatText(text))) return
+    try {
+        const response = await messageService.scheduleMessage({ chat_uuid: chatUuid, message: text, send_at: sendAt, mentions: mentionUuidsIn(text) })
+        if (response?.data) {
+            state.scheduled = [...state.scheduled, response.data].sort((a, b) => a.send_at.localeCompare(b.send_at))
+            state.message = ''
+            state.mentions = {}
+            successAlert(`${t('alert.success')}!`, t('messages.schedule.planned', { when: scheduledWhen(response.data.send_at) }))
+        }
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.schedule.failed'))
+    }
+}
+
+async function cancelScheduled(item: { uuid: string, message: string }) {
+    try {
+        await messageService.cancelScheduled(item.uuid)
+        state.scheduled = state.scheduled.filter((s) => s.uuid !== item.uuid)
+        // Back in the field, so it can be changed and sent or planned again.
+        if (!state.message.trim()) state.message = item.message
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.schedule.failed'))
+    }
+}
+
+function scheduledWhen(iso: string): string {
+    return whenAhead(iso)
+}
 
 async function loadShiftStatus(uuid: string) {
     try {

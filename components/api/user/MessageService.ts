@@ -57,6 +57,19 @@ class MessageService extends BaseAPIService {
         return await this.request(`/user/chat-messages/${messageUuid}/reactions`, 'POST', { emoji })
     }
 
+    // "Send senere": your own planned messages in a chat.
+    async scheduleMessage(params: { chat_uuid: string, message: string, send_at: string, mentions?: string[] }): Promise<any> {
+        return await this.request(`/user/scheduled-chat-messages`, 'POST', params)
+    }
+
+    async fetchScheduled(chatUuid: string): Promise<any> {
+        return await this.request(`/user/scheduled-chat-messages?chat_uuid=${encodeURIComponent(chatUuid)}`, 'GET')
+    }
+
+    async cancelScheduled(uuid: string): Promise<any> {
+        return await this.request(`/user/scheduled-chat-messages/${uuid}`, 'DELETE')
+    }
+
     // "På vagt til 15:00" for the colleagues in a chat (published work shifts only).
     async fetchShiftStatus(chatUuid: string): Promise<any> {
         return await this.request(`/user/chats/${chatUuid}/shift-status`, 'GET')

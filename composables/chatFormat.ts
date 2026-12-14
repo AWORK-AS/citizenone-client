@@ -57,7 +57,20 @@ export function useChatFormat() {
         return t('messages.shift.nextOn', { day: new Intl.DateTimeFormat(intlLocale.value, { weekday: 'short' }).format(next), time: clock(next) })
     }
 
-    return { clock, listTime, shiftLabel }
+    /** A time ahead: "15:00" today, "i morgen 07:00", "fre. 07:00", "24. dec. 07:00". */
+    function whenAhead(value: string | Date | null | undefined): string {
+        if (!value) return ''
+        const date = new Date(value)
+        if (isNaN(date.getTime())) return ''
+        const days = Math.round((startOfDay(date) - startOfDay(new Date())) / 86400000)
+        if (days <= 0) return clock(date)
+        // Used inside sentences ("sendes i morgen 07:00"), so lower case.
+        if (days === 1) return t('messages.schedule.tomorrowInline', { time: clock(date) })
+        const options: Intl.DateTimeFormatOptions = days < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' }
+        return `${new Intl.DateTimeFormat(intlLocale.value, options).format(date)} ${clock(date)}`
+    }
+
+    return { clock, listTime, shiftLabel, whenAhead }
 }
 
 /** "Mette Holm" -> "MH", "Dagholdet" -> "DA", "Sommerferie 2026" -> "SO". */

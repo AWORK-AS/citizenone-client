@@ -11125,6 +11125,21 @@
             "nextToday": "Næste vagt kl. {time}",
             "nextTomorrow": "Næste vagt i morgen {time}",
             "nextOn": "Næste vagt {day} {time}"
+        },
+        "schedule": {
+            "button": "Send senere",
+            "title": "Send beskeden",
+            "inOneHour": "Om en time",
+            "todayAt": "I dag kl. {time}",
+            "tomorrowAt": "I morgen {time}",
+            "custom": "Vælg tidspunkt",
+            "plan": "Planlæg",
+            "waiting": "1 planlagt besked | {count} planlagte beskeder",
+            "nextAt": "næste {when}",
+            "cancel": "Træk tilbage",
+            "planned": "Beskeden sendes {when}",
+            "failed": "Den planlagte besked kunne ikke gemmes",
+            "tomorrowInline": "i morgen {time}"
         }
     },
     "map": {
@@ -20741,7 +20756,7 @@
         "retry": "Prøv igen",
         "masterOffHint": "Nogle kontakter er nedtonede, fordi den tilsvarende kontakt ovenfor (e-mail- eller systemnotifikationer) er slået fra.",
         "onlyOnShift": "Kun mens jeg er på vagt",
-        "onlyOnShiftHint": "Uden for dine vagter i vagtplanen kommer der ingen push. Beskederne ligger klar i appen, og en @omtale kommer altid igennem."
+        "onlyOnShiftHint": "Uden for dine vagter i vagtplanen kommer der ingen push. Beskederne ligger klar i appen, og en {'@'}omtale kommer altid igennem."
     },
     "epikrise": {
         "tab": "Epikriser",
