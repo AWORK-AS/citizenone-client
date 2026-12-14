@@ -50,6 +50,11 @@ class CompanyOrderService extends BaseAPIService {
         return await this.request(`/superadmin/company-orders/${orderUuid}/retry`, 'POST')
     }
 
+    /** A new draft with this order's lines and discounts, for the same customer or `companyUuid`. */
+    async copy(orderUuid: string, companyUuid: string | null = null): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/copy`, 'POST', companyUuid ? { company_uuid: companyUuid } : {})
+    }
+
     async cancel(orderUuid: string): Promise<any> {
         return await this.request(`/superadmin/company-orders/${orderUuid}/cancel`, 'POST')
     }

@@ -63,6 +63,19 @@
                     </div>
                 </div>
 
+                <!-- How the offers go, per seller: the same report as on Ordrer -->
+                <div class="space-y-2">
+                    <div class="inline-flex rounded-lg border border-line bg-white p-0.5" role="group" :aria-label="$t('superadmin.offersPage.period')">
+                        <button v-for="days in REPORT_PERIODS" :key="days" type="button" @click="state.reportDays = days"
+                            class="rounded-md px-3 py-1 text-[12px] font-semibold transition-colors"
+                            :class="state.reportDays === days ? 'bg-[#f0faf9] text-primary' : 'text-ink-muted hover:text-ink'"
+                            :aria-pressed="state.reportDays === days" :data-testid="`offers-report-${days}`">
+                            {{ $t('superadmin.offersPage.lastDays', { days }) }}
+                        </button>
+                    </div>
+                    <ModulesSuperadminOrdersOfferReport :from="reportPeriod.from" :to="reportPeriod.to" />
+                </div>
+
                 <LoadingSpinner :isActive="state.loading">
                     <Alert v-if="state.error" type="danger" :text="state.error" />
 
@@ -113,6 +126,13 @@
                                         </span>
                                     </td>
                                     <td class="px-5 py-2.5 text-right whitespace-nowrap">
+                                        <!-- The offer as a PDF (the receipt once accepted), without opening it -->
+                                        <button type="button" class="mr-3 inline-flex align-middle text-ink-muted hover:text-primary disabled:opacity-50"
+                                            :disabled="state.downloading === order.uuid" @click="download(order)"
+                                            :aria-label="$t('superadmin.offersPage.pdf', { company: order.company?.name || '' })"
+                                            :title="$t('superadmin.offersPage.pdf', { company: order.company?.name || '' })" data-testid="offers-pdf">
+                                            <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
+                                        </button>
                                         <NuxtLink :to="`/superadmin/companies/${order.company?.uuid}/orders/${order.uuid}`"
                                             class="text-[12px] font-semibold text-secondary hover:underline" data-testid="offers-open">
                                             {{ order.offer.unread_messages > 0 ? $t('superadmin.offersPage.answer') : $t('superadmin.companyOrders.open') }}
@@ -142,12 +162,13 @@ import { apiSearchParam } from '@/composables/listQuery'
 import { usePermissions } from '@/composables/usePermissions'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { orderStatusKey, orderStatusVariant } from '@/composables/superadminOrder'
-import { daysLeft } from '@/composables/customerOffer'
+import { daysLeft, downloadBlob } from '@/composables/customerOffer'
 
 type Whose = 'mine' | 'all'
 type Which = 'open' | 'unread' | 'all'
 
 const PER_PAGE = 100
+const REPORT_PERIODS = [30, 90, 365] as const
 
 const runtimeConfig = useRuntimeConfig()
 const { t } = useI18n()
@@ -160,6 +181,8 @@ const state = reactive({
     more: false,
     loading: true,
     error: '',
+    reportDays: 90 as number,
+    downloading: '' as string,
     create: { open: false, search: '', results: [] as any[], searching: false, busy: false },
 })
 
@@ -217,6 +240,26 @@ const whichOptions = computed(() => [
     { value: 'unread' as Which, label: t('superadmin.offersPage.unread') },
     { value: 'all' as Which, label: t('superadmin.offersPage.all') },
 ])
+const isoDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const reportPeriod = computed(() => {
+    const to = new Date()
+    const from = new Date(to)
+    from.setDate(from.getDate() - state.reportDays + 1)
+    return { from: isoDay(from), to: isoDay(to) }
+})
+
+async function download(order: any) {
+    if (state.downloading) return
+    state.downloading = order.uuid
+    try {
+        const name = String(order.company?.name || 'kunde').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+        downloadBlob(await companyOrderService.offerReceipt(order.uuid), `tilbud-${name}.pdf`)
+    } catch (error: any) {
+        state.error = error?.message || t('superadmin.companyOrders.loadFailed')
+    }
+    state.downloading = ''
+}
+
 const emptyKey = computed(() => `superadmin.offersPage.empty.${state.which}`)
 
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
