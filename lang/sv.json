@@ -10787,17 +10787,17 @@
         "markUnread": "Markera som oläst",
         "quickReply": "Svara {name} …",
         "cody": {
-            "ask": "Ska Cody skriva ett utkast?",
+            "ask": "Ska Cody AI skriva ett utkast?",
             "instructionLabel": "Vad ska mejlet säga?",
             "replyPlaceholder": "Vad ska svaret säga? (valfritt)",
             "newPlaceholder": "Vad handlar mejlet om?",
             "make": "Skriv utkast",
-            "writing": "Cody skriver …",
-            "done": "Utkast från Cody. Läs igenom och justera innan du skickar.",
+            "writing": "Cody AI skriver …",
+            "done": "Utkast från Cody AI. Läs igenom och justera innan du skickar.",
             "retry": "Försök igen",
-            "quick": "Låt Cody svara",
-            "failed": "Cody kunde inte skriva ett utkast just nu. Försök igen.",
-            "usesCitizen": "Cody använder också det du får se om {name}.",
+            "quick": "Låt Cody AI svara",
+            "failed": "Cody AI kunde inte skriva ett utkast just nu. Försök igen.",
+            "usesCitizen": "Cody AI använder också det du får se om {name}.",
             "styleLabel": "Ändra ton",
             "styles": {
                 "shorter": "Kortare",
@@ -18193,6 +18193,19 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per månad",
+            "copy": {
+                "button": "Kopiera erbjudande",
+                "title": "Kopiera erbjudande",
+                "intro": "Ett nytt utkast med samma produkter, antal, rabatter och avtalslängd. Den gamla ordern ändras inte.",
+                "who": "Vilken kund",
+                "same": "Samma kund ({company})",
+                "other": "En annan kund",
+                "note": "Produkter som inte längre säljs tas inte med. En annan kunds avtal blir 1 år.",
+                "cancel": "Avbryt",
+                "confirm": "Kopiera",
+                "done": "Utkastet har skapats.",
+                "doneSkipped": "Utkastet har skapats. Inte med, eftersom de inte längre säljs: {products}."
+            },
             "catalog": {
                 "open": "Produktkatalog",
                 "title": "Produktkatalog",
@@ -18641,6 +18654,9 @@
                 "newCustomer": "Ny kund? Skapa den från en",
                 "inquiries": "förfrågan"
             },
+            "period": "Period",
+            "lastDays": "Senaste {days} dagarna",
+            "pdf": "Hämta erbjudande till {company} (PDF)",
             "badgeHint": "Olästa meddelanden från kunder på dina offerter",
             "whose": "Vems offerter",
             "which": "Vilka offerter",

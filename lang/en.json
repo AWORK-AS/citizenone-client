@@ -10787,17 +10787,17 @@
         "markUnread": "Mark as unread",
         "quickReply": "Reply to {name} …",
         "cody": {
-            "ask": "Should Cody write a draft?",
+            "ask": "Should Cody AI write a draft?",
             "instructionLabel": "What should the mail say?",
             "replyPlaceholder": "What should the reply say? (optional)",
             "newPlaceholder": "What is the mail about?",
             "make": "Write draft",
-            "writing": "Cody is writing …",
-            "done": "Draft by Cody. Read it through and edit it before you send.",
+            "writing": "Cody AI is writing …",
+            "done": "Draft by Cody AI. Read it through and edit it before you send.",
             "retry": "Try again",
-            "quick": "Let Cody reply",
-            "failed": "Cody could not write a draft right now. Try again.",
-            "usesCitizen": "Cody also uses what you may see about {name}.",
+            "quick": "Let Cody AI reply",
+            "failed": "Cody AI could not write a draft right now. Try again.",
+            "usesCitizen": "Cody AI also uses what you may see about {name}.",
             "styleLabel": "Change tone",
             "styles": {
                 "shorter": "Shorter",
@@ -18278,6 +18278,19 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per month",
+            "copy": {
+                "button": "Copy offer",
+                "title": "Copy offer",
+                "intro": "A new draft with the same products, quantities, discounts and contract length. The old order is not changed.",
+                "who": "Which customer",
+                "same": "Same customer ({company})",
+                "other": "Another customer",
+                "note": "Products no longer sold are left out. Another customer’s agreement becomes 1 year.",
+                "cancel": "Cancel",
+                "confirm": "Copy",
+                "done": "The draft has been created.",
+                "doneSkipped": "The draft has been created. Left out, as they are no longer sold: {products}."
+            },
             "catalog": {
                 "open": "Product catalogue",
                 "title": "Product catalogue",
@@ -18726,6 +18739,9 @@
                 "newCustomer": "New customer? Create it from an",
                 "inquiries": "inquiry"
             },
+            "period": "Period",
+            "lastDays": "Last {days} days",
+            "pdf": "Download offer for {company} (PDF)",
             "badgeHint": "Unread customer messages on your offers",
             "whose": "Whose offers",
             "which": "Which offers",
