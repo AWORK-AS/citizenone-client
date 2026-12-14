@@ -11114,6 +11114,17 @@
             "phone": "Telefon",
             "email": "E-mail",
             "directMessage": "Send direkte besked"
+        },
+        "reactions": {
+            "add": "Reager med {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "Reaktionen kunne ikke gemmes"
+        },
+        "shift": {
+            "until": "På vagt til {time}",
+            "nextToday": "Næste vagt kl. {time}",
+            "nextTomorrow": "Næste vagt i morgen {time}",
+            "nextOn": "Næste vagt {day} {time}"
         }
     },
     "map": {
@@ -20728,7 +20739,9 @@
         "saved": "Notifikationstyper gemt",
         "loadError": "Notifikationstyperne kunne ikke indlæses.",
         "retry": "Prøv igen",
-        "masterOffHint": "Nogle kontakter er nedtonede, fordi den tilsvarende kontakt ovenfor (e-mail- eller systemnotifikationer) er slået fra."
+        "masterOffHint": "Nogle kontakter er nedtonede, fordi den tilsvarende kontakt ovenfor (e-mail- eller systemnotifikationer) er slået fra.",
+        "onlyOnShift": "Kun mens jeg er på vagt",
+        "onlyOnShiftHint": "Uden for dine vagter i vagtplanen kommer der ingen push. Beskederne ligger klar i appen, og en @omtale kommer altid igennem."
     },
     "epikrise": {
         "tab": "Epikriser",

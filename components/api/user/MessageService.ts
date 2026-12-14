@@ -52,6 +52,20 @@ class MessageService extends BaseAPIService {
         return await this.request(`/user/chat-messages/${messageUuid}/pin`, 'DELETE')
     }
 
+    // 👍 ✅ ... on a message: on, or off again when you already gave it.
+    async reactToMessage(messageUuid: string, emoji: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}/reactions`, 'POST', { emoji })
+    }
+
+    // "På vagt til 15:00" for the colleagues in a chat (published work shifts only).
+    async fetchShiftStatus(chatUuid: string): Promise<any> {
+        return await this.request(`/user/chats/${chatUuid}/shift-status`, 'GET')
+    }
+
+    async fetchChatMessage(messageUuid: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}`, 'GET')
+    }
+
     async updateGroupChatName(chatUuid: any, params: object): Promise<any> {
         return await this.request(`/user/chats/${chatUuid}`, 'PUT', params)
     }

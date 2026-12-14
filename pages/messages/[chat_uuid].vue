@@ -45,6 +45,11 @@
                                 <Icon v-if="chatCitizenLink" name="ph:arrow-up-right"
                                     class="h-3.5 w-3.5 text-gray-400 group-hover/citizen:text-primary" aria-hidden="true" />
                             </h4>
+                            <p v-if="headerShift" class="text-xs line-clamp-1 flex items-center gap-1" data-testid="chat-header-shift"
+                                :class="headerShiftOn ? 'text-green-700' : 'text-slate-500'">
+                                <span class="h-1.5 w-1.5 rounded-full" :class="headerShiftOn ? 'bg-green-500' : 'bg-slate-300'" aria-hidden="true"></span>
+                                {{ headerShift }}
+                            </p>
                             <p class="text-xs text-gray-400 line-clamp-1">{{ state.chat?.data?.subject }}</p>
                         </div>
                     </component>
@@ -179,6 +184,11 @@
                                 <div class="chat-actions flex items-center gap-1 absolute right-full pr-2 top-1/2 -translate-y-1/2"
                                     :class="actionsClass(Number(index))">
                                     <span v-if="continuesRun(Number(index))" class="text-[11px] text-slate-400 whitespace-nowrap">{{ clock(message?.created_at) }}</span>
+                                    <span class="chat-quick-reactions flex items-center rounded-lg border border-surface-200 bg-white px-0.5 shadow-sm">
+                                        <button v-for="emoji in REACTION_EMOJIS" :key="emoji" type="button"
+                                            class="h-7 w-7 rounded-md text-[15px] hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                            :aria-label="$t('messages.reactions.add', { emoji })" @click.stop="react(message, emoji)">{{ emoji }}</button>
+                                    </span>
                                     <div class="relative">
                                         <button @click.stop="toggleMessageMenu(Number(index))"
                                             class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -239,9 +249,10 @@
                                     </div>
                                     <!-- Text -->
                                     <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="chat-text text-sm leading-relaxed"
-                                        v-safe-html="chatMessageHtml(message?.message)" />
+                                        v-safe-html="chatMessageHtml(message?.message, mentionNames)" />
                                 </div>
                             </div>
+                            <ModulesUserMessagesReactions :reactions="message?.reactions" align-end @react="react(message, $event)" />
                             <!-- Seen indicator -->
                             <ModulesUserMessagesTooltipSeenBy v-if="Number(index) === lastOwnIndex && message?.receipts?.length > 0"
                                 :receipts="message.receipts">
@@ -306,9 +317,15 @@
                                         </button>
                                     </div>
                                 </div>
+                                <span class="chat-quick-reactions flex items-center rounded-lg border border-surface-200 bg-white px-0.5 shadow-sm">
+                                    <button v-for="emoji in REACTION_EMOJIS" :key="emoji" type="button"
+                                        class="h-7 w-7 rounded-md text-[15px] hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                        :aria-label="$t('messages.reactions.add', { emoji })" @click.stop="react(message, emoji)">{{ emoji }}</button>
+                                </span>
                                 <span v-if="continuesRun(Number(index))" class="text-[11px] text-slate-400 whitespace-nowrap">{{ clock(message?.created_at) }}</span>
                             </div>
-                            <div class="bg-gray-100 text-gray-800 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm">
+                            <div class="text-gray-800 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm"
+                                :class="mentionsMe(message) ? 'bg-amber-50 ring-1 ring-amber-200' : 'bg-gray-100'">
                                 <!-- Attachments -->
                                 <div v-if="message?.chat_message_attachments?.length > 0" class="space-y-2">
                                     <div v-for="(attachment, aIndex) in message?.chat_message_attachments"
@@ -328,8 +345,9 @@
                                 </div>
                                 <!-- Text -->
                                 <p v-if="message?.message" :class="message?.chat_message_attachments?.length > 0 && 'mt-2'" class="chat-text text-sm leading-relaxed"
-                                    v-safe-html="chatMessageHtml(message?.message)" />
+                                    v-safe-html="chatMessageHtml(message?.message, mentionNames)" />
                             </div>
+                            <ModulesUserMessagesReactions :reactions="message?.reactions" @react="react(message, $event)" />
                         </div>
                     </div>
                 </div>
@@ -367,7 +385,20 @@
                         </button>
                     </li>
                 </ul>
-                <div class="flex items-end gap-2">
+                <div class="relative flex items-end gap-2">
+                    <!-- @mention: the colleagues in this chat whose name starts with what you typed. -->
+                    <ul v-if="mentionMatches.length" id="chat-mention-list" role="listbox" data-testid="chat-mention-list"
+                        class="absolute bottom-full left-0 mb-2 w-72 max-h-60 overflow-y-auto rounded-xl border border-surface-200 bg-white py-1 shadow-lg z-30">
+                        <li v-for="(person, mIndex) in mentionMatches" :key="person.uuid" :id="`chat-mention-${mIndex}`" role="option"
+                            :aria-selected="mIndex === state.mentionIndex"
+                            class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm"
+                            :class="mIndex === state.mentionIndex ? 'bg-primary-50 text-primary' : 'text-slate-700 hover:bg-surface-50'"
+                            @mousedown.prevent="pickMention(person)">
+                            <ModulesUserMessagesAvatar :size="24" :image="person.image" :name="person.name" />
+                            <span class="min-w-0 flex-1 truncate">{{ person.name }}</span>
+                            <span v-if="shiftLabel(state.shiftStatus[person.uuid])" class="shrink-0 text-[11px] text-slate-500">{{ shiftLabel(state.shiftStatus[person.uuid]) }}</span>
+                        </li>
+                    </ul>
                     <!-- Attachment Button -->
                     <input ref="fileInput" type="file" multiple @change="handleFileChange" class="hidden" />
                     <button type="button"
@@ -387,7 +418,10 @@
                         class="flex-1 min-h-10 max-h-40 px-4 py-2.5 bg-gray-100 rounded-md text-sm text-gray-800 placeholder-gray-400 resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 border-0 leading-tight overflow-y-hidden"
                         :placeholder="$t('messages.typeAMessage')" v-model="state.message"
                         :aria-describedby="'chat-send-hint'"
-                        @keydown.enter.exact.prevent="sendMessage" @keydown.up="editLastOwnMessage" @paste="handlePaste" />
+                        role="combobox" :aria-expanded="mentionMatches.length > 0" aria-controls="chat-mention-list"
+                        :aria-activedescendant="mentionMatches.length ? `chat-mention-${state.mentionIndex}` : undefined"
+                        @keydown.enter.exact.prevent="onEnter" @keydown.tab="onTab" @keydown.up="onArrowUp" @keydown.down="onArrowDown"
+                        @keydown.esc="state.mentionQuery = null" @input="updateMentionQuery" @click="updateMentionQuery" @paste="handlePaste" />
 
                     <!-- Send Button -->
                     <button type="button"
@@ -468,7 +502,7 @@ import { useChatUnsentStore } from '@/store/chat-unsent'
 import { jumpToPinnedMessage, pinnedMessagesOf, syncPinnedAt } from '@/composables/pinnedMessages'
 import { mergeIntoField } from '@/composables/codyChatDraft'
 import { saveAs } from 'file-saver'
-import { useChatFormat, chatMessageHtml, firstUnreadUuidOf } from '@/composables/chatFormat'
+import { useChatFormat, chatMessageHtml, firstUnreadUuidOf, mentionsName } from '@/composables/chatFormat'
 import type { Error } from '@/types'
 
 const { formatDateToReadable } = useDatetimeFormatter()
@@ -516,6 +550,12 @@ const state = reactive({
     pendingFiles: [] as { file: File, url: string, isImage: boolean }[],
     // The date of the topmost message in view while scrolled back.
     stickyDate: '' as string,
+    // @mention being typed (text after @), the highlighted suggestion and who was picked.
+    mentionQuery: null as string | null,
+    mentionIndex: 0,
+    mentions: {} as Record<string, string>,
+    // user uuid -> { on_shift, until, next_start } from the published schedule.
+    shiftStatus: {} as Record<string, any>,
     modal: {
         isDeleteConfirmationOpen: false,
         isEditChatMessageOpen: false,
@@ -567,6 +607,9 @@ function subscribeToChat() {
     // carries only the uuid and the new state, so the pins are fetched again
     // through the authenticated chat endpoint.
     channel.bind('chat-message-pinned', () => refreshPinnedMessages())
+    // Someone reacted: fetch that one message again (the channel is public and
+    // carries the uuid only).
+    channel.bind('chat-message-reacted', (event: any) => refreshReactions(event?.message_uuid))
 }
 
 // Only for the chat currently open - a full "any new message anywhere"
@@ -589,6 +632,10 @@ function notifyIfBackgrounded(message: any) {
 
 function loadChat() {
     clearPendingFiles()
+    state.mentions = {}
+    state.mentionQuery = null
+    state.shiftStatus = {}
+    loadShiftStatus(chatUuid)
     state.message = unsentStore.get(chatUuid)
     state.stickyDate = ''
     state.messages = []
@@ -671,6 +718,111 @@ function actionsClass(index: number) {
         : 'opacity-0 pointer-events-none group-hover/msg:opacity-100 group-hover/msg:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto'
 }
 
+// --- @mentions -------------------------------------------------------------
+// Colleagues in this chat (staff, not you). Citizens and relatives cannot be mentioned.
+const mentionCandidates = computed(() => (state.chat?.data?.chat_members || [])
+    .filter((m: any) => String(m?.user_type ?? '').endsWith('User') && m?.user_id !== userStore.getUser?.id && m?.user?.uuid)
+    .map((m: any) => ({
+        uuid: m.user.uuid,
+        name: `${m.user.firstname ?? ''} ${m.user.lastname ?? ''}`.trim(),
+        image: m.user.profile_image ?? null,
+    }))
+    .filter((p: any) => p.name))
+
+const myName = computed(() => `${userStore.getUser?.firstname ?? ''} ${userStore.getUser?.lastname ?? ''}`.trim())
+
+const mentionNames = computed(() => ({
+    names: [...mentionCandidates.value.map((p: any) => p.name), myName.value],
+    me: myName.value,
+}))
+
+const mentionMatches = computed(() => {
+    if (state.mentionQuery === null) return []
+    const q = state.mentionQuery.toLocaleLowerCase()
+    return mentionCandidates.value
+        .filter((p: any) => p.name.toLocaleLowerCase().split(/\s+/).some((part: string) => part.startsWith(q)) || p.name.toLocaleLowerCase().startsWith(q))
+        .slice(0, 8)
+})
+
+function mentionsMe(message: any): boolean {
+    return message?.sender?.id !== userStore.getUser?.id && mentionsName(message?.message, myName.value)
+}
+
+function updateMentionQuery() {
+    const el = messageTextarea.value
+    if (!el) return
+    const before = state.message.slice(0, el.selectionStart ?? state.message.length)
+    const match = before.match(/(?:^|\s)@([\p{L}\-]{0,30})$/u)
+    state.mentionQuery = match ? match[1] : null
+    state.mentionIndex = 0
+}
+
+function pickMention(person: { uuid: string, name: string }) {
+    const el = messageTextarea.value
+    const caret = el?.selectionStart ?? state.message.length
+    const before = state.message.slice(0, caret).replace(/@([\p{L}\-]{0,30})$/u, `@${person.name} `)
+    state.message = before + state.message.slice(caret)
+    state.mentions[person.uuid] = person.name
+    state.mentionQuery = null
+    nextTick(() => {
+        el?.focus()
+        el?.setSelectionRange(before.length, before.length)
+    })
+}
+
+// Picked people still named in the text, so deleting "@Lotte Vind" again drops her.
+function mentionUuidsIn(text: string): string[] {
+    return Object.entries(state.mentions).filter(([, name]) => mentionsName(text, name)).map(([uuid]) => uuid)
+}
+
+function onEnter() {
+    if (mentionMatches.value.length) pickMention(mentionMatches.value[state.mentionIndex] ?? mentionMatches.value[0])
+    else sendMessage()
+}
+
+function onTab(event: KeyboardEvent) {
+    if (!mentionMatches.value.length) return
+    event.preventDefault()
+    pickMention(mentionMatches.value[state.mentionIndex] ?? mentionMatches.value[0])
+}
+
+function onArrowUp(event: KeyboardEvent) {
+    if (mentionMatches.value.length) {
+        event.preventDefault()
+        state.mentionIndex = (state.mentionIndex - 1 + mentionMatches.value.length) % mentionMatches.value.length
+        return
+    }
+    editLastOwnMessage(event)
+}
+
+function onArrowDown(event: KeyboardEvent) {
+    if (!mentionMatches.value.length) return
+    event.preventDefault()
+    state.mentionIndex = (state.mentionIndex + 1) % mentionMatches.value.length
+}
+
+const REACTION_EMOJIS = ['👍', '✅', '❤️', '😊', '👀']
+
+async function react(message: any, emoji: string) {
+    state.openMessageMenuIndex = null
+    if (!message?.uuid) return
+    try {
+        const response = await messageService.reactToMessage(message.uuid, emoji)
+        if (response?.data) message.reactions = response.data.reactions ?? []
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.reactions.failed'))
+    }
+}
+
+async function refreshReactions(messageUuid: string) {
+    const loaded = state.messages.find((m: any) => m?.uuid === messageUuid)
+    if (!loaded) return
+    try {
+        const response = await messageService.fetchChatMessage(messageUuid)
+        if (response?.data && Array.isArray(response.data.reactions)) loaded.reactions = response.data.reactions
+    } catch (error: any) { }
+}
+
 // Arrow up in an empty field edits your last message, as in Slack. Only text
 // messages can be edited, the same rule as the menu.
 function editLastOwnMessage(event: KeyboardEvent) {
@@ -700,6 +852,8 @@ function personDetails(message: any) {
         phone: sender.phone ?? null,
         online: typeof sender.is_online === 'boolean' ? sender.is_online : null,
         directChatUuid: direct?.uuid ?? null,
+        shift: shiftLabel(state.shiftStatus[sender.uuid]),
+        onShift: !!state.shiftStatus[sender.uuid]?.on_shift,
     }
 }
 
@@ -733,7 +887,23 @@ function onEscape(event: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
-const { clock } = useChatFormat()
+const { clock, shiftLabel } = useChatFormat()
+
+async function loadShiftStatus(uuid: string) {
+    try {
+        const response = await messageService.fetchShiftStatus(uuid)
+        if (uuid !== chatUuid || !Array.isArray(response?.data)) return
+        state.shiftStatus = Object.fromEntries(response.data.map((row: any) => [row.user_uuid, row]))
+    } catch (error: any) { }
+}
+
+const headerPerson = computed(() => {
+    const others = excludeCurrentUserFromChatMembers(state.chat?.data?.chat_members || [])
+    const member = others[0]
+    return member && String(member?.user_type ?? '').endsWith('User') ? member.user : null
+})
+const headerShiftOn = computed(() => !!state.shiftStatus[headerPerson.value?.uuid]?.on_shift)
+const headerShift = computed(() => shiftLabel(state.shiftStatus[headerPerson.value?.uuid]))
 
 /**
  * Messages one person writes in a row (same day, under five minutes apart)
@@ -1048,13 +1218,14 @@ async function sendMessage() {
         if (!(await confirmChatText(state.message))) return
         state.isChatHistoryDividerLoading = true
         try {
-            const params = { message: state.message, chat_uuid: chatUuid }
+            const params = { message: state.message, chat_uuid: chatUuid, mentions: mentionUuidsIn(state.message) }
             const response = await messageService.sendMessageViaChatUuid(params)
             if (response) {
                 addMessage(response?.data)
                 fetchChats?.()
                 scrollToBottom()
                 state.message = ''
+                state.mentions = {}
             }
         } catch (error: any) {
             state.error = error
@@ -1176,6 +1347,7 @@ const uploadFiles = async (files: any, message = '') => {
             const params = new FormData()
             params.append('chat_uuid', chatUuid as any)
             if (message) params.append('message', message)
+            if (message) mentionUuidsIn(message).forEach((uuid) => params.append('mentions[]', uuid))
             for (let i = 0; i < files.length; i++) {
                 params.append('file[]', files[i])
             }

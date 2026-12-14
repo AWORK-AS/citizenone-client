@@ -11114,6 +11114,17 @@
             "phone": "Telefon",
             "email": "E-post",
             "directMessage": "Send direktemelding"
+        },
+        "reactions": {
+            "add": "Reager med {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "Reaksjonen kunne ikke lagres"
+        },
+        "shift": {
+            "until": "På vakt til {time}",
+            "nextToday": "Neste vakt kl. {time}",
+            "nextTomorrow": "Neste vakt i morgen {time}",
+            "nextOn": "Neste vakt {day} {time}"
         }
     },
     "map": {
@@ -20643,7 +20654,9 @@
         "saved": "Varslingstyper lagret",
         "loadError": "Varslingstypene kunne ikke lastes inn.",
         "retry": "Prøv igjen",
-        "masterOffHint": "Noen brytere er nedtonet fordi den tilsvarende bryteren ovenfor (e-post- eller systemvarsler) er slått av."
+        "masterOffHint": "Noen brytere er nedtonet fordi den tilsvarende bryteren ovenfor (e-post- eller systemvarsler) er slått av.",
+        "onlyOnShift": "Bare mens jeg er på vakt",
+        "onlyOnShiftHint": "Utenfor vaktene dine i vaktplanen kommer det ingen push. Meldingene venter i appen, og en @omtale kommer alltid frem."
     },
     "epikrise": {
         "tab": "Epikriser",

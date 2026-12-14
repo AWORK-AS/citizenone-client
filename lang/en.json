@@ -11114,6 +11114,17 @@
             "phone": "Phone",
             "email": "Email",
             "directMessage": "Send direct message"
+        },
+        "reactions": {
+            "add": "React with {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "The reaction could not be saved"
+        },
+        "shift": {
+            "until": "On shift until {time}",
+            "nextToday": "Next shift at {time}",
+            "nextTomorrow": "Next shift tomorrow {time}",
+            "nextOn": "Next shift {day} {time}"
         }
     },
     "map": {
@@ -20728,7 +20739,9 @@
         "saved": "Notification types saved",
         "loadError": "The notification types could not be loaded.",
         "retry": "Try again",
-        "masterOffHint": "Some switches are greyed out because the matching switch above (email or system notifications) is turned off."
+        "masterOffHint": "Some switches are greyed out because the matching switch above (email or system notifications) is turned off.",
+        "onlyOnShift": "Only while I am on shift",
+        "onlyOnShiftHint": "Outside your shifts in the schedule there is no push. Messages wait in the app, and an @mention always comes through."
     },
     "epikrise": {
         "tab": "Discharge summaries",

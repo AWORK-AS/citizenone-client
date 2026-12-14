@@ -2,7 +2,7 @@
 //   node --test tests/unit/chatFormat.test.mjs
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { chatMessageHtml, firstUnreadUuidOf, initialsOf } from '../../composables/chatFormat.ts'
+import { chatMessageHtml, firstUnreadUuidOf, initialsOf, mentionsName } from '../../composables/chatFormat.ts'
 
 describe('initialsOf', () => {
     it('takes the first and last name', () => {
@@ -72,5 +72,21 @@ describe('chatMessageHtml formatting', () => {
     })
     it('turns "- " lines into bullets', () => {
         assert.equal(chatMessageHtml('Liste:\n- æg\n- mælk'), 'Liste:<br>• æg<br>• mælk')
+    })
+})
+
+describe('mentions', () => {
+    const opts = { names: ['Lotte Vind', 'Mette Holm', 'Lotte'], me: 'Mette Holm' }
+    it('marks a known name and marks you more', () => {
+        assert.equal(chatMessageHtml('Hej @Lotte Vind og @Mette Holm', opts),
+            'Hej <span class="chat-mention">@Lotte Vind</span> og <span class="chat-mention chat-mention--me">@Mette Holm</span>')
+    })
+    it('leaves unknown names and e-mail addresses alone', () => {
+        assert.equal(chatMessageHtml('@Ukendt og a@b.dk', opts), '@Ukendt og a@b.dk')
+    })
+    it('tells whether you are mentioned', () => {
+        assert.equal(mentionsName('Kan @Mette Holm tage den?', 'Mette Holm'), true)
+        assert.equal(mentionsName('Mette Holm tager den', 'Mette Holm'), false)
+        assert.equal(mentionsName('@Mette Holmsen', 'Mette Holm'), false)
     })
 })

@@ -12,6 +12,9 @@
                     <ModulesUserMessagesAvatar :size="44" :image="props.image" :name="props.name" :online="props.online" />
                     <div class="min-w-0">
                         <p class="truncate text-sm font-semibold text-slate-900">{{ props.name }}</p>
+                        <p v-if="props.shift" class="text-xs" :class="props.onShift ? 'text-green-700' : 'text-slate-500'" data-testid="person-card-shift">
+                            {{ props.shift }}
+                        </p>
                         <p v-if="props.online !== null" class="text-xs text-slate-500">
                             {{ props.online ? $t('messages.personCard.online') : $t('messages.personCard.offline') }}
                         </p>
@@ -52,5 +55,8 @@ const props = defineProps({
     phone: { type: String as PropType<string | null>, default: null },
     online: { type: Boolean as PropType<boolean | null>, default: null },
     directChatUuid: { type: String as PropType<string | null>, default: null },
+    /** "På vagt til 15:00" / "Næste vagt i morgen 07:00", from the schedule. */
+    shift: { type: String, default: '' },
+    onShift: { type: Boolean, default: false },
 })
 </script>

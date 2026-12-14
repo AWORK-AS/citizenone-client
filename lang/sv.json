@@ -11114,6 +11114,17 @@
             "phone": "Telefon",
             "email": "E-post",
             "directMessage": "Skicka direktmeddelande"
+        },
+        "reactions": {
+            "add": "Reagera med {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "Reaktionen kunde inte sparas"
+        },
+        "shift": {
+            "until": "I tjänst till {time}",
+            "nextToday": "Nästa pass kl. {time}",
+            "nextTomorrow": "Nästa pass i morgon {time}",
+            "nextOn": "Nästa pass {day} {time}"
         }
     },
     "map": {
@@ -20643,7 +20654,9 @@
         "saved": "Aviseringstyper sparade",
         "loadError": "Aviseringstyperna kunde inte läsas in.",
         "retry": "Försök igen",
-        "masterOffHint": "Vissa reglage är nedtonade eftersom motsvarande reglage ovan (e-post- eller systemaviseringar) är avstängt."
+        "masterOffHint": "Vissa reglage är nedtonade eftersom motsvarande reglage ovan (e-post- eller systemaviseringar) är avstängt.",
+        "onlyOnShift": "Bara när jag har pass",
+        "onlyOnShiftHint": "Utanför dina pass i schemat kommer ingen push. Meddelandena väntar i appen, och en @omnämning kommer alltid fram."
     },
     "epikrise": {
         "tab": "Epikriser",

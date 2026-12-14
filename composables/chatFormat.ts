@@ -42,7 +42,22 @@ export function useChatFormat() {
         return new Intl.DateTimeFormat(intlLocale.value, options).format(date)
     }
 
-    return { clock, listTime }
+    /**
+     * "På vagt til 15:00", "Næste vagt kl. 07:00", "Næste vagt i morgen 07:00",
+     * "Næste vagt fre. 07:00", or '' when there is nothing to say.
+     */
+    function shiftLabel(status: { on_shift?: boolean, until?: string | null, next_start?: string | null } | null | undefined): string {
+        if (!status) return ''
+        if (status.on_shift && status.until) return t('messages.shift.until', { time: clock(status.until) })
+        if (!status.next_start) return ''
+        const next = new Date(status.next_start)
+        const days = Math.round((startOfDay(next) - startOfDay(new Date())) / 86400000)
+        if (days <= 0) return t('messages.shift.nextToday', { time: clock(next) })
+        if (days === 1) return t('messages.shift.nextTomorrow', { time: clock(next) })
+        return t('messages.shift.nextOn', { day: new Intl.DateTimeFormat(intlLocale.value, { weekday: 'short' }).format(next), time: clock(next) })
+    }
+
+    return { clock, listTime, shiftLabel }
 }
 
 /** "Mette Holm" -> "MH", "Dagholdet" -> "DA", "Sommerferie 2026" -> "SO". */
@@ -63,7 +78,7 @@ const ESCAPE: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;',
  * left alone. The result still goes through v-safe-html, which also makes every
  * link open in a new tab without access to this one.
  */
-export function chatMessageHtml(message: string | null | undefined): string {
+export function chatMessageHtml(message: string | null | undefined, mentions: MentionNames = {}): string {
     const html = String(message ?? '')
     let insideLink = 0
 
@@ -80,9 +95,31 @@ export function chatMessageHtml(message: string | null | undefined): string {
                 const href = piece.replace(/[&<>"']/g, (c) => ESCAPE[c])
                 return `<a href="${href}" class="chat-link">${href}</a>`
             }
-            return formatText(piece).replace(/\n/g, '<br>')
+            return markMentions(formatText(piece), mentions).replace(/\n/g, '<br>')
         }).join('')
     }).join('')
+}
+
+export interface MentionNames {
+    /** Full names of the people in the chat, so "@Lotte Vind" is shown as a mention. */
+    names?: string[]
+    /** Your own name: a mention of you stands out more. */
+    me?: string
+}
+
+function markMentions(html: string, { names = [], me = '' }: MentionNames): string {
+    const known = [...new Set(names.filter(Boolean))].sort((a, b) => b.length - a.length)
+    if (known.length === 0 || !html.includes('@')) return html
+    const pattern = new RegExp(`@(${known.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu')
+    return html.replace(pattern, (match, name) =>
+        `<span class="chat-mention${name === me ? ' chat-mention--me' : ''}">${match}</span>`)
+}
+
+/** Does this message @mention this name? */
+export function mentionsName(message: string | null | undefined, name: string): boolean {
+    if (!name || !message) return false
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp(`@${escaped}(?![\\p{L}])`, 'u').test(message)
 }
 
 const URL_PATTERN = /(\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/gi

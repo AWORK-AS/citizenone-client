@@ -1542,3 +1542,15 @@ body > .multiselect-dropdown { z-index: 106 !important; }
         margin-top: -2rem;
     }
 }
+
+/* @mentions in chat messages (composables/chatFormat.ts markMentions). */
+.chat-text .chat-mention {
+    font-weight: 600;
+}
+
+.chat-text .chat-mention--me {
+    background: theme('colors.amber.100');
+    color: theme('colors.amber.900');
+    border-radius: 4px;
+    padding: 0 2px;
+}
