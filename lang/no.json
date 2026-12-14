@@ -11178,7 +11178,21 @@
             "failed": "Svaret kunne ikke sendes"
         },
         "closeNewConversation": "Lukk ny samtale",
-        "addWholeGroup": "Legg til alle i en medarbeidergruppe"
+        "addWholeGroup": "Legg til alle i en medarbeidergruppe",
+        "dock": {
+            "region": "Åpne chatter",
+            "keep": "Hold åpen nederst",
+            "removeHere": "Fjern fra bunnen",
+            "added": "Chatten ligger nå nederst på alle sider",
+            "addedReplaced": "Chatten ligger nå nederst. Den eldste ble fjernet, siden det kan være maks 3.",
+            "openFull": "Åpne hele chatten",
+            "remove": "Fjern fra bunnen",
+            "loading": "Henter meldinger …",
+            "empty": "Ingen meldinger ennå.",
+            "attachment": "Vedlagt fil",
+            "placeholder": "Skriv en melding …",
+            "unavailable": "Chatten kan ikke åpnes"
+        }
     },
     "map": {
         "layers": {

@@ -88,6 +88,15 @@
                     <!-- A video meeting right now with the colleague in a one-to-one chat. -->
                     <ModulesUserMeetingsStartNowButton v-if="state.chat?.data?.type !== 'group' && meetingColleagueUuid"
                         :userUuid="meetingColleagueUuid" tooltipPosition="left" />
+                    <!-- Keeps this chat at the bottom of every page, to answer while working elsewhere. -->
+                    <Tooltip :text="chatDock.has(chatUuid) ? $t('messages.dock.removeHere') : $t('messages.dock.keep')" position="left">
+                        <button :aria-label="chatDock.has(chatUuid) ? $t('messages.dock.removeHere') : $t('messages.dock.keep')"
+                            :aria-pressed="chatDock.has(chatUuid)" data-testid="chat-dock-keep"
+                            class="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
+                            @click="toggleDock">
+                            <Icon name="ph:picture-in-picture" class="h-4 w-4" :class="chatDock.has(chatUuid) ? 'text-primary' : 'text-gray-500'" aria-hidden="true" />
+                        </button>
+                    </Tooltip>
                     <Tooltip :text="$t('messages.openInNewWindow')" position="left" v-if="isDesktopApp">
                         <button :aria-label="$t('messages.openInNewWindow')"
                             class="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
@@ -549,6 +558,7 @@
 
 <script setup lang="ts">
 import pusher from '@/services/pusher'
+import { useChatDockStore, MAX_DOCKED_CHATS } from '@/store/chat-dock'
 import moment from 'moment'
 import { messageService } from '@/components/api/user/MessageService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
@@ -933,6 +943,19 @@ async function sendThreadReply(text: string) {
 
 function threadSenderName(message: any): string {
     return message?.sender?.id === userStore.getUser?.id ? t('messages.you') : senderDisplayName(message)
+}
+
+const chatDock = useChatDockStore()
+
+function toggleDock() {
+    chatDock.load(userStore.getUser?.id)
+    if (chatDock.has(chatUuid)) {
+        chatDock.remove(chatUuid)
+        return
+    }
+    const full = chatDock.uuids.length >= MAX_DOCKED_CHATS
+    chatDock.add(chatUuid)
+    successAlert(`${t('alert.success')}!`, full ? t('messages.dock.addedReplaced') : t('messages.dock.added'))
 }
 
 async function toggleSaved(message: any) {

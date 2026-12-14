@@ -11178,7 +11178,21 @@
             "failed": "Svaret kunde inte skickas"
         },
         "closeNewConversation": "Stäng ny konversation",
-        "addWholeGroup": "Lägg till alla i en medarbetargrupp"
+        "addWholeGroup": "Lägg till alla i en medarbetargrupp",
+        "dock": {
+            "region": "Öppna chattar",
+            "keep": "Håll öppen längst ner",
+            "removeHere": "Ta bort längst ner",
+            "added": "Chatten ligger nu längst ner på alla sidor",
+            "addedReplaced": "Chatten ligger nu längst ner. Den äldsta togs bort, eftersom det kan vara högst 3.",
+            "openFull": "Öppna hela chatten",
+            "remove": "Ta bort längst ner",
+            "loading": "Hämtar meddelanden …",
+            "empty": "Inga meddelanden ännu.",
+            "attachment": "Bifogad fil",
+            "placeholder": "Skriv ett meddelande …",
+            "unavailable": "Chatten kan inte öppnas"
+        }
     },
     "map": {
         "layers": {
