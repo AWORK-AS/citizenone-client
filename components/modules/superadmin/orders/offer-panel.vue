@@ -7,10 +7,21 @@
                     <h3 class="text-[13px] font-semibold text-ink">{{ $t('superadmin.companyOrders.offer.title') }}</h3>
                     <p class="text-[12px] text-ink-muted mt-0.5">{{ $t('superadmin.companyOrders.offer.sendHint') }}</p>
                 </div>
-                <FormButton v-if="!state.form.open" buttonStyle="action" :disabled="busy" @click="openForm" data-testid="offer-open">
-                    <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
-                    {{ $t('superadmin.companyOrders.offer.send') }}
-                </FormButton>
+                <div v-if="!state.form.open" class="flex flex-wrap items-center gap-2">
+                    <!-- The draft as the customer will see it, and as a PDF marked draft: nothing is sent -->
+                    <FormButton buttonStyle="link" :disabled="busy || state.previewBusy || !previewPayload" @click="openPreview" data-testid="offer-draft-preview">
+                        <Icon name="ph:eye" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.viewDraft') }}
+                    </FormButton>
+                    <FormButton buttonStyle="link" :disabled="busy" @click="receipt" data-testid="offer-draft-pdf">
+                        <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.draftPdf') }}
+                    </FormButton>
+                    <FormButton buttonStyle="action" :disabled="busy" @click="openForm" data-testid="offer-open">
+                        <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.send') }}
+                    </FormButton>
+                </div>
             </div>
 
             <div v-if="state.form.open" class="px-5 pb-5 space-y-4 border-t border-line pt-4" data-testid="offer-form">
@@ -117,6 +128,10 @@
                 </p>
 
                 <div class="flex flex-wrap gap-2">
+                    <FormButton buttonStyle="action" :disabled="!previewPayload || busy || state.previewBusy" @click="openPreview" data-testid="offer-preview">
+                        <Icon name="ph:eye" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.preview') }}
+                    </FormButton>
                     <FormButton buttonStyle="primary" :disabled="!sendPayload || busy" @click="send" data-testid="offer-send">
                         <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
                         {{ $t('superadmin.companyOrders.offer.sendNow') }}
@@ -190,6 +205,10 @@
             </dl>
 
             <p v-if="offer.message" class="rounded-lg bg-surface-canvas px-3 py-2 whitespace-pre-line text-ink-body">{{ offer.message }}</p>
+            <FormButton v-if="!offer.acceptance" buttonStyle="link" class="!px-0 !py-1" :disabled="busy" @click="receipt" data-testid="offer-download">
+                <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
+                {{ $t('offers.download') }}
+            </FormButton>
 
             <Alert v-if="order.status === 'declined'" type="danger"
                 :text="$t('superadmin.companyOrders.offer.declined', { date: formatDate(offer.declined_at), reason: offer.decline_reason || '—' })" />
@@ -231,6 +250,26 @@
         <ModulesOfferMessages v-if="offer" ref="thread" :messages="state.messages" mySide="seller" :canPost="canManage"
             :posting="state.posting" :hint="$t('superadmin.companyOrders.offer.messagesHint')" @send="postMessage" />
 
+        <!-- Before sending: the customer's own page, read-only -->
+        <Modal size="4xl" :show="!!state.preview" :title="$t('superadmin.companyOrders.offer.previewTitle')" @close="state.preview = null">
+            <template #modal-body>
+                <div v-if="state.preview" class="bg-surface-canvas -mx-8 px-8 py-6 -my-6" data-testid="offer-preview-modal">
+                    <ModulesOfferView :offer="state.preview" :messages="[]" preview dock="xl" />
+                    <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+                        <FormButton buttonStyle="link" @click="state.preview = null">{{ $t('superadmin.companyOrders.offer.previewBack') }}</FormButton>
+                        <FormButton v-if="!state.form.open" buttonStyle="action" @click="state.preview = null; openForm()" data-testid="offer-preview-open-form">
+                            {{ $t('superadmin.companyOrders.offer.send') }}
+                        </FormButton>
+                        <FormButton v-else buttonStyle="primary" :disabled="!sendPayload || busy" @click="sendFromPreview" data-testid="offer-preview-send">
+                            <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
+                            {{ $t('superadmin.companyOrders.offer.sendNow') }}
+                        </FormButton>
+                    </div>
+                    <p v-if="state.form.open && !sendPayload" class="mt-2 text-right text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.previewNoRecipient') }}</p>
+                </div>
+            </template>
+        </Modal>
+
         <DialogConfirmation :isModalOpen="state.withdrawOpen" :title="$t('superadmin.companyOrders.offer.withdraw')"
             :message="$t('superadmin.companyOrders.offer.withdrawConfirm')" :confirmLabel="$t('superadmin.companyOrders.offer.withdraw')"
             @close="state.withdrawOpen = false" @confirm="withdraw" />
@@ -255,6 +294,7 @@ import {
     expiryValid,
     offerSetupKey,
     offerStartBounds,
+    previewOfferPayload,
     sendOfferPayload,
     type RecipientType,
 } from '@/composables/customerOffer'
@@ -281,6 +321,8 @@ const state = reactive({
     saving: false,
     posting: false,
     withdrawOpen: false,
+    preview: null as any,
+    previewBusy: false,
     recipients: [] as { uuid: string; name: string; email: string }[],
     recipientsLoaded: false,
     messages: [] as any[],
@@ -317,6 +359,26 @@ const canSend = computed(() => props.canManage
     && !props.order?.company_refusal
     && orderCanComplete(props.order))
 const sendPayload = computed(() => sendOfferPayload(state.form))
+const previewPayload = computed(() => previewOfferPayload(state.form))
+
+// The offer as the customer will see it, from the form as it stands.
+async function openPreview() {
+    const payload = previewPayload.value
+    if (!payload) return
+    state.previewBusy = true
+    try {
+        const response = await companyOrderService.previewOffer(props.order.uuid, payload)
+        state.preview = response?.data ?? null
+    } catch (error: any) {
+        errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.saveFailed'))
+    }
+    state.previewBusy = false
+}
+
+async function sendFromPreview() {
+    state.preview = null
+    await send()
+}
 
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
 
@@ -376,7 +438,7 @@ function withdraw() {
 async function receipt() {
     state.saving = true
     try {
-        downloadBlob(await companyOrderService.offerReceipt(props.order.uuid), `tilbud-kvittering-${props.order.uuid.slice(0, 8)}.pdf`)
+        downloadBlob(await companyOrderService.offerReceipt(props.order.uuid), `${props.order.offer?.acceptance ? 'tilbud-kvittering' : (props.order.status === 'draft' ? 'tilbud-kladde' : 'tilbud')}-${props.order.uuid.slice(0, 8)}.pdf`)
     } catch (error: any) {
         errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.loadFailed'))
     }

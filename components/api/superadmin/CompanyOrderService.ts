@@ -61,6 +61,11 @@ class CompanyOrderService extends BaseAPIService {
         return await this.request(`/superadmin/companies/${companyUuid}/offer-recipients`, 'GET')
     }
 
+    /** The offer as the customer will see it; nothing is saved or sent. */
+    async previewOffer(orderUuid: string, params: object): Promise<any> {
+        return await this.request(`/superadmin/company-orders/${orderUuid}/offer/preview`, 'POST', params)
+    }
+
     async sendOffer(orderUuid: string, params: object): Promise<any> {
         return await this.request(`/superadmin/company-orders/${orderUuid}/offer/send`, 'POST', params)
     }
