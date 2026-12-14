@@ -94,6 +94,19 @@
             "all": "Alle"
         }
     },
+    "attachFromDocuments": {
+        "computer": "Fra computer",
+        "documents": "Fra @:terms.citizenDefinite{''}s dokumenter",
+        "title": "Vælg fra @:terms.citizenDefinite{''}s dokumenter",
+        "search": "Søg i dokumenterne",
+        "root": "Dokumenter",
+        "empty": "Ingen dokumenter her.",
+        "noResults": "Ingen dokumenter matcher søgningen.",
+        "hint": "Der gemmes en kopi ved notatet. Dokumentet bliver liggende, hvor det er.",
+        "selected": "{count} valgt",
+        "attach": "Vedhæft",
+        "failed": "Kunne ikke vedhæfte: {names}."
+    },
     "firstSteps": {
         "help": "Husk, Milo er lige her, hvis du har brug for hjælp.",
         "askMilo": "Spørg Milo",
@@ -10960,7 +10973,8 @@
             "delete": "Slet",
             "edit": "Rediger",
             "more": "Mere",
-            "download": "Download"
+            "download": "Download",
+            "copy": "Kopiér tekst"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chat slettet med succes",
@@ -10970,7 +10984,10 @@
             "messageSuccessfullyUpdated": "Besked opdateret med succes",
             "messagePinned": "Besked fastgjort",
             "messageUnpinned": "Fastgørelse fjernet",
-            "pinLimitReached": "Du kan fastgøre op til 3 beskeder i en chat. Fjern en fastgørelse først."
+            "pinLimitReached": "Du kan fastgøre op til 3 beskeder i en chat. Fjern en fastgørelse først.",
+            "messageCopied": "Teksten er kopieret",
+            "copyFailed": "Teksten kunne ikke kopieres",
+            "allRead": "Alle samtaler er markeret som læst"
         },
         "allChats": "Alle chats",
         "allMessagesAreLoaded": "Alle beskeder er indlæst",
@@ -11075,7 +11092,7 @@
         "employeeGroupsHint": "Gruppens medlemmer lægges ind som modtagere, og du kan rette listen bagefter.",
         "linkedChat": {
             "linkTo": "Knyt til",
-            "none": "Intet",
+            "none": "Vælg selv",
             "department": "Afdeling",
             "employeeGroup": "Medarbejdergruppe",
             "chooseDepartment": "Vælg afdeling",
@@ -11087,6 +11104,94 @@
             "groupLabel": "Gruppe: {name}",
             "membersManagedBy": "Medlemmer styres af {name}.",
             "archived": "Denne chat er arkiveret, fordi afdelingen eller medarbejdergruppen er slettet. Du kan læse den, men ikke skrive."
+        },
+        "filter": {
+            "label": "Vis samtaler",
+            "all": "Alle",
+            "unread": "Ulæste",
+            "noUnread": "Ingen ulæste samtaler.",
+            "showAll": "Vis alle samtaler",
+            "saved": "Gemte"
+        },
+        "newMessagesDivider": "Nye beskeder",
+        "newBelow": "1 ny besked | {count} nye beskeder",
+        "enterHint": "Enter sender. Shift+Enter giver ny linje. *fed* og _kursiv_ virker.",
+        "draftLabel": "Kladde",
+        "pendingFiles": {
+            "label": "Filer, der sendes med beskeden",
+            "remove": "Fjern {name}"
+        },
+        "personCard": {
+            "open": "Vis kort for {name}",
+            "online": "Online nu",
+            "offline": "Ikke online",
+            "phone": "Telefon",
+            "email": "E-mail",
+            "directMessage": "Send direkte besked"
+        },
+        "reactions": {
+            "add": "Reager med {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "Reaktionen kunne ikke gemmes"
+        },
+        "shift": {
+            "until": "På vagt til {time}",
+            "nextToday": "Næste vagt kl. {time}",
+            "nextTomorrow": "Næste vagt i morgen {time}",
+            "nextOn": "Næste vagt {day} {time}"
+        },
+        "schedule": {
+            "button": "Send senere",
+            "title": "Send beskeden",
+            "inOneHour": "Om en time",
+            "todayAt": "I dag kl. {time}",
+            "tomorrowAt": "I morgen {time}",
+            "custom": "Vælg tidspunkt",
+            "plan": "Planlæg",
+            "waiting": "1 planlagt besked | {count} planlagte beskeder",
+            "nextAt": "næste {when}",
+            "cancel": "Træk tilbage",
+            "planned": "Beskeden sendes {when}",
+            "failed": "Den planlagte besked kunne ikke gemmes",
+            "tomorrowInline": "i morgen {time}"
+        },
+        "saved": {
+            "add": "Gem til senere",
+            "remove": "Fjern fra gemte",
+            "added": "Beskeden er gemt",
+            "removed": "Fjernet fra gemte",
+            "failed": "Beskeden kunne ikke gemmes",
+            "marked": "Gemt",
+            "empty": "Du har ikke gemt nogen beskeder. Gem en besked fra menuen på beskeden.",
+            "attachment": "Vedhæftet fil"
+        },
+        "thread": {
+            "title": "Tråd",
+            "reply": "Svar i tråd",
+            "replies": "1 svar | {count} svar",
+            "lastAt": "sidst {time}",
+            "close": "Luk tråd",
+            "loading": "Henter svar …",
+            "empty": "Ingen svar endnu. Skriv det første nedenfor.",
+            "placeholder": "Svar i tråden …",
+            "send": "Send svar",
+            "failed": "Svaret kunne ikke sendes"
+        },
+        "closeNewConversation": "Luk ny samtale",
+        "addWholeGroup": "Tilføj alle i en medarbejdergruppe",
+        "dock": {
+            "region": "Åbne chats",
+            "keep": "Hold åben i bunden",
+            "removeHere": "Fjern fra bunden",
+            "added": "Chatten ligger nu i bunden af alle sider",
+            "addedReplaced": "Chatten ligger nu i bunden. Den ældste blev fjernet, da der højst kan være 3.",
+            "openFull": "Åbn hele chatten",
+            "remove": "Fjern fra bunden",
+            "loading": "Henter beskeder …",
+            "empty": "Ingen beskeder endnu.",
+            "attachment": "Vedhæftet fil",
+            "placeholder": "Skriv en besked …",
+            "unavailable": "Chatten kan ikke åbnes"
         }
     },
     "map": {
@@ -18173,6 +18278,27 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} pr. md.",
+            "catalog": {
+                "open": "Produktkatalog",
+                "title": "Produktkatalog",
+                "intro": "Vælg plan og tilføj licenser og apps. Det, du vælger, lægges straks på ordren.",
+                "group": {
+                    "plans": "Plan",
+                    "licences": "Ekstra licenser",
+                    "apps": "Apps"
+                },
+                "perYear": "pr. år",
+                "perMonth": "pr. md.",
+                "includes": "Medarbejdere inkl.: {users} · Afdelinger inkl.: {departments}",
+                "inOrder": "I ordren",
+                "current": "Nuværende plan",
+                "choose": "Vælg",
+                "switch": "Skift til denne",
+                "chosen": "Valgt",
+                "already": "{count} i ordren",
+                "vat": "Alle priser er ekskl. moms. Momsen lægges på ved betaling. Skifter kunden plan, erstatter den nye plan den gamle fra opstart, og ubrugt tid på den gamle trækkes fra."
+            },
+            "planCredit": "Kredit for ubrugt tid på nuværende plan",
             "searchProduct": "Søg eller vælg produkt",
             "title": "Ordre",
             "new": "Ny ordre",
@@ -18302,6 +18428,12 @@
                 "message": "Besked til kunden",
                 "messagePlaceholder": "Fx: Hej Jens, her er tilbuddet vi talte om. Skriv endelig hvis du har spørgsmål.",
                 "lockHint": "Mens tilbuddet er ude, er ordrelinjerne låst. Træk tilbuddet tilbage for at ændre noget. Så bliver det en ny version.",
+                "preview": "Se som kunden",
+                "viewDraft": "Se kladde som kunden",
+                "draftPdf": "Hent kladde (PDF)",
+                "previewTitle": "Sådan ser kunden tilbuddet",
+                "previewBack": "Tilbage og ret",
+                "previewNoRecipient": "Vælg modtager, før tilbuddet kan sendes.",
                 "sendNow": "Send tilbud",
                 "close": "Luk",
                 "statusTitle": "Tilbud · version {version}",
@@ -20701,7 +20833,9 @@
         "saved": "Notifikationstyper gemt",
         "loadError": "Notifikationstyperne kunne ikke indlæses.",
         "retry": "Prøv igen",
-        "masterOffHint": "Nogle kontakter er nedtonede, fordi den tilsvarende kontakt ovenfor (e-mail- eller systemnotifikationer) er slået fra."
+        "masterOffHint": "Nogle kontakter er nedtonede, fordi den tilsvarende kontakt ovenfor (e-mail- eller systemnotifikationer) er slået fra.",
+        "onlyOnShift": "Kun mens jeg er på vagt",
+        "onlyOnShiftHint": "Uden for dine vagter i vagtplanen kommer der ingen push. Beskederne ligger klar i appen, og en {'@'}omtale kommer altid igennem."
     },
     "epikrise": {
         "tab": "Epikriser",
@@ -25354,6 +25488,9 @@
         "paymentFailed": "Betalingen gik ikke igennem. Prøv igen, evt. med et andet kort.",
         "paidToast": "Betalingen er gennemført, og licenserne er startet.",
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
+        "download": "Hent tilbud (PDF)",
+        "previewBanner": "Forhåndsvisning: sådan ser kunden tilbuddet. Intet er sendt endnu, og kun du kan ændre det.",
+        "planCredit": "Kredit for ubrugt tid på nuværende plan",
         "cardFee": "Kortgebyr",
         "start": {
             "doneScheduledCard": "Tilbuddet er accepteret og starter {date}. Den dag får I en mail med link til betaling med kort.",

@@ -6,6 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+    previewOfferPayload,
     canSubmitAcceptance,
     offerStartBounds,
     daysLeft,
@@ -136,3 +137,21 @@ test('a later start goes along only from tomorrow to a year ahead; a bad date ho
 function isoDay(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
+
+test('the preview takes the send form as it stands, the recipient only once it is complete', () => {
+    const today = new Date('2026-12-14T12:00:00')
+    const form = { recipientType: 'admin', recipientUserUuid: '', expiresOn: '2026-12-28', message: ' Hej ', installments: '3', startsOn: '' }
+    assert.deepEqual(previewOfferPayload(form, today), { expires_on: '2026-12-28', message: 'Hej', installments: '3' })
+    assert.deepEqual(previewOfferPayload({ ...form, recipientUserUuid: 'u1' }, today),
+        { recipient_type: 'admin', expires_on: '2026-12-28', message: 'Hej', installments: '3', recipient_user_uuid: 'u1' })
+    assert.deepEqual(previewOfferPayload({ ...form, recipientType: 'signatory', signatoryName: 'Karen', signatoryEmail: 'not-mail' }, today),
+        { expires_on: '2026-12-28', message: 'Hej', installments: '3' })
+})
+
+test('the preview waits for a valid expiry and start date, as sending does', () => {
+    const today = new Date('2026-12-14T12:00:00')
+    const form = { recipientType: 'admin', recipientUserUuid: 'u1', expiresOn: '2026-12-14', message: '' }
+    assert.equal(previewOfferPayload(form, today), null)
+    assert.equal(previewOfferPayload({ ...form, expiresOn: '2026-12-28', startsOn: '2026-12-14' }, today), null)
+    assert.equal(previewOfferPayload({ ...form, expiresOn: '2026-12-28', startsOn: '2027-01-01' }, today).starts_on, '2027-01-01')
+})

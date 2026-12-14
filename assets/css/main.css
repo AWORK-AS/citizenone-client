@@ -1519,3 +1519,38 @@ body > .multiselect-dropdown { z-index: 106 !important; }
 .sel-action {
     @apply inline-flex h-8 items-center gap-1.5 rounded-lg border border-surface-200 bg-white px-2.5 text-[12.5px] font-semibold text-slate-700 hover:border-primary-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40;
 }
+
+/* Web addresses in chat messages (composables/chatFormat.ts). Inherits the
+   bubble's colour, so it reads on both the blue and the grey bubble. */
+.chat-text .chat-link,
+.chat-text a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+
+/* Chat fills the screen under the top bar, pulled up into the layout's top
+   padding like Mail: it has no breadcrumb or page title to put there. */
+.chat-shell {
+    height: 82vh;
+    margin-top: -1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .chat-shell {
+        height: calc(100dvh - 7.25rem);
+        margin-top: -2rem;
+    }
+}
+
+/* @mentions in chat messages (composables/chatFormat.ts markMentions). */
+.chat-text .chat-mention {
+    font-weight: 600;
+}
+
+.chat-text .chat-mention--me {
+    background: theme('colors.amber.100');
+    color: theme('colors.amber.900');
+    border-radius: 4px;
+    padding: 0 2px;
+}
