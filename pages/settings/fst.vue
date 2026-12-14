@@ -78,6 +78,11 @@
                                             — {{ $t('settings.fst.unmetConditions') }}: {{ state.status.unmet_conditions.join(', ') }}
                                         </span>
                                     </p>
+                                    <!-- A pause is made and resumed on FindSocialeTilbud.dk only, so there is
+                                         no Reactivate button here (spec fst-side-pause-disconnect, ADR 0003). -->
+                                    <p v-if="state.status.connection_status === 'suspended'" class="mt-1 max-w-md text-xs text-slate-500">
+                                        {{ $t('settings.fst.pausedOnFstHint') }}
+                                    </p>
                                     <p v-if="state.status.fst_company_id" class="mt-1 text-xs text-slate-400">
                                         {{ $t('settings.fst.fstCompanyId') }}: {{ state.status.fst_company_id }}
                                     </p>
@@ -253,13 +258,29 @@ const statusLabel = computed(() => {
         case 'pending': return t('settings.fst.statusPending')
         case 'rejected': return t('settings.fst.statusRejected')
         case 'active': return t('settings.fst.statusActive')
-        case 'suspended': return t('settings.fst.statusSuspended')
+        // CitizenOne's own pause button is hidden, so a suspended connection is
+        // one the FST company paused on FindSocialeTilbud.dk.
+        case 'suspended': return t('settings.fst.statusPausedOnFst')
         case 'disconnected': return t('settings.fst.statusDisconnected')
         default: return t('settings.fst.statusInstalledNotConfigured')
     }
 })
 
-const statusDotClass = computed(() => (state.status.connection_status === 'active' ? 'bg-[#1f9d6b]' : 'bg-slate-300'))
+const statusDotClass = computed(() => {
+    if (state.status.connection_status === 'active') return 'bg-[#1f9d6b]'
+    if (state.status.connection_status === 'suspended') return 'bg-amber-500'
+    return 'bg-slate-300'
+})
+
+// Bumped by every answer that sets the status, so the background refresh below
+// never overwrites what an admin did while FST was still answering (for
+// example a Disconnect clicked in the meantime).
+let statusVersion = 0
+
+function setStatus(status: FstConnectionStatusResponse) {
+    statusVersion++
+    state.status = status
+}
 
 // The "not installed" card's copy and CTA depend on why a prior automatic
 // activation attempt failed (CompanyService::tryActivateFstConnection uninstalls
@@ -330,7 +351,35 @@ function formatSyncRunDate(startedAt: string | null): string {
     return startedAt ? moment(startedAt).format('DD.MM.YYYY HH:mm') : ''
 }
 
-onMounted(() => fetchStatus())
+// Moment 3 of the spec: show CitizenOne's copy at once, then ask FST for the
+// real status once and re-render with it.
+onMounted(async () => {
+    await fetchStatus()
+    refreshStatusFromFst()
+})
+
+// Only a live copy can have changed on FST. A disconnected or rejected copy has
+// no secret to sign the status call with, and a reconnect from FST arrives
+// through its own connection request.
+const STATUSES_FST_CAN_CHANGE = ['pending', 'active', 'suspended']
+
+// Best effort: if the call fails, the page stays on CitizenOne's copy and shows
+// no error (the failed-write notice skips this URL too, see failedWrite.ts).
+async function refreshStatusFromFst() {
+    if (!STATUSES_FST_CAN_CHANGE.includes(state.status.connection_status ?? '')) return
+    const versionAtStart = statusVersion
+    try {
+        const fresh = await fstService.refreshRemoteStatus()
+        if (!fresh || versionAtStart !== statusVersion) return
+        const wasSyncEligible = state.status.sync_eligible
+        setStatus(fresh)
+        if (fresh.sync_eligible && !wasSyncEligible) {
+            await loadFirstPageOfLists()
+        }
+    } catch {
+        // Stay on CitizenOne's copy.
+    }
+}
 
 async function loadFirstPageOfLists() {
     const [inquiriesRes, historyRes] = await Promise.all([
@@ -373,7 +422,7 @@ async function fetchStatus() {
     state.error = {}
     state.isLoading = true
     try {
-        state.status = await fstService.getStatus()
+        setStatus(await fstService.getStatus())
         if (state.status.sync_eligible) {
             await loadFirstPageOfLists()
         }
@@ -387,7 +436,7 @@ async function activate() {
     state.error = {}
     state.isLoading = true
     try {
-        state.status = await fstService.activate()
+        setStatus(await fstService.activate())
         successAlert(`${t('alert.success')}!`, t('settings.fst.activate'))
     } catch (error: any) {
         state.error = error
@@ -399,7 +448,7 @@ async function refreshStatus() {
     state.error = {}
     state.isLoading = true
     try {
-        state.status = await fstService.refreshRemoteStatus()
+        setStatus(await fstService.refreshRemoteStatus())
         if (state.status.sync_eligible) {
             await loadFirstPageOfLists()
         }
@@ -414,7 +463,7 @@ async function deactivate() {
     state.error = {}
     state.isLoading = true
     try {
-        state.status = await fstService.deactivate()
+        setStatus(await fstService.deactivate())
     } catch (error: any) {
         state.error = error
     }
@@ -425,7 +474,7 @@ async function reactivate() {
     state.error = {}
     state.isLoading = true
     try {
-        state.status = await fstService.reactivate()
+        setStatus(await fstService.reactivate())
         successAlert(`${t('alert.success')}!`, t('settings.fst.reconnect'))
     } catch (error: any) {
         state.error = error
@@ -438,7 +487,7 @@ async function disconnect() {
     state.error = {}
     state.isLoading = true
     try {
-        state.status = await fstService.disconnect()
+        setStatus(await fstService.disconnect())
         state.inquiries = []
         state.inquiriesMeta = null
         state.syncHistory = []

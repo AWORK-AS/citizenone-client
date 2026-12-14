@@ -40,6 +40,7 @@ describe('which requests are a user change', () => {
         assert.equal(isUserChange('PUT', '/user/entra/5/mark-as-read'), false)
         assert.equal(isUserChange('PUT', '/patient/notifications/5/read'), false)
         assert.equal(isUserChange('POST', '/user/citizen-care-hour-location-logs/batch'), false)
+        assert.equal(isUserChange('POST', '/user/fst/refresh-status'), false)
     })
 })
 
