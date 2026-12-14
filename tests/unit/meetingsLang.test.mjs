@@ -48,7 +48,7 @@ test('the pages only use meetings keys that exist', () => {
         'pages/meet/[token].vue',
         'components/modules/user/meetings/citizen-recordings.vue',
         'components/modules/user/meetings/settings-modal.vue',
-        'components/modules/user/meetings/citizen-file-picker.vue',
+        'components/modules/user/citizen/documents/file-picker.vue',
         'components/modules/user/meetings/notes-panel.vue',
         'components/modules/user/meetings/start-now-button.vue',
         'pages/meetings/statistics.vue',

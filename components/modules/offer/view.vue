@@ -72,6 +72,10 @@
                 </table>
             </div>
             <ul class="px-5 py-4 border-t border-line space-y-1 text-[13px] sm:ml-auto sm:max-w-sm">
+                <li v-if="offer.quote.plan_credit > 0" class="flex justify-between gap-3" data-testid="offer-plan-credit">
+                    <span class="text-ink-body">{{ $t('offers.planCredit') }}</span>
+                    <span class="tabular-nums">−{{ dkk(offer.quote.plan_credit) }}</span>
+                </li>
                 <li v-if="offer.quote.fee > 0" class="flex justify-between gap-3">
                     <span class="text-ink-body">{{ $t(offer.pays_by_card ? 'offers.cardFee' : 'offers.fee') }}</span>
                     <span class="tabular-nums">{{ dkk(offer.quote.fee) }}</span>
