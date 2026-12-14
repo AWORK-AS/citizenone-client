@@ -87,19 +87,22 @@
                                                             </div>
                                                             <div class="flex gap-x-3">
                                                                 <div class="flex items-center"
-                                                                    v-if="useOfForce?.is_form_missing"
-                                                                    @click="attachUseOfForceAttachment(useOfForce)">
-                                                                    <button class="flex items-center text-xs gap-x-2">
-                                                                        <Icon name="ph:warning"
-                                                                            class="h-5 w-5 text-yellow-500"
-                                                                            aria-hidden="true" />
-                                                                        {{
-                                                                            $t('citizens.useOfForce.table.missingAttachment')
-                                                                        }}. <br />
-                                                                        {{
-                                                                            $t('citizens.useOfForce.table.clickToUpload')
-                                                                        }}.
-                                                                    </button>
+                                                                    v-if="useOfForce?.is_form_missing">
+                                                                    <ModulesUserCitizenDocumentsAttachFileMenu :citizenUuid="citizenUuid ? String(citizenUuid) : null"
+                                                                        @computer="attachUseOfForceAttachment(useOfForce)"
+                                                                        @documents="(documents) => attachDocument(useOfForce, documents)">
+                                                                        <button type="button" data-testid="use-of-force-attach" class="flex items-center text-xs gap-x-2">
+                                                                            <Icon name="ph:warning"
+                                                                                class="h-5 w-5 text-yellow-500"
+                                                                                aria-hidden="true" />
+                                                                            {{
+                                                                                $t('citizens.useOfForce.table.missingAttachment')
+                                                                            }}. <br />
+                                                                            {{
+                                                                                $t('citizens.useOfForce.table.clickToUpload')
+                                                                            }}.
+                                                                        </button>
+                                                                    </ModulesUserCitizenDocumentsAttachFileMenu>
                                                                     <FormError :error="state?.error?.errors?.file?.[0]"
                                                                         class="text-center" />
                                                                 </div>
@@ -169,6 +172,7 @@ import { useOfForceService } from '@/components/api/user/UseOfForceService'
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from "vue-i18n"
+import { attachFormData, type PickedDocument } from '@/utils/attachFromDocuments'
 import type { Error } from '@/types'
 import { saveAs } from 'file-saver'
 
@@ -276,6 +280,25 @@ async function uploadUseOfForceAttachment() {
         params.append('citizen_uuid', citizenUuid.toString())
         params.append('file', state.formUseOfForce.file)
         const response = await useOfForceService.uploadUseOfForceAttachment(useOfForceUuid, params)
+        if (response?.data) {
+            fetchUseOfForce()
+            successAlert(`${t('alert.success')}!`, `${t('citizens.useOfForce.table.alert.uploadedSuccessfully')}.`)
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isPageLoading = false
+}
+
+// Roadmap #172: the signed form from the citizen's documents (one file, as an
+// upload), copied by the backend.
+async function attachDocument(useOfForce: any, documents: PickedDocument[]) {
+    if (!documents.length) return
+    state.error = {}
+    state.isPageLoading = true
+    try {
+        const response = await useOfForceService.uploadUseOfForceAttachment(useOfForce?.uuid,
+            attachFormData(documents[0], { citizen_uuid: citizenUuid.toString() }))
         if (response?.data) {
             fetchUseOfForce()
             successAlert(`${t('alert.success')}!`, `${t('citizens.useOfForce.table.alert.uploadedSuccessfully')}.`)

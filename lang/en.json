@@ -94,6 +94,19 @@
             "all": "Everyone"
         }
     },
+    "attachFromDocuments": {
+        "computer": "From computer",
+        "documents": "From @:terms.citizenDefinite{''}'s documents",
+        "title": "Choose from @:terms.citizenDefinite{''}'s documents",
+        "search": "Search the documents",
+        "root": "Documents",
+        "empty": "No documents here.",
+        "noResults": "No documents match the search.",
+        "hint": "A copy is kept with the note. The document stays where it is.",
+        "selected": "{count} selected",
+        "attach": "Attach",
+        "failed": "Could not attach: {names}."
+    },
     "firstSteps": {
         "help": "Remember, Milo is right here if you need help.",
         "askMilo": "Ask Milo",
