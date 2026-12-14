@@ -80,6 +80,18 @@ try {
     r.fulfill({ contentType: 'application/json', body: '{"data":{"moved":true}}' })
   })
   // E2E handleplan is linked to a citizen; Cody should get that citizen.
+  // Two mailboxes, the first active. Switching is answered here; the page then
+  // reloads its real configuration.
+  const accountCalls = []
+  await page.route(/\/api\/user\/email-accounts(\/.*)?$/, (r) => {
+    accountCalls.push({ url: r.request().url(), method: r.request().method() })
+    const accounts = [
+      { uuid: '00000000-0000-4000-8000-000000000001', type: 'smtp', address: 'mette@klinikkenosterbro.dk', is_active: true },
+      { uuid: '00000000-0000-4000-8000-000000000002', type: 'entra', address: 'mette@kommune.dk', is_active: false },
+    ]
+    const body = r.request().method() === 'PUT' ? { data: { ...accounts[1], is_active: true } } : { data: accounts }
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) })
+  })
   await page.route(/\/api\/user\/citizen-emails\/linked/, (r) => r.fulfill({ contentType: 'application/json',
     body: JSON.stringify({ data: [{ source_uid: '990001', citizen_uuid: '11111111-2222-3333-4444-555555555555', citizen_name: 'Anna Hansen', case_number: 'SAG-1' }] }) }))
   // Cody: the user gets a seat, and the draft endpoint answers without OpenAI.
@@ -296,6 +308,20 @@ try {
   await page.waitForTimeout(800)
   ok('Tøm papirkurven asks first, then empties', asked && moveCalls.some((c) => c.url.endsWith('/trash/empty') && c.method === 'DELETE'))
   ok('the trash list is empty', await page.locator('button.mail-row').count() === 0)
+
+  // --- Flere mailkonti: the footer menu lists them and switches
+  await page.goto(`${BASE}/mail/inbox`, { waitUntil: 'domcontentloaded' })
+  await page.locator('button.mail-row').first().waitFor()
+  await page.locator('.mail-shell').getByRole('button', { name: /Indstillinger|Settings/ }).last().click()
+  await page.locator('button.mail-account').first().waitFor()
+  ok('the menu lists both mail accounts', await page.locator('button.mail-account').count() === 2)
+  ok('the active account is marked', await page.locator('button.mail-account[aria-current="true"]').innerText().then((t) => t.includes('klinikkenosterbro')))
+  ok('the menu offers Tilføj mailkonto', await page.getByRole('menuitem', { name: /Tilføj mailkonto|Add mail account/ }).count() === 1)
+  await page.locator('button.mail-account', { hasText: 'mette@kommune.dk' }).click()
+  await page.waitForTimeout(800)
+  ok('switching activates the chosen account', accountCalls.some((c) => c.method === 'PUT' && c.url.endsWith('/00000000-0000-4000-8000-000000000002/activate')))
+  ok('switching says which account Mail shows', await page.getByText(/Mail viser nu mette@kommune\.dk|Mail now shows mette@kommune\.dk/).count() >= 1)
+  await page.locator('button.mail-row').first().waitFor()
 
   // --- Arkiv: empty folder, page works
   await page.locator('aside, nav').getByRole('link', { name: /Arkiv|Archive/ }).first().click()

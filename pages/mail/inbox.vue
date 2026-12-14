@@ -58,7 +58,8 @@
                                             :connectedAddress="connectedAddress"
                                             @openSignatures="state.slideOver.isSignaturesOpen = true"
                                             @changeAccount="state.modal.isChooseEmailConfiguration = true"
-                                            @disconnected="fetchEmailConfiguration" />
+                                            @disconnected="fetchEmailConfiguration"
+                                            @switched="fetchEmailConfiguration" />
                                     </template>
                                 </ModulesUserMailSidebar>
                                 <ModulesUserMailSmtpInbox v-if="emailConfigurationType === 'smtp'"

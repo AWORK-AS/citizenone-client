@@ -14,6 +14,15 @@ class MailSettingService extends BaseAPIService {
         return await this.request(`/user/email-settings`, 'DELETE')
     }
 
+    // Every mailbox the user has connected; one of them is active.
+    async listAccounts(): Promise<any> {
+        return await this.request(`/user/email-accounts`, 'GET')
+    }
+
+    async activateAccount(uuid: string): Promise<any> {
+        return await this.request(`/user/email-accounts/${uuid}/activate`, 'PUT')
+    }
+
     async microsoftCallback(params: object): Promise<any> {
         return await this.request(`/user/entra/auth/microsoft/callback`, 'POST', params)
     }
