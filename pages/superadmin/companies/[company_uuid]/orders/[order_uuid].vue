@@ -286,6 +286,11 @@
                                         <Icon name="ph:arrow-clockwise" class="h-4 w-4" aria-hidden="true" />
                                         {{ $t('superadmin.companyOrders.retry') }}
                                     </FormButton>
+                                    <FormButton v-if="canManage && order.lines?.length" buttonStyle="action" class="w-full"
+                                        :disabled="state.saving" @click="state.copyOpen = true" data-testid="order-copy-open">
+                                        <Icon name="ph:copy" class="h-4 w-4" aria-hidden="true" />
+                                        {{ $t('superadmin.companyOrders.copy.button') }}
+                                    </FormButton>
                                     <FormButton v-if="(isDraft || isScheduled) && canManage" buttonStyle="danger" class="w-full"
                                         :disabled="state.saving" @click="state.cancelOpen = true" data-testid="order-cancel">
                                         {{ $t(isScheduled ? 'superadmin.companyOrders.cancelScheduled' : 'superadmin.companyOrders.cancel') }}
@@ -301,6 +306,7 @@
                 </LoadingSpinner>
             </div>
 
+            <ModulesSuperadminOrdersCopyOrder :show="state.copyOpen" :order="order" @close="state.copyOpen = false" />
             <DialogConfirmation :isModalOpen="state.confirmOpen" :title="$t('superadmin.companyOrders.confirm.title')"
                 :message="confirmText" :confirmLabel="$t(isScheduled ? 'superadmin.companyOrders.startNow' : 'superadmin.companyOrders.complete')"
                 @close="state.confirmOpen = false" @confirm="complete" />
@@ -358,6 +364,7 @@ const state = reactive({
     cancelOpen: false,
     newLine: { product: '', search: '', quantity: 1 },
     catalogOpen: false,
+    copyOpen: false,
     discount: { lineUuid: '' as string, percent: '' as string | number, reason: '', onRenewal: false },
 })
 

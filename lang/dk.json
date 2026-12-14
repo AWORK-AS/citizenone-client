@@ -10787,17 +10787,17 @@
         "markUnread": "Marker som ulæst",
         "quickReply": "Svar {name} …",
         "cody": {
-            "ask": "Skal Cody lave et udkast?",
+            "ask": "Skal Cody AI lave et udkast?",
             "instructionLabel": "Hvad skal mailen sige?",
             "replyPlaceholder": "Hvad skal svaret sige? (valgfrit)",
             "newPlaceholder": "Hvad skal mailen handle om?",
             "make": "Lav udkast",
-            "writing": "Cody skriver …",
-            "done": "Udkast fra Cody. Læs det igennem, og ret til, før du sender.",
+            "writing": "Cody AI skriver …",
+            "done": "Udkast fra Cody AI. Læs det igennem, og ret til, før du sender.",
             "retry": "Prøv igen",
-            "quick": "Lad Cody svare",
-            "failed": "Cody kunne ikke lave et udkast lige nu. Prøv igen.",
-            "usesCitizen": "Cody bruger også det, du må se om {name}.",
+            "quick": "Lad Cody AI svare",
+            "failed": "Cody AI kunne ikke lave et udkast lige nu. Prøv igen.",
+            "usesCitizen": "Cody AI bruger også det, du må se om {name}.",
             "styleLabel": "Skift tone",
             "styles": {
                 "shorter": "Kortere",
@@ -18278,6 +18278,19 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} pr. md.",
+            "copy": {
+                "button": "Kopiér tilbud",
+                "title": "Kopiér tilbud",
+                "intro": "En ny kladde med samme produkter, antal, rabatter og kontraktlængde. Den gamle ordre ændres ikke.",
+                "who": "Hvilken kunde",
+                "same": "Samme kunde ({company})",
+                "other": "En anden kunde",
+                "note": "Produkter, der ikke længere sælges, kommer ikke med. En anden kundes aftale bliver til 1 år.",
+                "cancel": "Annullér",
+                "confirm": "Kopiér",
+                "done": "Kladden er oprettet.",
+                "doneSkipped": "Kladden er oprettet. Ikke med, da de ikke længere sælges: {products}."
+            },
             "catalog": {
                 "open": "Produktkatalog",
                 "title": "Produktkatalog",
@@ -18726,6 +18739,9 @@
                 "newCustomer": "Ny kunde? Opret den fra en",
                 "inquiries": "henvendelse"
             },
+            "period": "Periode",
+            "lastDays": "Seneste {days} dage",
+            "pdf": "Hent tilbud til {company} (PDF)",
             "badgeHint": "Ulæste beskeder fra kunder på dine tilbud",
             "whose": "Hvis tilbud",
             "which": "Hvilke tilbud",
