@@ -117,6 +117,10 @@
                 </p>
 
                 <div class="flex flex-wrap gap-2">
+                    <FormButton buttonStyle="action" :disabled="!previewPayload || busy || state.previewBusy" @click="openPreview" data-testid="offer-preview">
+                        <Icon name="ph:eye" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.preview') }}
+                    </FormButton>
                     <FormButton buttonStyle="primary" :disabled="!sendPayload || busy" @click="send" data-testid="offer-send">
                         <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
                         {{ $t('superadmin.companyOrders.offer.sendNow') }}
@@ -231,6 +235,23 @@
         <ModulesOfferMessages v-if="offer" ref="thread" :messages="state.messages" mySide="seller" :canPost="canManage"
             :posting="state.posting" :hint="$t('superadmin.companyOrders.offer.messagesHint')" @send="postMessage" />
 
+        <!-- Before sending: the customer's own page, read-only -->
+        <Modal size="4xl" :show="!!state.preview" :title="$t('superadmin.companyOrders.offer.previewTitle')" @close="state.preview = null">
+            <template #modal-body>
+                <div v-if="state.preview" class="bg-surface-canvas -mx-8 px-8 py-6 -my-6" data-testid="offer-preview-modal">
+                    <ModulesOfferView :offer="state.preview" :messages="[]" preview dock="xl" />
+                    <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+                        <FormButton buttonStyle="link" @click="state.preview = null">{{ $t('superadmin.companyOrders.offer.previewBack') }}</FormButton>
+                        <FormButton buttonStyle="primary" :disabled="!sendPayload || busy" @click="sendFromPreview" data-testid="offer-preview-send">
+                            <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
+                            {{ $t('superadmin.companyOrders.offer.sendNow') }}
+                        </FormButton>
+                    </div>
+                    <p v-if="!sendPayload" class="mt-2 text-right text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.previewNoRecipient') }}</p>
+                </div>
+            </template>
+        </Modal>
+
         <DialogConfirmation :isModalOpen="state.withdrawOpen" :title="$t('superadmin.companyOrders.offer.withdraw')"
             :message="$t('superadmin.companyOrders.offer.withdrawConfirm')" :confirmLabel="$t('superadmin.companyOrders.offer.withdraw')"
             @close="state.withdrawOpen = false" @confirm="withdraw" />
@@ -255,6 +276,7 @@ import {
     expiryValid,
     offerSetupKey,
     offerStartBounds,
+    previewOfferPayload,
     sendOfferPayload,
     type RecipientType,
 } from '@/composables/customerOffer'
@@ -281,6 +303,8 @@ const state = reactive({
     saving: false,
     posting: false,
     withdrawOpen: false,
+    preview: null as any,
+    previewBusy: false,
     recipients: [] as { uuid: string; name: string; email: string }[],
     recipientsLoaded: false,
     messages: [] as any[],
@@ -317,6 +341,26 @@ const canSend = computed(() => props.canManage
     && !props.order?.company_refusal
     && orderCanComplete(props.order))
 const sendPayload = computed(() => sendOfferPayload(state.form))
+const previewPayload = computed(() => previewOfferPayload(state.form))
+
+// The offer as the customer will see it, from the form as it stands.
+async function openPreview() {
+    const payload = previewPayload.value
+    if (!payload) return
+    state.previewBusy = true
+    try {
+        const response = await companyOrderService.previewOffer(props.order.uuid, payload)
+        state.preview = response?.data ?? null
+    } catch (error: any) {
+        errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.saveFailed'))
+    }
+    state.previewBusy = false
+}
+
+async function sendFromPreview() {
+    state.preview = null
+    await send()
+}
 
 const formatDate = (value?: string | null) => value ? formatDateToReadable(value) : '—'
 

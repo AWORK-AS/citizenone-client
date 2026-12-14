@@ -18217,6 +18217,10 @@
                 "message": "Meddelande till kunden",
                 "messagePlaceholder": "T.ex.: Hej Jens, här är offerten vi pratade om. Skriv gärna om du har frågor.",
                 "lockHint": "Medan offerten är ute är orderraderna låsta. Dra tillbaka offerten för att ändra något. Då blir det en ny version.",
+                "preview": "Visa som kunden",
+                "previewTitle": "Så ser kunden erbjudandet",
+                "previewBack": "Tillbaka och ändra",
+                "previewNoRecipient": "Välj mottagare innan erbjudandet kan skickas.",
                 "sendNow": "Skicka offert",
                 "close": "Stäng",
                 "statusTitle": "Offert · version {version}",
@@ -25269,6 +25273,7 @@
         "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
         "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
+        "previewBanner": "Förhandsvisning: så ser kunden erbjudandet. Inget har skickats än, och bara du kan ändra det.",
         "cardFee": "Kortavgift",
         "start": {
             "doneScheduledCard": "Erbjudandet är accepterat och startar {date}. Den dagen får ni ett mejl med en länk för att betala med kort.",

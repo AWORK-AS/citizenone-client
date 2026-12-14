@@ -18217,6 +18217,10 @@
                 "message": "Melding til kunden",
                 "messagePlaceholder": "F.eks.: Hei Jens, her er tilbudet vi snakket om. Skriv gjerne hvis du har spørsmål.",
                 "lockHint": "Mens tilbudet er ute, er ordrelinjene låst. Trekk tilbudet tilbake for å endre noe. Da blir det en ny versjon.",
+                "preview": "Se som kunden",
+                "previewTitle": "Slik ser kunden tilbudet",
+                "previewBack": "Tilbake og rett",
+                "previewNoRecipient": "Velg mottaker før tilbudet kan sendes.",
                 "sendNow": "Send tilbud",
                 "close": "Lukk",
                 "statusTitle": "Tilbud · versjon {version}",
@@ -25269,6 +25273,7 @@
         "paymentFailed": "Betalingen gikk ikke gjennom. Prøv igjen, eventuelt med et annet kort.",
         "paidToast": "Betalingen er gjennomført, og lisensene er startet.",
         "setupCard": "Når dere aksepterer, betaler dere med kort med en gang. Lisensene starter når betalingen er gjennomført.",
+        "previewBanner": "Forhåndsvisning: slik ser kunden tilbudet. Ingenting er sendt ennå, og bare du kan endre det.",
         "cardFee": "Kortgebyr",
         "start": {
             "doneScheduledCard": "Tilbudet er godtatt og starter {date}. Den dagen får dere en e-post med lenke til betaling med kort.",

@@ -15,6 +15,7 @@
         <!-- Who it is from: here on a phone; beside the offer, above the messages, on a wide screen -->
         <ModulesOfferSeller :offer="offer" write :class="dock === 'xl' ? 'xl:hidden' : 'lg:hidden'" @write="thread?.focus()" />
 
+        <Alert v-if="preview" type="info" :text="$t('offers.previewBanner')" data-testid="offer-preview-banner" />
         <Alert v-if="offer.status === 'expired'" type="warning" :text="$t('offers.expired')" />
         <Alert v-if="offer.changed" type="warning" :text="$t('offers.changed')" />
         <Alert v-if="offer.status === 'declined'" type="danger"
@@ -145,7 +146,9 @@
         </section>
 
         <!-- Accept -->
-        <section v-if="offer.can_accept && !offer.changed" class="bg-white border border-line rounded-xl shadow-sm p-5 space-y-4" data-testid="offer-accept">
+        <!-- In a preview: shown as the customer will see it, nothing can be pressed -->
+        <section v-if="(offer.can_accept || preview) && !offer.changed" class="bg-white border border-line rounded-xl shadow-sm p-5" data-testid="offer-accept">
+            <fieldset :disabled="preview" class="space-y-4 min-w-0" :class="preview && 'opacity-80'">
             <div>
                 <h2 class="text-[15px] font-semibold text-ink">{{ $t('offers.acceptTitle') }}</h2>
                 <p class="text-[13px] text-ink-body mt-1">
@@ -223,6 +226,7 @@
                     <FormButton buttonStyle="link" :disabled="busy" @click="declining = false">{{ $t('offers.cancel') }}</FormButton>
                 </div>
             </div>
+            </fieldset>
         </section>
 
         <!-- A new customer still deciding: what other care homes say (Danish quotes only) -->
@@ -234,7 +238,7 @@
     <aside class="mt-4 space-y-4" :class="dock === 'xl' ? 'xl:mt-0 xl:self-stretch' : 'lg:mt-0 lg:self-stretch'">
         <ModulesOfferSeller :offer="offer" class="hidden" :class="dock === 'xl' ? 'xl:block' : 'lg:block'" />
         <div class="space-y-4" :class="dock === 'xl' ? 'xl:sticky xl:top-6' : 'lg:sticky lg:top-6'">
-        <ModulesOfferMessages ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock" collapsible
+        <ModulesOfferMessages v-if="!preview" ref="thread" :messages="messages" mySide="customer" :posting="posting" :docked="dock" collapsible
             :hint="$t('offers.messages.customerHint', { seller: offer.seller?.name || 'CitizenOne' })"
             @send="(body: string) => emit('send', body)" />
 
@@ -286,7 +290,10 @@ const props = withDefaults(defineProps<{
     paymentError?: string
     /** From which width the messages sit beside the offer: 'lg' on the full-width pages, 'xl' inside the app. */
     dock?: 'lg' | 'xl'
+    /** The seller's look before sending: the customer's page, read-only. */
+    preview?: boolean
 }>(), {
+    preview: false,
     dock: 'lg',
     needsCode: true,
     codeSentTo: '',

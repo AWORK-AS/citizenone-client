@@ -18302,6 +18302,10 @@
                 "message": "Message to the customer",
                 "messagePlaceholder": "E.g.: Hi Jens, here is the offer we talked about. Write if you have any questions.",
                 "lockHint": "While the offer is out, the order lines are locked. Withdraw the offer to change anything. It then becomes a new version.",
+                "preview": "View as customer",
+                "previewTitle": "How the customer sees the offer",
+                "previewBack": "Back to edit",
+                "previewNoRecipient": "Choose a recipient before the offer can be sent.",
                 "sendNow": "Send offer",
                 "close": "Close",
                 "statusTitle": "Offer · version {version}",
@@ -25354,6 +25358,7 @@
         "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
         "paidToast": "The payment is through and the licences have started.",
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
+        "previewBanner": "Preview: this is how the customer sees the offer. Nothing has been sent yet, and only you can change it.",
         "cardFee": "Card fee",
         "start": {
             "doneScheduledCard": "The offer is accepted and starts on {date}. That day you get an email with a link to pay by card.",
