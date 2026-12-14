@@ -18218,6 +18218,8 @@
                 "messagePlaceholder": "F.eks.: Hei Jens, her er tilbudet vi snakket om. Skriv gjerne hvis du har spørsmål.",
                 "lockHint": "Mens tilbudet er ute, er ordrelinjene låst. Trekk tilbudet tilbake for å endre noe. Da blir det en ny versjon.",
                 "preview": "Se som kunden",
+                "viewDraft": "Se utkast som kunden",
+                "draftPdf": "Last ned utkast (PDF)",
                 "previewTitle": "Slik ser kunden tilbudet",
                 "previewBack": "Tilbake og rett",
                 "previewNoRecipient": "Velg mottaker før tilbudet kan sendes.",

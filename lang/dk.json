@@ -18303,6 +18303,8 @@
                 "messagePlaceholder": "Fx: Hej Jens, her er tilbuddet vi talte om. Skriv endelig hvis du har spørgsmål.",
                 "lockHint": "Mens tilbuddet er ude, er ordrelinjerne låst. Træk tilbuddet tilbage for at ændre noget. Så bliver det en ny version.",
                 "preview": "Se som kunden",
+                "viewDraft": "Se kladde som kunden",
+                "draftPdf": "Hent kladde (PDF)",
                 "previewTitle": "Sådan ser kunden tilbuddet",
                 "previewBack": "Tilbage og ret",
                 "previewNoRecipient": "Vælg modtager, før tilbuddet kan sendes.",

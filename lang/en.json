@@ -18303,6 +18303,8 @@
                 "messagePlaceholder": "E.g.: Hi Jens, here is the offer we talked about. Write if you have any questions.",
                 "lockHint": "While the offer is out, the order lines are locked. Withdraw the offer to change anything. It then becomes a new version.",
                 "preview": "View as customer",
+                "viewDraft": "View draft as customer",
+                "draftPdf": "Download draft (PDF)",
                 "previewTitle": "How the customer sees the offer",
                 "previewBack": "Back to edit",
                 "previewNoRecipient": "Choose a recipient before the offer can be sent.",

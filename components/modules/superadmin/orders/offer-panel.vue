@@ -7,10 +7,21 @@
                     <h3 class="text-[13px] font-semibold text-ink">{{ $t('superadmin.companyOrders.offer.title') }}</h3>
                     <p class="text-[12px] text-ink-muted mt-0.5">{{ $t('superadmin.companyOrders.offer.sendHint') }}</p>
                 </div>
-                <FormButton v-if="!state.form.open" buttonStyle="action" :disabled="busy" @click="openForm" data-testid="offer-open">
-                    <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
-                    {{ $t('superadmin.companyOrders.offer.send') }}
-                </FormButton>
+                <div v-if="!state.form.open" class="flex flex-wrap items-center gap-2">
+                    <!-- The draft as the customer will see it, and as a PDF marked draft: nothing is sent -->
+                    <FormButton buttonStyle="link" :disabled="busy || state.previewBusy || !previewPayload" @click="openPreview" data-testid="offer-draft-preview">
+                        <Icon name="ph:eye" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.viewDraft') }}
+                    </FormButton>
+                    <FormButton buttonStyle="link" :disabled="busy" @click="receipt" data-testid="offer-draft-pdf">
+                        <Icon name="ph:file-pdf" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.draftPdf') }}
+                    </FormButton>
+                    <FormButton buttonStyle="action" :disabled="busy" @click="openForm" data-testid="offer-open">
+                        <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.companyOrders.offer.send') }}
+                    </FormButton>
+                </div>
             </div>
 
             <div v-if="state.form.open" class="px-5 pb-5 space-y-4 border-t border-line pt-4" data-testid="offer-form">
@@ -246,12 +257,15 @@
                     <ModulesOfferView :offer="state.preview" :messages="[]" preview dock="xl" />
                     <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
                         <FormButton buttonStyle="link" @click="state.preview = null">{{ $t('superadmin.companyOrders.offer.previewBack') }}</FormButton>
-                        <FormButton buttonStyle="primary" :disabled="!sendPayload || busy" @click="sendFromPreview" data-testid="offer-preview-send">
+                        <FormButton v-if="!state.form.open" buttonStyle="action" @click="state.preview = null; openForm()" data-testid="offer-preview-open-form">
+                            {{ $t('superadmin.companyOrders.offer.send') }}
+                        </FormButton>
+                        <FormButton v-else buttonStyle="primary" :disabled="!sendPayload || busy" @click="sendFromPreview" data-testid="offer-preview-send">
                             <Icon name="ph:paper-plane-tilt" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('superadmin.companyOrders.offer.sendNow') }}
                         </FormButton>
                     </div>
-                    <p v-if="!sendPayload" class="mt-2 text-right text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.previewNoRecipient') }}</p>
+                    <p v-if="state.form.open && !sendPayload" class="mt-2 text-right text-[12px] text-ink-muted">{{ $t('superadmin.companyOrders.offer.previewNoRecipient') }}</p>
                 </div>
             </template>
         </Modal>
@@ -424,7 +438,7 @@ function withdraw() {
 async function receipt() {
     state.saving = true
     try {
-        downloadBlob(await companyOrderService.offerReceipt(props.order.uuid), `${props.order.offer?.acceptance ? 'tilbud-kvittering' : 'tilbud'}-${props.order.uuid.slice(0, 8)}.pdf`)
+        downloadBlob(await companyOrderService.offerReceipt(props.order.uuid), `${props.order.offer?.acceptance ? 'tilbud-kvittering' : (props.order.status === 'draft' ? 'tilbud-kladde' : 'tilbud')}-${props.order.uuid.slice(0, 8)}.pdf`)
     } catch (error: any) {
         errorAlert(t('alert.warning'), error?.message ?? t('superadmin.companyOrders.loadFailed'))
     }

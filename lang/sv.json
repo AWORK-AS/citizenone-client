@@ -18218,6 +18218,8 @@
                 "messagePlaceholder": "T.ex.: Hej Jens, här är offerten vi pratade om. Skriv gärna om du har frågor.",
                 "lockHint": "Medan offerten är ute är orderraderna låsta. Dra tillbaka offerten för att ändra något. Då blir det en ny version.",
                 "preview": "Visa som kunden",
+                "viewDraft": "Visa utkast som kunden",
+                "draftPdf": "Hämta utkast (PDF)",
                 "previewTitle": "Så ser kunden erbjudandet",
                 "previewBack": "Tillbaka och ändra",
                 "previewNoRecipient": "Välj mottagare innan erbjudandet kan skickas.",
