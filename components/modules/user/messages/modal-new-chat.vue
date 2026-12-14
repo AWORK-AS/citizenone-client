@@ -1,6 +1,9 @@
 <template>
-    <div>
-        <Modal size="md" :title="$t('messages.newConversation')" :show="props.isModalOpen" @close="closeModal">
+    <div :class="props.inline && 'flex h-full min-h-0 flex-col'">
+        <!-- Inline (/messages/new): the form opens beside the chat list like a conversation,
+             the same way Mail opens a new mail in the reading pane. Popup elsewhere. -->
+        <component :is="props.inline ? InlinePane : Modal" size="md" :title="$t('messages.newConversation')"
+            :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
                     <Alert type="danger" :text="state?.error?.message" class="mb-4"
@@ -125,7 +128,7 @@
                             </div>
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-2">
+                        <div class="mt-6 flex items-center justify-end gap-2" :class="props.inline && 'sticky bottom-0 -mx-1 bg-white px-1 py-3'">
                             <button type="button" @click="closeModal"
                                 class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
                                 {{ $t('cancel') }}
@@ -140,7 +143,7 @@
                     </form>
                 </LoadingSpinner>
             </template>
-        </Modal>
+        </component>
     </div>
 </template>
 
@@ -167,6 +170,35 @@ const props = defineProps({
     isModalOpen: {
         type: Boolean,
         required: true,
+    },
+    inline: {
+        type: Boolean,
+        default: false,
+    },
+})
+
+const Modal = resolveComponent('Modal')
+
+// The pane around the form when it opens in the chat itself: a header with the
+// title and a close button, and the form scrolling below it.
+const InlinePane = defineComponent({
+    props: { title: { type: String, default: '' } },
+    emits: ['close'],
+    setup(paneProps, { slots, emit: paneEmit }) {
+        const { t: tr } = useI18n()
+        return () => h('section', { class: 'flex min-h-0 flex-1 flex-col', 'aria-label': paneProps.title, 'data-testid': 'chat-new-pane' }, [
+            h('header', { class: 'flex items-center justify-between border-b border-gray-100 px-6 py-4' }, [
+                h('h2', { class: 'text-base font-semibold text-slate-900' }, paneProps.title),
+                h('button', {
+                    type: 'button',
+                    class: 'flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                    'aria-label': tr('messages.closeNewConversation'),
+                    title: tr('messages.closeNewConversation'),
+                    onClick: () => paneEmit('close'),
+                }, [h(resolveComponent('Icon') as any, { name: 'ph:x', class: 'h-4 w-4', 'aria-hidden': 'true' })]),
+            ]),
+            h('div', { class: 'min-h-0 flex-1 overflow-y-auto px-6 pt-5' }, [h('div', { class: 'mx-auto max-w-2xl' }, slots['modal-body']?.())]),
+        ])
     },
 })
 const emit = defineEmits(['close', 'chatCreated'])
@@ -251,10 +283,11 @@ async function createLinkedChat() {
         state.link = { target: 'none', uuid: '' }
         state.formChat.subject = ''
         emit('chatCreated')
-        closeModal()
         if (response?.is_member && chatUuid) {
+            if (!props.inline) closeModal()
             navigateTo(`/messages/${chatUuid}`)
         } else {
+            closeModal()
             successAlert(`${t('alert.success')}!`, t('messages.linkedChat.createdNotMember', { count: response?.member_count ?? 0 }))
         }
     } catch (error: any) {
@@ -462,7 +495,8 @@ async function sendMessage() {
                 v$.value.$reset()
                 emit('chatCreated')
                 navigateTo(`/messages/${chatUuid}`)
-                closeModal()
+                // Inline, the navigation itself replaces the form; closing would go back to the list.
+                if (!props.inline) closeModal()
             }
         } catch (error: any) {
             state.error = error

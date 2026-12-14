@@ -6,7 +6,7 @@
                 <h2 class="text-[17px] font-semibold text-slate-900">{{ $t('sidebar.messages') }}</h2>
                 <button
                     class="w-8 h-8 rounded-full bg-primary-50 text-primary hover:bg-primary-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                    @click.stop="state.modal.isNewChatOpen = true" :aria-label="$t('messages.newMessage')"
+                    @click.stop="openNewChat()" :aria-label="$t('messages.newMessage')"
                     :title="$t('messages.newMessage')">
                     <Icon name="ph:plus" class="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -172,8 +172,6 @@
             </li>
         </ul>
 
-        <ModulesUserMessagesModalNewChat :isModalOpen="state.modal.isNewChatOpen"
-            @close="state.modal.isNewChatOpen = false" @chatCreated="fetchChats?.()" />
 
         <DialogConfirmation :isModalOpen="state.modal.isDeleteChatOpen"
             :message="$t('messages.confirmation.deleteChatConfirmation') + '?'"
@@ -217,7 +215,6 @@ const state = reactive({
     openChatMenuUuid: null as string | null,
     selectedChat: null as any,
     modal: {
-        isNewChatOpen: false,
         isDeleteChatOpen: false,
     },
     searchQuery: '',
@@ -287,12 +284,18 @@ function previewSender(chat: any): string {
 // too, for "Åbn i chat" pressed while this page is already open.
 const chatDraftStore = useChatDraftStore()
 
+// "Ny samtale" opens beside the list (/messages/new), like a conversation. A user_uuid
+// (from a colleague's profile) goes along, so the form starts with that person.
+function openNewChat(withUser?: string) {
+    navigateTo({ path: '/messages/new', query: withUser ? { user_uuid: withUser } : {} })
+}
+
 function openForCodyDraft() {
-    if (chatDraftStore.pending?.target?.type === 'employee') state.modal.isNewChatOpen = true
+    if (chatDraftStore.pending?.target?.type === 'employee') openNewChat()
 }
 
 onMounted(() => {
-    if (userUuid) state.modal.isNewChatOpen = true
+    if (typeof userUuid === 'string' && userUuid && !router.currentRoute.value.path.endsWith('/messages/new')) openNewChat(userUuid)
     openForCodyDraft()
 })
 

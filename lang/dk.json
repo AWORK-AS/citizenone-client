@@ -11163,7 +11163,8 @@
             "placeholder": "Svar i tråden …",
             "send": "Send svar",
             "failed": "Svaret kunne ikke sendes"
-        }
+        },
+        "closeNewConversation": "Luk ny samtale"
     },
     "map": {
         "layers": {
