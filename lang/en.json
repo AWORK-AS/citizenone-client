@@ -18167,6 +18167,27 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per month",
+            "catalog": {
+                "open": "Product catalogue",
+                "title": "Product catalogue",
+                "intro": "Choose a plan and add licences and apps. What you choose goes on the order at once.",
+                "group": {
+                    "plans": "Plan",
+                    "licences": "Extra licences",
+                    "apps": "Apps"
+                },
+                "perYear": "per year",
+                "perMonth": "per month",
+                "includes": "Staff included: {users} · Departments included: {departments}",
+                "inOrder": "In the order",
+                "current": "Current plan",
+                "choose": "Choose",
+                "switch": "Switch to this",
+                "chosen": "Chosen",
+                "already": "{count} in the order",
+                "vat": "All prices exclude VAT. VAT is added at payment. If the customer changes plan, the new plan replaces the old one from the start, and unused time on the old one is deducted."
+            },
+            "planCredit": "Credit for unused time on the current plan",
             "searchProduct": "Search or pick a product",
             "title": "Order",
             "new": "New order",
@@ -25340,6 +25361,7 @@
         "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
         "paidToast": "The payment is through and the licences have started.",
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
+        "planCredit": "Credit for unused time on the current plan",
         "cardFee": "Card fee",
         "start": {
             "doneScheduledCard": "The offer is accepted and starts on {date}. That day you get an email with a link to pay by card.",

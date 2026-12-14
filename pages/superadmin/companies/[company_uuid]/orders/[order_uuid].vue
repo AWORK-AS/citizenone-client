@@ -100,7 +100,7 @@
                                                     </p>
                                                 </td>
                                                 <td class="px-3 py-2.5 text-right">
-                                                    <input v-if="isDraft" type="number" min="1" max="1000" :value="line.quantity"
+                                                    <input v-if="isDraft && line.type !== 'plan'" type="number" min="1" max="1000" :value="line.quantity"
                                                         :aria-label="$t('superadmin.companyOrders.col.quantity')"
                                                         :disabled="state.saving" @change="onQuantityChange(line, $event)"
                                                         class="w-20 text-right text-sm border border-line rounded-lg px-2 py-1 outline-none focus:border-accent" />
@@ -195,7 +195,13 @@
                                         <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
                                         {{ $t('superadmin.companyOrders.addLine') }}
                                     </FormButton>
+                                    <FormButton buttonStyle="primary" :disabled="state.saving" @click="state.catalogOpen = true" data-testid="order-open-catalog">
+                                        <Icon name="ph:squares-four" class="h-4 w-4" aria-hidden="true" />
+                                        {{ $t('superadmin.companyOrders.catalog.open') }}
+                                    </FormButton>
                                 </div>
+                                <ModulesSuperadminOrdersProductCatalog :show="state.catalogOpen" :products="state.products" :lines="order.lines ?? []"
+                                    :yearly="order.yearly !== false" :saving="state.saving" @close="state.catalogOpen = false" @add="addFromCatalog" />
                             </section>
 
                             <!-- Totals: how the customer is billed -->
@@ -216,6 +222,10 @@
                                                 <span>{{ $t('superadmin.companyOrders.discount.totalsLine', { percent: discountLabel(line.discount_percent), price: dkk(line.list_unit_price) }) }}</span>
                                                 <span class="tabular-nums">−{{ dkk(line.discount_amount) }}</span>
                                             </div>
+                                        </li>
+                                        <li v-if="order.quote.plan_credit > 0" class="flex justify-between gap-3" data-testid="order-plan-credit">
+                                            <span class="text-ink-body">{{ $t('superadmin.companyOrders.planCredit') }}</span>
+                                            <span class="tabular-nums">−{{ dkk(order.quote.plan_credit) }}</span>
                                         </li>
                                         <li v-if="order.quote.fee > 0" class="flex justify-between gap-3">
                                             <span class="text-ink-body">{{ $t(order.offer_setup?.pays_by_card ? 'superadmin.companies.licenseOverview.grant.billingBox.cardFee' : 'superadmin.companies.licenseOverview.grant.billingBox.fee') }}</span>
@@ -347,6 +357,7 @@ const state = reactive({
     confirmOpen: false,
     cancelOpen: false,
     newLine: { product: '', search: '', quantity: 1 },
+    catalogOpen: false,
     discount: { lineUuid: '' as string, percent: '' as string | number, reason: '', onRenewal: false },
 })
 
@@ -451,6 +462,11 @@ async function save(call: () => Promise<any>, success?: string) {
 function onTermChange(event: Event) {
     const term = (event.target as HTMLSelectElement).value
     save(() => companyOrderService.setTerm(orderUuid, term))
+}
+
+// Chosen in the catalogue: saved at once; the catalogue stays open for more.
+async function addFromCatalog(payload: NonNullable<ReturnType<typeof orderLinePayload>>) {
+    await save(() => companyOrderService.addLine(orderUuid, payload))
 }
 
 async function addLine() {

@@ -18082,6 +18082,27 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per månad",
+            "catalog": {
+                "open": "Produktkatalog",
+                "title": "Produktkatalog",
+                "intro": "Välj plan och lägg till licenser och appar. Det du väljer läggs direkt på ordern.",
+                "group": {
+                    "plans": "Plan",
+                    "licences": "Extra licenser",
+                    "apps": "Appar"
+                },
+                "perYear": "per år",
+                "perMonth": "per mån.",
+                "includes": "Medarbetare ingår: {users} · Avdelningar ingår: {departments}",
+                "inOrder": "I ordern",
+                "current": "Nuvarande plan",
+                "choose": "Välj",
+                "switch": "Byt till denna",
+                "chosen": "Vald",
+                "already": "{count} i ordern",
+                "vat": "Alla priser är exkl. moms. Moms läggs på vid betalning. Byter kunden plan ersätter den nya planen den gamla från start, och oanvänd tid på den gamla dras av."
+            },
+            "planCredit": "Kredit för oanvänd tid på nuvarande plan",
             "searchProduct": "Sök eller välj produkt",
             "title": "Order",
             "new": "Ny order",
@@ -25255,6 +25276,7 @@
         "paymentFailed": "Betalningen gick inte igenom. Försök igen, gärna med ett annat kort.",
         "paidToast": "Betalningen är genomförd och licenserna har startat.",
         "setupCard": "När ni accepterar betalar ni med kort direkt. Licenserna startar när betalningen är genomförd.",
+        "planCredit": "Kredit för oanvänd tid på nuvarande plan",
         "cardFee": "Kortavgift",
         "start": {
             "doneScheduledCard": "Erbjudandet är accepterat och startar {date}. Den dagen får ni ett mejl med en länk för att betala med kort.",
