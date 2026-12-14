@@ -94,6 +94,19 @@
             "all": "Everyone"
         }
     },
+    "attachFromDocuments": {
+        "computer": "From computer",
+        "documents": "From @:terms.citizenDefinite{''}'s documents",
+        "title": "Choose from @:terms.citizenDefinite{''}'s documents",
+        "search": "Search the documents",
+        "root": "Documents",
+        "empty": "No documents here.",
+        "noResults": "No documents match the search.",
+        "hint": "A copy is kept with the note. The document stays where it is.",
+        "selected": "{count} selected",
+        "attach": "Attach",
+        "failed": "Could not attach: {names}."
+    },
     "firstSteps": {
         "help": "Remember, Milo is right here if you need help.",
         "askMilo": "Ask Milo",
@@ -10960,7 +10973,8 @@
             "delete": "Delete",
             "edit": "Edit",
             "more": "More",
-            "download": "Download"
+            "download": "Download",
+            "copy": "Copy text"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chat successfully deleted",
@@ -10970,7 +10984,10 @@
             "messageSuccessfullyUpdated": "Message successfully updated",
             "messagePinned": "Message pinned",
             "messageUnpinned": "Message unpinned",
-            "pinLimitReached": "You can pin up to 3 messages in a chat. Unpin a message first."
+            "pinLimitReached": "You can pin up to 3 messages in a chat. Unpin a message first.",
+            "messageCopied": "Text copied",
+            "copyFailed": "The text could not be copied",
+            "allRead": "All conversations marked as read"
         },
         "allChats": "All chats",
         "allMessagesAreLoaded": "All messages are loaded",
@@ -11075,7 +11092,7 @@
         "employeeGroupsHint": "The group members are added as recipients, and you can adjust the list afterwards.",
         "linkedChat": {
             "linkTo": "Link to",
-            "none": "Nothing",
+            "none": "Pick people",
             "department": "Department",
             "employeeGroup": "Employee group",
             "chooseDepartment": "Choose department",
@@ -11087,6 +11104,94 @@
             "groupLabel": "Group: {name}",
             "membersManagedBy": "Members are managed by {name}.",
             "archived": "This chat is archived because its department or employee group was deleted. You can read it, but not write."
+        },
+        "filter": {
+            "label": "Show conversations",
+            "all": "All",
+            "unread": "Unread",
+            "noUnread": "No unread conversations.",
+            "showAll": "Show all conversations",
+            "saved": "Saved"
+        },
+        "newMessagesDivider": "New messages",
+        "newBelow": "1 new message | {count} new messages",
+        "enterHint": "Enter sends. Shift+Enter adds a new line. *bold* and _italic_ work.",
+        "draftLabel": "Draft",
+        "pendingFiles": {
+            "label": "Files to send with the message",
+            "remove": "Remove {name}"
+        },
+        "personCard": {
+            "open": "Show card for {name}",
+            "online": "Online now",
+            "offline": "Not online",
+            "phone": "Phone",
+            "email": "Email",
+            "directMessage": "Send direct message"
+        },
+        "reactions": {
+            "add": "React with {emoji}",
+            "chip": "{emoji} {count}: {names}",
+            "failed": "The reaction could not be saved"
+        },
+        "shift": {
+            "until": "On shift until {time}",
+            "nextToday": "Next shift at {time}",
+            "nextTomorrow": "Next shift tomorrow {time}",
+            "nextOn": "Next shift {day} {time}"
+        },
+        "schedule": {
+            "button": "Send later",
+            "title": "Send the message",
+            "inOneHour": "In an hour",
+            "todayAt": "Today at {time}",
+            "tomorrowAt": "Tomorrow {time}",
+            "custom": "Choose a time",
+            "plan": "Plan",
+            "waiting": "1 planned message | {count} planned messages",
+            "nextAt": "next {when}",
+            "cancel": "Take back",
+            "planned": "The message will be sent {when}",
+            "failed": "The planned message could not be saved",
+            "tomorrowInline": "tomorrow {time}"
+        },
+        "saved": {
+            "add": "Save for later",
+            "remove": "Remove from saved",
+            "added": "Message saved",
+            "removed": "Removed from saved",
+            "failed": "The message could not be saved",
+            "marked": "Saved",
+            "empty": "You have not saved any messages. Save one from the menu on the message.",
+            "attachment": "Attachment"
+        },
+        "thread": {
+            "title": "Thread",
+            "reply": "Reply in thread",
+            "replies": "1 reply | {count} replies",
+            "lastAt": "last {time}",
+            "close": "Close thread",
+            "loading": "Loading replies …",
+            "empty": "No replies yet. Write the first one below.",
+            "placeholder": "Reply in the thread …",
+            "send": "Send reply",
+            "failed": "The reply could not be sent"
+        },
+        "closeNewConversation": "Close new conversation",
+        "addWholeGroup": "Add everyone in an employee group",
+        "dock": {
+            "region": "Open chats",
+            "keep": "Keep open at the bottom",
+            "removeHere": "Remove from the bottom",
+            "added": "The chat now stays at the bottom of every page",
+            "addedReplaced": "The chat now stays at the bottom. The oldest was removed, as there can be 3 at most.",
+            "openFull": "Open the full chat",
+            "remove": "Remove from the bottom",
+            "loading": "Loading messages …",
+            "empty": "No messages yet.",
+            "attachment": "Attachment",
+            "placeholder": "Write a message …",
+            "unavailable": "The chat cannot be opened"
         }
     },
     "map": {
@@ -18173,6 +18278,27 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} per month",
+            "catalog": {
+                "open": "Product catalogue",
+                "title": "Product catalogue",
+                "intro": "Choose a plan and add licences and apps. What you choose goes on the order at once.",
+                "group": {
+                    "plans": "Plan",
+                    "licences": "Extra licences",
+                    "apps": "Apps"
+                },
+                "perYear": "per year",
+                "perMonth": "per month",
+                "includes": "Staff included: {users} · Departments included: {departments}",
+                "inOrder": "In the order",
+                "current": "Current plan",
+                "choose": "Choose",
+                "switch": "Switch to this",
+                "chosen": "Chosen",
+                "already": "{count} in the order",
+                "vat": "All prices exclude VAT. VAT is added at payment. If the customer changes plan, the new plan replaces the old one from the start, and unused time on the old one is deducted."
+            },
+            "planCredit": "Credit for unused time on the current plan",
             "searchProduct": "Search or pick a product",
             "title": "Order",
             "new": "New order",
@@ -18302,6 +18428,12 @@
                 "message": "Message to the customer",
                 "messagePlaceholder": "E.g.: Hi Jens, here is the offer we talked about. Write if you have any questions.",
                 "lockHint": "While the offer is out, the order lines are locked. Withdraw the offer to change anything. It then becomes a new version.",
+                "preview": "View as customer",
+                "viewDraft": "View draft as customer",
+                "draftPdf": "Download draft (PDF)",
+                "previewTitle": "How the customer sees the offer",
+                "previewBack": "Back to edit",
+                "previewNoRecipient": "Choose a recipient before the offer can be sent.",
                 "sendNow": "Send offer",
                 "close": "Close",
                 "statusTitle": "Offer · version {version}",
@@ -20701,7 +20833,9 @@
         "saved": "Notification types saved",
         "loadError": "The notification types could not be loaded.",
         "retry": "Try again",
-        "masterOffHint": "Some switches are greyed out because the matching switch above (email or system notifications) is turned off."
+        "masterOffHint": "Some switches are greyed out because the matching switch above (email or system notifications) is turned off.",
+        "onlyOnShift": "Only while I am on shift",
+        "onlyOnShiftHint": "Outside your shifts in the schedule there is no push. Messages wait in the app, and an {'@'}mention always comes through."
     },
     "epikrise": {
         "tab": "Discharge summaries",
@@ -25354,6 +25488,9 @@
         "paymentFailed": "The payment did not go through. Try again, perhaps with another card.",
         "paidToast": "The payment is through and the licences have started.",
         "setupCard": "When you accept, you pay by card straight away. The licences start once the payment is through.",
+        "download": "Download offer (PDF)",
+        "previewBanner": "Preview: this is how the customer sees the offer. Nothing has been sent yet, and only you can change it.",
+        "planCredit": "Credit for unused time on the current plan",
         "cardFee": "Card fee",
         "start": {
             "doneScheduledCard": "The offer is accepted and starts on {date}. That day you get an email with a link to pay by card.",

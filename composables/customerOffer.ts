@@ -101,6 +101,22 @@ export function sendOfferPayload(form: {
     return null
 }
 
+/**
+ * The body for the preview: the send form as it stands, the recipient only when
+ * it is complete. Null while the expiry or start date is not valid (as sending).
+ */
+export function previewOfferPayload(form: Parameters<typeof sendOfferPayload>[0], today: Date = new Date()): Record<string, string> | null {
+    const full = sendOfferPayload(form, today)
+    if (full) return full
+
+    // Without a (complete) recipient: the same body, minus who it goes to.
+    const payload = sendOfferPayload({ ...form, recipientType: 'signatory', signatoryName: 'x', signatoryEmail: 'x@x.dk' }, today)
+    if (!payload) return null
+
+    const { recipient_type: _type, signatory_name: _name, signatory_email: _email, ...rest } = payload
+    return rest
+}
+
 /** ModulesSuperadminStatusPill-style variant for the customer's view. */
 export function offerStatusVariant(status: unknown): 'success' | 'info' | 'warning' | 'danger' | 'neutral' {
     return ({

@@ -233,12 +233,14 @@
                             {{ $t('citizens.citizenJournals.form.usePredefinedcontent') }}
                         </button>
                         <input ref="contentFileInput" type="file" @change="handleContentFileChange" class="hidden" />
-                        <button type="button"
-                            class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors"
-                            @click="triggerContentFileInput">
-                            <Icon name="ph:paperclip" class="size-4" aria-hidden="true" />
-                            {{ $t('citizens.citizenJournals.form.attachFile') }}
-                        </button>
+                        <ModulesUserCitizenDocumentsAttachFileMenu :citizenUuid="citizenUuid ? String(citizenUuid) : null" multiple
+                            @computer="triggerContentFileInput" @documents="(documents) => attachDocuments(documents, 'content')">
+                            <button type="button" data-testid="journal-content-attach"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors">
+                                <Icon name="ph:paperclip" class="size-4" aria-hidden="true" />
+                                {{ $t('citizens.citizenJournals.form.attachFile') }}
+                            </button>
+                        </ModulesUserCitizenDocumentsAttachFileMenu>
                         <FormButton buttonStyle="AI" buttonSize="xs" class="px-4"
                             v-if="userStore.getUser?.has_ai_access" :disabled="isTranscribing"
                             @click="toggleDictation">
@@ -417,12 +419,14 @@
                     <div class="flex-1 flex flex-wrap items-center gap-2 justify-end">
                         <input ref="riskAssessmentFileInput" type="file" @change="handleRiskAssessmentFileChange"
                             class="hidden" />
-                        <button type="button"
-                            class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors"
-                            @click="triggerRiskAssessmentFileInput">
-                            <Icon name="ph:paperclip" class="size-4" aria-hidden="true" />
-                            {{ $t('citizens.citizenJournals.form.attachFile') }}
-                        </button>
+                        <ModulesUserCitizenDocumentsAttachFileMenu :citizenUuid="citizenUuid ? String(citizenUuid) : null" multiple
+                            @computer="triggerRiskAssessmentFileInput" @documents="(documents) => attachDocuments(documents, 'note')">
+                            <button type="button" data-testid="journal-note-attach"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors">
+                                <Icon name="ph:paperclip" class="size-4" aria-hidden="true" />
+                                {{ $t('citizens.citizenJournals.form.attachFile') }}
+                            </button>
+                        </ModulesUserCitizenDocumentsAttachFileMenu>
                         <FormButton buttonStyle="AI" buttonSize="xs" class="px-4"
                             v-if="userStore.getUser?.has_ai_access" @click="openAiGeneratePreview('note')">
                             <div class="flex items-center">
@@ -743,6 +747,7 @@ import { useCitizenStore } from '@/store/citizen'
 import { useUserStore } from '@/store/user'
 import { companyHasModule } from '@/composables/pageAccess'
 import { useI18n } from "vue-i18n"
+import { attachEach, attachFailure, attachFormData, attachmentLinkHtml, type PickedDocument } from '@/utils/attachFromDocuments'
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { useDepartmentStore } from '@/store/department'
 import { useTerminology } from '@/composables/useTerminology'
@@ -1837,6 +1842,24 @@ const uploadRiskAssessmentAttachment = async (file: any) => {
             state.modal.isUpgradeStorageOpen = true
         }
     }
+    emit('isPageLoading', false)
+}
+
+// Roadmap #172: files from the citizen's documents, copied by the backend and
+// linked in the text the same way as an upload.
+const attachDocuments = async (documents: PickedDocument[], field: 'content' | 'note') => {
+    emit('isPageLoading', true)
+    state.error = {}
+    const result = await attachEach(documents, (document) =>
+        journalService.uploadJournalFile(attachFormData(document, { citizen_uuid: String(citizenUuid) })))
+    for (const response of result.attached as any[]) {
+        if (response?.data?.file_url) {
+            state.formJournal[field] = (state.formJournal[field] ?? '') + attachmentLinkHtml(response.data.file_url, response.data.file_name)
+        }
+    }
+    const failure = attachFailure(result, (names) => t('attachFromDocuments.failed', { names }))
+    if (failure) state.error = failure as any
+    if (result.storageFull) state.modal.isUpgradeStorageOpen = true
     emit('isPageLoading', false)
 }
 

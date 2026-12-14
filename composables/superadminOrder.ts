@@ -10,7 +10,7 @@
 /** sent, expired and declined are an order offered to the customer (CustomerOfferService). */
 export type OrderStatus = 'draft' | 'sent' | 'expired' | 'declined' | 'awaiting_payment' | 'scheduled' | 'completed' | 'transferred' | 'failed' | 'cancelled'
 
-export type OrderLineType = 'user' | 'department' | 'application'
+export type OrderLineType = 'plan' | 'user' | 'department' | 'application'
 
 export type OrderProduct = {
     type: OrderLineType
@@ -19,6 +19,10 @@ export type OrderProduct = {
     generic_name: string | null
     yearly_price: number
     monthly_price: number
+    /** A plan (Basis, Pro): its included users and departments, and whether the company has it now. */
+    users?: number
+    departments?: number
+    current?: boolean
 }
 
 export type OrderQuoteLine = {
@@ -97,9 +101,12 @@ export function orderLinePayload(key: string, quantity: unknown): { type: OrderL
     // A whole number, as the API takes it: 2.5 is refused, never sent as 2.
     const count = typeof quantity === 'number' || (typeof quantity === 'string' && quantity.trim() !== '') ? Number(quantity) : NaN
 
-    if (!['user', 'department', 'application'].includes(type) || !uuid || !Number.isInteger(count) || count < 1 || count > 1000) {
+    if (!['plan', 'user', 'department', 'application'].includes(type) || !uuid || !Number.isInteger(count) || count < 1 || count > 1000) {
         return null
     }
+
+    // An order holds one plan, always one of it.
+    if (type === 'plan') return { type: 'plan', product_uuid: uuid, quantity: 1 }
 
     return type === 'application'
         ? { type: 'application', product_uuid: uuid, quantity: count }
@@ -126,6 +133,29 @@ export function orderConfirmKey(quote: Pick<OrderQuote, 'total_amount'> | null |
 }
 
 /** Products not on the order yet, so a product is never picked twice by accident. */
+export type CatalogGroup = { key: 'plans' | 'licences' | 'apps'; products: OrderProduct[] }
+
+/**
+ * The product catalogue: the plans, the extra licences, the apps, in the API's
+ * order. A group with nothing in it is left out.
+ */
+export function catalogGroups(products: OrderProduct[]): CatalogGroup[] {
+    const of = (types: OrderLineType[]) => (products ?? []).filter(product => types.includes(product.type))
+
+    return ([
+        { key: 'plans', products: of(['plan']) },
+        { key: 'licences', products: of(['user', 'department']) },
+        { key: 'apps', products: of(['application']) },
+    ] as CatalogGroup[]).filter(group => group.products.length > 0)
+}
+
+/** The catalogue price as the order bills it: per month when sold month by month, else per year. */
+export function catalogPrice(product: Pick<OrderProduct, 'yearly_price' | 'monthly_price'>, yearly: boolean): { amount: number; perKey: string } {
+    return yearly
+        ? { amount: Number(product.yearly_price ?? 0), perKey: 'superadmin.companyOrders.catalog.perYear' }
+        : { amount: Number(product.monthly_price ?? 0), perKey: 'superadmin.companyOrders.catalog.perMonth' }
+}
+
 export function availableProducts(products: OrderProduct[], lines: { type: string; product_uuid: string | null }[]): OrderProduct[] {
     const taken = new Set((lines ?? []).map(line => `${line.type}:${line.product_uuid}`))
 
