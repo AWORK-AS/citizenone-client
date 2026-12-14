@@ -56,6 +56,8 @@ const FIELD_KEYS: Record<string, string> = {
     only_assigned_citizens: 'activityLogs.access.fields.onlyAssignedCitizens',
     only_own_intervention_events: 'activityLogs.access.fields.onlyOwnInterventionEvents',
     only_own_care_hours: 'activityLogs.access.fields.onlyOwnCareHours',
+    only_own_calendar: 'activityLogs.access.fields.onlyOwnCalendar',
+    only_shared_citizen_shifts: 'activityLogs.access.fields.onlySharedCitizenShifts',
     plan_notifications: 'activityLogs.access.fields.planNotifications',
     care_hours_view_only: 'activityLogs.access.fields.careHoursViewOnly',
     sees_employee_note: 'activityLogs.access.fields.seesEmployeeNote',

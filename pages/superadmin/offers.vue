@@ -8,7 +8,41 @@
             <template #header>{{ $t('superadmin.offersPage.title') }}</template>
 
             <div class="p-1 space-y-4" data-testid="superadmin-offers">
-                <p class="text-[13px] text-ink-muted max-w-3xl">{{ $t('superadmin.offersPage.intro') }}</p>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <p class="text-[13px] text-ink-muted max-w-3xl">{{ $t('superadmin.offersPage.intro') }}</p>
+                    <FormButton v-if="canCreate" buttonStyle="primary" @click="toggleCreate" :aria-expanded="state.create.open"
+                        data-testid="offers-create">
+                        <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('superadmin.offersPage.create.button') }}
+                    </FormButton>
+                </div>
+
+                <!-- New offer: pick the customer, the order opens ready for products -->
+                <section v-if="state.create.open" class="bg-white border border-line rounded-xl shadow-sm p-5 space-y-3" data-testid="offers-create-panel">
+                    <div class="max-w-xl">
+                        <FormLabel for="offers_create_search" :label="$t('superadmin.offersPage.create.label')" />
+                        <input id="offers_create_search" ref="searchInput" v-model="state.create.search" @input="searchCompanies" type="search"
+                            autocomplete="off" :placeholder="$t('superadmin.offersPage.create.placeholder')" data-testid="offers-create-search"
+                            class="w-full text-sm border border-line rounded-lg px-3 py-2 bg-white text-ink outline-none focus:border-accent" />
+                    </div>
+                    <ul v-if="state.create.results.length" class="max-w-xl divide-y divide-line border border-line rounded-lg" data-testid="offers-create-results">
+                        <li v-for="company in state.create.results" :key="company.uuid">
+                            <button type="button" :disabled="state.create.busy" @click="createFor(company)"
+                                class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-[13px] hover:bg-surface-canvas disabled:opacity-50"
+                                data-testid="offers-create-result">
+                                <span class="font-medium text-ink">{{ company.name }}</span>
+                                <span class="text-[12px] text-ink-muted">{{ company.cvr ? `CVR ${company.cvr}` : '' }}</span>
+                            </button>
+                        </li>
+                    </ul>
+                    <p v-else-if="state.create.search.trim().length >= 2 && !state.create.searching" class="text-[12px] text-ink-muted">
+                        {{ $t('superadmin.offersPage.create.none') }}
+                    </p>
+                    <p class="text-[12px] text-ink-muted">
+                        {{ $t('superadmin.offersPage.create.newCustomer') }}
+                        <NuxtLink to="/superadmin/sales-inquiries" class="font-semibold text-secondary hover:underline">{{ $t('superadmin.offersPage.create.inquiries') }}</NuxtLink>
+                    </p>
+                </section>
 
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="inline-flex rounded-lg border border-line bg-white p-0.5" role="group" :aria-label="$t('superadmin.offersPage.whose')">
@@ -102,6 +136,10 @@
  */
 import { useI18n } from 'vue-i18n'
 import { companyOrderService } from '@/components/api/superadmin/CompanyOrderService'
+import { companyService } from '@/components/api/superadmin/CompanyService'
+import { responseRows } from '@/composables/dataTable'
+import { apiSearchParam } from '@/composables/listQuery'
+import { usePermissions } from '@/composables/usePermissions'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { orderStatusKey, orderStatusVariant } from '@/composables/superadminOrder'
 import { daysLeft } from '@/composables/customerOffer'
@@ -122,7 +160,53 @@ const state = reactive({
     more: false,
     loading: true,
     error: '',
+    create: { open: false, search: '', results: [] as any[], searching: false, busy: false },
 })
+
+const { can } = usePermissions()
+// The same right as "Ny ordre" on a company's licences.
+const canCreate = computed(() => can('manage_financials'))
+const searchInput = ref<HTMLInputElement | null>(null)
+
+async function toggleCreate() {
+    state.create.open = !state.create.open
+    if (state.create.open) {
+        await nextTick()
+        searchInput.value?.focus()
+    }
+}
+
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+function searchCompanies() {
+    clearTimeout(searchTimer)
+    const term = state.create.search.trim()
+    if (term.length < 2) {
+        state.create.results = []
+        return
+    }
+    state.create.searching = true
+    searchTimer = setTimeout(async () => {
+        try {
+            const response = await companyService.getCompanies({ page: 1, search: apiSearchParam(term) })
+            if (state.create.search.trim() === term) state.create.results = responseRows(response).slice(0, 8)
+        } catch (error: any) {
+            state.error = error?.message || ''
+        }
+        state.create.searching = false
+    }, 250)
+}
+
+async function createFor(company: any) {
+    if (state.create.busy) return
+    state.create.busy = true
+    try {
+        const response = await companyOrderService.create(company.uuid)
+        await navigateTo(`/superadmin/companies/${company.uuid}/orders/${response?.data?.uuid}`)
+    } catch (error: any) {
+        state.error = error?.message || t('superadmin.companyOrders.saveFailed')
+    }
+    state.create.busy = false
+}
 
 const whoseOptions = computed(() => [
     { value: 'mine' as Whose, label: t('superadmin.offersPage.mine') },

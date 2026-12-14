@@ -174,6 +174,29 @@
                 <p class="text-xs text-slate-500">{{ $t('roles.form.onlyOwnCareHoursHelp') }}</p>
             </div>
 
+            <!-- "Ser kun egen kalender": only the calendar events the role's people own, created
+                 or are invited to (MyCalendar::seesOnlyOwnCalendar). Admin only. AW-2026-11672. -->
+            <div v-if="isAtLeast('Admin')" class="space-y-1">
+                <div class="w-fit flex items-center cursor-pointer"
+                    @click="state.formRole.only_own_calendar = !state.formRole.only_own_calendar">
+                    <FormCheckbox id="only_own_calendar" :value="state.formRole.only_own_calendar" />
+                    {{ $t('roles.form.onlyOwnCalendar') }}
+                </div>
+                <p class="text-xs text-slate-500">{{ $t('roles.form.onlyOwnCalendarHelp') }}</p>
+            </div>
+
+            <!-- "Ser kun vagter hos egne borgere": in the duty schedule only own shifts and
+                 colleagues' shifts on the role's own citizens (Schedule::seesOnlySharedCitizenShifts).
+                 Admin only. AW-2026-11672. -->
+            <div v-if="isAtLeast('Admin')" class="space-y-1">
+                <div class="w-fit flex items-center cursor-pointer"
+                    @click="state.formRole.only_shared_citizen_shifts = !state.formRole.only_shared_citizen_shifts">
+                    <FormCheckbox id="only_shared_citizen_shifts" :value="state.formRole.only_shared_citizen_shifts" />
+                    {{ $t('roles.form.onlySharedCitizenShifts') }}
+                </div>
+                <p class="text-xs text-slate-500">{{ $t('roles.form.onlySharedCitizenShiftsHelp') }}</p>
+            </div>
+
             <!-- Which overdue plans and goals the role's people are reminded of: the bell,
                  the daily reminder and the list (App\Support\PlanDeadlineScope). Admin only. -->
             <div v-if="isAtLeast('Admin')" class="space-y-2">
@@ -418,6 +441,8 @@ const state = reactive({
         only_assigned_citizens: false,
         only_own_intervention_events: false,
         only_own_care_hours: false,
+        only_own_calendar: false,
+        only_shared_citizen_shifts: false,
         plan_notifications: 'all' as 'all' | 'assigned' | 'none',
         care_hours_view_only: false,
         sees_employee_note: false,
@@ -482,6 +507,8 @@ watch(() => props.selectedRole, (newValue: any) => {
             only_assigned_citizens: !!newValue.only_assigned_citizens,
             only_own_intervention_events: !!newValue.only_own_intervention_events,
             only_own_care_hours: !!newValue.only_own_care_hours,
+            only_own_calendar: !!newValue.only_own_calendar,
+            only_shared_citizen_shifts: !!newValue.only_shared_citizen_shifts,
             plan_notifications: newValue.plan_notifications ?? 'all',
             care_hours_view_only: !!newValue.care_hours_view_only,
             sees_employee_note: !!newValue.sees_employee_note,
