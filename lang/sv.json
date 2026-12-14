@@ -10973,7 +10973,8 @@
             "messageUnpinned": "Fästning borttagen",
             "pinLimitReached": "Du kan fästa upp till 3 meddelanden i en chatt. Ta bort en fästning först.",
             "messageCopied": "Texten är kopierad",
-            "copyFailed": "Texten kunde inte kopieras"
+            "copyFailed": "Texten kunde inte kopieras",
+            "allRead": "Alla konversationer är markerade som lästa"
         },
         "allChats": "Alla chattar",
         "allMessagesAreLoaded": "Alla meddelanden är indläst",
@@ -11100,7 +11101,20 @@
         },
         "newMessagesDivider": "Nya meddelanden",
         "newBelow": "1 nytt meddelande | {count} nya meddelanden",
-        "enterHint": "Enter skickar. Shift+Enter ger ny rad."
+        "enterHint": "Enter skickar. Shift+Enter ger ny rad. *fet* och _kursiv_ fungerar.",
+        "draftLabel": "Utkast",
+        "pendingFiles": {
+            "label": "Filer som skickas med meddelandet",
+            "remove": "Ta bort {name}"
+        },
+        "personCard": {
+            "open": "Visa kort för {name}",
+            "online": "Online nu",
+            "offline": "Inte online",
+            "phone": "Telefon",
+            "email": "E-post",
+            "directMessage": "Skicka direktmeddelande"
+        }
     },
     "map": {
         "layers": {

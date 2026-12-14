@@ -60,3 +60,17 @@ describe('firstUnreadUuidOf', () => {
         assert.equal(firstUnreadUuidOf([], 2, 1), null)
     })
 })
+
+describe('chatMessageHtml formatting', () => {
+    it('shows *fed* and _kursiv_', () => {
+        assert.equal(chatMessageHtml('Husk *medicin* kl. 12, _ikke_ 13.'), 'Husk <strong>medicin</strong> kl. 12, <em>ikke</em> 13.')
+    })
+    it('leaves maths, snake_case and web addresses alone', () => {
+        assert.equal(chatMessageHtml('5 * 3 * 2'), '5 * 3 * 2')
+        assert.equal(chatMessageHtml('plan_for_anna'), 'plan_for_anna')
+        assert.equal(chatMessageHtml('https://x.dk/a_b_c'), '<a href="https://x.dk/a_b_c" class="chat-link">https://x.dk/a_b_c</a>')
+    })
+    it('turns "- " lines into bullets', () => {
+        assert.equal(chatMessageHtml('Liste:\n- æg\n- mælk'), 'Liste:<br>• æg<br>• mælk')
+    })
+})

@@ -57,7 +57,8 @@ export function initialsOf(name: string | null | undefined): string {
 const ESCAPE: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
 /**
- * A chat message as HTML: line breaks kept and web addresses made clickable.
+ * A chat message as HTML: line breaks kept, web addresses made clickable and
+ * *fed* / _kursiv_ / "- " bullets shown as such.
  * Only the text between tags is touched, so a link already in the message is
  * left alone. The result still goes through v-safe-html, which also makes every
  * link open in a new tab without access to this one.
@@ -72,13 +73,30 @@ export function chatMessageHtml(message: string | null | undefined): string {
             else if (/^<\/a>/i.test(part)) insideLink = Math.max(0, insideLink - 1)
             return part
         }
-        const withBreaks = part.replace(/\n/g, '<br>')
-        if (insideLink) return withBreaks
-        return withBreaks.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/gi, (url) => {
-            const href = url.replace(/[&<>"']/g, (c) => ESCAPE[c])
-            return `<a href="${href}" class="chat-link">${href}</a>`
-        })
+        if (insideLink) return part.replace(/\n/g, '<br>')
+        // Web addresses first, so an underscore or star inside one is not read as formatting.
+        return part.split(URL_PATTERN).map((piece, i) => {
+            if (i % 2 === 1) {
+                const href = piece.replace(/[&<>"']/g, (c) => ESCAPE[c])
+                return `<a href="${href}" class="chat-link">${href}</a>`
+            }
+            return formatText(piece).replace(/\n/g, '<br>')
+        }).join('')
     }).join('')
+}
+
+const URL_PATTERN = /(\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/gi
+
+/**
+ * The small bit of formatting people type out of habit, as in Slack:
+ * *fed*, _kursiv_ and lines that start with "- " shown as bullets. The
+ * markers must hug a word, so "5 * 3" or snake_case_names stay as they are.
+ */
+function formatText(text: string): string {
+    return text
+        .replace(/(^|[\s(])\*(?=\S)([^*\n]*?\S)\*(?=$|[\s.,;:!?)])/g, '$1<strong>$2</strong>')
+        .replace(/(^|[\s(])_(?=\S)([^_\n]*?\S)_(?=$|[\s.,;:!?)])/g, '$1<em>$2</em>')
+        .replace(/(^|\n)- (?=\S)/g, '$1• ')
 }
 
 /**

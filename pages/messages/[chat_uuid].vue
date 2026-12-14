@@ -122,6 +122,11 @@
 
             <!-- Messages Area -->
             <div class="relative flex-1 min-h-0 flex flex-col">
+            <!-- The day you are reading, kept in view while scrolling back (as in Slack). -->
+            <div v-if="state.stickyDate" aria-hidden="true" data-testid="chat-sticky-date"
+                class="pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-full border border-surface-200 bg-white/95 px-3 py-0.5 text-xs font-medium text-slate-500 shadow-sm">
+                {{ state.stickyDate }}
+            </div>
             <div class="flex-1 overflow-y-auto px-3 md:px-5 py-4" ref="scrollableChatHistory"
                 @scroll="handleScroll" @click="state.openMessageMenuIndex = null">
                 <!-- Load more indicator -->
@@ -259,9 +264,12 @@
                         :class="continuesRun(Number(index)) ? 'mt-0.5' : 'mt-3'">
                         <!-- Header: avatar + name + time, once for messages written in a row -->
                         <div v-if="!continuesRun(Number(index))" class="flex items-center gap-2 mb-1">
-                            <ModulesUserMessagesAvatar :size="32" :image="senderAvatar(message)" :name="senderDisplayName(message)" />
+                            <ModulesUserMessagesPersonCard :name="senderDisplayName(message)" :image="senderAvatar(message)"
+                                v-bind="personDetails(message)">
+                                <ModulesUserMessagesAvatar :size="32" :image="senderAvatar(message)" :name="senderDisplayName(message)" />
+                                <span class="text-xs font-medium hover:underline" :class="senderColor(message)">{{ senderDisplayName(message) }}</span>
+                            </ModulesUserMessagesPersonCard>
                             <p class="text-xs font-medium flex items-center gap-1">
-                                <span :class="senderColor(message)">{{ senderDisplayName(message) }}</span>
                                 <span class="text-slate-400 font-normal">{{
                                     clock(message?.created_at) }}</span>
                                 <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
@@ -345,6 +353,20 @@
 
             <!-- Message Input -->
             <div v-else class="flex-shrink-0 border-t border-gray-100 px-4 py-3 bg-white">
+                <!-- Files wait here until you press send, so a wrong screenshot can be taken back. -->
+                <ul v-if="state.pendingFiles.length" class="mb-2 flex flex-wrap gap-2" data-testid="chat-pending-files"
+                    :aria-label="$t('messages.pendingFiles.label')">
+                    <li v-for="(pending, pIndex) in state.pendingFiles" :key="pending.url"
+                        class="chat-pending-file relative flex items-center gap-2 rounded-lg border border-surface-200 bg-surface-50 py-1.5 pl-1.5 pr-8 max-w-[240px]">
+                        <img v-if="pending.isImage" :src="pending.url" alt="" class="h-10 w-10 rounded object-cover" />
+                        <Icon v-else name="ph:file" class="h-8 w-8 text-slate-400 shrink-0" aria-hidden="true" />
+                        <span class="truncate text-xs text-slate-700">{{ pending.file.name }}</span>
+                        <button type="button" class="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:bg-surface-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            :aria-label="$t('messages.pendingFiles.remove', { name: pending.file.name })" @click="removePendingFile(Number(pIndex))">
+                            <Icon name="ph:x" class="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                    </li>
+                </ul>
                 <div class="flex items-end gap-2">
                     <!-- Attachment Button -->
                     <input ref="fileInput" type="file" multiple @change="handleFileChange" class="hidden" />
@@ -365,12 +387,12 @@
                         class="flex-1 min-h-10 max-h-40 px-4 py-2.5 bg-gray-100 rounded-md text-sm text-gray-800 placeholder-gray-400 resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 border-0 leading-tight overflow-y-hidden"
                         :placeholder="$t('messages.typeAMessage')" v-model="state.message"
                         :aria-describedby="'chat-send-hint'"
-                        @keydown.enter.exact.prevent="sendMessage" @paste="handlePaste" />
+                        @keydown.enter.exact.prevent="sendMessage" @keydown.up="editLastOwnMessage" @paste="handlePaste" />
 
                     <!-- Send Button -->
                     <button type="button"
                         class="chat-send w-10 h-10 rounded-lg bg-primary text-white hover:bg-primary-600 flex items-center justify-center transition-colors flex-shrink-0 disabled:bg-primary-50 disabled:text-primary-300 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                        @click="sendMessage" :disabled="state.isPageLoading || !state.message.trim()"
+                        @click="sendMessage" :disabled="state.isPageLoading || (!state.message.trim() && state.pendingFiles.length === 0)"
                         :title="$t('messages.send')" :aria-label="$t('messages.send')">
                         <Icon name="ph:paper-plane-tilt" class="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -442,6 +464,7 @@ import { useIsDesktopApp, openInNewDesktopWindow } from '@/composables/useIsDesk
 import { useUserStore } from '@/store/user'
 import { useCitizenFirstPage } from '@/composables/citizenFirstPage'
 import { useChatDraftStore } from '@/store/chat-draft'
+import { useChatUnsentStore } from '@/store/chat-unsent'
 import { jumpToPinnedMessage, pinnedMessagesOf, syncPinnedAt } from '@/composables/pinnedMessages'
 import { mergeIntoField } from '@/composables/codyChatDraft'
 import { saveAs } from 'file-saver'
@@ -489,6 +512,10 @@ const state = reactive({
     firstUnreadUuid: null as string | null,
     // Messages that arrived while you were scrolled up, for the "↓ N nye" button.
     newWhileAway: 0,
+    // Picked, pasted or dropped files not sent yet.
+    pendingFiles: [] as { file: File, url: string, isImage: boolean }[],
+    // The date of the topmost message in view while scrolled back.
+    stickyDate: '' as string,
     modal: {
         isDeleteConfirmationOpen: false,
         isEditChatMessageOpen: false,
@@ -561,6 +588,9 @@ function notifyIfBackgrounded(message: any) {
 }
 
 function loadChat() {
+    clearPendingFiles()
+    state.message = unsentStore.get(chatUuid)
+    state.stickyDate = ''
     state.messages = []
     state.isLastPage = false
     state.firstUnreadUuid = null
@@ -595,6 +625,7 @@ function loadChat() {
 // (store/chat-draft), not in the URL. Watched as well, for "Åbn i chat" pressed
 // while this conversation is already open.
 const chatDraftStore = useChatDraftStore()
+const unsentStore = useChatUnsentStore()
 
 function takeCodyDraft() {
     if (!chatUuid) return
@@ -610,6 +641,7 @@ watch(() => chatDraftStore.pending, takeCodyDraft)
 onMounted(loadChat)
 
 onBeforeUnmount(() => {
+    clearPendingFiles()
     if (chatUuid) pusher.unsubscribe('citizenone.' + chatUuid)
 })
 
@@ -637,6 +669,38 @@ function actionsClass(index: number) {
     return state.openMessageMenuIndex === index
         ? 'opacity-100'
         : 'opacity-0 pointer-events-none group-hover/msg:opacity-100 group-hover/msg:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto'
+}
+
+// Arrow up in an empty field edits your last message, as in Slack. Only text
+// messages can be edited, the same rule as the menu.
+function editLastOwnMessage(event: KeyboardEvent) {
+    if (state.message || state.pendingFiles.length) return
+    for (let i = state.messages.length - 1; i >= 0; i--) {
+        const message = state.messages[i]
+        if (message?.sender?.id !== userStore.getUser?.id) continue
+        if (message?.chat_message_attachments?.length > 0) return
+        event.preventDefault()
+        editChatMessage(i, message)
+        return
+    }
+}
+
+// What the name card can show: contact details for colleagues only, and the
+// one-to-one chat with them when there is one.
+const chatList = inject('chatList', computed(() => [] as any[])) as any
+function personDetails(message: any) {
+    const sender = message?.sender || {}
+    const isColleague = String(message?.sender_type ?? '').endsWith('User')
+    if (!isColleague) return {}
+    const direct = (chatList.value || []).find((chat: any) => chat?.type === 'direct'
+        && (chat?.chat_members || []).some((m: any) => m?.user_id === sender.id && String(m?.user_type ?? '').endsWith('User'))
+        && chat?.uuid !== chatUuid)
+    return {
+        email: sender.email ?? null,
+        phone: sender.phone ?? null,
+        online: typeof sender.is_online === 'boolean' ? sender.is_online : null,
+        directChatUuid: direct?.uuid ?? null,
+    }
 }
 
 // "Set af" belongs under your newest message only, not repeated down the thread.
@@ -807,6 +871,7 @@ function senderColor(message: any) {
 }
 
 watch(() => state.message, (value: string) => {
+    unsentStore.set(chatUuid, value)
     const replaced = replaceEmojiShortcodes(value)
     if (replaced !== value) {
         state.message = replaced
@@ -974,6 +1039,11 @@ async function readChat() {
 }
 
 async function sendMessage() {
+    if (state.pendingFiles.length > 0) {
+        if (state.message.trim() && !(await confirmChatText(state.message))) return
+        await uploadFiles(state.pendingFiles.map((pending) => pending.file), state.message.trim())
+        return
+    }
     if (state.message.trim() !== '') {
         if (!(await confirmChatText(state.message))) return
         state.isChatHistoryDividerLoading = true
@@ -1007,6 +1077,20 @@ function isNearBottom(): boolean {
     return el.scrollHeight - el.scrollTop - el.clientHeight < 120
 }
 
+function updateStickyDate() {
+    const el = scrollableChatHistory.value
+    if (!el || el.scrollTop < 40) { state.stickyDate = ''; return }
+    const top = el.getBoundingClientRect().top
+    const rows = el.querySelectorAll('[data-uuid]')
+    for (const row of Array.from(rows)) {
+        if ((row as HTMLElement).getBoundingClientRect().bottom > top + 8) {
+            const message = state.messages.find((m: any) => m?.uuid === (row as HTMLElement).dataset.uuid)
+            state.stickyDate = message ? getMessageDateLabel(message.created_at) : ''
+            return
+        }
+    }
+}
+
 function jumpToNewest() {
     state.newWhileAway = 0
     scrollToBottom()
@@ -1027,6 +1111,7 @@ function handleScroll() {
     // fetch pages out of order.
     if (state.isJumpingToPin) return
     if (state.newWhileAway > 0 && isNearBottom()) state.newWhileAway = 0
+    updateStickyDate()
     if (scrollableChatHistory.value) {
         if (scrollableChatHistory.value.scrollTop === 0 && !state.isLastPage) {
             const previousScrollHeight = scrollableChatHistory.value.scrollHeight
@@ -1044,7 +1129,28 @@ function handleScroll() {
 
 const triggerFileInput = () => fileInput.value?.click()
 
-const handleFileChange = (event: any) => uploadFiles(event.target.files)
+const handleFileChange = (event: any) => {
+    addPendingFiles(event.target.files)
+    if (fileInput.value) fileInput.value.value = ''
+}
+
+function addPendingFiles(list: FileList | File[]) {
+    for (const file of Array.from(list ?? [])) {
+        const isImage = /^image\//.test(file.type) || isImageFile(file.name)
+        state.pendingFiles.push({ file, url: URL.createObjectURL(file), isImage })
+    }
+    nextTick(() => messageTextarea.value?.focus())
+}
+
+function removePendingFile(index: number) {
+    const [removed] = state.pendingFiles.splice(index, 1)
+    if (removed) URL.revokeObjectURL(removed.url)
+}
+
+function clearPendingFiles() {
+    state.pendingFiles.forEach((pending) => URL.revokeObjectURL(pending.url))
+    state.pendingFiles = []
+}
 
 // A screenshot pasted with Cmd+V / Ctrl+V is sent as a file, like the paperclip.
 // Pasted text is left to the field as usual.
@@ -1052,7 +1158,7 @@ function handlePaste(event: ClipboardEvent) {
     const pasted = Array.from(event.clipboardData?.files ?? [])
     if (pasted.length === 0) return
     event.preventDefault()
-    uploadFiles(pasted)
+    addPendingFiles(pasted)
 }
 
 const isDraggingFile = ref(false)
@@ -1060,15 +1166,16 @@ const isDraggingFile = ref(false)
 async function handleFileDrop(event: DragEvent) {
     isDraggingFile.value = false
     const droppedFiles = event.dataTransfer?.files
-    if (droppedFiles && droppedFiles.length > 0) await uploadFiles(droppedFiles)
+    if (droppedFiles && droppedFiles.length > 0) addPendingFiles(droppedFiles)
 }
 
-const uploadFiles = async (files: any) => {
+const uploadFiles = async (files: any, message = '') => {
     state.isChatHistoryDividerLoading = true
     if (files.length > 0) {
         try {
             const params = new FormData()
             params.append('chat_uuid', chatUuid as any)
+            if (message) params.append('message', message)
             for (let i = 0; i < files.length; i++) {
                 params.append('file[]', files[i])
             }
@@ -1077,7 +1184,8 @@ const uploadFiles = async (files: any) => {
                 addMessage(response?.data)
                 fetchChats?.()
                 scrollToBottom()
-                fileInput.value.value = ''
+                clearPendingFiles()
+                if (message) state.message = ''
             }
         } catch (error: any) {
             state.error = error

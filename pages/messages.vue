@@ -56,6 +56,10 @@ const state = reactive({
     isPageLoading: false,
 })
 
+// The conversation page looks up the one-to-one chat with a colleague here (name card).
+provide('chatList', computed(() => state.chats?.data || []))
+
+
 onMounted(() => {
     fetchChats()
 })

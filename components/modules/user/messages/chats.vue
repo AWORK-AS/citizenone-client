@@ -110,8 +110,12 @@
                                 <Icon :name="chat.archived_at ? 'ph:archive' : 'ph:link'" class="h-3 w-3 inline -mt-0.5" aria-hidden="true" />
                                 {{ linkedChatLabel(chat, t) }}<span v-if="chat.latest_message" class="text-slate-400"> · </span>
                             </span>
+                            <!-- Something you typed here and have not sent, as in Slack. -->
+                            <span v-if="unsentStore.get(chat.uuid) && props.activeChatUuid !== chat.uuid" class="chat-draft-preview">
+                                <span class="font-medium text-amber-700">{{ $t('messages.draftLabel') }}:</span> {{ unsentStore.get(chat.uuid) }}
+                            </span>
                             <!-- The newest message, so the list says what is going on without opening it. -->
-                            <span v-if="chat.latest_message" class="chat-preview">
+                            <span v-else-if="chat.latest_message" class="chat-preview">
                                 <span v-if="previewSender(chat)" class="text-slate-600">{{ previewSender(chat) }}: </span>{{ chat.latest_message.body }}
                             </span>
                             <span v-else-if="chat.type === 'direct'">{{ $t('messages.directMessage') }}</span>
@@ -165,6 +169,7 @@ import { linkedChatLabel } from '@/composables/linkedChat'
 import { useAlert } from '@/composables/alert'
 import { useChatDraftStore } from '@/store/chat-draft'
 import { useChatFormat } from '@/composables/chatFormat'
+import { useChatUnsentStore } from '@/store/chat-unsent'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -200,6 +205,36 @@ const state = reactive({
 })
 
 const { listTime } = useChatFormat()
+const unsentStore = useChatUnsentStore()
+
+/**
+ * Keyboard, as in Slack: Alt+↑/↓ opens the conversation above or below the
+ * open one in this list, Shift+Esc marks every conversation as read.
+ */
+function onListKeys(event: KeyboardEvent) {
+    if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+        const order = filteredChats.value
+        if (order.length === 0) return
+        event.preventDefault()
+        const at = order.findIndex((chat: any) => chat.uuid === props.activeChatUuid)
+        const step = event.key === 'ArrowUp' ? -1 : 1
+        const next = at === -1 ? order[0] : order[Math.min(order.length - 1, Math.max(0, at + step))]
+        if (next && next.uuid !== props.activeChatUuid) router.push(`/messages/${next.uuid}`)
+    } else if (event.shiftKey && event.key === 'Escape') {
+        markAllRead()
+    }
+}
+
+async function markAllRead() {
+    const unread = (props.chats?.data || []).filter((chat: any) => chat?.unread_messages > 0)
+    if (unread.length === 0) return
+    await Promise.allSettled(unread.map((chat: any) => messageService.readChat({ chat_uuid: chat.uuid })))
+    unread.forEach((chat: any) => { chat.unread_messages = 0 })
+    successAlert(`${t('alert.success')}!`, t('messages.alert.allRead'))
+}
+
+onMounted(() => window.addEventListener('keydown', onListKeys))
+onBeforeUnmount(() => window.removeEventListener('keydown', onListKeys))
 
 const unreadCount = computed(() => (props.chats?.data || []).filter((chat: any) => chat?.unread_messages > 0).length)
 

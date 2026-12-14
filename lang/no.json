@@ -10973,7 +10973,8 @@
             "messageUnpinned": "Festing fjernet",
             "pinLimitReached": "Du kan feste opptil 3 meldinger i en chat. Fjern en festing først.",
             "messageCopied": "Teksten er kopiert",
-            "copyFailed": "Teksten kunne ikke kopieres"
+            "copyFailed": "Teksten kunne ikke kopieres",
+            "allRead": "Alle samtaler er merket som lest"
         },
         "allChats": "Alle chatter",
         "allMessagesAreLoaded": "Alle meldinger er indlæst",
@@ -11100,7 +11101,20 @@
         },
         "newMessagesDivider": "Nye meldinger",
         "newBelow": "1 ny melding | {count} nye meldinger",
-        "enterHint": "Enter sender. Shift+Enter gir ny linje."
+        "enterHint": "Enter sender. Shift+Enter gir ny linje. *fet* og _kursiv_ virker.",
+        "draftLabel": "Utkast",
+        "pendingFiles": {
+            "label": "Filer som sendes med meldingen",
+            "remove": "Fjern {name}"
+        },
+        "personCard": {
+            "open": "Vis kort for {name}",
+            "online": "Pålogget nå",
+            "offline": "Ikke pålogget",
+            "phone": "Telefon",
+            "email": "E-post",
+            "directMessage": "Send direktemelding"
+        }
     },
     "map": {
         "layers": {
