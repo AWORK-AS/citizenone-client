@@ -11079,7 +11079,7 @@
         "employeeGroupsHint": "The group members are added as recipients, and you can adjust the list afterwards.",
         "linkedChat": {
             "linkTo": "Link to",
-            "none": "Nothing",
+            "none": "Pick people",
             "department": "Department",
             "employeeGroup": "Employee group",
             "chooseDepartment": "Choose department",
@@ -11164,7 +11164,8 @@
             "send": "Send reply",
             "failed": "The reply could not be sent"
         },
-        "closeNewConversation": "Close new conversation"
+        "closeNewConversation": "Close new conversation",
+        "addWholeGroup": "Add everyone in an employee group"
     },
     "map": {
         "layers": {

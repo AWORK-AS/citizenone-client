@@ -11079,7 +11079,7 @@
         "employeeGroupsHint": "Gruppens medlemmar läggs till som mottagare, och du kan ändra listan efteråt.",
         "linkedChat": {
             "linkTo": "Koppla till",
-            "none": "Inget",
+            "none": "Välj själv",
             "department": "Avdelning",
             "employeeGroup": "Medarbetargrupp",
             "chooseDepartment": "Välj avdelning",
@@ -11164,7 +11164,8 @@
             "send": "Skicka svar",
             "failed": "Svaret kunde inte skickas"
         },
-        "closeNewConversation": "Stäng ny konversation"
+        "closeNewConversation": "Stäng ny konversation",
+        "addWholeGroup": "Lägg till alla i en medarbetargrupp"
     },
     "map": {
         "layers": {

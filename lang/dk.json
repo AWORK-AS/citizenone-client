@@ -11079,7 +11079,7 @@
         "employeeGroupsHint": "Gruppens medlemmer lægges ind som modtagere, og du kan rette listen bagefter.",
         "linkedChat": {
             "linkTo": "Knyt til",
-            "none": "Intet",
+            "none": "Vælg selv",
             "department": "Afdeling",
             "employeeGroup": "Medarbejdergruppe",
             "chooseDepartment": "Vælg afdeling",
@@ -11164,7 +11164,8 @@
             "send": "Send svar",
             "failed": "Svaret kunne ikke sendes"
         },
-        "closeNewConversation": "Luk ny samtale"
+        "closeNewConversation": "Luk ny samtale",
+        "addWholeGroup": "Tilføj alle i en medarbejdergruppe"
     },
     "map": {
         "layers": {
