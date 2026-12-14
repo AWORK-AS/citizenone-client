@@ -208,6 +208,12 @@
                                                 <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
                                                 {{ $t('messages.actions.copy') }}
                                             </button>
+                                            <button v-if="canThread" role="menuitem"
+                                                class="chat-reply-thread w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                                @click="openThread(message)">
+                                                <Icon name="ph:chats-circle" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                {{ $t('messages.thread.reply') }}
+                                            </button>
                                             <button role="menuitem"
                                                 class="chat-save w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
                                                 @click="toggleSaved(message)">
@@ -260,6 +266,14 @@
                                 </div>
                             </div>
                             <ModulesUserMessagesReactions :reactions="message?.reactions" align-end @react="react(message, $event)" />
+                            <button v-if="message?.reply_count > 0" type="button" data-testid="chat-thread-link"
+                                class="chat-thread-link mt-1 ml-auto flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                @click="openThread(message)">
+                                <Icon name="ph:chats-circle" class="h-3.5 w-3.5" aria-hidden="true" />
+                                {{ $t('messages.thread.replies', message.reply_count, { count: message.reply_count }) }}
+                                <span v-if="message?.last_reply_at" class="font-normal text-slate-400">· {{ $t('messages.thread.lastAt', { time: listTime(message.last_reply_at) }) }}</span>
+                            </button>
+                            
                             <!-- Seen indicator -->
                             <ModulesUserMessagesTooltipSeenBy v-if="Number(index) === lastOwnIndex && message?.receipts?.length > 0"
                                 :receipts="message.receipts">
@@ -316,6 +330,12 @@
                                             <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
                                             {{ $t('messages.actions.copy') }}
                                         </button>
+                                        <button v-if="canThread" role="menuitem"
+                                            class="chat-reply-thread w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                            @click="openThread(message)">
+                                            <Icon name="ph:chats-circle" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            {{ $t('messages.thread.reply') }}
+                                        </button>
                                         <button role="menuitem"
                                             class="chat-save w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
                                             @click="toggleSaved(message)">
@@ -362,6 +382,14 @@
                                     v-safe-html="chatMessageHtml(message?.message, mentionNames)" />
                             </div>
                             <ModulesUserMessagesReactions :reactions="message?.reactions" @react="react(message, $event)" />
+                            <button v-if="message?.reply_count > 0" type="button" data-testid="chat-thread-link"
+                                class="chat-thread-link mt-1 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                @click="openThread(message)">
+                                <Icon name="ph:chats-circle" class="h-3.5 w-3.5" aria-hidden="true" />
+                                {{ $t('messages.thread.replies', message.reply_count, { count: message.reply_count }) }}
+                                <span v-if="message?.last_reply_at" class="font-normal text-slate-400">· {{ $t('messages.thread.lastAt', { time: listTime(message.last_reply_at) }) }}</span>
+                            </button>
+                            
                         </div>
                     </div>
                 </div>
@@ -513,6 +541,9 @@
             </div>
         </div>
 
+        <ModulesUserMessagesThreadPanel v-if="state.thread.parent" :parent="state.thread.parent" :replies="state.thread.replies"
+            :loading="state.thread.loading" :sending="state.thread.sending" :mentions="mentionNames"
+            :sender-name="threadSenderName" @close="closeThread" @send="sendThreadReply" />
     </div>
 </template>
 
@@ -590,6 +621,8 @@ const state = reactive({
     shiftStatus: {} as Record<string, any>,
     // Your messages planned for later in this chat.
     scheduled: [] as { uuid: string, message: string, send_at: string }[],
+    // The open thread (staff chats): its first message and the replies.
+    thread: { parent: null as any, replies: [] as any[], loading: false, sending: false },
     modal: {
         isDeleteConfirmationOpen: false,
         isEditChatMessageOpen: false,
@@ -622,6 +655,13 @@ function closeImagePreview() {
 // reload); the broadcast of that same message is then skipped by uuid.
 function addMessage(message: any) {
     if (!message?.uuid || state.messages.some((existing: any) => existing?.uuid === message.uuid)) return false
+    // A thread reply: counted on its first message, shown in the panel when open.
+    // The live broadcast carries the raw model (thread_parent.uuid), the API the resource.
+    if (!message.thread_parent_uuid && message.thread_parent?.uuid) message.thread_parent_uuid = message.thread_parent.uuid
+    if (message.thread_parent_uuid) {
+        addThreadReply(message)
+        return false
+    }
     state.messages.push(message)
 
     return true
@@ -665,6 +705,7 @@ function notifyIfBackgrounded(message: any) {
 }
 
 function loadChat() {
+    closeThread()
     clearPendingFiles()
     state.mentions = {}
     state.mentionQuery = null
@@ -838,6 +879,62 @@ function onArrowDown(event: KeyboardEvent) {
     state.mentionIndex = (state.mentionIndex + 1) % mentionMatches.value.length
 }
 
+// Threads only between staff: a citizen or relative sees one flat conversation.
+const canThread = computed(() => {
+    const members = state.chat?.data?.chat_members || []
+    return members.length > 0 && members.every((m: any) => String(m?.user_type ?? '').endsWith('User'))
+})
+
+async function openThread(message: any) {
+    state.openMessageMenuIndex = null
+    const parent = message?.thread_parent_uuid ? state.messages.find((m: any) => m?.uuid === message.thread_parent_uuid) : message
+    if (!parent?.uuid) return
+    state.thread = { parent, replies: [], loading: true, sending: false }
+    try {
+        const response = await messageService.fetchChatHistory({ page: 1, chat_uuid: chatUuid, thread_uuid: parent.uuid })
+        // Newest first from the API; the panel reads top to bottom.
+        if (state.thread.parent?.uuid === parent.uuid) state.thread.replies = [...(response?.data || [])].reverse()
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.thread.failed'))
+    }
+    state.thread.loading = false
+}
+
+function closeThread() {
+    state.thread = { parent: null, replies: [], loading: false, sending: false }
+}
+
+function addThreadReply(reply: any) {
+    const parent = state.messages.find((m: any) => m?.uuid === reply.thread_parent_uuid)
+    const isOpen = state.thread.parent?.uuid === reply.thread_parent_uuid
+    if (isOpen && state.thread.replies.some((r: any) => r?.uuid === reply.uuid)) return
+    if (parent) {
+        parent.reply_count = (parent.reply_count || 0) + 1
+        parent.last_reply_at = reply.created_at
+    }
+    if (isOpen) state.thread.replies.push(reply)
+}
+
+async function sendThreadReply(text: string) {
+    const parent = state.thread.parent
+    if (!parent?.uuid || !(await confirmChatText(text))) return
+    state.thread.sending = true
+    try {
+        const response = await messageService.sendMessageViaChatUuid({ message: text, chat_uuid: chatUuid, thread_parent_uuid: parent.uuid, mentions: mentionUuidsIn(text) })
+        if (response?.data) {
+            addThreadReply(response.data)
+            fetchChats?.()
+        }
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.thread.failed'))
+    }
+    state.thread.sending = false
+}
+
+function threadSenderName(message: any): string {
+    return message?.sender?.id === userStore.getUser?.id ? t('messages.you') : senderDisplayName(message)
+}
+
 async function toggleSaved(message: any) {
     state.openMessageMenuIndex = null
     if (!message?.uuid) return
@@ -944,7 +1041,7 @@ function onEscape(event: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
-const { clock, shiftLabel, whenAhead } = useChatFormat()
+const { clock, shiftLabel, whenAhead, listTime } = useChatFormat()
 
 async function loadScheduled(uuid: string) {
     try {

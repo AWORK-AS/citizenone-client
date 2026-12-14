@@ -11151,6 +11151,18 @@
             "marked": "Saved",
             "empty": "You have not saved any messages. Save one from the menu on the message.",
             "attachment": "Attachment"
+        },
+        "thread": {
+            "title": "Thread",
+            "reply": "Reply in thread",
+            "replies": "1 reply | {count} replies",
+            "lastAt": "last {time}",
+            "close": "Close thread",
+            "loading": "Loading replies …",
+            "empty": "No replies yet. Write the first one below.",
+            "placeholder": "Reply in the thread …",
+            "send": "Send reply",
+            "failed": "The reply could not be sent"
         }
     },
     "map": {

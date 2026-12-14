@@ -11151,6 +11151,18 @@
             "marked": "Gemt",
             "empty": "Du har ikke gemt nogen beskeder. Gem en besked fra menuen på beskeden.",
             "attachment": "Vedhæftet fil"
+        },
+        "thread": {
+            "title": "Tråd",
+            "reply": "Svar i tråd",
+            "replies": "1 svar | {count} svar",
+            "lastAt": "sidst {time}",
+            "close": "Luk tråd",
+            "loading": "Henter svar …",
+            "empty": "Ingen svar endnu. Skriv det første nedenfor.",
+            "placeholder": "Svar i tråden …",
+            "send": "Send svar",
+            "failed": "Svaret kunne ikke sendes"
         }
     },
     "map": {

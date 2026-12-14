@@ -11151,6 +11151,18 @@
             "marked": "Sparat",
             "empty": "Du har inte sparat några meddelanden. Spara ett från menyn på meddelandet.",
             "attachment": "Bifogad fil"
+        },
+        "thread": {
+            "title": "Tråd",
+            "reply": "Svara i tråd",
+            "replies": "1 svar | {count} svar",
+            "lastAt": "senast {time}",
+            "close": "Stäng tråd",
+            "loading": "Hämtar svar …",
+            "empty": "Inga svar ännu. Skriv det första nedan.",
+            "placeholder": "Svara i tråden …",
+            "send": "Skicka svar",
+            "failed": "Svaret kunde inte skickas"
         }
     },
     "map": {

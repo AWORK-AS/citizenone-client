@@ -30,6 +30,7 @@ class MessageService extends BaseAPIService {
         return await this.request(`/user/chats/${chatUuid}/pin`, 'DELETE')
     }
 
+    // With thread_uuid: the replies in that thread (staff chats).
     async fetchChatHistory(params: object): Promise<any> {
         return await this.request(`/user/chat-messages`, 'GET', params)
     }

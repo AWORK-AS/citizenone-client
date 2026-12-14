@@ -11151,6 +11151,18 @@
             "marked": "Lagret",
             "empty": "Du har ikke lagret noen meldinger. Lagre en fra menyen på meldingen.",
             "attachment": "Vedlagt fil"
+        },
+        "thread": {
+            "title": "Tråd",
+            "reply": "Svar i tråd",
+            "replies": "1 svar | {count} svar",
+            "lastAt": "sist {time}",
+            "close": "Lukk tråd",
+            "loading": "Henter svar …",
+            "empty": "Ingen svar ennå. Skriv det første nedenfor.",
+            "placeholder": "Svar i tråden …",
+            "send": "Send svar",
+            "failed": "Svaret kunne ikke sendes"
         }
     },
     "map": {
