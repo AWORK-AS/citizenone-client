@@ -95,7 +95,7 @@ const props = defineProps({
         required: true,
     },
 })
-const emit = defineEmits(['closeModal', 'submitForm', 'fetchPreviousStatus'])
+const emit = defineEmits(['closeModal', 'submitForm', 'fetchPreviousStatus', 'areaTypeChange'])
 const { t } = useI18n()
 const editor = ref(ClassicEditor)
 const editorStatusConfig = ref({
@@ -174,6 +174,9 @@ watch(() => props.selectedStatus, (newValue: any) => {
         }
     }
 })
+
+// Lets the modal's side panel follow the area being written about.
+watch(() => state.formStatus.area_type, (value) => emit('areaTypeChange', value || null), { immediate: true })
 
 const rules = computed(() => {
     return {

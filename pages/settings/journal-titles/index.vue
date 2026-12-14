@@ -14,7 +14,7 @@
 
             <div class="mt-8">
                 <div class="flex justify-end items-center mb-5">
-                    <FormButton buttonStyle="action" @click="navigateTo('/settings/journal-titles/new')">
+                    <FormButton buttonStyle="action" @click="navigateTo('/settings/journal-titles/new')" v-if="isAtLeast('Admin')">
                         <Icon name="ph:plus" class="h-4 w-4" aria-hidden="true" />
                         {{ $t('journalTitles.newJournalTitle') }}
                     </FormButton>
@@ -32,7 +32,7 @@
                                         <span>{{ journalTitle?.title }}</span>
                                     </td>
                                     <td width="50%">
-                                        <div class="flex items-end justify-end gap-2">
+                                        <div v-if="isAtLeast('Admin')" class="flex items-end justify-end gap-2">
                                             <FormButton type="button" buttonStyle="action"
                                                 @click="navigateTo(`/settings/journal-titles/${journalTitle.uuid}/edit`)">
                                                 <Icon name="ph:pencil-simple" class="size-4" />
@@ -64,10 +64,13 @@ import { journalTitleService } from '@/components/api/user/JournalTitleService'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { Error } from '@/types'
+import { usePermissions } from '@/composables/usePermissions'
 
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
 const { t } = useI18n()
+// Saved titles are shared by everyone: only an Admin adds, edits or deletes them (AW-2026-11640).
+const { isAtLeast } = usePermissions()
 let currentTablePage = 1
 const breadcrumbLinks = [
     {
