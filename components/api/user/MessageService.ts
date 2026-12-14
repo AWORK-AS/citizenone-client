@@ -57,6 +57,19 @@ class MessageService extends BaseAPIService {
         return await this.request(`/user/chat-messages/${messageUuid}/reactions`, 'POST', { emoji })
     }
 
+    // "Gem til senere": personal bookmarks on messages.
+    async saveMessage(messageUuid: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}/save`, 'POST')
+    }
+
+    async unsaveMessage(messageUuid: string): Promise<any> {
+        return await this.request(`/user/chat-messages/${messageUuid}/save`, 'DELETE')
+    }
+
+    async fetchSaved(): Promise<any> {
+        return await this.request(`/user/saved-chat-messages`, 'GET')
+    }
+
     // "Send senere": your own planned messages in a chat.
     async scheduleMessage(params: { chat_uuid: string, message: string, send_at: string, mentions?: string[] }): Promise<any> {
         return await this.request(`/user/scheduled-chat-messages`, 'POST', params)

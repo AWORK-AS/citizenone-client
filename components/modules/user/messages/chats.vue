@@ -24,17 +24,37 @@
             </div>
             <!-- Same chips as Mail: every conversation, or only the ones with something new. -->
             <div class="flex gap-1.5" role="group" :aria-label="$t('messages.filter.label')">
-                <button v-for="option in ['all', 'unread']" :key="option" type="button"
+                <button v-for="option in ['all', 'unread', 'saved']" :key="option" type="button"
                     class="chat-filter rounded-full border px-3 py-1 text-[12.5px] font-medium transition-colors"
                     :class="state.filter === option ? 'border-primary bg-primary text-white' : 'border-surface-200 bg-white text-slate-600 hover:border-primary-200'"
-                    :aria-pressed="state.filter === option" :data-filter="option" @click="state.filter = option as 'all' | 'unread'">
+                    :aria-pressed="state.filter === option" :data-filter="option" @click="setFilter(option as 'all' | 'unread' | 'saved')">
                     {{ $t(`messages.filter.${option}`) }}<span v-if="option === 'unread' && unreadCount > 0" class="ml-1">{{ unreadCount }}</span>
                 </button>
             </div>
         </div>
 
+        <!-- Saved messages ("Gem til senere"), across chats -->
+        <ul v-if="state.filter === 'saved'" class="flex-1 overflow-y-auto py-1" data-testid="chat-saved-list">
+            <li v-for="item in state.saved" :key="item.uuid">
+                <NuxtLink :to="{ path: `/messages/${item.chat_uuid}`, query: { message: item.uuid } }"
+                    class="chat-saved-row block px-4 py-3 hover:bg-surface-50 focus:bg-surface-50 focus:outline-none">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="truncate text-[13px] font-semibold text-slate-900">{{ item.chat_name }}</span>
+                        <span class="shrink-0 text-[11.5px] text-slate-400">{{ listTime(item.created_at) }}</span>
+                    </div>
+                    <p class="mt-0.5 line-clamp-2 text-[12.5px] text-slate-600">
+                        <span class="font-medium text-slate-700">{{ item.sender_name }}:</span>
+                        {{ item.body || $t('messages.saved.attachment') }}
+                    </p>
+                </NuxtLink>
+            </li>
+            <li v-if="state.savedLoaded && state.saved.length === 0" class="px-4 py-8 text-center text-sm text-gray-400">
+                {{ $t('messages.saved.empty') }}
+            </li>
+        </ul>
+
         <!-- Chat List -->
-        <ul ref="chatListRef" class="flex-1 overflow-y-auto py-1">
+        <ul v-else ref="chatListRef" class="flex-1 overflow-y-auto py-1">
             <template v-for="(chat, index) in filteredChats" :key="chat.uuid">
             <!-- Section labels, shown only when there are pinned chats -->
             <li v-if="chat.pinned_at && index === 0"
@@ -201,7 +221,9 @@ const state = reactive({
         isDeleteChatOpen: false,
     },
     searchQuery: '',
-    filter: 'all' as 'all' | 'unread',
+    filter: 'all' as 'all' | 'unread' | 'saved',
+    saved: [] as any[],
+    savedLoaded: false,
 })
 
 const { listTime } = useChatFormat()
@@ -235,6 +257,18 @@ async function markAllRead() {
 
 onMounted(() => window.addEventListener('keydown', onListKeys))
 onBeforeUnmount(() => window.removeEventListener('keydown', onListKeys))
+
+async function setFilter(option: 'all' | 'unread' | 'saved') {
+    state.filter = option
+    if (option !== 'saved') return
+    try {
+        const response = await messageService.fetchSaved()
+        state.saved = Array.isArray(response?.data) ? response.data : []
+    } catch (error: any) {
+        state.saved = []
+    }
+    state.savedLoaded = true
+}
 
 const unreadCount = computed(() => (props.chats?.data || []).filter((chat: any) => chat?.unread_messages > 0).length)
 

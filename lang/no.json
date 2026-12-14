@@ -11097,7 +11097,8 @@
             "all": "Alle",
             "unread": "Uleste",
             "noUnread": "Ingen uleste samtaler.",
-            "showAll": "Vis alle samtaler"
+            "showAll": "Vis alle samtaler",
+            "saved": "Lagrede"
         },
         "newMessagesDivider": "Nye meldinger",
         "newBelow": "1 ny melding | {count} nye meldinger",
@@ -11140,6 +11141,16 @@
             "planned": "Meldingen sendes {when}",
             "failed": "Den planlagte meldingen kunne ikke lagres",
             "tomorrowInline": "i morgen {time}"
+        },
+        "saved": {
+            "add": "Lagre til senere",
+            "remove": "Fjern fra lagrede",
+            "added": "Meldingen er lagret",
+            "removed": "Fjernet fra lagrede",
+            "failed": "Meldingen kunne ikke lagres",
+            "marked": "Lagret",
+            "empty": "Du har ikke lagret noen meldinger. Lagre en fra menyen på meldingen.",
+            "attachment": "Vedlagt fil"
         }
     },
     "map": {

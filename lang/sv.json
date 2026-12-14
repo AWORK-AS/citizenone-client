@@ -11097,7 +11097,8 @@
             "all": "Alla",
             "unread": "Olästa",
             "noUnread": "Inga olästa konversationer.",
-            "showAll": "Visa alla konversationer"
+            "showAll": "Visa alla konversationer",
+            "saved": "Sparade"
         },
         "newMessagesDivider": "Nya meddelanden",
         "newBelow": "1 nytt meddelande | {count} nya meddelanden",
@@ -11140,6 +11141,16 @@
             "planned": "Meddelandet skickas {when}",
             "failed": "Det planerade meddelandet kunde inte sparas",
             "tomorrowInline": "i morgon {time}"
+        },
+        "saved": {
+            "add": "Spara till senare",
+            "remove": "Ta bort från sparade",
+            "added": "Meddelandet är sparat",
+            "removed": "Borttaget från sparade",
+            "failed": "Meddelandet kunde inte sparas",
+            "marked": "Sparat",
+            "empty": "Du har inte sparat några meddelanden. Spara ett från menyn på meddelandet.",
+            "attachment": "Bifogad fil"
         }
     },
     "map": {

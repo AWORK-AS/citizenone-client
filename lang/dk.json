@@ -11097,7 +11097,8 @@
             "all": "Alle",
             "unread": "Ulæste",
             "noUnread": "Ingen ulæste samtaler.",
-            "showAll": "Vis alle samtaler"
+            "showAll": "Vis alle samtaler",
+            "saved": "Gemte"
         },
         "newMessagesDivider": "Nye beskeder",
         "newBelow": "1 ny besked | {count} nye beskeder",
@@ -11140,6 +11141,16 @@
             "planned": "Beskeden sendes {when}",
             "failed": "Den planlagte besked kunne ikke gemmes",
             "tomorrowInline": "i morgen {time}"
+        },
+        "saved": {
+            "add": "Gem til senere",
+            "remove": "Fjern fra gemte",
+            "added": "Beskeden er gemt",
+            "removed": "Fjernet fra gemte",
+            "failed": "Beskeden kunne ikke gemmes",
+            "marked": "Gemt",
+            "empty": "Du har ikke gemt nogen beskeder. Gem en besked fra menuen på beskeden.",
+            "attachment": "Vedhæftet fil"
         }
     },
     "map": {

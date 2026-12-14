@@ -174,6 +174,7 @@
                             <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
                                 :aria-label="$t('messages.pinnedMessage')" />
                             <span class="sr-only">{{ $t('messages.you') }}</span>
+                            <Icon v-if="message?.saved" name="ph:bookmark-simple-fill" class="h-3 w-3 text-primary" :aria-label="$t('messages.saved.marked')" />
                             {{ clock(message?.created_at) }}
                         </p>
                         <!-- Bubble row -->
@@ -206,6 +207,12 @@
                                                 @click="copyMessage(message)">
                                                 <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
                                                 {{ $t('messages.actions.copy') }}
+                                            </button>
+                                            <button role="menuitem"
+                                                class="chat-save w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                                @click="toggleSaved(message)">
+                                                <Icon :name="message?.saved ? 'ph:bookmark-simple-fill' : 'ph:bookmark-simple'" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                {{ message?.saved ? $t('messages.saved.remove') : $t('messages.saved.add') }}
                                             </button>
                                             <button
                                                 class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -285,6 +292,7 @@
                                     clock(message?.created_at) }}</span>
                                 <Icon v-if="message?.pinned_at" name="mdi:pin" class="inline-block rotate-45 h-3 w-3 text-primary"
                                     :aria-label="$t('messages.pinnedMessage')" />
+                                <Icon v-if="message?.saved" name="ph:bookmark-simple-fill" class="h-3 w-3 text-primary" :aria-label="$t('messages.saved.marked')" />
                             </p>
                         </div>
                         <!-- Bubble -->
@@ -307,6 +315,12 @@
                                             @click="copyMessage(message)">
                                             <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
                                             {{ $t('messages.actions.copy') }}
+                                        </button>
+                                        <button role="menuitem"
+                                            class="chat-save w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                            @click="toggleSaved(message)">
+                                            <Icon :name="message?.saved ? 'ph:bookmark-simple-fill' : 'ph:bookmark-simple'" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            {{ message?.saved ? $t('messages.saved.remove') : $t('messages.saved.add') }}
                                         </button>
                                         <button
                                             class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -676,6 +690,7 @@ function loadChat() {
         readChat()
         await autoFillChatHistory(firstPageOk)
         scrollToFirstUnread()
+        jumpToQueryMessage()
     })
     takeCodyDraft()
     scrollHeight = scrollableChatHistory.value?.scrollHeight ?? 0
@@ -821,6 +836,26 @@ function onArrowDown(event: KeyboardEvent) {
     if (!mentionMatches.value.length) return
     event.preventDefault()
     state.mentionIndex = (state.mentionIndex + 1) % mentionMatches.value.length
+}
+
+async function toggleSaved(message: any) {
+    state.openMessageMenuIndex = null
+    if (!message?.uuid) return
+    try {
+        const response = message.saved ? await messageService.unsaveMessage(message.uuid) : await messageService.saveMessage(message.uuid)
+        if (response?.data) {
+            message.saved = !!response.data.saved
+            successAlert(`${t('alert.success')}!`, message.saved ? t('messages.saved.added') : t('messages.saved.removed'))
+        }
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, error?.message || t('messages.saved.failed'))
+    }
+}
+
+// Opened from "Gemte" (?message=uuid): scroll to that message, loading older pages if needed.
+function jumpToQueryMessage() {
+    const wanted = router.currentRoute.value.query?.message
+    if (typeof wanted === 'string' && wanted) goToPinnedMessage(wanted)
 }
 
 const REACTION_EMOJIS = ['👍', '✅', '❤️', '😊', '👀']

@@ -11097,7 +11097,8 @@
             "all": "All",
             "unread": "Unread",
             "noUnread": "No unread conversations.",
-            "showAll": "Show all conversations"
+            "showAll": "Show all conversations",
+            "saved": "Saved"
         },
         "newMessagesDivider": "New messages",
         "newBelow": "1 new message | {count} new messages",
@@ -11140,6 +11141,16 @@
             "planned": "The message will be sent {when}",
             "failed": "The planned message could not be saved",
             "tomorrowInline": "tomorrow {time}"
+        },
+        "saved": {
+            "add": "Save for later",
+            "remove": "Remove from saved",
+            "added": "Message saved",
+            "removed": "Removed from saved",
+            "failed": "The message could not be saved",
+            "marked": "Saved",
+            "empty": "You have not saved any messages. Save one from the menu on the message.",
+            "attachment": "Attachment"
         }
     },
     "map": {
