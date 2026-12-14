@@ -4603,6 +4603,17 @@
                     "activeProblem": "Aktivt problem",
                     "notAnActiveProblem": "Inte ett aktivt problem",
                     "potentialProblem": "Potentiellt problem"
+                },
+                "sidePanel": {
+                    "selectedArea": "Valt område",
+                    "chooseArea": "Välj ett område för att se bedömning, senaste status, öppna mål och insatser här.",
+                    "inThisRecord": "I denna anteckning",
+                    "latestStatus": "Senaste status",
+                    "noStatusYet": "Ingen status ännu",
+                    "openGoals": "Öppna mål",
+                    "openTreatments": "Öppna insatser",
+                    "otherAreas": "Andra områden i denna anteckning",
+                    "loadFailed": "Områdesöversikten kunde inte laddas."
                 }
             },
             "table": {

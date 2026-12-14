@@ -218,7 +218,8 @@ async function deleteTemplate() {
     state.isTableLoading = true
     try {
         const response = await nursingProfessionalRecordTemplateService.deleteTemplate(state.selectedTemplate.uuid)
-        if (response?.message === 'Success.' || response?.message === 'Succes.') {
+        // The API answers with a translated success message in the user's language.
+        if (response?.message) {
             fetchTemplates()
             successAlert(`${t('alert.success')}!`, `${t('nursingProfessionalRecordTemplates.table.alert.templateSuccessfullyDeleted')}.`)
         }
