@@ -80,3 +80,19 @@ export function chatMessageHtml(message: string | null | undefined): string {
         })
     }).join('')
 }
+
+/**
+ * The first message you had not read when the chat was opened: walking back
+ * from the newest, past as many messages from others as the chat had unread.
+ * Null when nothing was unread or the unread ones are not loaded.
+ */
+export function firstUnreadUuidOf(messages: any[], unread: number, myId: unknown): string | null {
+    if (!unread || unread < 1) return null
+    let left = unread
+    for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i]?.sender?.id === myId) continue
+        left--
+        if (left === 0) return messages[i]?.uuid ?? null
+    }
+    return null
+}

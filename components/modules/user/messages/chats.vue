@@ -129,6 +129,9 @@
             <!-- Empty search result -->
             <li v-if="filteredChats.length === 0 && (state.searchQuery || state.filter === 'unread')" class="px-4 py-8 text-center">
                 <p class="text-sm text-gray-400">{{ state.filter === 'unread' && !state.searchQuery ? $t('messages.filter.noUnread') : $t('messages.noConversationsFound') }}</p>
+                <button v-if="state.filter === 'unread'" type="button" data-testid="chat-filter-show-all"
+                    class="mt-2 text-sm font-medium text-primary hover:underline focus:outline-none focus-visible:underline"
+                    @click="state.filter = 'all'">{{ $t('messages.filter.showAll') }}</button>
             </li>
 
             <!-- Load More -->

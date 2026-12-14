@@ -10960,7 +10960,8 @@
             "delete": "Slett",
             "edit": "Rediger",
             "more": "Mer",
-            "download": "Last ned"
+            "download": "Last ned",
+            "copy": "Kopier tekst"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chat slettet vellykket",
@@ -10970,7 +10971,9 @@
             "messageSuccessfullyUpdated": "Melding oppdatert vellykket",
             "messagePinned": "Melding festet",
             "messageUnpinned": "Festing fjernet",
-            "pinLimitReached": "Du kan feste opptil 3 meldinger i en chat. Fjern en festing først."
+            "pinLimitReached": "Du kan feste opptil 3 meldinger i en chat. Fjern en festing først.",
+            "messageCopied": "Teksten er kopiert",
+            "copyFailed": "Teksten kunne ikke kopieres"
         },
         "allChats": "Alle chatter",
         "allMessagesAreLoaded": "Alle meldinger er indlæst",
@@ -11092,8 +11095,12 @@
             "label": "Vis samtaler",
             "all": "Alle",
             "unread": "Uleste",
-            "noUnread": "Ingen uleste samtaler."
-        }
+            "noUnread": "Ingen uleste samtaler.",
+            "showAll": "Vis alle samtaler"
+        },
+        "newMessagesDivider": "Nye meldinger",
+        "newBelow": "1 ny melding | {count} nye meldinger",
+        "enterHint": "Enter sender. Shift+Enter gir ny linje."
     },
     "map": {
         "layers": {

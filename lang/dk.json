@@ -10960,7 +10960,8 @@
             "delete": "Slet",
             "edit": "Rediger",
             "more": "Mere",
-            "download": "Download"
+            "download": "Download",
+            "copy": "Kopiér tekst"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chat slettet med succes",
@@ -10970,7 +10971,9 @@
             "messageSuccessfullyUpdated": "Besked opdateret med succes",
             "messagePinned": "Besked fastgjort",
             "messageUnpinned": "Fastgørelse fjernet",
-            "pinLimitReached": "Du kan fastgøre op til 3 beskeder i en chat. Fjern en fastgørelse først."
+            "pinLimitReached": "Du kan fastgøre op til 3 beskeder i en chat. Fjern en fastgørelse først.",
+            "messageCopied": "Teksten er kopieret",
+            "copyFailed": "Teksten kunne ikke kopieres"
         },
         "allChats": "Alle chats",
         "allMessagesAreLoaded": "Alle beskeder er indlæst",
@@ -11092,8 +11095,12 @@
             "label": "Vis samtaler",
             "all": "Alle",
             "unread": "Ulæste",
-            "noUnread": "Ingen ulæste samtaler."
-        }
+            "noUnread": "Ingen ulæste samtaler.",
+            "showAll": "Vis alle samtaler"
+        },
+        "newMessagesDivider": "Nye beskeder",
+        "newBelow": "1 ny besked | {count} nye beskeder",
+        "enterHint": "Enter sender. Shift+Enter giver ny linje."
     },
     "map": {
         "layers": {

@@ -66,9 +66,6 @@
                         </p>
                         <p class="text-xs text-gray-400">
                             {{ state.chat?.data?.chat_members?.length || 0 }} {{ $t('messages.members') }}
-                            <span v-if="state.chat?.data?.unread_messages > 0" class="ml-1 text-primary font-medium">
-                                · {{ state.chat?.data?.unread_messages }} {{ $t('messages.unread') }}
-                            </span>
                         </p>
                     </div>
                 </div>
@@ -124,6 +121,7 @@
                 @go-to="goToPinnedMessage" @unpin="(pin: any) => togglePinMessage(pin, true)" />
 
             <!-- Messages Area -->
+            <div class="relative flex-1 min-h-0 flex flex-col">
             <div class="flex-1 overflow-y-auto px-3 md:px-5 py-4" ref="scrollableChatHistory"
                 @scroll="handleScroll" @click="state.openMessageMenuIndex = null">
                 <!-- Load more indicator -->
@@ -149,6 +147,14 @@
                         <div class="flex-1 h-px bg-gray-200"></div>
                     </div>
 
+                    <!-- Where you got to: the first message that was unread when the chat was opened. -->
+                    <div v-if="message?.uuid && message.uuid === state.firstUnreadUuid" data-testid="chat-new-divider"
+                        class="chat-new-divider flex items-center gap-3 pt-3 pb-1">
+                        <div class="flex-1 h-px bg-primary-200"></div>
+                        <span class="text-xs font-semibold text-primary flex-shrink-0">{{ $t('messages.newMessagesDivider') }}</span>
+                        <div class="flex-1 h-px bg-primary-200"></div>
+                    </div>
+
                     <!-- Sent Message (Right) -->
                     <div v-if="message?.sender?.id === userStore.getUser?.id"
                         class="chat-message chat-message--own flex flex-col items-end group/msg"
@@ -165,19 +171,27 @@
                             <!-- Bubble with action button anchored to its left center -->
                             <div class="relative group/bubble">
                                 <!-- Hover action buttons -->
-                                <div
-                                    class="hidden group-hover/msg:flex items-center gap-0.5 absolute right-full pr-2 top-1/2 -translate-y-1/2">
+                                <div class="chat-actions flex items-center gap-1 absolute right-full pr-2 top-1/2 -translate-y-1/2"
+                                    :class="actionsClass(Number(index))">
+                                    <span v-if="continuesRun(Number(index))" class="text-[11px] text-slate-400 whitespace-nowrap">{{ clock(message?.created_at) }}</span>
                                     <div class="relative">
                                         <button @click.stop="toggleMessageMenu(Number(index))"
-                                            class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
-                                            :title="$t('messages.actions.more')">
+                                            class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                            :title="$t('messages.actions.more')" :aria-label="$t('messages.actions.more')"
+                                            :aria-expanded="state.openMessageMenuIndex === index" aria-haspopup="menu">
                                             <Icon name="ph:dots-three" class="h-4 w-4 text-gray-400"
                                                 aria-hidden="true" />
                                         </button>
                                         <!-- Dropdown -->
                                         <div v-if="state.openMessageMenuIndex === index"
                                             class="absolute right-0 bottom-full mb-1 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-20"
-                                            @click.stop>
+                                            role="menu" @click.stop>
+                                            <button v-if="message?.message" role="menuitem"
+                                                class="chat-copy w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                                @click="copyMessage(message)">
+                                                <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                                {{ $t('messages.actions.copy') }}
+                                            </button>
                                             <button
                                                 class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                                 @click="togglePinMessage(message)">
@@ -224,7 +238,7 @@
                                 </div>
                             </div>
                             <!-- Seen indicator -->
-                            <ModulesUserMessagesTooltipSeenBy v-if="message?.receipts?.length > 0"
+                            <ModulesUserMessagesTooltipSeenBy v-if="Number(index) === lastOwnIndex && message?.receipts?.length > 0"
                                 :receipts="message.receipts">
                                 <div class="flex items-center gap-1">
                                     <span class="text-xs text-gray-400">{{ $t('messages.seen') }}</span>
@@ -257,17 +271,24 @@
                         <!-- Bubble -->
                         <div class="max-w-[85%] md:max-w-[70%] ml-10 relative">
                             <!-- Hover action: pin only (editing and deleting stay with the sender) -->
-                            <div
-                                class="hidden group-hover/msg:flex items-center gap-0.5 absolute left-full pl-2 top-1/2 -translate-y-1/2">
+                            <div class="chat-actions flex items-center gap-1 absolute left-full pl-2 top-1/2 -translate-y-1/2"
+                                :class="actionsClass(Number(index))">
                                 <div class="relative">
                                     <button @click.stop="toggleMessageMenu(Number(index))"
-                                        class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
-                                        :title="$t('messages.actions.more')">
+                                        class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                                        :title="$t('messages.actions.more')" :aria-label="$t('messages.actions.more')"
+                                        :aria-expanded="state.openMessageMenuIndex === index" aria-haspopup="menu">
                                         <Icon name="ph:dots-three" class="h-4 w-4 text-gray-400" aria-hidden="true" />
                                     </button>
                                     <div v-if="state.openMessageMenuIndex === index"
                                         class="absolute left-0 bottom-full mb-1 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-20"
-                                        @click.stop>
+                                        role="menu" @click.stop>
+                                        <button v-if="message?.message" role="menuitem"
+                                            class="chat-copy w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors"
+                                            @click="copyMessage(message)">
+                                            <Icon name="ph:copy" class="h-4 w-4 text-gray-400" aria-hidden="true" />
+                                            {{ $t('messages.actions.copy') }}
+                                        </button>
                                         <button
                                             class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                             @click="togglePinMessage(message)">
@@ -277,6 +298,7 @@
                                         </button>
                                     </div>
                                 </div>
+                                <span v-if="continuesRun(Number(index))" class="text-[11px] text-slate-400 whitespace-nowrap">{{ clock(message?.created_at) }}</span>
                             </div>
                             <div class="bg-gray-100 text-gray-800 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm">
                                 <!-- Attachments -->
@@ -303,6 +325,15 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- New messages arrived while you were reading further up. -->
+            <button v-if="state.newWhileAway > 0" type="button" data-testid="chat-jump-new"
+                class="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-md hover:bg-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                @click="jumpToNewest">
+                <Icon name="ph:arrow-down" class="h-3.5 w-3.5" aria-hidden="true" />
+                {{ $t('messages.newBelow', state.newWhileAway, { count: state.newWhileAway }) }}
+            </button>
             </div>
 
             <!-- Roadmap #501: the department or group was deleted; the chat can be read only. -->
@@ -333,15 +364,18 @@
                     <textarea ref="messageTextarea" rows="1"
                         class="flex-1 min-h-10 max-h-40 px-4 py-2.5 bg-gray-100 rounded-md text-sm text-gray-800 placeholder-gray-400 resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 border-0 leading-tight overflow-y-hidden"
                         :placeholder="$t('messages.typeAMessage')" v-model="state.message"
-                        @keydown.enter.exact.prevent="sendMessage" />
+                        :aria-describedby="'chat-send-hint'"
+                        @keydown.enter.exact.prevent="sendMessage" @paste="handlePaste" />
 
                     <!-- Send Button -->
                     <button type="button"
-                        class="w-10 h-10 rounded-lg bg-primary hover:bg-primary-600 flex items-center justify-center transition-colors flex-shrink-0 disabled:opacity-50"
-                        @click="sendMessage" :disabled="state.isPageLoading || !state.message.trim()">
-                        <Icon name="ph:paper-plane-tilt" class="w-4 h-4 text-white" aria-hidden="true" />
+                        class="chat-send w-10 h-10 rounded-lg bg-primary text-white hover:bg-primary-600 flex items-center justify-center transition-colors flex-shrink-0 disabled:bg-primary-50 disabled:text-primary-300 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        @click="sendMessage" :disabled="state.isPageLoading || !state.message.trim()"
+                        :title="$t('messages.send')" :aria-label="$t('messages.send')">
+                        <Icon name="ph:paper-plane-tilt" class="w-4 h-4" aria-hidden="true" />
                     </button>
                 </div>
+                <p v-show="state.message" id="chat-send-hint" class="mt-1.5 hidden md:block text-[11.5px] text-slate-400">{{ $t('messages.enterHint') }}</p>
             </div>
 
         </div>
@@ -411,7 +445,7 @@ import { useChatDraftStore } from '@/store/chat-draft'
 import { jumpToPinnedMessage, pinnedMessagesOf, syncPinnedAt } from '@/composables/pinnedMessages'
 import { mergeIntoField } from '@/composables/codyChatDraft'
 import { saveAs } from 'file-saver'
-import { useChatFormat, chatMessageHtml } from '@/composables/chatFormat'
+import { useChatFormat, chatMessageHtml, firstUnreadUuidOf } from '@/composables/chatFormat'
 import type { Error } from '@/types'
 
 const { formatDateToReadable } = useDatetimeFormatter()
@@ -450,6 +484,11 @@ const state = reactive({
     openMessageMenuIndex: null as number | null,
     highlightedMessageUuid: null as string | null,
     isJumpingToPin: false,
+    // The first message that was unread when the chat was opened, frozen so
+    // the "Nye beskeder" line does not move as more arrive.
+    firstUnreadUuid: null as string | null,
+    // Messages that arrived while you were scrolled up, for the "↓ N nye" button.
+    newWhileAway: 0,
     modal: {
         isDeleteConfirmationOpen: false,
         isEditChatMessageOpen: false,
@@ -490,8 +529,11 @@ function addMessage(message: any) {
 function subscribeToChat() {
     channel = pusher.subscribe('citizenone.' + chatUuid)
     channel.bind('chat-message', (response: any) => {
+        const wasNearBottom = isNearBottom()
         if (!addMessage(response?.data)) return
-        scrollToBottom()
+        // Reading further up: leave the scroll alone and count it on the button instead.
+        if (wasNearBottom || response?.data?.sender?.id === userStore.getUser?.id) scrollToBottom()
+        else state.newWhileAway++
         notifyIfBackgrounded(response?.data)
     })
     // Roadmap #375: someone pinned or unpinned a message. The public channel
@@ -521,11 +563,21 @@ function notifyIfBackgrounded(message: any) {
 function loadChat() {
     state.messages = []
     state.isLastPage = false
+    state.firstUnreadUuid = null
+    state.newWhileAway = 0
+    state.openMessageMenuIndex = null
     currentPage = 1
     subscribeToChat()
-    fetchChat()
-    fetchChatHistory().then(autoFillChatHistory)
-    readChat()
+    const uuid = chatUuid
+    // The unread count is read before the chat is marked as read, so the
+    // "Nye beskeder" line knows where you got to.
+    Promise.all([fetchChat(), fetchChatHistory()]).then(async ([, firstPageOk]) => {
+        if (uuid !== chatUuid) return
+        state.firstUnreadUuid = firstUnreadUuidOf(state.messages, Number(state.chat?.data?.unread_messages ?? 0), userStore.getUser?.id)
+        readChat()
+        await autoFillChatHistory(firstPageOk)
+        scrollToFirstUnread()
+    })
     takeCodyDraft()
     scrollHeight = scrollableChatHistory.value?.scrollHeight ?? 0
 
@@ -579,6 +631,43 @@ watch(
 function toggleMessageMenu(index: any) {
     state.openMessageMenuIndex = state.openMessageMenuIndex === index ? null : index
 }
+
+// The message actions show on hover, on keyboard focus and while their menu is open.
+function actionsClass(index: number) {
+    return state.openMessageMenuIndex === index
+        ? 'opacity-100'
+        : 'opacity-0 pointer-events-none group-hover/msg:opacity-100 group-hover/msg:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto'
+}
+
+// "Set af" belongs under your newest message only, not repeated down the thread.
+const lastOwnIndex = computed(() => {
+    for (let i = state.messages.length - 1; i >= 0; i--) {
+        if (state.messages[i]?.sender?.id === userStore.getUser?.id) return i
+    }
+    return -1
+})
+
+async function copyMessage(message: any) {
+    state.openMessageMenuIndex = null
+    const holder = document.createElement('div')
+    holder.innerHTML = String(message?.message ?? '').replace(/<br\s*\/?>/gi, '\n')
+    try {
+        await navigator.clipboard.writeText(holder.textContent ?? '')
+        successAlert(`${t('alert.success')}!`, t('messages.alert.messageCopied'))
+    } catch (error: any) {
+        errorAlert(`${t('alert.error')}!`, t('messages.alert.copyFailed'))
+    }
+}
+
+// Esc closes the picture preview or an open message menu.
+function onEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    if (state.modal.isImagePreviewOpen) closeImagePreview()
+    else if (state.openMessageMenuIndex !== null) state.openMessageMenuIndex = null
+}
+
+onMounted(() => window.addEventListener('keydown', onEscape))
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
 const { clock } = useChatFormat()
 
@@ -912,10 +1001,32 @@ function scrollToBottom() {
     })
 }
 
+function isNearBottom(): boolean {
+    const el = scrollableChatHistory.value
+    if (!el) return true
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 120
+}
+
+function jumpToNewest() {
+    state.newWhileAway = 0
+    scrollToBottom()
+}
+
+// Opens at the "Nye beskeder" line when it is further up than one screen.
+function scrollToFirstUnread() {
+    nextTick(() => {
+        const el = scrollableChatHistory.value
+        const divider = el?.querySelector('.chat-new-divider') as HTMLElement | null
+        if (!el || !divider) return
+        if (el.scrollHeight - divider.offsetTop > el.clientHeight) el.scrollTop = Math.max(0, divider.offsetTop - 16)
+    })
+}
+
 function handleScroll() {
     // "Go to message" is already loading older pages; a second loader would
     // fetch pages out of order.
     if (state.isJumpingToPin) return
+    if (state.newWhileAway > 0 && isNearBottom()) state.newWhileAway = 0
     if (scrollableChatHistory.value) {
         if (scrollableChatHistory.value.scrollTop === 0 && !state.isLastPage) {
             const previousScrollHeight = scrollableChatHistory.value.scrollHeight
@@ -934,6 +1045,15 @@ function handleScroll() {
 const triggerFileInput = () => fileInput.value?.click()
 
 const handleFileChange = (event: any) => uploadFiles(event.target.files)
+
+// A screenshot pasted with Cmd+V / Ctrl+V is sent as a file, like the paperclip.
+// Pasted text is left to the field as usual.
+function handlePaste(event: ClipboardEvent) {
+    const pasted = Array.from(event.clipboardData?.files ?? [])
+    if (pasted.length === 0) return
+    event.preventDefault()
+    uploadFiles(pasted)
+}
 
 const isDraggingFile = ref(false)
 

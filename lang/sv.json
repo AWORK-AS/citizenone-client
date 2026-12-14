@@ -10960,7 +10960,8 @@
             "delete": "Radera",
             "edit": "Redigera",
             "more": "Mer",
-            "download": "Ladda ner"
+            "download": "Ladda ner",
+            "copy": "Kopiera text"
         },
         "alert": {
             "chatSuccessfullyDeleted": "Chatt raderad",
@@ -10970,7 +10971,9 @@
             "messageSuccessfullyUpdated": "Meddelande uppdaterad",
             "messagePinned": "Meddelande fäst",
             "messageUnpinned": "Fästning borttagen",
-            "pinLimitReached": "Du kan fästa upp till 3 meddelanden i en chatt. Ta bort en fästning först."
+            "pinLimitReached": "Du kan fästa upp till 3 meddelanden i en chatt. Ta bort en fästning först.",
+            "messageCopied": "Texten är kopierad",
+            "copyFailed": "Texten kunde inte kopieras"
         },
         "allChats": "Alla chattar",
         "allMessagesAreLoaded": "Alla meddelanden är indläst",
@@ -11092,8 +11095,12 @@
             "label": "Visa konversationer",
             "all": "Alla",
             "unread": "Olästa",
-            "noUnread": "Inga olästa konversationer."
-        }
+            "noUnread": "Inga olästa konversationer.",
+            "showAll": "Visa alla konversationer"
+        },
+        "newMessagesDivider": "Nya meddelanden",
+        "newBelow": "1 nytt meddelande | {count} nya meddelanden",
+        "enterHint": "Enter skickar. Shift+Enter ger ny rad."
     },
     "map": {
         "layers": {

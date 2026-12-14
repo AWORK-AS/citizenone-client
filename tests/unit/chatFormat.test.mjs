@@ -2,7 +2,7 @@
 //   node --test tests/unit/chatFormat.test.mjs
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { chatMessageHtml, initialsOf } from '../../composables/chatFormat.ts'
+import { chatMessageHtml, firstUnreadUuidOf, initialsOf } from '../../composables/chatFormat.ts'
 
 describe('initialsOf', () => {
     it('takes the first and last name', () => {
@@ -38,5 +38,25 @@ describe('chatMessageHtml', () => {
     })
     it('handles an empty message', () => {
         assert.equal(chatMessageHtml(null), '')
+    })
+})
+
+describe('firstUnreadUuidOf', () => {
+    const msgs = [
+        { uuid: 'a', sender: { id: 2 } },
+        { uuid: 'b', sender: { id: 1 } },
+        { uuid: 'c', sender: { id: 2 } },
+        { uuid: 'd', sender: { id: 3 } },
+        { uuid: 'e', sender: { id: 1 } },
+    ]
+    it('counts back past your own messages', () => {
+        assert.equal(firstUnreadUuidOf(msgs, 1, 1), 'd')
+        assert.equal(firstUnreadUuidOf(msgs, 2, 1), 'c')
+        assert.equal(firstUnreadUuidOf(msgs, 3, 1), 'a')
+    })
+    it('gives null when nothing is unread or not loaded', () => {
+        assert.equal(firstUnreadUuidOf(msgs, 0, 1), null)
+        assert.equal(firstUnreadUuidOf(msgs, 9, 1), null)
+        assert.equal(firstUnreadUuidOf([], 2, 1), null)
     })
 })
