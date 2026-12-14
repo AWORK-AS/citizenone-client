@@ -18501,6 +18501,14 @@
         "offersPage": {
             "title": "Offerter",
             "intro": "Dina offerter för alla kunder. Offerter med olästa meddelanden från kunden visas först.",
+            "create": {
+                "button": "Skapa erbjudande",
+                "label": "Vilken kund?",
+                "placeholder": "Sök på namn eller CVR",
+                "none": "Inga kunder hittades.",
+                "newCustomer": "Ny kund? Skapa den från en",
+                "inquiries": "förfrågan"
+            },
             "badgeHint": "Olästa meddelanden från kunder på dina offerter",
             "whose": "Vems offerter",
             "which": "Vilka offerter",

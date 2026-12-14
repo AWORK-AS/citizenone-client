@@ -18586,6 +18586,14 @@
         "offersPage": {
             "title": "Offers",
             "intro": "Your offers across customers. Offers with unread customer messages come first.",
+            "create": {
+                "button": "Create offer",
+                "label": "Which customer?",
+                "placeholder": "Search by name or CVR",
+                "none": "No customers found.",
+                "newCustomer": "New customer? Create it from an",
+                "inquiries": "inquiry"
+            },
             "badgeHint": "Unread customer messages on your offers",
             "whose": "Whose offers",
             "which": "Which offers",
