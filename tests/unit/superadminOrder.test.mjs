@@ -7,6 +7,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
     ORDER_STATUSES,
+    catalogGroups,
+    catalogPrice,
     availableProducts,
     discountError,
     discountLabel,
@@ -235,4 +237,30 @@ test('discount labels and the discounted lines of a quote', () => {
     assert.deepEqual(quoteDiscounts(quote).map(line => line.uuid), ['b'])
     assert.deepEqual(quoteDiscounts(null), [])
     assert.deepEqual(quoteDiscounts({}), [])
+})
+
+test('the catalogue groups plans, licences and apps, and leaves out an empty group', () => {
+    const products = [
+        { type: 'plan', product_uuid: 'b', name: 'Basis', yearly_price: 2388, monthly_price: 249 },
+        { type: 'plan', product_uuid: 'p', name: 'Pro', yearly_price: 4788, monthly_price: 449 },
+        { type: 'user', product_uuid: 'u', name: 'Extra User', yearly_price: 468, monthly_price: 39 },
+        { type: 'department', product_uuid: 'd', name: 'Extra Department', yearly_price: 948, monthly_price: 79 },
+    ]
+    const groups = catalogGroups(products)
+    assert.deepEqual(groups.map(group => group.key), ['plans', 'licences'])
+    assert.deepEqual(groups[0].products.map(product => product.name), ['Basis', 'Pro'])
+    assert.deepEqual(catalogGroups([]), [])
+    assert.deepEqual(catalogGroups(null), [])
+})
+
+test('the catalogue price follows the order: per year, or per month when sold month by month', () => {
+    const pro = { yearly_price: 4788, monthly_price: 449 }
+    assert.deepEqual(catalogPrice(pro, true), { amount: 4788, perKey: 'superadmin.companyOrders.catalog.perYear' })
+    assert.deepEqual(catalogPrice(pro, false), { amount: 449, perKey: 'superadmin.companyOrders.catalog.perMonth' })
+})
+
+test('a plan line is always one, and needs its plan', () => {
+    assert.deepEqual(orderLinePayload('plan:p1', 5), { type: 'plan', product_uuid: 'p1', quantity: 1 })
+    assert.equal(orderLinePayload('plan:', 1), null)
+    assert.equal(orderLinePayload('plan:p1', 0), null)
 })

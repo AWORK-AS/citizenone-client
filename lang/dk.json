@@ -18173,6 +18173,27 @@
         },
         "companyOrders": {
             "listPriceMonthly": "{price} pr. md.",
+            "catalog": {
+                "open": "Produktkatalog",
+                "title": "Produktkatalog",
+                "intro": "Vælg plan og tilføj licenser og apps. Det, du vælger, lægges straks på ordren.",
+                "group": {
+                    "plans": "Plan",
+                    "licences": "Ekstra licenser",
+                    "apps": "Apps"
+                },
+                "perYear": "pr. år",
+                "perMonth": "pr. md.",
+                "includes": "Medarbejdere inkl.: {users} · Afdelinger inkl.: {departments}",
+                "inOrder": "I ordren",
+                "current": "Nuværende plan",
+                "choose": "Vælg",
+                "switch": "Skift til denne",
+                "chosen": "Valgt",
+                "already": "{count} i ordren",
+                "vat": "Alle priser er ekskl. moms. Momsen lægges på ved betaling. Skifter kunden plan, erstatter den nye plan den gamle fra opstart, og ubrugt tid på den gamle trækkes fra."
+            },
+            "planCredit": "Kredit for ubrugt tid på nuværende plan",
             "searchProduct": "Søg eller vælg produkt",
             "title": "Ordre",
             "new": "Ny ordre",
@@ -25354,6 +25375,7 @@
         "paymentFailed": "Betalingen gik ikke igennem. Prøv igen, evt. med et andet kort.",
         "paidToast": "Betalingen er gennemført, og licenserne er startet.",
         "setupCard": "Når I accepterer, betaler I med kort med det samme. Licenserne starter, når betalingen er gennemført.",
+        "planCredit": "Kredit for ubrugt tid på nuværende plan",
         "cardFee": "Kortgebyr",
         "start": {
             "doneScheduledCard": "Tilbuddet er accepteret og starter {date}. Den dag får I en mail med link til betaling med kort.",
