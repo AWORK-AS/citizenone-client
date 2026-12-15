@@ -310,6 +310,15 @@
                                             {{ $t('citizens.medicineJournals.downloadCurrentList') }}
                                         </button>
                                         </MenuItem>
+                                        <!-- Roadmap #507 -->
+                                        <MenuItem v-slot="{ active }">
+                                        <button type="button" data-testid="open-given-medicine-export"
+                                            @click="state.modal.isGivenMedicineExportOpen = true"
+                                            :class="[active ? 'bg-gray-100 text-gray-900' : 'text-gray-700', 'flex w-full items-center gap-2 px-4 py-2 text-sm']">
+                                            <Icon name="ph:microsoft-excel-logo" class="size-4" />
+                                            {{ $t('givenMedicineExport.menu') }}
+                                        </button>
+                                        </MenuItem>
                                         <MenuItem v-if="isAtLeast('Admin') || can('update_form_field_config')"
                                             v-slot="{ active }">
                                         <button type="button" @click="navigateTo('/citizens/medicine-form-config')"
@@ -879,6 +888,12 @@
                                                 ]" @click="openGiveMedicineOnDate(medicine, dosage, day)">
                                                 <div v-if="dosage.dosage" class="font-bold">{{ dosage.dosage }}</div>
                                                 <div>{{ dosage.time }}</div>
+                                                <!-- Roadmap #507: when it was actually registered. -->
+                                                <div v-if="registeredDoseTime(dosage)" data-testid="dose-registered-time"
+                                                    class="text-[10px] font-semibold opacity-80"
+                                                    :title="$t('citizens.medicineJournals.page.registeredAt', { time: registeredDoseTime(dosage) })">
+                                                    ✓ {{ registeredDoseTime(dosage) }}
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -985,6 +1000,12 @@
                                                         </span>
                                                         <span v-else class="opacity-70">
                                                             {{ dosage.time }}
+                                                        </span>
+                                                        <!-- Roadmap #507: when it was actually registered. -->
+                                                        <span v-if="registeredDoseTime(dosage)" data-testid="dose-registered-time"
+                                                            class="ml-1 font-semibold"
+                                                            :title="$t('citizens.medicineJournals.page.registeredAt', { time: registeredDoseTime(dosage) })">
+                                                            ✓ {{ registeredDoseTime(dosage) }}
                                                         </span>
                                                     </p>
                                                 </div>
@@ -1231,6 +1252,8 @@
                     @refreshMedicines="() => { state.historyCache = {}; fetchCitizenMedicines() }" />
                 <ModulesUserCitizenMedicineModalDownload :isModalOpen="state.modal.isDownloadMedicineOverviewOpen"
                     @close="state.modal.isDownloadMedicineOverviewOpen = false" />
+                <ModulesUserCitizenMedicineModalGivenExport :isModalOpen="state.modal.isGivenMedicineExportOpen"
+                    :citizenUuid="String(citizenUuid)" @close="state.modal.isGivenMedicineExportOpen = false" />
                 <ModulesUserCitizenMedicinePouringModalPouringHistory
                     :isModalOpen="state.modal.isViewPouringHistoryOpen" :selectedMedicine="state.selectedMedicine"
                     @close="state.modal.isViewPouringHistoryOpen = false" />
@@ -1303,6 +1326,7 @@ import { useCustomPagesStore } from '@/store/custom-pages'
 import { useCitizenMedicineStore } from '@/store/citizen-medicines'
 import { TIME_SLOTS, distinctDoseTimes, filterDosesByTime, isTimeFilterActive, medicineMatches } from '@/composables/medicineTimeSlots'
 import { useMedicineTimeFilter } from '@/composables/useMedicineTimeFilter'
+import { registeredDoseTime, registeredDoseLabelKey } from '@/utils/medicineGivenTime'
 import { usePermissions } from '@/composables/usePermissions'
 import { useUserStore } from '@/store/user'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
@@ -1406,6 +1430,7 @@ const state = reactive({
         isActivateMedicineOpen: false,
         isDeactivateMedicineOpen: false,
         isDownloadMedicineOverviewOpen: false,
+        isGivenMedicineExportOpen: false,
         isEditMedicineOpen: false,
         isFilterMedicineOpen: false,
         isGiveAllDueOpen: false,
@@ -1542,6 +1567,7 @@ const paletteCommands = computed(() => {
         cmds.push({ id: 'fmk', group: A, icon: 'ph:arrow-square-out', label: t('citizens.medicineJournals.openFmkOnline'), run: () => navigateToExternalLink('https://fmk-online.dk/fmk') })
     }
     cmds.push({ id: 'download', group: A, icon: 'ph:download', label: t('citizens.medicineJournals.downloadOverview'), run: () => { state.modal.isDownloadMedicineOverviewOpen = true } })
+    cmds.push({ id: 'export-given-medicine', group: A, icon: 'ph:microsoft-excel-logo', label: t('givenMedicineExport.menu'), run: () => { state.modal.isGivenMedicineExportOpen = true } })
     cmds.push({ id: 'download-current-list', group: A, icon: 'ph:list-checks', label: t('citizens.medicineJournals.downloadCurrentList'), run: () => downloadCurrentMedicineList() })
     cmds.push({ id: 'filter', group: A, icon: 'ic:outline-filter-list', label: t('filter'), run: () => { state.modal.isFilterMedicineOpen = true } })
 
@@ -1842,6 +1868,10 @@ function getSlotTooltip(dosage: any, time: string): string {
 
 function getSlotTimeLabel(dosage: any, time: string): string {
     const s = dosage?.status
+    // Roadmap #507: with the time it was registered, when there is one.
+    const registered = registeredDoseTime(dosage)
+    const registeredKey = registeredDoseLabelKey(s)
+    if (registered && registeredKey) return t(registeredKey, { time: registered })
     if (s === 'given') return t('citizens.medicineJournals.page.slotGiven')
     if (s === 'delivered') return t('citizens.medicineJournals.page.slotDelivered')
     if (s === 'deviated') return t('citizens.medicineJournals.page.slotDeviation')
