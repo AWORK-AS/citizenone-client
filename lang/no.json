@@ -20333,10 +20333,11 @@
         "regenerate": "Generer på nytt",
         "empty": "Ingen sammendrag ennå.",
         "aiNote": "Generert av CitizenOne AI ut fra dagens notater, medisin, hendelser og maktbruk.",
+        "omitted": "{count} av dagens registreringer er ikke med i sammendraget. De viktigste er tatt med først.",
         "counts": {
             "journals": "Notater",
             "medsGiven": "Medisin gitt",
-            "medsMissed": "Medisin glemt",
+            "medsMissed": "Medisin ikke registrert",
             "incidents": "Hendelser",
             "useOfForce": "Maktbruk"
         }

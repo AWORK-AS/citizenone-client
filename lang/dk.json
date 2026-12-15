@@ -20418,10 +20418,11 @@
         "regenerate": "Generér igen",
         "empty": "Intet resumé endnu.",
         "aiNote": "Genereret af CitizenOne AI ud fra dagens noter, medicin, hændelser og magtanvendelse.",
+        "omitted": "{count} af dagens registreringer er ikke med i resuméet. De vigtigste er taget med først.",
         "counts": {
             "journals": "Noter",
             "medsGiven": "Medicin givet",
-            "medsMissed": "Medicin glemt",
+            "medsMissed": "Medicin ikke registreret",
             "incidents": "Hændelser",
             "useOfForce": "Magtanvendelse"
         }

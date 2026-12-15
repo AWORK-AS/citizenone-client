@@ -20333,10 +20333,11 @@
         "regenerate": "Generera igen",
         "empty": "Ingen sammanfattning ännu.",
         "aiNote": "Genererad av CitizenOne AI utifrån dagens anteckningar, medicin, händelser och tvång.",
+        "omitted": "{count} av dagens registreringar är inte med i sammanfattningen. De viktigaste togs med först.",
         "counts": {
             "journals": "Anteckningar",
             "medsGiven": "Medicin given",
-            "medsMissed": "Medicin missad",
+            "medsMissed": "Medicin ej registrerad",
             "incidents": "Händelser",
             "useOfForce": "Tvång"
         }
