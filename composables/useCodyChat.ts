@@ -1,11 +1,11 @@
 import { aIAssistantService } from '@/components/api/user/AIAssistantService'
 import { saveAs } from 'file-saver'
-import { fileSelectionProblem, filesFromHistory, markKeptFiles, MAX_FILES } from '@/composables/codyFiles'
+import { fileSelectionProblem, filesFromHistory, isStorageFull, markKeptFiles, MAX_FILES } from '@/composables/codyFiles'
 import type { CodyFile } from '@/composables/codyFiles'
 import { useIsDesktopApp } from '@/composables/useIsDesktopApp'
 import { ANSWER_FEEDBACK_REASONS, nextFeedback } from '@/composables/codyFeedback'
 import type { AnswerRating, AnswerFeedbackReason } from '@/composables/codyFeedback'
-import { memoryNoteFor, noteAfterConfirm } from '@/composables/codyMemory'
+import { memoryNoteFor, noteAfterConfirm, safeUpgradeUrl } from '@/composables/codyMemory'
 import { ownLimit, readAllowance } from '@/composables/codyAllowance'
 import type { AllowanceNotice } from '@/composables/codyAllowance'
 import { codyMemoryService } from '@/components/api/user/CodyMemoryService'
@@ -13,11 +13,14 @@ import { isProposalCard } from '@/composables/codyProposal'
 import { sourceLinksFrom, withoutSourcesComment } from '@/composables/codySources'
 import type { SourceLink } from '@/composables/codySources'
 import type { CodyMemoryNote } from '@/composables/codyMemory'
+import { rememberConversation, rememberedConversation } from '@/composables/codyResume'
 import { aiConversationService } from '@/components/api/user/AiConversationService'
 import { citizenService } from '@/components/api/user/CitizenService'
 import { generalSearchService } from '@/components/api/user/GeneralSearchService'
 import { userService } from '@/components/api/user/UserService'
 import { useCitizenStore } from '@/store/citizen'
+import { useAssistantStore } from '@/store/assistant'
+import { useUserStore } from '@/store/user'
 import { useAlert } from '@/composables/alert'
 import { usePermissions } from '@/composables/usePermissions'
 import { useI18n } from 'vue-i18n'
@@ -99,6 +102,8 @@ export interface CodyMessage {
     cards?: AnswerCard[]
     /** A turn that produced no answer, shown where the answer would be. */
     failed?: boolean
+    /** Refused because the company's storage is full, and where to buy more for whoever may. */
+    storageFull?: { upgradeUrl: string | null }
     /** The stored answer, so it can be rated. Absent on an answer that was not saved. */
     uuid?: string | null
     feedback?: AnswerRating
@@ -166,8 +171,9 @@ export function createCodyChat() {
     const canBuyCapacity = () => !inDesktopApp && (isAtLeast('Admin') || can('manage_licenses'))
     const { errorAlert } = useAlert()
     const citizenStore = useCitizenStore() as any
-    const route = useRoute()
     const page = useCodyPageContext()
+    const assistantStore = useAssistantStore()
+    const userUuid = () => (useUserStore() as any).getUser?.uuid ?? null
 
     // The open page goes with every question, so "her" and "ham" mean what is
     // on the screen. Only the key and the citizen's uuid - see useCodyPageContext.
@@ -186,6 +192,8 @@ export function createCodyChat() {
         view: 'chat' as 'chat' | 'history',
         conversations: [] as any[],
         activeConversationUuid: null as string | null,
+        // The conversation from before a reload is on its way back.
+        isRestoring: false,
         isConfirmDeleteOpen: false,
         pendingDeleteUuid: null as string | null,
         searchQuery: '',
@@ -246,7 +254,7 @@ export function createCodyChat() {
     // Cody's opening, shown while the thread is genuinely empty. It used to be
     // `<= 1` because the greeting was itself a message.
     const showStarters = computed(() =>
-        state.view === 'chat' && state.messages.length === 0 && !state.isGeneratingResponse)
+        state.view === 'chat' && state.messages.length === 0 && !state.isGeneratingResponse && !state.isRestoring)
 
     const filteredConversations = computed(() => {
         const query = state.searchQuery.trim().toLowerCase()
@@ -285,22 +293,45 @@ export function createCodyChat() {
         // check.
         state.view = 'chat'
         state.preview.isOpen = false
-        fetchConversations()
+        const history = fetchConversations()
         loadMentionableEmployees()
-        applyRouteContext()
+        restoreConversation(history)
     }
 
-    // Follows the user around the app: ask about the citizen whose page is open
-    // without tagging them by hand first.
-    async function applyRouteContext() {
-        const uuid = route.params?.uuid as string | undefined
-        if (!uuid || !String(route.name ?? '').startsWith('citizens-uuid')) return
-        if (state.mentionedEntities.some((entity) => entity.uuid === uuid)) return
+    // The panel stays open over a reload, but the thread in it came back empty.
+    // Anything the user has started in the meantime wins over the old thread.
+    async function restoreConversation(history: Promise<void>) {
+        const untouched = () => state.messages.length === 0 && !state.isGeneratingResponse && !assistantStore.pendingQuestion
+
+        const uuid = rememberedConversation(window.sessionStorage, userUuid())
+        if (!uuid || state.isRestoring || !untouched()) return
+
+        state.isRestoring = true
+        try {
+            await history
+            const conversation = state.conversations.find((c: any) => c.uuid === uuid)
+            // isRestoring goes false when the user asks for a new chat while waiting.
+            const stillWanted = () => state.isRestoring && untouched()
+            if (conversation && stillWanted()) await selectConversation(conversation, stillWanted)
+        } finally {
+            state.isRestoring = false
+        }
+    }
+
+    watch(() => state.activeConversationUuid, (uuid) => rememberConversation(window.sessionStorage, userUuid(), uuid))
+
+    // Tags the citizen whose page is open, for a starter that is about them
+    // ("summarise the last week"). Only on that click: a tag limits the search to
+    // the tagged citizen. The page used to be tagged by itself on every visit, so
+    // "who has had a fever in the department?" was answered from one citizen, or
+    // from everyone visited on the way. The page still goes along (appendPage).
+    async function tagOpenCitizen() {
+        const uuid = page.value?.citizenUuid
+        if (!uuid || state.mentionedEntities.some((entity) => entity.uuid === uuid)) return
 
         const label = await resolveCitizenLabel(uuid)
-        if (!label) return
-        // A second guard: resolving the name is async and the user may have tagged
-        // or navigated in the meantime.
+        // The name is fetched: the user may have moved on or tagged in the meantime.
+        if (!label || page.value?.citizenUuid !== uuid) return
         if (state.mentionedEntities.some((entity) => entity.uuid === uuid)) return
         state.mentionedEntities.push({ uuid, label, type: 'citizen' })
     }
@@ -492,10 +523,11 @@ export function createCodyChat() {
      * thread - matching Own ChatGPT. The thread is no longer deleted on close
      * (see clearAiElements()), so it's still there to resume.
      */
-    async function selectConversation(conversation: any) {
+    async function selectConversation(conversation: any, stillWanted: () => boolean = () => true) {
         state.error = {}
         try {
             const res = await aiConversationService.getConversationMessages(conversation.uuid)
+            if (!stillWanted()) return
             const messages = res?.data?.messages ?? []
             state.messages = messages.map((m: any) => ({
                 type: m.role === 'user' ? 'user' : 'bot',
@@ -514,14 +546,14 @@ export function createCodyChat() {
     }
 
     function startNewChat() {
+        state.isRestoring = false
+        rememberConversation(window.sessionStorage, userUuid(), null)
         clearAiElements()
         state.messages = []
         state.activeConversationUuid = null
         state.mentionedEntities = []
         state.lastRequest.prompt = ''
         state.view = 'chat'
-        // A new chat on a citizen page starts from that citizen again.
-        applyRouteContext()
     }
 
     function confirmDeleteConversation(conversation: any) {
@@ -550,8 +582,10 @@ export function createCodyChat() {
         if (!state.newMessage.trim() && state.files.length === 0) return
         state.error = {}
         state.isGeneratingResponse = true
+        let asked: { text: string, files: File[], entities: MentionEntity[] } | null = null
         try {
             const attachedFiles = state.files.map(f => ({ name: f.name, size: f.size }))
+            asked = { text: state.newMessage, files: [...state.files], entities: [...state.mentionedEntities] }
             state.messages.push({
                 type: 'user',
                 text: state.newMessage,
@@ -559,9 +593,6 @@ export function createCodyChat() {
             })
 
             const formData = processPayload()
-            // processPayload clears the tags; on a citizen page the page context
-            // should still be there for the next question.
-            applyRouteContext()
 
             const response = await requestAnswer(formData)
             if (response?.data) {
@@ -570,6 +601,13 @@ export function createCodyChat() {
             }
         } catch (error: any) {
             reportFailure(error)
+            // Nothing was asked. The question and its files go back in the field,
+            // ready to send once there is room, unless something new is written there.
+            if (asked && isStorageFull(error) && !state.newMessage.trim() && state.files.length === 0) {
+                state.newMessage = asked.text
+                state.files = asked.files
+                state.mentionedEntities = asked.entities
+            }
         }
         state.isGeneratingResponse = false
     }
@@ -606,6 +644,8 @@ export function createCodyChat() {
                 ? message
                 : t('assistants.couldNotAnswer'),
             failed: true,
+            // The desktop app sells nothing (composables/purchaseAccess.ts).
+            ...(isStorageFull(error) && { storageFull: { upgradeUrl: inDesktopApp ? null : safeUpgradeUrl(error.upgrade_url) } }),
         })
     }
 
@@ -1064,7 +1104,7 @@ export function createCodyChat() {
         onComposerFocusRequest,
         requestComposerFocus,
         initialisePanel,
-        applyRouteContext,
+        tagOpenCitizen,
         loadMentionableEmployees,
         toggleView,
         fetchConversations,

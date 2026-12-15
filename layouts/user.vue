@@ -821,6 +821,7 @@
 <script setup lang="ts">
 import { welcomeTourMode } from '@/composables/welcomeTour'
 import { clearAllDrafts } from '@/composables/journalNoteDraft'
+import { forgetConversations } from '@/composables/codyResume'
 import AnnouncementPopup from '@/components/modules/user/announcements/AnnouncementPopup.vue'
 import moment from 'moment'
 import { Dialog, DialogPanel, Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems, TransitionChild, TransitionRoot } from '@headlessui/vue'
@@ -1826,6 +1827,7 @@ function handleNextGuidedTour(next: any) {
 async function logout() {
     // Unsaved journal notes are kept in this tab while writing; they go with the session.
     clearAllDrafts(sessionStorage)
+    forgetConversations(sessionStorage)
     state.error = {}
     state.isPageLoading = true
     try {

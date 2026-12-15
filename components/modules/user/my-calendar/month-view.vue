@@ -167,10 +167,12 @@
                                 <li v-for="(myCalendarEvent, index) in visibleEvents(day)" :key="index">
                                     <div v-if="myCalendarEvent?.is_shift"
                                         class="flex items-center gap-x-1.5 rounded-md bg-indigo-50 px-1.5 py-1"
-                                        :title="`${myCalendarEvent?.title} · ${myCalendarEvent.time_start}-${myCalendarEvent.time_end}`">
+                                        :title="shiftTooltip(myCalendarEvent)">
                                         <Icon name="ph:briefcase" class="h-3 w-3 flex-none text-indigo-500" />
-                                        <span class="min-w-0 flex-1 truncate text-[11px] font-medium text-indigo-700">
-                                            {{ myCalendarEvent?.title }}
+                                        <span class="min-w-0 flex-1 truncate text-[11px] font-medium text-indigo-700"
+                                            data-testid="shift-chip-label">
+                                            {{ myCalendarEvent?.title }}<template v-if="shiftCitizenNames(myCalendarEvent)"><span
+                                                class="font-normal text-indigo-600"> · {{ shiftCitizenNames(myCalendarEvent) }}</span></template>
                                         </span>
                                         <span class="hidden flex-none text-[10px] tabular-nums text-indigo-400 xl:block">
                                             {{ myCalendarEvent.time_start }}
@@ -742,6 +744,17 @@ function isWeekend(dateStr: string) {
 function isNow(event: any) {
     if (!event?.date_time_start || !event?.date_time_end) return false
     return moment().isBetween(moment(event.date_time_start), moment(event.date_time_end), null, '[)')
+}
+
+// The citizens a shift is at, so the month grid says who the shift is with
+// and not only its type ("Døgn · Anna Jensen").
+function shiftCitizenNames(event: any): string {
+    return (event?.citizens ?? []).map((citizen: any) => citizen?.name).filter(Boolean).join(', ')
+}
+
+function shiftTooltip(event: any): string {
+    const names = shiftCitizenNames(event)
+    return [event?.title, names, `${event?.time_start}-${event?.time_end}`].filter(Boolean).join(' · ')
 }
 
 function visibleEvents(day: any) {

@@ -25,7 +25,7 @@ describe('starterMode', () => {
         }
         for (const l of ['en', 'sv', 'no']) assert.deepEqual(modes[l], modes.dk)
         assert.deepEqual(modes.dk, {
-            overview: 'send', journal: 'fill', files: 'fill', shifts: 'send',
+            overview: 'send', journal: 'fill', shifts: 'send',
             citizenWeek: 'send', citizenGoals: 'send', citizenNote: 'fill',
             nextShift: 'send', myTasks: 'send', newTask: 'fill', unread: 'send', message: 'fill',
         })
@@ -54,6 +54,14 @@ describe('startersFor', async () => {
         assert.deepEqual(keys('tasks').slice(0, 2), ['myTasks', 'newTask'])
         assert.equal(keys('messages')[0], 'unread')
         assert.deepEqual(keys(null), ['overview', 'journal', 'message', 'shifts'])
+    })
+    it('tags the open citizen only for starters about them', () => {
+        const tagged = (group) => startersFor(group, all).filter((s) => s.openCitizen).map((s) => s.key)
+        assert.deepEqual(tagged('citizen'), ['citizenWeek', 'citizenGoals', 'citizenNote'])
+        for (const group of [null, 'schedule', 'tasks', 'messages']) assert.deepEqual(tagged(group), [])
+    })
+    it('does not offer to find documents, which are not searchable', () => {
+        assert.ok(!STARTER_KEYS.includes('files'))
     })
     it('never offers more than four, or one twice', () => {
         for (const group of [null, 'citizen', 'schedule', 'tasks', 'messages', 'unknown']) {

@@ -123,7 +123,6 @@ import { shortcutAction, escapeClosesPanel } from '@/composables/codyShortcut'
  * history list act on the same state without prop-drilling through the frame.
  */
 const assistantStore = useAssistantStore()
-const route = useRoute()
 
 const chat = createCodyChat()
 provide(CODY_CHAT, chat)
@@ -131,7 +130,6 @@ provide(CODY_CHAT, chat)
 const {
     state,
     initialisePanel,
-    applyRouteContext,
     requestComposerFocus,
     toggleView,
     startNewChat,
@@ -262,13 +260,6 @@ watch(() => assistantStore.pendingQuestion, async (question: string | null) => {
     await nextTick()
 
     state.newMessage = question
-    await applyRouteContext()
     await sendMessage()
 }, { immediate: true })
-
-// Follows the user around the app: ask about the citizen whose page is open
-// without tagging them by hand first.
-watch(() => route.fullPath, () => {
-    if (assistantStore.isOpen) applyRouteContext()
-})
 </script>

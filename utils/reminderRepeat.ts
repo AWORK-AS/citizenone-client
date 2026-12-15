@@ -31,6 +31,20 @@ export function formatDay(value?: string | null): string {
     return m ? `${m[3]}.${m[2]}.${m[1]}` : ''
 }
 
+/** "15. december 2026" from a 'YYYY-MM-DD…' value, in the language of the Intl tag; '' when there is none. */
+export function formatLongDay(value: string | null | undefined, intlTag: string): string {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''))
+    if (!m) return ''
+    // Built and shown in UTC, so the day never shifts with the browser's time zone.
+    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+        .toLocaleDateString(intlTag, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** "08:00" from a 'YYYY-MM-DD HH:mm:ss' value; '' when it has no time. */
+export function formatClock(value?: string | null): string {
+    return /[ T](\d{2}:\d{2})/.exec(String(value ?? ''))?.[1] ?? ''
+}
+
 /** "Hver 3. dag" for a custom rule; '' when the rule is incomplete. */
 export function customRuleLabel(frequency: string | null | undefined, interval: unknown, t: Translate): string {
     const n = Number(interval)
