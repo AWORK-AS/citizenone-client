@@ -78,13 +78,15 @@ const state = reactive({
 
 const countChips = computed(() => {
     const c = state.counts || {}
+    // null: the role has no access to that part, so there is no number to show.
     return [
-        { label: t('handover.counts.journals'), value: c.journals ?? 0, icon: 'ph:note' },
-        { label: t('handover.counts.medsGiven'), value: c.medicine_given ?? 0, icon: 'solar:jar-of-pills-2-linear' },
-        { label: t('handover.counts.medsMissed'), value: c.medicine_missed ?? 0, icon: 'ph:warning-circle' },
-        { label: t('handover.counts.incidents'), value: c.incidents ?? 0, icon: 'ph:first-aid' },
-        { label: t('handover.counts.useOfForce'), value: c.use_of_force ?? 0, icon: 'ph:shield-warning' },
-    ]
+        { label: t('handover.counts.journals'), value: c.journals, icon: 'ph:note' },
+        { label: t('handover.counts.medsGiven'), value: c.medicine_given, icon: 'solar:jar-of-pills-2-linear' },
+        { label: t('handover.counts.medsMissed'), value: c.medicine_missed, icon: 'ph:warning-circle' },
+        { label: t('handover.counts.incidents'), value: c.incidents, icon: 'ph:first-aid' },
+        { label: t('handover.counts.useOfForce'), value: c.use_of_force, icon: 'ph:shield-warning' },
+    ].filter((chip) => chip.value !== null)
+        .map((chip) => ({ ...chip, value: chip.value ?? 0 }))
 })
 
 watch(() => props.isModalOpen, (open) => {

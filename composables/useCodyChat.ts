@@ -164,7 +164,6 @@ export function createCodyChat() {
     const canBuyCapacity = () => !inDesktopApp && (isAtLeast('Admin') || can('manage_licenses'))
     const { errorAlert } = useAlert()
     const citizenStore = useCitizenStore() as any
-    const route = useRoute()
     const page = useCodyPageContext()
 
     // The open page goes with every question, so "her" and "ham" mean what is
@@ -283,20 +282,20 @@ export function createCodyChat() {
         state.preview.isOpen = false
         fetchConversations()
         loadMentionableEmployees()
-        applyRouteContext()
     }
 
-    // Follows the user around the app: ask about the citizen whose page is open
-    // without tagging them by hand first.
-    async function applyRouteContext() {
-        const uuid = route.params?.uuid as string | undefined
-        if (!uuid || !String(route.name ?? '').startsWith('citizens-uuid')) return
-        if (state.mentionedEntities.some((entity) => entity.uuid === uuid)) return
+    // Tags the citizen whose page is open, for a starter that is about them
+    // ("summarise the last week"). Only on that click: a tag limits the search to
+    // the tagged citizen. The page used to be tagged by itself on every visit, so
+    // "who has had a fever in the department?" was answered from one citizen, or
+    // from everyone visited on the way. The page still goes along (appendPage).
+    async function tagOpenCitizen() {
+        const uuid = page.value?.citizenUuid
+        if (!uuid || state.mentionedEntities.some((entity) => entity.uuid === uuid)) return
 
         const label = await resolveCitizenLabel(uuid)
-        if (!label) return
-        // A second guard: resolving the name is async and the user may have tagged
-        // or navigated in the meantime.
+        // The name is fetched: the user may have moved on or tagged in the meantime.
+        if (!label || page.value?.citizenUuid !== uuid) return
         if (state.mentionedEntities.some((entity) => entity.uuid === uuid)) return
         state.mentionedEntities.push({ uuid, label, type: 'citizen' })
     }
@@ -516,8 +515,6 @@ export function createCodyChat() {
         state.mentionedEntities = []
         state.lastRequest.prompt = ''
         state.view = 'chat'
-        // A new chat on a citizen page starts from that citizen again.
-        applyRouteContext()
     }
 
     function confirmDeleteConversation(conversation: any) {
@@ -555,9 +552,6 @@ export function createCodyChat() {
             })
 
             const formData = processPayload()
-            // processPayload clears the tags; on a citizen page the page context
-            // should still be there for the next question.
-            applyRouteContext()
 
             const response = await requestAnswer(formData)
             if (response?.data) {
@@ -1044,7 +1038,7 @@ export function createCodyChat() {
         onComposerFocusRequest,
         requestComposerFocus,
         initialisePanel,
-        applyRouteContext,
+        tagOpenCitizen,
         loadMentionableEmployees,
         toggleView,
         fetchConversations,

@@ -1755,7 +1755,6 @@
             "title": "Get started",
             "overview": "Give me an overview",
             "journal": "Write a journal note",
-            "files": "Find attached files",
             "shifts": "What shifts do I have?",
             "citizenWeek": "Summarise last week",
             "citizenGoals": "Which goals need follow-up?",
@@ -1770,7 +1769,6 @@
         "quickPrompts": {
             "overview": "Give me an overview of my day",
             "journal": "Write a journal note for ",
-            "files": "Find the attached files about ",
             "shifts": "What shifts do I have in the next seven days?",
             "citizenWeek": "Summarise the past week",
             "citizenGoals": "Which goals need follow-up?",

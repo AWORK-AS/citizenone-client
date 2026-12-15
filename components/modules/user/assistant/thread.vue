@@ -266,7 +266,7 @@
                     <!-- Chosen by the page that is open, and only what the company's
                     modules and apps let Cody AI answer (codyStarters.ts). -->
                     <button v-for="(action, actionIndex) in starters" :key="action.key" type="button"
-                        @click="onStarter($t(`assistants.quickPrompts.${action.key}`))"
+                        @click="onStarter(action, $t(`assistants.quickPrompts.${action.key}`))"
                         :class="actionIndex === starters.length - 1 && starters.length % 2 === 1 && 'sm:col-span-2'"
                         class="flex items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-cody/50 hover:bg-cody-pale">
                         <Icon :name="action.icon" class="size-4 shrink-0 text-cody-deep" aria-hidden="true" />
@@ -329,7 +329,7 @@ import { useAssistantStore } from '@/store/assistant'
 import { useUserStore } from '@/store/user'
 import { useCodyChat, ANSWER_FEEDBACK_REASONS } from '@/composables/useCodyChat'
 import type { CodyMessage } from '@/composables/useCodyChat'
-import { starterMode, starterGroup, startersFor } from '@/composables/codyStarters'
+import { starterMode, starterGroup, startersFor, type Starter } from '@/composables/codyStarters'
 import { splitWords, nextShown, revealedText } from '@/composables/codyReveal'
 import { companyHasModule } from '@/composables/pageAccess'
 import { CODY_MEMORY_PAGE } from '@/composables/codyMemory'
@@ -361,6 +361,7 @@ const {
     declineMemory,
     regenerateAnswer,
     useStarter,
+    tagOpenCitizen,
     stopGenerating,
     downloadFile,
 } = useCodyChat()
@@ -375,7 +376,8 @@ const {
 // a complete prompt is asked at once, through the store so the panel adds the
 // page context exactly as it does for the brief; one that needs a name is put
 // in the field with the cursor at the end, and the button says so.
-function onStarter(prompt: string) {
+async function onStarter(starter: Starter, prompt: string) {
+    if (starter.openCitizen) await tagOpenCitizen()
     if (starterMode(prompt) === 'send') assistantStore.askAbout(prompt)
     else useStarter(prompt)
 }

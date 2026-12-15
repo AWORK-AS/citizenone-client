@@ -1755,7 +1755,6 @@
             "title": "Kom i gång",
             "overview": "Ge mig en överblick",
             "journal": "Skriv journalanteckning",
-            "files": "Hitta bifogade filer",
             "shifts": "Vilka skift har jag?",
             "citizenWeek": "Sammanfatta förra veckan",
             "citizenGoals": "Vilka mål behöver följas upp?",
@@ -1770,7 +1769,6 @@
         "quickPrompts": {
             "overview": "Ge mig en överblick över min dag",
             "journal": "Skriv en journalanteckning för ",
-            "files": "Hitta de bifogade filerna om ",
             "shifts": "Vilka skift har jag de kommande sju dagarna?",
             "citizenWeek": "Sammanfatta den senaste veckan",
             "citizenGoals": "Vilka mål behöver följas upp?",
