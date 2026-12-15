@@ -20,6 +20,24 @@
                     </button>
                 </div>
             </div>
+            <!-- Roadmap #403: a note marked "Opmærksomhed", shown above everything
+                 and whether or not the details are open. The same element as the
+                 note in the details, so "Vis mere" works the same way. -->
+            <div v-if="showAttention" data-testid="note-attention-box"
+                class="mb-4 flex gap-3 rounded-xl border border-orange-300 border-l-4 border-l-orange-500 bg-orange-50 px-4 py-3"
+                role="status">
+                <Icon name="ph:warning" class="h-5 w-5 shrink-0 text-orange-600" aria-hidden="true" />
+                <div class="min-w-0 flex-1 space-y-1 text-sm">
+                    <p class="font-semibold text-orange-800">{{ $t('citizens.noteAttention') }}</p>
+                    <div ref="noteContentRef" class="text-gray-800" :class="state.showExpandedNote ? '' : 'line-clamp-6'">
+                        <div v-html="state.selectedCitizen?.data?.note" class="content" />
+                    </div>
+                    <button v-if="state.noteOverflows" type="button" @click="state.showExpandedNote = !state.showExpandedNote"
+                        class="text-xs font-medium text-orange-800 hover:text-orange-900 underline-offset-2 hover:underline">
+                        {{ state.showExpandedNote ? $t('showLess') : $t('showMore') }}
+                    </button>
+                </div>
+            </div>
             <!-- Roadmap #643: a dental patient who is not billed the usual way.
                  The header is on every patient tab, Invoices included, so the
                  clinic sees it before it bills. -->
@@ -389,12 +407,12 @@
                             </dl>
                             <div ref="noteContentRef" class="text-sm text-gray-700"
                                 :class="state.showExpandedNote ? '' : 'line-clamp-1'"
-                                v-if="hasNoteAccess() && state.selectedCitizen?.data?.note">
+                                v-if="hasNoteAccess() && state.selectedCitizen?.data?.note && !showAttention">
                                 <div v-html="state.selectedCitizen?.data?.note" class="content" />
                             </div>
                             <button @click="state.showExpandedNote = !state.showExpandedNote"
                                 class="text-primary text-xs hover:text-primary-700"
-                                v-if="hasNoteAccess() && state.noteOverflows">
+                                v-if="hasNoteAccess() && state.noteOverflows && !showAttention">
                                 {{ state.showExpandedNote ? $t('showLess') : $t('showMore') }}
                             </button>
                             <div class="space-y-1">
@@ -514,6 +532,7 @@ import { useAlert } from '@/composables/alert'
 import { formFieldConfigService } from '@/components/api/user/FormFieldConfigService'
 import { activeLight, filledLights, trafficLightsVisible } from '@/utils/trafficLights'
 import { payerWarnings } from '@/utils/payerWarning'
+import { showAttentionNote } from '@/utils/citizenNoteAttention'
 import { dentalRiskColor, hasDentalFacts, payerSummary } from '@/utils/dentalPatientFacts'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
@@ -644,6 +663,7 @@ const primaryCaseworkerName = computed(() => {
 const epikriseHintKey = computed(() => `epikrise-hint-dismissed:${citizenUuid}:${state.selectedCitizen?.data?.date_discharged ?? ''}`)
 
 // Group 4, BUT or a foreign patient: who pays is not the usual (Roadmap #643).
+const showAttention = computed(() => showAttentionNote(state.selectedCitizen?.data, hasNoteAccess()))
 const payerWarningKeys = computed(() => payerWarnings(state.selectedCitizen?.data?.dental_profile))
 
 // Journal number, who pays and the risk profile under the name (Roadmap #643).

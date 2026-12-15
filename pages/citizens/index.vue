@@ -367,7 +367,12 @@
                                     <button type="button"
                                         class="flex min-h-11 w-full items-center truncate text-left font-semibold text-primary"
                                         @click="navigateTo(`/citizens/${citizen.uuid}/journals`)">
-                                        {{ citizen.firstname }} {{ citizen.lastname }}
+                                        <span class="truncate">{{ citizen.firstname }} {{ citizen.lastname }}</span>
+                                        <span v-if="citizen?.note_attention && showsCitizenField('Note')" data-testid="note-attention-sign"
+                                            class="ml-1.5 inline-flex shrink-0 align-middle text-orange-500" :title="attentionTooltip(citizen?.note)">
+                                            <Icon name="ph:warning-fill" class="size-4" aria-hidden="true" />
+                                            <span class="sr-only">{{ $t('citizens.noteAttention') }}: {{ attentionTooltip(citizen?.note) }}</span>
+                                        </span>
                                     </button>
                                     <p class="mt-0.5 truncate text-xs text-slate-500">
                                         <span v-for="(department, index) in citizen?.departments" :key="index">
@@ -449,6 +454,11 @@
                                                         class="text-left font-medium hover:text-primary hover:underline"
                                                         @click="navigateTo(`/citizens/${citizen.uuid}/journals`)">
                                                         {{ citizen?.firstname }} {{ citizen?.lastname }}
+                                                        <span v-if="citizen?.note_attention && showsCitizenField('Note')" data-testid="note-attention-sign"
+                                                            class="ml-1.5 inline-flex shrink-0 align-middle text-orange-500" :title="attentionTooltip(citizen?.note)">
+                                                            <Icon name="ph:warning-fill" class="size-4" aria-hidden="true" />
+                                                            <span class="sr-only">{{ $t('citizens.noteAttention') }}: {{ attentionTooltip(citizen?.note) }}</span>
+                                                        </span>
                                                     </button>
                                                 </CitizenHoverCard>
                                                 <div class="text-xxs flex flex-wrap gap-1">
@@ -673,6 +683,7 @@ import { useIndustryFeatures } from '@/composables/useIndustryFeatures'
 import { dentalRiskColor, payerSummary } from '@/utils/dentalPatientFacts'
 import { usePermissions } from '@/composables/usePermissions'
 import { useCitizenFieldVisibility } from '@/composables/useCitizenFieldVisibility'
+import { attentionTooltip } from '@/utils/citizenNoteAttention'
 import { useCitizenListFilterOptions } from '@/composables/useCitizenListFilterOptions'
 import { CITIZEN_LIST_FILTERS, activeCitizenListFilters, availableCitizenListFilters } from '@/utils/citizenListFilters'
 import { hiddenByFilters as countHiddenByFilters, archivedMatches as listArchivedMatches, archivedMoreCount as countArchivedMore } from '@/utils/citizenListHidden'
@@ -1140,7 +1151,7 @@ let savedFilterApplied = false
 
 // The filters on offer come from CITIZEN_LIST_FILTERS; a filter on a card
 // field this person may not see is left out (the server ignores it as well).
-const { mayRoleSeeField } = useCitizenFieldVisibility()
+const { mayRoleSeeField, showsCitizenField } = useCitizenFieldVisibility()
 const { load: loadFilterOptions, valueLabel } = useCitizenListFilterOptions()
 const offeredFilters = computed(() => availableCitizenListFilters(mayRoleSeeField, isDentalClinic.value))
 

@@ -106,6 +106,7 @@ export function buildCitizenUpdateFormData(citizenDetails: any, options: Citizen
     params.append('allocated_weekly_hours', citizenDetails.allocated_weekly_hours)
     params.append('allocated_monthly_hours', citizenDetails.allocated_monthly_hours)
     params.append('note', citizenDetails.note)
+    params.append('note_attention', citizenDetails.note_attention ? 'true' : 'false')
     params.append('green', citizenDetails.green)
     params.append('yellow', citizenDetails.yellow)
     params.append('red', citizenDetails.red)
