@@ -21,6 +21,12 @@
                                 </span>
                             </div>
 
+                            <p v-if="state.omitted > 0" role="status"
+                                class="flex items-start gap-2 rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-800">
+                                <Icon name="ph:warning" class="size-4 shrink-0" aria-hidden="true" />
+                                {{ $t('handover.omitted', { count: state.omitted }) }}
+                            </p>
+
                             <!-- AI summary -->
                             <div class="rounded-xl border border-gray-200 bg-white p-4">
                                 <div class="content prose-sm max-w-none text-sm text-gray-800" v-safe-html="state.summary" />
@@ -73,18 +79,22 @@ const state = reactive({
     isLoading: false,
     summary: '' as string,
     counts: {} as any,
+    // Entries from the day the summary was not written from.
+    omitted: 0,
     error: {} as Error,
 })
 
 const countChips = computed(() => {
     const c = state.counts || {}
+    // null: the role has no access to that part, so there is no number to show.
     return [
-        { label: t('handover.counts.journals'), value: c.journals ?? 0, icon: 'ph:note' },
-        { label: t('handover.counts.medsGiven'), value: c.medicine_given ?? 0, icon: 'solar:jar-of-pills-2-linear' },
-        { label: t('handover.counts.medsMissed'), value: c.medicine_missed ?? 0, icon: 'ph:warning-circle' },
-        { label: t('handover.counts.incidents'), value: c.incidents ?? 0, icon: 'ph:first-aid' },
-        { label: t('handover.counts.useOfForce'), value: c.use_of_force ?? 0, icon: 'ph:shield-warning' },
-    ]
+        { label: t('handover.counts.journals'), value: c.journals, icon: 'ph:note' },
+        { label: t('handover.counts.medsGiven'), value: c.medicine_given, icon: 'solar:jar-of-pills-2-linear' },
+        { label: t('handover.counts.medsMissed'), value: c.medicine_missed, icon: 'ph:warning-circle' },
+        { label: t('handover.counts.incidents'), value: c.incidents, icon: 'ph:first-aid' },
+        { label: t('handover.counts.useOfForce'), value: c.use_of_force, icon: 'ph:shield-warning' },
+    ].filter((chip) => chip.value !== null)
+        .map((chip) => ({ ...chip, value: chip.value ?? 0 }))
 })
 
 watch(() => props.isModalOpen, (open) => {
@@ -102,6 +112,7 @@ async function fetchSummary() {
         })
         state.summary = response?.data?.summary ?? ''
         state.counts = response?.data?.counts ?? {}
+        state.omitted = response?.data?.omitted ?? 0
     } catch (error: any) {
         state.error = error
     }

@@ -66,6 +66,19 @@
                 </span>
             </p>
 
+            <!-- Near the end of the day's included answers. Said before Cody AI
+            stops, quietly: it is information until it is not. -->
+            <p v-if="state.allowance" class="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-600" role="status"
+                data-testid="cody-allowance">
+                <Icon name="ph:hourglass-medium" class="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{{ $t('assistants.allowanceLeft', { count: state.allowance.remaining }, state.allowance.remaining) }}</span>
+                <button v-if="allowanceAction" type="button"
+                    class="font-medium text-ai-ink underline underline-offset-2"
+                    @click="allowanceAction === 'buy' ? emit('buyCapacity') : emit('adjustLimit')">
+                    {{ $t(allowanceAction === 'buy' ? 'assistants.limitBuyMore' : 'assistants.limitAdjust') }}
+                </button>
+            </p>
+
             <!-- The field first, the tools under it. They used to share one row,
             so a question of any length wrapped into a box that could not grow and
             the first line was clipped out of sight. -->
@@ -194,6 +207,8 @@ import { useI18n } from 'vue-i18n'
 import { useCodyChat } from '@/composables/useCodyChat'
 import { useDictation } from '@/composables/useDictation'
 import { containsCpr } from '@/composables/cprNotice'
+import { noticeAction } from '@/composables/codyAllowance'
+import { useIsDesktopApp } from '@/composables/useIsDesktopApp'
 
 /**
  * Where the question gets written: the prompt field and everything attached to
@@ -205,6 +220,8 @@ import { containsCpr } from '@/composables/cprNotice'
  * ref around.
  */
 const { locale } = useI18n()
+const emit = defineEmits<{ buyCapacity: [], adjustLimit: [] }>()
+const inDesktopApp = !!useIsDesktopApp()
 
 const {
     state,
@@ -227,6 +244,8 @@ function closeMentionOnEscape(event: KeyboardEvent) {
     state.mention.isOpen = false
     event.preventDefault()
 }
+
+const allowanceAction = computed(() => state.allowance ? noticeAction(state.allowance, inDesktopApp) : null)
 
 const hasCpr = computed(() => containsCpr(state.newMessage))
 

@@ -11,7 +11,7 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-    fileSelectionProblem,
+    fileSelectionProblem, isStorageFull,
     filesFromHistory,
     markKeptFiles,
     MAX_FILES,
@@ -95,5 +95,12 @@ describe('markKeptFiles', () => {
 
     test('no question to mark is not an error', () => {
         assert.doesNotThrow(() => markKeptFiles(undefined, [{ uuid: 'u', file_name: 'x' }]))
+    })
+})
+
+describe('isStorageFull', () => {
+    test('knows the refusal from the server and nothing else', () => {
+        assert.equal(isStorageFull({ code: 'storage_quota_exceeded', upgrade_url: '/storage/upgrade' }), true)
+        for (const other of [null, undefined, new Error('x'), { status: 400 }, { code: 'other' }]) assert.equal(isStorageFull(other), false)
     })
 })

@@ -223,6 +223,8 @@
                             </div>
                             <p class="mt-2 text-[12px] text-ink-muted max-w-3xl">{{ $t('superadmin.funnel.codyNudges.footnote') }}</p>
                         </section>
+
+                        <ModulesSuperadminDashboardCodyCapacity v-if="state.capacity" :report="state.capacity" />
                     </LoadingSpinner>
                 </template>
             </div>
@@ -257,6 +259,7 @@ const state = reactive({
     totals: null as FunnelRow | null,
     loops: null as any,
     nudges: null as any,
+    capacity: null as any,
     isLoading: false,
     error: {} as Error,
 })
@@ -341,6 +344,11 @@ async function fetchFunnel() {
         state.nudges = await analyticsService.getCodyNudges({ from: state.from, to: state.to })
     } catch (_) {
         state.nudges = null
+    }
+    try {
+        state.capacity = await analyticsService.getCodyCapacity({ from: state.from, to: state.to })
+    } catch (_) {
+        state.capacity = null
     }
     state.isLoading = false
 }
