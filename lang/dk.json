@@ -3357,6 +3357,8 @@
             "motherTongue": "Modersmål",
             "municipality": "Kommune",
             "note": "Bemærkning",
+            "noteAttention": "Opmærksomhed",
+            "noteAttentionHint": "Marker noten, så den vises tydeligt på @:terms.citizenDefinite{''}s profil.",
             "payingMunicipality": "Betalingskommune",
             "phone": "Telefon",
             "postCode": "Postnummer",
@@ -3525,6 +3527,7 @@
             "hasSpecialLanguageDescription": "Markér, hvis der er behov for et særligt sprog. Vises på kontrakten.",
             "hasSpecialLanguageTooltip": "Ja eller nej: om personen har brug for et særligt sprog. Bruges i kontraktoversigten."
         },
+        "noteAttention": "Opmærksomhed",
         "importCitizens": {
             "alert": {
                 "citizensSuccessfullyImported": "@.capitalize:terms.citizens{''} importeret med succes"

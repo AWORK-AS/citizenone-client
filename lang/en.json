@@ -3357,6 +3357,8 @@
             "motherTongue": "Mother tongue",
             "municipality": "Municipality",
             "note": "Note",
+            "noteAttention": "Attention",
+            "noteAttentionHint": "Mark the note so it is shown clearly on @:terms.citizenDefinite{''}'s profile.",
             "payingMunicipality": "Paying municipality",
             "phone": "Phone",
             "postCode": "Post Code",
@@ -3525,6 +3527,7 @@
             "hasSpecialLanguageDescription": "Tick if a special language is needed. Shown on the contract.",
             "hasSpecialLanguageTooltip": "Yes or no: whether the person needs a special language. Used in the contract overview."
         },
+        "noteAttention": "Attention",
         "importCitizens": {
             "alert": {
                 "citizensSuccessfullyImported": "@.capitalize:terms.citizens{''} successfully successfully imported"
