@@ -1,5 +1,6 @@
 // plugins/obiyen-chat.client.ts
 import { supportChatPage } from '~/composables/supportChatPage'
+import { loadChatWidget } from '~/composables/obiyenChatLoader'
 
 export default defineNuxtPlugin(() => {
     // No support chat inside the duty schedule embedded on a customer's website,
@@ -14,37 +15,23 @@ export default defineNuxtPlugin(() => {
         && !window.location.pathname.startsWith('/screen-mood/')
     ) {
         const d = document
-        const s = d.createElement("script")
-        s.src = "https://appserver.obiyen.com/browser-ui/chat-widget-loader.js"
-        s.setAttribute("data-widget-id", "86a7f852-f64d-49f8-a43a-c11c76fd862e")
-        s.setAttribute("data-api-base", "https://appserver.obiyen.com/api")
-        // Milo is here for when someone asks, never on his own: this widget id
-        // also serves citizenone.dk, and a trigger set up for the website
-        // would otherwise open him over someone's journal.
-        s.setAttribute("data-proactive", "off")
-        const t = d.getElementsByTagName("script")[0]
-
-        if (t && t.parentNode) {
-            t.parentNode.insertBefore(s, t)
-        } else {
-            console.error("Failed to insert Obiyen chat widget script: parent node not found.")
-        }
+        loadChatWidget()
 
         // The widget mounts itself asynchronously into a Shadow DOM host, so
         // poll for the bubble rather than assuming it's ready after the script tag loads.
+        // No time limit: it may first arrive on a later try, and must start hidden then too.
         const { isRevealedThisSession, hideBubble } = useObiyenChat()
-        const revealedAlready = isRevealedThisSession()
         const interval = setInterval(() => {
             const bubble = d.getElementById('obiyen-chat-widget')?.shadowRoot?.querySelector('.cw-bubble')
             if (bubble) {
-                if (!revealedAlready) hideBubble()
+                // Read now, not at start: the user may have asked for the chat meanwhile.
+                if (!isRevealedThisSession()) hideBubble()
                 // The widget arrived after the first page was set: a start on a
                 // superadmin page has to hide it now that there is a host.
                 followPage(useRouter().currentRoute.value.path)
                 clearInterval(interval)
             }
         }, 250)
-        setTimeout(() => clearInterval(interval), 30000)
 
         // A page's own questions belong to that page: leaving it gives Milo
         // the in-app support questions back (not the website's pricing and

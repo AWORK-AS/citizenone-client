@@ -1345,6 +1345,15 @@
         "apps": "Apps",
         "authorizationDenied": "Autorisation blev afvist",
         "buyMoreLicenses": "Køb flere licenser",
+        "fmkOrder": {
+            "order": "Bestil FMK",
+            "ordering": "Bestiller ...",
+            "orderNote": "I betaler først, når FMK er sat op og klar til jer.",
+            "orderedTitle": "FMK er bestilt",
+            "orderedBody": "Tak for jeres bestilling. Vi klargør og opsætter jeres FMK-integration. Vi kontakter jer, når den er klar.",
+            "adminCanOrder": "Jeres administrator kan bestille FMK til virksomheden.",
+            "failed": "FMK kunne ikke bestilles. Prøv igen."
+        },
         "categories": {
             "all": "Alle apps",
             "citizenone": "CitizenOne",
@@ -13537,7 +13546,16 @@
                 "caseNumberNext": "Næste indsatsnummer",
                 "caseNumberFrom": "Fra dato",
                 "requestsToManager": "Anmodninger går til nærmeste leder",
-                "requestsToManagerHint": "Ferie- og fraværsanmodninger, x-timer og afspadsering går kun til medarbejderens nærmeste leder (sættes under HR-oplysninger). Har medarbejderen ingen leder, går de som før til afdelingens administratorer."
+                "requestsToManagerHint": "Ferie- og fraværsanmodninger, x-timer og afspadsering går kun til medarbejderens nærmeste leder (sættes under HR-oplysninger). Har medarbejderen ingen leder, går de som før til afdelingens administratorer.",
+                "certificateReminderSkip": "Ingen attest-påmindelser for",
+                "certificateReminderSkipHelp": "Medarbejdere med de valgte ansættelsestyper får ingen påmindelser om udløbende attester, og det gør ingen andre heller om dem, heller ikke den fælles postkasse.",
+                "certificateReminderSkipStatuses": {
+                    "permanent": "Fastansatte",
+                    "temporary": "Tidsbestemte",
+                    "substitute": "Vikarer",
+                    "consultant": "Konsulenter",
+                    "hourly": "Timelønnede"
+                }
             }
         },
         "licenseOverview": {
@@ -18775,6 +18793,8 @@
     },
     "support": {
         "chatWithSupport": "Chat med support",
+        "chatUnavailable": "Chatten kunne ikke åbnes",
+        "chatUnavailableHelp": "Prøv igen om lidt, ring på +45 80 83 01 14, eller skriv til support{'@'}citizenone.dk.",
         "helpAndResources": "Hjælp og ressourcer",
         "courseDetails": "Hvis du og dine kollegaer har brug for et kursus i CitizenOne, så klik på knappen nedenfor for at se, hvad vi kan tilbyde, så I bliver godt klædt på",
         "findGuidesHere": "Find vejledninger her",

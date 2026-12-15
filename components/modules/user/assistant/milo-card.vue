@@ -50,6 +50,6 @@ const FULL_WIDTH_BELOW_PX = 640
 function openMilo() {
     if (window.innerWidth < FULL_WIDTH_BELOW_PX) assistantStore.close()
 
-    useObiyenChat().revealAndOpenChat()
+    useObiyenChat().openChat()
 }
 </script>

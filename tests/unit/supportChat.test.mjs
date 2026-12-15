@@ -72,7 +72,7 @@ describe('the Support button', () => {
     test('opening the chat reports failure when the widget has not loaded', () => {
         const chat = read('composables/useObiyenChat.ts')
         assert.match(chat, /function revealAndOpenChat\(\): boolean \{/)
-        assert.match(chat, /if \(!bubble\) return false/)
+        assert.match(chat, /if \(!bubble\) \{[\s\S]*?loadChatWidget\(\)\n\s*return false\n\s*\}/)
     })
 
     test('the help menu keeps the guides under a name that is not "Support"', () => {
