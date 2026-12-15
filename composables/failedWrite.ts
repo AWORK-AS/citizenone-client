@@ -20,8 +20,10 @@ export function isUnexplainedFailure(status: number | null | undefined): boolean
 
 // Writes that are not a user's change: signing in and out (the login screen has
 // its own errors), public pages, previews, read receipts and the background
-// location log, and the Cody nudge metrics. A failure there is not "your change
-// was not saved".
+// location log, the Cody nudge metrics, and the FindSocialeTilbud.dk settings
+// page asking FST for the real status in the background (a POST that saves
+// nothing the admin typed; the page stays on CitizenOne's copy if it fails). A
+// failure there is not "your change was not saved".
 const NOT_A_CHANGE = [
     /^\/?(auth|public)\//,
     /nudge-events/,
@@ -29,6 +31,7 @@ const NOT_A_CHANGE = [
     /preview/,
     /mark-?(as-)?read|\/read$/,
     /location-logs/,
+    /\/fst\/refresh-status/,
 ]
 
 export function isUserChange(method: string, url: string): boolean {

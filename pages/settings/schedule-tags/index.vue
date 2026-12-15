@@ -31,7 +31,12 @@
                                     <td width="20%">
                                         <span>{{ scheduleTag?.tag }}</span>
                                     </td>
-                                    <td width="20%">
+                                    <!-- Roadmap #405: how many times the tag is used. -->
+                                    <td width="10%" class="tabular-nums" :title="$t('scheduleTags.table.usedHint')"
+                                        data-testid="tag-usage-count">
+                                        <span :class="scheduleTag?.usage_count ? 'text-gray-900' : 'text-gray-400'">{{ scheduleTag?.usage_count ?? 0 }}</span>
+                                    </td>
+                                    <td width="10%">
                                         <span :style="{ backgroundColor: scheduleTag?.color }"
                                             class="inline-block w-8 h-8 rounded" />
                                     </td>
@@ -98,6 +103,7 @@ const breadcrumbLinks = [
 const state = reactive({
     columnHeaders: [
         { name: 'scheduleTags.table.name', isTranslateName: true, sorter: true, key: 'tag' },
+        { name: 'scheduleTags.table.used', isTranslateName: true, sorter: true, key: 'usage_count' },
         { name: 'scheduleTags.table.color', isTranslateName: true, },
         { name: customPagesStore.getCustomPagesName?.department, isTranslateName: false },
         { name: '' }
@@ -131,6 +137,7 @@ watch(() => customPagesStore.getCustomPagesName, (newValue: any) => {
     if (newValue) {
         state.columnHeaders = [
             { name: 'scheduleTags.table.name', isTranslateName: true, sorter: true, key: 'tag' },
+            { name: 'scheduleTags.table.used', isTranslateName: true, sorter: true, key: 'usage_count' },
             { name: 'scheduleTags.table.color', isTranslateName: true, },
             { name: customPagesStore.getCustomPagesName?.department, isTranslateName: false },
             { name: '' }

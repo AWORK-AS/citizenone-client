@@ -2491,7 +2491,9 @@
                 "deleteCalendarTagConfirmation": "Er du sikker på, at du vil slette dette kalenderetiket"
             },
             "department": "Afdeling",
-            "name": "Navn"
+            "name": "Navn",
+            "used": "Brugt",
+            "usedHint": "Antal kalenderaftaler med denne etiket"
         }
     },
     "cancel": "Annuller",
@@ -4245,6 +4247,10 @@
                 "viewModeMonth": "Måned",
                 "viewModeList": "Liste",
                 "slotGiven": "Givet ✓",
+                "slotGivenAt": "Givet kl. {time} ✓",
+                "slotDeliveredAt": "Udleveret kl. {time} ✓",
+                "slotDeviationAt": "Afvigelse kl. {time}",
+                "registeredAt": "Registreret kl. {time}",
                 "slotDelivered": "Udleveret ✓",
                 "slotDeviation": "Afvigelse",
                 "slotInMinutes": "Om {minutes} min",
@@ -13099,7 +13105,9 @@
                 "deleteScheduleTagConfirmation": "Er du sikker på, at du vil slette dette vagtplan tag"
             },
             "department": "Afdeling",
-            "name": "Navn"
+            "name": "Navn",
+            "used": "Brugt",
+            "usedHint": "Antal vagter med denne etiket"
         }
     },
     "search": "Søg",
@@ -13926,6 +13934,8 @@
             "statusRejected": "FindSocialeTilbud.dk afviste denne forbindelsesanmodning",
             "statusActive": "Aktiv",
             "statusSuspended": "Sat på pause",
+            "statusPausedOnFst": "Sat på pause på FindSocialeTilbud.dk",
+            "pausedOnFstHint": "Forbindelsen er sat på pause på FindSocialeTilbud.dk og kan kun genoptages dér. Synkroniseringen starter igen af sig selv, når den genoptages.",
             "statusDisconnected": "Afbrudt",
             "syncEligible": "Synkroniserer",
             "syncNotEligible": "Synkroniserer endnu ikke",
@@ -25289,6 +25299,28 @@
             "text": "Intet er gemt eller sendt. Medicinkortet er hentet igen. Se ændringen, og prøv igen.",
             "dismiss": "Luk beskeden"
         }
+    },
+    "givenMedicineExport": {
+        "menu": "Eksportér givet medicin",
+        "title": "Eksportér givet medicin",
+        "description": "Én række pr. dosis: hvornår den var planlagt, hvornår den blev registreret, af hvem og med hvilken status.",
+        "from": "Fra",
+        "to": "Til",
+        "citizens": "Borgere",
+        "loading": "Indlæser…",
+        "medicines": "Medicin",
+        "allMedicines": "Al medicin",
+        "medicinesHint": "Lad feltet stå tomt for at tage al medicin med.",
+        "allMedicinesSeveral": "Med mere end én borger kommer al deres medicin med.",
+        "includeNotRegistered": "Medtag doser, der ikke er registreret",
+        "includeNotRegisteredHint": "Doser, der skulle have været givet, men ikke er registreret. Kommende doser kommer aldrig med.",
+        "format": "Format",
+        "download": "Download",
+        "downloading": "Downloader…",
+        "error": "Eksporten kunne ikke downloades. Prøv igen.",
+        "toBeforeFrom": "Slutdatoen ligger før startdatoen.",
+        "tooLong": "Perioden må højst være {days} dage.",
+        "personalData": "Filen indeholder helbredsoplysninger. Opbevar og del den som medicinjournalen."
     },
     "recordsExport": {
         "export": "Eksportér",
