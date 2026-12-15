@@ -77,11 +77,19 @@
                     </span>
                 </div>
 
+                <!-- A limit the company chose: raised in the settings, not bought past. -->
+                <div v-else-if="state.error?.canAdjust" class="mx-4 -mt-1 mb-1">
+                    <button type="button" @click="goToUsage"
+                        class="rounded-lg bg-ai-ink px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90">
+                        {{ $t('assistants.limitAdjust') }}
+                    </button>
+                </div>
+
                 <ModulesUserAssistantHistory v-if="state.view === 'history'" />
 
                 <div v-else class="flex flex-1 min-h-0 flex-col bg-transparent">
                     <ModulesUserAssistantThread />
-                    <ModulesUserAssistantComposer />
+                    <ModulesUserAssistantComposer @buy-capacity="goToApps" @adjust-limit="goToUsage" />
                 </div>
                 </template>
             </aside>
@@ -196,6 +204,12 @@ function syncChatBubbleOffset(isOpen: boolean) {
 function goToApps() {
     closePanel()
     navigateTo({ path: '/settings/ai-usage', query: { buy: '1' } })
+}
+
+// The same page without the purchase dialog: the limit per employee is set there.
+function goToUsage() {
+    closePanel()
+    navigateTo('/settings/ai-usage')
 }
 
 onMounted(() => {
