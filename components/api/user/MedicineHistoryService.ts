@@ -5,6 +5,11 @@ class MedicineHistoryService extends BaseAPIService {
         return await this.request(`/user/citizen-medicine-histories`, 'GET', params)
     }
 
+    // Roadmap #507: given medicine for the chosen citizens and period, as xlsx/csv.
+    async exportGivenMedicine(params: object, onHeaders?: (headers: Headers) => void): Promise<Blob | null> {
+        return await this.requestBlob(`/user/citizen-medicine-histories/export`, 'GET', params, onHeaders)
+    }
+
     async getMedicineHistoriesByCitizen(citizenUuid: any, params: object): Promise<any> {
         return await this.request(`/user/citizen-medicine-histories/${citizenUuid}/citizen-medicine-histories/give-medicine`, 'GET', params)
     }
