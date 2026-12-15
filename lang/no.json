@@ -13532,7 +13532,16 @@
                 "caseNumberNext": "Neste innsatsnummer",
                 "caseNumberFrom": "Fra dato",
                 "requestsToManager": "Forespørsler går til nærmeste leder",
-                "requestsToManagerHint": "Ferie- og fraværsforespørsler, ekstratimer og avspasering går bare til den ansattes nærmeste leder (settes under HR-opplysninger). Har den ansatte ingen leder, går de som før til avdelingens administratorer."
+                "requestsToManagerHint": "Ferie- og fraværsforespørsler, ekstratimer og avspasering går bare til den ansattes nærmeste leder (settes under HR-opplysninger). Har den ansatte ingen leder, går de som før til avdelingens administratorer.",
+                "certificateReminderSkip": "Ingen attestpåminnelser for",
+                "certificateReminderSkipHelp": "Ansatte med de valgte ansettelsestypene får ingen påminnelser om attester som utløper, og ingen andre blir minnet om dem heller, heller ikke den felles postkassen.",
+                "certificateReminderSkipStatuses": {
+                    "permanent": "Fast ansatte",
+                    "temporary": "Midlertidig ansatte",
+                    "substitute": "Vikarer",
+                    "consultant": "Konsulenter",
+                    "hourly": "Timelønnede"
+                }
             }
         },
         "licenseOverview": {

@@ -939,6 +939,21 @@
                             <!-- Certificate and CV reminders: a copy of every reminder mail to a shared
                                  mailbox, and CV reminders after a number of months (empty: off).
                                  An Admin's call; the backend ignores them from anyone else. -->
+                            <!-- Employment statuses nobody is reminded about (AW-2026-12103). -->
+                            <div v-if="isAtLeast('Admin')" class="space-y-1 max-w-2xl">
+                                <FormLabel for="certificate_reminder_skip_statuses"
+                                    :label="$t('settings.company.form.certificateReminderSkip')" />
+                                <div id="certificate_reminder_skip_statuses" class="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+                                    <label v-for="status in CERTIFICATE_SKIP_STATUSES" :key="status"
+                                        class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                        <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary"
+                                            :value="status" v-model="state.formCompany.certificate_reminder_skip_statuses" />
+                                        {{ $t(`settings.company.form.certificateReminderSkipStatuses.${status}`) }}
+                                    </label>
+                                </div>
+                                <p class="text-xs text-[#8891A4]">{{ $t('settings.company.form.certificateReminderSkipHelp') }}</p>
+                                <FormError :error="state?.error?.errors?.certificate_reminder_skip_statuses?.[0]" />
+                            </div>
                             <div v-if="isAtLeast('Admin')" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl">
                                 <div class="space-y-1">
                                     <FormLabel for="certificate_reminder_email"
@@ -1547,6 +1562,8 @@ function toggleMatchDocument(type: string) {
     state.formCompany.match_required_documents = chosen.includes(type) ? chosen.filter((t: string) => t !== type) : [...chosen, type]
 }
 
+const CERTIFICATE_SKIP_STATUSES = ['permanent', 'temporary', 'substitute', 'consultant', 'hourly']
+
 const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.care_hours_delete_disabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.auto_ai_for_new_employees, state.formCompany.assign_citizens_include_archived])
 const otherCount = computed(() => otherSwitches.value.filter(Boolean).length)
 // Out of every switch counted above plus the two note switches (was a fixed 9).
@@ -1580,6 +1597,7 @@ const state = reactive({
         website: '',
         accountant_email: '',
         certificate_reminder_email: '',
+        certificate_reminder_skip_statuses: [] as string[],
         cv_reminder_months: '',
         phone: '',
         street: '',
@@ -1813,6 +1831,7 @@ watch(() => userStore.getUser, (newValue: any) => {
             website: newValue?.company?.website,
             accountant_email: newValue?.company?.accountant_email,
             certificate_reminder_email: newValue?.company?.certificate_reminder_email ?? '',
+            certificate_reminder_skip_statuses: [...(newValue?.company?.certificate_reminder_skip_statuses ?? [])],
             cv_reminder_months: newValue?.company?.cv_reminder_months?.toString() ?? '',
             phone: newValue?.company?.phone,
             street: address?.street ?? '',
@@ -2128,6 +2147,7 @@ async function submitForm() {
                 accountant_email: state.formCompany.accountant_email,
                 // Only an Admin's are saved; empty means none / off.
                 certificate_reminder_email: state.formCompany.certificate_reminder_email || null,
+                certificate_reminder_skip_statuses: state.formCompany.certificate_reminder_skip_statuses,
                 cv_reminder_months: state.formCompany.cv_reminder_months ? Number(state.formCompany.cv_reminder_months) : null,
                 phone: state.formCompany.phone,
                 street: state.formCompany.street,

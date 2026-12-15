@@ -13537,7 +13537,16 @@
                 "caseNumberNext": "Next intervention number",
                 "caseNumberFrom": "From date",
                 "requestsToManager": "Requests go to the line manager",
-                "requestsToManagerHint": "Leave and absence requests, extra hours and compensatory time go only to the employee's line manager (set under HR details). An employee without a line manager's requests go to the department's administrators as before."
+                "requestsToManagerHint": "Leave and absence requests, extra hours and compensatory time go only to the employee's line manager (set under HR details). An employee without a line manager's requests go to the department's administrators as before.",
+                "certificateReminderSkip": "No certificate reminders for",
+                "certificateReminderSkipHelp": "Employees with the chosen employment types get no reminders about expiring certificates, and nobody else is reminded about them either, not even the shared mailbox.",
+                "certificateReminderSkipStatuses": {
+                    "permanent": "Permanent staff",
+                    "temporary": "Fixed-term staff",
+                    "substitute": "Substitutes",
+                    "consultant": "Consultants",
+                    "hourly": "Hourly paid"
+                }
             }
         },
         "licenseOverview": {

@@ -13537,7 +13537,16 @@
                 "caseNumberNext": "Næste indsatsnummer",
                 "caseNumberFrom": "Fra dato",
                 "requestsToManager": "Anmodninger går til nærmeste leder",
-                "requestsToManagerHint": "Ferie- og fraværsanmodninger, x-timer og afspadsering går kun til medarbejderens nærmeste leder (sættes under HR-oplysninger). Har medarbejderen ingen leder, går de som før til afdelingens administratorer."
+                "requestsToManagerHint": "Ferie- og fraværsanmodninger, x-timer og afspadsering går kun til medarbejderens nærmeste leder (sættes under HR-oplysninger). Har medarbejderen ingen leder, går de som før til afdelingens administratorer.",
+                "certificateReminderSkip": "Ingen attest-påmindelser for",
+                "certificateReminderSkipHelp": "Medarbejdere med de valgte ansættelsestyper får ingen påmindelser om udløbende attester, og det gør ingen andre heller om dem, heller ikke den fælles postkasse.",
+                "certificateReminderSkipStatuses": {
+                    "permanent": "Fastansatte",
+                    "temporary": "Tidsbestemte",
+                    "substitute": "Vikarer",
+                    "consultant": "Konsulenter",
+                    "hourly": "Timelønnede"
+                }
             }
         },
         "licenseOverview": {
