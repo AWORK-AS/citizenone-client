@@ -2491,7 +2491,9 @@
                 "deleteCalendarTagConfirmation": "Är du säker på att du vill radera detta kalenderetiket"
             },
             "department": "Avdelning",
-            "name": "Namn"
+            "name": "Namn",
+            "used": "Använd",
+            "usedHint": "Antal kalenderhändelser med den här etiketten"
         }
     },
     "cancel": "Avbryt",
@@ -13094,7 +13096,9 @@
                 "deleteScheduleTagConfirmation": "Är du säker på att du vill radera detta tjänsteschema etikett"
             },
             "department": "Avdelning",
-            "name": "Namn"
+            "name": "Namn",
+            "used": "Använd",
+            "usedHint": "Antal pass med den här etiketten"
         }
     },
     "search": "Sök",

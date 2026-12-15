@@ -2491,7 +2491,9 @@
                 "deleteCalendarTagConfirmation": "Er du sikker på, at du vil slette dette kalenderetiket"
             },
             "department": "Afdeling",
-            "name": "Navn"
+            "name": "Navn",
+            "used": "Brugt",
+            "usedHint": "Antal kalenderaftaler med denne etiket"
         }
     },
     "cancel": "Annuller",
@@ -13099,7 +13101,9 @@
                 "deleteScheduleTagConfirmation": "Er du sikker på, at du vil slette dette vagtplan tag"
             },
             "department": "Afdeling",
-            "name": "Navn"
+            "name": "Navn",
+            "used": "Brugt",
+            "usedHint": "Antal vagter med denne etiket"
         }
     },
     "search": "Søg",

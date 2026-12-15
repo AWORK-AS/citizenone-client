@@ -2491,7 +2491,9 @@
                 "deleteCalendarTagConfirmation": "Are you sure you want to delete this calendar tag"
             },
             "department": "Department",
-            "name": "Name"
+            "name": "Name",
+            "used": "Used",
+            "usedHint": "Number of calendar events with this tag"
         }
     },
     "cancel": "Cancel",
@@ -13099,7 +13101,9 @@
                 "deleteScheduleTagConfirmation": "Are you sure you want to delete this schedule tag"
             },
             "department": "Afdeling",
-            "name": "Name"
+            "name": "Name",
+            "used": "Used",
+            "usedHint": "Number of shifts with this tag"
         }
     },
     "search": "Search",
