@@ -492,7 +492,19 @@
                     </div>
                 </div>
                 <div class="space-y-1" v-if="isFieldVisible('note') && !isHidden('note')">
-                    <p class="text-sm text-gray-600">{{ $t('citizens.form.note') }}</p>
+                    <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                        <p class="text-sm text-gray-600">{{ $t('citizens.form.note') }}</p>
+                        <!-- Roadmap #403: the note shown clearly on the profile. -->
+                        <div class="w-fit cursor-pointer" data-testid="note-attention"
+                            @click="state.formCitizen.note_attention = !state.formCitizen.note_attention">
+                            <div class="flex items-center text-sm">
+                                <FormCheckbox id="note_attention" :value="state.formCitizen.note_attention" />
+                                <Icon name="ph:warning" class="mr-1 size-4 text-orange-500" aria-hidden="true" />
+                                {{ $t('citizens.form.noteAttention') }}
+                            </div>
+                            <p class="ml-7 text-xs text-gray-500">{{ $t('citizens.form.noteAttentionHint') }}</p>
+                        </div>
+                    </div>
                     <ckeditor :editor="editor" v-model="state.formCitizen.note" :config="editorNoteConfig" />
                     <FormError :error="v$?.formCitizen?.note?.$errors[0]?.$message.toString()" />
                     <FormError :error="props?.error?.errors?.note?.[0]" />
@@ -1411,6 +1423,7 @@ const state = reactive({
         allocated_weekly_hours: '',
         allocated_monthly_hours: '',
         note: '',
+        note_attention: false,
         green: '',
         yellow: '',
         red: '',
@@ -1702,6 +1715,7 @@ watch(() => props.selectedCitizen, async (selectedCitizen: any) => {
             allocated_weekly_hours: selectedCitizen.allocated_weekly_hours,
             allocated_monthly_hours: selectedCitizen.allocated_monthly_hours,
             note: selectedCitizen.note,
+            note_attention: !!selectedCitizen.note_attention,
             green: selectedCitizen.green,
             yellow: selectedCitizen.yellow,
             red: selectedCitizen.red,

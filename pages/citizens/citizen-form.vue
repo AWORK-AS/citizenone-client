@@ -350,7 +350,14 @@
                                         </div>
                                         <!-- Note -->
                                         <div class="space-y-1" v-if="isFieldVisible('note')">
-                                            <FormLabel :label="$t('citizens.form.note')" />
+                                            <div class="flex items-center justify-between gap-3">
+                                                <FormLabel :label="$t('citizens.form.note')" />
+                                                <!-- Roadmap #403: comes and goes with the note. -->
+                                                <span class="flex items-center gap-1.5 text-xs text-gray-400">
+                                                    <input type="checkbox" disabled class="h-4 w-4 rounded border-gray-300" />
+                                                    {{ $t('citizens.form.noteAttention') }}
+                                                </span>
+                                            </div>
                                             <textarea disabled :placeholder="$t('citizens.form.note')" rows="2"
                                                 class="appearance-none block w-full px-3 py-2 border border-gray-300 placeholder-gray-400 text-gray-400 rounded-md bg-gray-50 sm:text-sm"></textarea>
                                         </div>

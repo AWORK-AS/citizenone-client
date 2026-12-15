@@ -77,11 +77,19 @@
                     </span>
                 </div>
 
+                <!-- A limit the company chose: raised in the settings, not bought past. -->
+                <div v-else-if="state.error?.canAdjust" class="mx-4 -mt-1 mb-1">
+                    <button type="button" @click="goToUsage"
+                        class="rounded-lg bg-ai-ink px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90">
+                        {{ $t('assistants.limitAdjust') }}
+                    </button>
+                </div>
+
                 <ModulesUserAssistantHistory v-if="state.view === 'history'" />
 
                 <div v-else class="flex flex-1 min-h-0 flex-col bg-transparent">
                     <ModulesUserAssistantThread />
-                    <ModulesUserAssistantComposer />
+                    <ModulesUserAssistantComposer @buy-capacity="goToApps" @adjust-limit="goToUsage" />
                 </div>
                 </template>
             </aside>
@@ -115,7 +123,6 @@ import { shortcutAction, escapeClosesPanel } from '@/composables/codyShortcut'
  * history list act on the same state without prop-drilling through the frame.
  */
 const assistantStore = useAssistantStore()
-const route = useRoute()
 
 const chat = createCodyChat()
 provide(CODY_CHAT, chat)
@@ -123,7 +130,6 @@ provide(CODY_CHAT, chat)
 const {
     state,
     initialisePanel,
-    applyRouteContext,
     requestComposerFocus,
     toggleView,
     startNewChat,
@@ -200,6 +206,12 @@ function goToApps() {
     navigateTo({ path: '/settings/ai-usage', query: { buy: '1' } })
 }
 
+// The same page without the purchase dialog: the limit per employee is set there.
+function goToUsage() {
+    closePanel()
+    navigateTo('/settings/ai-usage')
+}
+
 onMounted(() => {
     document.addEventListener('keydown', onKeydown)
     // Reopening after a reload restores the panel, so its data has to load too.
@@ -248,13 +260,6 @@ watch(() => assistantStore.pendingQuestion, async (question: string | null) => {
     await nextTick()
 
     state.newMessage = question
-    await applyRouteContext()
     await sendMessage()
 }, { immediate: true })
-
-// Follows the user around the app: ask about the citizen whose page is open
-// without tagging them by hand first.
-watch(() => route.fullPath, () => {
-    if (assistantStore.isOpen) applyRouteContext()
-})
 </script>

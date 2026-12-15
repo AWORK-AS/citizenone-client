@@ -109,6 +109,7 @@ const state = reactive({
         allocated_weekly_hours: '',
         allocated_monthly_hours: '',
         note: '',
+        note_attention: false,
         green: '',
         yellow: '',
         red: '',
@@ -258,6 +259,7 @@ async function saveCitizen(citizenDetails: any) {
         params.append('allocated_weekly_hours', citizenDetails.allocated_weekly_hours)
         params.append('allocated_monthly_hours', citizenDetails.allocated_monthly_hours)
         params.append('note', citizenDetails.note)
+        params.append('note_attention', citizenDetails.note_attention ? 'true' : 'false')
         params.append('green', citizenDetails.green)
         params.append('yellow', citizenDetails.yellow)
         params.append('red', citizenDetails.red)

@@ -23,6 +23,12 @@ class AnalyticsService extends BaseAPIService {
         return await this.request(`/superadmin/analytics/cody-nudges`, 'GET', params)
     }
 
+    // Who bought extra Cody AI capacity, and who comes near the day's limit.
+    // view_management; the amounts are null without view_financials.
+    async getCodyCapacity(params: { from: string, to: string }): Promise<any> {
+        return await this.request(`/superadmin/analytics/cody-capacity`, 'GET', params)
+    }
+
     async getRevenueForecast(years: number): Promise<any> {
         return await this.request(`/superadmin/analytics/revenue-forecast`, 'GET', { years })
     }

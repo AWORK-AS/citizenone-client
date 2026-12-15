@@ -237,7 +237,15 @@
                             role="status" class="mt-1.5 text-xs text-gray-600">
                             {{ $t('assistants.feedback.thanks') }}
                         </p>
-                        <button v-if="message.failed && state.lastRequest.prompt" type="button"
+                        <!-- No room for the attached file: a person who may buy gets the way
+                        to do it. No "try again" here, it would ask without the file. -->
+                        <button v-if="message.storageFull?.upgradeUrl" type="button"
+                            class="mt-2 flex items-center gap-1 text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-800"
+                            @click="navigateTo(message.storageFull.upgradeUrl)">
+                            <Icon name="ph:hard-drives" class="size-3.5" aria-hidden="true" />
+                            {{ $t('citizens.documents.upgradeStorage') }}
+                        </button>
+                        <button v-if="message.failed && !message.storageFull && state.lastRequest.prompt" type="button"
                             @click="regenerateAnswer" :disabled="state.isGeneratingResponse"
                             class="mt-2 -ml-1.5 flex items-center gap-1 rounded px-1.5 py-1 text-xs text-gray-500 transition-colors hover:bg-ai-bg hover:text-ai-ink disabled:opacity-40">
                             <Icon name="ph:arrow-clockwise" class="h-3.5 w-3.5" />
@@ -266,7 +274,7 @@
                     <!-- Chosen by the page that is open, and only what the company's
                     modules and apps let Cody AI answer (codyStarters.ts). -->
                     <button v-for="(action, actionIndex) in starters" :key="action.key" type="button"
-                        @click="onStarter($t(`assistants.quickPrompts.${action.key}`))"
+                        @click="onStarter(action, $t(`assistants.quickPrompts.${action.key}`))"
                         :class="actionIndex === starters.length - 1 && starters.length % 2 === 1 && 'sm:col-span-2'"
                         class="flex items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-cody/50 hover:bg-cody-pale">
                         <Icon :name="action.icon" class="size-4 shrink-0 text-cody-deep" aria-hidden="true" />
@@ -329,7 +337,7 @@ import { useAssistantStore } from '@/store/assistant'
 import { useUserStore } from '@/store/user'
 import { useCodyChat, ANSWER_FEEDBACK_REASONS } from '@/composables/useCodyChat'
 import type { CodyMessage } from '@/composables/useCodyChat'
-import { starterMode, starterGroup, startersFor } from '@/composables/codyStarters'
+import { starterMode, starterGroup, startersFor, type Starter } from '@/composables/codyStarters'
 import { splitWords, nextShown, revealedText } from '@/composables/codyReveal'
 import { companyHasModule } from '@/composables/pageAccess'
 import { CODY_MEMORY_PAGE } from '@/composables/codyMemory'
@@ -361,6 +369,7 @@ const {
     declineMemory,
     regenerateAnswer,
     useStarter,
+    tagOpenCitizen,
     stopGenerating,
     downloadFile,
 } = useCodyChat()
@@ -375,7 +384,8 @@ const {
 // a complete prompt is asked at once, through the store so the panel adds the
 // page context exactly as it does for the brief; one that needs a name is put
 // in the field with the cursor at the end, and the button says so.
-function onStarter(prompt: string) {
+async function onStarter(starter: Starter, prompt: string) {
+    if (starter.openCitizen) await tagOpenCitizen()
     if (starterMode(prompt) === 'send') assistantStore.askAbout(prompt)
     else useStarter(prompt)
 }

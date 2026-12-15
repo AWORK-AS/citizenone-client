@@ -1755,7 +1755,6 @@
             "title": "Kom i gang",
             "overview": "Gi meg en oversikt",
             "journal": "Skriv journalnotat",
-            "files": "Finn vedlagte filer",
             "shifts": "Hvilke vakter har jeg?",
             "citizenWeek": "Oppsummer forrige uke",
             "citizenGoals": "Hvilke mål mangler oppfølging?",
@@ -1770,7 +1769,6 @@
         "quickPrompts": {
             "overview": "Gi meg en oversikt over dagen min",
             "journal": "Skriv et journalnotat for ",
-            "files": "Finn de vedlagte filene om ",
             "shifts": "Hvilke vakter har jeg de neste sju dagene?",
             "citizenWeek": "Oppsummer den siste uken",
             "citizenGoals": "Hvilke mål mangler oppfølging?",
@@ -1881,6 +1879,10 @@
         },
         "couldNotAnswer": "Jeg kunne ikke svare på det. Prøv igjen - og fortsetter det, si det til en administrator.",
         "budgetSpent": "Den ekstra kapasiteten er brukt, og dagens inkluderte svar er også brukt. Fyll på for å fortsette i dag.",
+        "allowanceLeft": "Det var dagens siste inkluderte Cody AI-svar | {count} Cody AI-svar igjen i dag | {count} Cody AI-svar igjen i dag",
+        "limitAdjust": "Endre grensen",
+        "ownDayUsed": "Du har brukt dine inkluderte Cody AI-svar for i dag. Med ekstra kapasitet kan du fortsette med en gang.",
+        "ownLimitChosen": "Du har nådd den daglige grensen per ansatt som dere selv har satt.",
         "ownDailyLimit": "Du har brukt din egen dagsgrense for Cody AI. Administratoren din kan heve den.",
         "monthlyCap": "Cody AI har nådd det månedlige forbrukstaket deres. Cody AI er tilgjengelig igjen fra den 1. neste måned. Kontakt CitizenOne hvis taket skal heves.",
         "monthlyCapUntil": "Cody AI har nådd det månedlige forbrukstaket deres. Cody AI er tilgjengelig igjen fra {date}. Kontakt CitizenOne hvis taket skal heves.",
@@ -3357,6 +3359,8 @@
             "motherTongue": "Morsmål",
             "municipality": "Kommune",
             "note": "Bemærkning",
+            "noteAttention": "Oppmerksomhet",
+            "noteAttentionHint": "Marker notatet, så det vises tydelig på @:terms.citizenDefinite{''}s profil.",
             "payingMunicipality": "Betalingskommune",
             "phone": "Telefon",
             "postCode": "Postnummer",
@@ -3525,6 +3529,7 @@
             "hasSpecialLanguageDescription": "Merk av hvis det er behov for et spesielt språk. Vises på kontrakten.",
             "hasSpecialLanguageTooltip": "Ja eller nei: om personen har behov for et spesielt språk. Brukes i kontraktoversikten."
         },
+        "noteAttention": "Oppmerksomhet",
         "importCitizens": {
             "alert": {
                 "citizensSuccessfullyImported": "@.capitalize:terms.citizens{''} importeret vellykket"
@@ -15021,6 +15026,30 @@
             "all": "Alle",
             "empty": "Ingen registreringer i perioden.",
             "footnote": "Kohort: et firma teller i perioden det registrerte seg. Eksempeldata fra registreringen teller ikke. Betaler = aktivt Basis- eller Pro-abonnement i dag. Ukjent = opprettet før kildesporing (30.09.2026) eller av superadmin. Nyere perioder ser dårligere ut fordi firmaene har hatt kortere tid.",
+            "codyCapacity": {
+                "title": "Ekstra Cody AI-kapasitet",
+                "subtitle": "Hvem som har kjøpt ekstra kapasitet, og hvem som kommer nær dagens grense.",
+                "purchases": "Kjøp",
+                "totals": "{purchases} kjøp fra {companies} virksomheter",
+                "date": "Dato",
+                "company": "Virksomhet",
+                "how": "Kjøpt",
+                "paid": "Betalt",
+                "auto": "Automatisk",
+                "manual": "Manuelt",
+                "noPurchases": "Ingen kjøp i perioden.",
+                "nearLimit": "Nærmest grensen",
+                "hasBalance": "Har saldo",
+                "noUse": "Ingen bruk av Cody AI i perioden.",
+                "columns": {
+                    "seats": "Lisenser",
+                    "peakDay": "Travleste dag",
+                    "peakPerson": "Travleste ansatt",
+                    "daysNear": "Dager over 80 %",
+                    "daysFull": "Dager på grensen"
+                },
+                "footnote": "Beløp er inkl. mva. og gebyr. Grensene er de som gjelder i dag, også for tidligere dager. Avviste spørsmål telles ikke med."
+            },
             "codyNudges": {
                 "title": "Cody AI-påminnelser til administratorer",
                 "subtitle": "Visninger, klikk og hvor mange virksomheter som startet en prøveperiode eller kjøpte Cody AI innen {days} dager etter første visning. Per uke og flate.",
@@ -20335,10 +20364,11 @@
         "regenerate": "Generer på nytt",
         "empty": "Ingen sammendrag ennå.",
         "aiNote": "Generert av CitizenOne AI ut fra dagens notater, medisin, hendelser og maktbruk.",
+        "omitted": "{count} av dagens registreringer er ikke med i sammendraget. De viktigste er tatt med først.",
         "counts": {
             "journals": "Notater",
             "medsGiven": "Medisin gitt",
-            "medsMissed": "Medisin glemt",
+            "medsMissed": "Medisin ikke registrert",
             "incidents": "Hendelser",
             "useOfForce": "Maktbruk"
         }

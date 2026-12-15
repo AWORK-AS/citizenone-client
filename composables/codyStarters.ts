@@ -18,7 +18,8 @@ export function starterMode(prompt: string): StarterMode {
 // Which starters the empty thread offers, by the page the user has open. A
 // starter is a promise about what Cody AI can do, so one whose tool sits behind
 // a module or an app the company has not got is not offered: the server would
-// only refuse it. Pure, for node --test - the caller says what is enabled.
+// only refuse it. Documents on a citizen are not searchable yet, so none offers to
+// find them. Pure, for node --test - the caller says what is enabled.
 
 export interface Starter {
     /** Under assistants.quick (the label) and assistants.quickPrompts (what is asked). */
@@ -28,6 +29,8 @@ export interface Starter {
     module?: string
     /** Needs the tasks app: the task tools are gated by it on the server. */
     tasks?: boolean
+    /** About the citizen whose page is open: they are tagged, so only they are searched. */
+    openCitizen?: boolean
 }
 
 export interface StarterAccess {
@@ -38,11 +41,10 @@ export interface StarterAccess {
 const STARTER: Record<string, Starter> = {
     overview: { key: 'overview', icon: 'ph:file-text' },
     journal: { key: 'journal', icon: 'ph:pencil-simple-line', module: 'Journals' },
-    files: { key: 'files', icon: 'ph:paperclip', module: 'Documents' },
     shifts: { key: 'shifts', icon: 'ph:calendar-blank', module: 'Duty Schedule' },
-    citizenWeek: { key: 'citizenWeek', icon: 'ph:clock-counter-clockwise', module: 'Journals' },
-    citizenGoals: { key: 'citizenGoals', icon: 'ph:target', module: 'Plans and goals' },
-    citizenNote: { key: 'citizenNote', icon: 'ph:pencil-simple-line', module: 'Journals' },
+    citizenWeek: { key: 'citizenWeek', icon: 'ph:clock-counter-clockwise', module: 'Journals', openCitizen: true },
+    citizenGoals: { key: 'citizenGoals', icon: 'ph:target', module: 'Plans and goals', openCitizen: true },
+    citizenNote: { key: 'citizenNote', icon: 'ph:pencil-simple-line', module: 'Journals', openCitizen: true },
     nextShift: { key: 'nextShift', icon: 'ph:calendar-check', module: 'Duty Schedule' },
     myTasks: { key: 'myTasks', icon: 'ph:kanban', module: 'Tasks', tasks: true },
     newTask: { key: 'newTask', icon: 'ph:plus-circle', module: 'Tasks', tasks: true },
@@ -55,11 +57,11 @@ const STARTER: Record<string, Starter> = {
  * a company without the page's own modules still gets a full row.
  */
 const PAGE_STARTERS: Record<string, string[]> = {
-    default: ['overview', 'journal', 'message', 'shifts', 'files'],
-    citizen: ['citizenWeek', 'citizenGoals', 'citizenNote', 'files', 'overview'],
-    schedule: ['nextShift', 'shifts', 'overview', 'journal', 'files'],
+    default: ['overview', 'journal', 'message', 'shifts'],
+    citizen: ['citizenWeek', 'citizenGoals', 'citizenNote', 'overview'],
+    schedule: ['nextShift', 'shifts', 'overview', 'journal'],
     tasks: ['myTasks', 'newTask', 'overview', 'shifts', 'journal'],
-    messages: ['unread', 'overview', 'shifts', 'journal', 'files'],
+    messages: ['unread', 'overview', 'shifts', 'journal'],
 }
 
 export const MAX_STARTERS = 4
