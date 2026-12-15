@@ -13541,7 +13541,16 @@
                 "caseNumberNext": "Nästa insatsnummer",
                 "caseNumberFrom": "Från datum",
                 "requestsToManager": "Förfrågningar går till närmaste chef",
-                "requestsToManagerHint": "Semester- och frånvaroförfrågningar, extratimmar och kompensationsledighet går bara till medarbetarens närmaste chef (anges under HR-uppgifter). Har medarbetaren ingen chef går de som tidigare till avdelningens administratörer."
+                "requestsToManagerHint": "Semester- och frånvaroförfrågningar, extratimmar och kompensationsledighet går bara till medarbetarens närmaste chef (anges under HR-uppgifter). Har medarbetaren ingen chef går de som tidigare till avdelningens administratörer.",
+                "certificateReminderSkip": "Inga intygspåminnelser för",
+                "certificateReminderSkipHelp": "Anställda med de valda anställningsformerna får inga påminnelser om intyg som löper ut, och ingen annan påminns om dem heller, inte heller den gemensamma brevlådan.",
+                "certificateReminderSkipStatuses": {
+                    "permanent": "Tillsvidareanställda",
+                    "temporary": "Visstidsanställda",
+                    "substitute": "Vikarier",
+                    "consultant": "Konsulter",
+                    "hourly": "Timanställda"
+                }
             }
         },
         "licenseOverview": {
