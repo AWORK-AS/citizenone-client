@@ -13926,6 +13926,8 @@
             "statusRejected": "FindSocialeTilbud.dk rejected this connection request",
             "statusActive": "Active",
             "statusSuspended": "Suspended",
+            "statusPausedOnFst": "Paused on FindSocialeTilbud.dk",
+            "pausedOnFstHint": "The connection was paused on FindSocialeTilbud.dk and can only be resumed there. Synchronisation starts again by itself when it is resumed.",
             "statusDisconnected": "Disconnected",
             "syncEligible": "Synchronising",
             "syncNotEligible": "Not synchronising yet",

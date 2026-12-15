@@ -13926,6 +13926,8 @@
             "statusRejected": "FindSocialeTilbud.dk afviste denne forbindelsesanmodning",
             "statusActive": "Aktiv",
             "statusSuspended": "Sat på pause",
+            "statusPausedOnFst": "Sat på pause på FindSocialeTilbud.dk",
+            "pausedOnFstHint": "Forbindelsen er sat på pause på FindSocialeTilbud.dk og kan kun genoptages dér. Synkroniseringen starter igen af sig selv, når den genoptages.",
             "statusDisconnected": "Afbrudt",
             "syncEligible": "Synkroniserer",
             "syncNotEligible": "Synkroniserer endnu ikke",
