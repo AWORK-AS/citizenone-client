@@ -50,7 +50,7 @@
                                     <span
                                         class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
                                         <Icon name="ph:clock" class="h-3 w-3" />
-                                        {{ formatTimeToReadable(reminder?.date_time) }}
+                                        {{ formatClock(reminder?.date_time) }}
                                         <template v-if="reminder?.repeat && reminder.repeat !== 'never'">
                                             · <span data-testid="reminder-repeat-label">{{ repeatLabel(reminder) }}</span>
                                         </template>
@@ -178,11 +178,12 @@ import { useRuntimeConfig } from "#imports"
 import { reminderService } from '@/components/api/user/ReminderService'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
-import { currentOccurrence } from '@/utils/reminderRepeat'
+import { currentOccurrence, formatClock, formatLongDay } from '@/utils/reminderRepeat'
+import { storageLocale } from '@/composables/storageFormat'
 
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { repeatLabel } = useReminderRepeat()
 
 const state = reactive({
@@ -269,33 +270,7 @@ onMounted(() => {
     fetchReminders()
 })
 
-const formatDateToReadable = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-    })
-}
-
-function formatTimeToReadable(dateTime: string) {
-    if (!dateTime) return ''
-
-    const timePart = dateTime.split(' ')[1]
-
-    if (!timePart) return ''
-
-    const [hours, minutes, seconds] = timePart.split(':').map(Number)
-
-    const date = new Date()
-    date.setHours(hours, minutes, seconds)
-
-    return new Intl.DateTimeFormat('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-    }).format(date)
-}
+const formatDateToReadable = (dateTime: string) => formatLongDay(dateTime, storageLocale(locale.value))
 
 function viewReminder(reminder: any) {
     state.selectedReminder = reminder

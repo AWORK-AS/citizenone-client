@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const { repeatLabel, repeatSummary, repeatErrors, repeatPayload, currentOccurrence, formatDay } =
+const { repeatLabel, repeatSummary, repeatErrors, repeatPayload, currentOccurrence, formatDay, formatLongDay, formatClock } =
     await import('../../utils/reminderRepeat.ts')
 
 // The Danish texts, with vue-i18n's "singular | plural" choice.
@@ -135,4 +135,29 @@ describe('currentOccurrence', () => {
 test('formatDay', () => {
     assert.equal(formatDay('2027-03-31'), '31.03.2027')
     assert.equal(formatDay(null), '')
+})
+
+describe('the date and time in the reminders list', () => {
+    test('the date follows the language of the user', () => {
+        assert.equal(formatLongDay('2026-12-15 08:00:00', 'da-DK'), '15. december 2026')
+        assert.equal(formatLongDay('2026-12-15 08:00:00', 'en-GB'), '15 December 2026')
+        assert.equal(formatLongDay('2026-05-01 08:00:00', 'sv-SE'), '1 maj 2026')
+        assert.equal(formatLongDay('2026-05-01 08:00:00', 'nb-NO'), '1. mai 2026')
+    })
+
+    test('the day is the stored one, also close to midnight', () => {
+        assert.equal(formatLongDay('2026-12-15 00:00:00', 'da-DK'), '15. december 2026')
+        assert.equal(formatLongDay('2026-12-15 23:59:00', 'da-DK'), '15. december 2026')
+    })
+
+    test('the time is 24-hour, and midnight is 00:00', () => {
+        assert.equal(formatClock('2026-12-15 08:05:00'), '08:05')
+        assert.equal(formatClock('2026-12-15 00:00:00'), '00:00')
+    })
+
+    test('nothing to show without a value', () => {
+        assert.equal(formatLongDay(null, 'da-DK'), '')
+        assert.equal(formatClock('2026-12-15'), '')
+        assert.equal(formatClock(undefined), '')
+    })
 })
