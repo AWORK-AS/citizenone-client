@@ -1,11 +1,11 @@
 import { aIAssistantService } from '@/components/api/user/AIAssistantService'
 import { saveAs } from 'file-saver'
-import { fileSelectionProblem, filesFromHistory, markKeptFiles, MAX_FILES } from '@/composables/codyFiles'
+import { fileSelectionProblem, filesFromHistory, isStorageFull, markKeptFiles, MAX_FILES } from '@/composables/codyFiles'
 import type { CodyFile } from '@/composables/codyFiles'
 import { useIsDesktopApp } from '@/composables/useIsDesktopApp'
 import { ANSWER_FEEDBACK_REASONS, nextFeedback } from '@/composables/codyFeedback'
 import type { AnswerRating, AnswerFeedbackReason } from '@/composables/codyFeedback'
-import { memoryNoteFor, noteAfterConfirm } from '@/composables/codyMemory'
+import { memoryNoteFor, noteAfterConfirm, safeUpgradeUrl } from '@/composables/codyMemory'
 import { codyMemoryService } from '@/components/api/user/CodyMemoryService'
 import { isProposalCard } from '@/composables/codyProposal'
 import { sourceLinksFrom, withoutSourcesComment } from '@/composables/codySources'
@@ -100,6 +100,8 @@ export interface CodyMessage {
     cards?: AnswerCard[]
     /** A turn that produced no answer, shown where the answer would be. */
     failed?: boolean
+    /** Refused because the company's storage is full, and where to buy more for whoever may. */
+    storageFull?: { upgradeUrl: string | null }
     /** The stored answer, so it can be rated. Absent on an answer that was not saved. */
     uuid?: string | null
     feedback?: AnswerRating
@@ -576,8 +578,10 @@ export function createCodyChat() {
         if (!state.newMessage.trim() && state.files.length === 0) return
         state.error = {}
         state.isGeneratingResponse = true
+        let asked: { text: string, files: File[], entities: MentionEntity[] } | null = null
         try {
             const attachedFiles = state.files.map(f => ({ name: f.name, size: f.size }))
+            asked = { text: state.newMessage, files: [...state.files], entities: [...state.mentionedEntities] }
             state.messages.push({
                 type: 'user',
                 text: state.newMessage,
@@ -593,6 +597,13 @@ export function createCodyChat() {
             }
         } catch (error: any) {
             reportFailure(error)
+            // Nothing was asked. The question and its files go back in the field,
+            // ready to send once there is room, unless something new is written there.
+            if (asked && isStorageFull(error) && !state.newMessage.trim() && state.files.length === 0) {
+                state.newMessage = asked.text
+                state.files = asked.files
+                state.mentionedEntities = asked.entities
+            }
         }
         state.isGeneratingResponse = false
     }
@@ -627,6 +638,8 @@ export function createCodyChat() {
                 ? message
                 : t('assistants.couldNotAnswer'),
             failed: true,
+            // The desktop app sells nothing (composables/purchaseAccess.ts).
+            ...(isStorageFull(error) && { storageFull: { upgradeUrl: inDesktopApp ? null : safeUpgradeUrl(error.upgrade_url) } }),
         })
     }
 

@@ -237,7 +237,15 @@
                             role="status" class="mt-1.5 text-xs text-gray-600">
                             {{ $t('assistants.feedback.thanks') }}
                         </p>
-                        <button v-if="message.failed && state.lastRequest.prompt" type="button"
+                        <!-- No room for the attached file: a person who may buy gets the way
+                        to do it. No "try again" here, it would ask without the file. -->
+                        <button v-if="message.storageFull?.upgradeUrl" type="button"
+                            class="mt-2 flex items-center gap-1 text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-800"
+                            @click="navigateTo(message.storageFull.upgradeUrl)">
+                            <Icon name="ph:hard-drives" class="size-3.5" aria-hidden="true" />
+                            {{ $t('citizens.documents.upgradeStorage') }}
+                        </button>
+                        <button v-if="message.failed && !message.storageFull && state.lastRequest.prompt" type="button"
                             @click="regenerateAnswer" :disabled="state.isGeneratingResponse"
                             class="mt-2 -ml-1.5 flex items-center gap-1 rounded px-1.5 py-1 text-xs text-gray-500 transition-colors hover:bg-ai-bg hover:text-ai-ink disabled:opacity-40">
                             <Icon name="ph:arrow-clockwise" class="h-3.5 w-3.5" />

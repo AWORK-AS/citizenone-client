@@ -23,6 +23,14 @@ export interface KeptUpload {
 export const MAX_FILES = 5
 export const MAX_FILE_SIZE = 20 * 1024 * 1024
 
+/**
+ * The company's storage has no room for the attached files. Attached files are
+ * kept in the customer's own storage, so nothing was read and nothing was asked.
+ */
+export function isStorageFull(error: any): boolean {
+    return error?.code === 'storage_quota_exceeded'
+}
+
 /** Why a selection cannot be attached, or null when it can. */
 export function fileSelectionProblem(current: number, incoming: Array<{ size: number }>): 'too_many' | 'too_large' | null {
     if (current + incoming.length > MAX_FILES) return 'too_many'
