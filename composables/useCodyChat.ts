@@ -11,11 +11,14 @@ import { isProposalCard } from '@/composables/codyProposal'
 import { sourceLinksFrom, withoutSourcesComment } from '@/composables/codySources'
 import type { SourceLink } from '@/composables/codySources'
 import type { CodyMemoryNote } from '@/composables/codyMemory'
+import { rememberConversation, rememberedConversation } from '@/composables/codyResume'
 import { aiConversationService } from '@/components/api/user/AiConversationService'
 import { citizenService } from '@/components/api/user/CitizenService'
 import { generalSearchService } from '@/components/api/user/GeneralSearchService'
 import { userService } from '@/components/api/user/UserService'
 import { useCitizenStore } from '@/store/citizen'
+import { useAssistantStore } from '@/store/assistant'
+import { useUserStore } from '@/store/user'
 import { useAlert } from '@/composables/alert'
 import { usePermissions } from '@/composables/usePermissions'
 import { useI18n } from 'vue-i18n'
@@ -165,6 +168,8 @@ export function createCodyChat() {
     const { errorAlert } = useAlert()
     const citizenStore = useCitizenStore() as any
     const page = useCodyPageContext()
+    const assistantStore = useAssistantStore()
+    const userUuid = () => (useUserStore() as any).getUser?.uuid ?? null
 
     // The open page goes with every question, so "her" and "ham" mean what is
     // on the screen. Only the key and the citizen's uuid - see useCodyPageContext.
@@ -183,6 +188,8 @@ export function createCodyChat() {
         view: 'chat' as 'chat' | 'history',
         conversations: [] as any[],
         activeConversationUuid: null as string | null,
+        // The conversation from before a reload is on its way back.
+        isRestoring: false,
         isConfirmDeleteOpen: false,
         pendingDeleteUuid: null as string | null,
         searchQuery: '',
@@ -241,7 +248,7 @@ export function createCodyChat() {
     // Cody's opening, shown while the thread is genuinely empty. It used to be
     // `<= 1` because the greeting was itself a message.
     const showStarters = computed(() =>
-        state.view === 'chat' && state.messages.length === 0 && !state.isGeneratingResponse)
+        state.view === 'chat' && state.messages.length === 0 && !state.isGeneratingResponse && !state.isRestoring)
 
     const filteredConversations = computed(() => {
         const query = state.searchQuery.trim().toLowerCase()
@@ -280,9 +287,32 @@ export function createCodyChat() {
         // check.
         state.view = 'chat'
         state.preview.isOpen = false
-        fetchConversations()
+        const history = fetchConversations()
         loadMentionableEmployees()
+        restoreConversation(history)
     }
+
+    // The panel stays open over a reload, but the thread in it came back empty.
+    // Anything the user has started in the meantime wins over the old thread.
+    async function restoreConversation(history: Promise<void>) {
+        const untouched = () => state.messages.length === 0 && !state.isGeneratingResponse && !assistantStore.pendingQuestion
+
+        const uuid = rememberedConversation(window.sessionStorage, userUuid())
+        if (!uuid || state.isRestoring || !untouched()) return
+
+        state.isRestoring = true
+        try {
+            await history
+            const conversation = state.conversations.find((c: any) => c.uuid === uuid)
+            // isRestoring goes false when the user asks for a new chat while waiting.
+            const stillWanted = () => state.isRestoring && untouched()
+            if (conversation && stillWanted()) await selectConversation(conversation, stillWanted)
+        } finally {
+            state.isRestoring = false
+        }
+    }
+
+    watch(() => state.activeConversationUuid, (uuid) => rememberConversation(window.sessionStorage, userUuid(), uuid))
 
     // Tags the citizen whose page is open, for a starter that is about them
     // ("summarise the last week"). Only on that click: a tag limits the search to
@@ -487,10 +517,11 @@ export function createCodyChat() {
      * thread - matching Own ChatGPT. The thread is no longer deleted on close
      * (see clearAiElements()), so it's still there to resume.
      */
-    async function selectConversation(conversation: any) {
+    async function selectConversation(conversation: any, stillWanted: () => boolean = () => true) {
         state.error = {}
         try {
             const res = await aiConversationService.getConversationMessages(conversation.uuid)
+            if (!stillWanted()) return
             const messages = res?.data?.messages ?? []
             state.messages = messages.map((m: any) => ({
                 type: m.role === 'user' ? 'user' : 'bot',
@@ -509,6 +540,8 @@ export function createCodyChat() {
     }
 
     function startNewChat() {
+        state.isRestoring = false
+        rememberConversation(window.sessionStorage, userUuid(), null)
         clearAiElements()
         state.messages = []
         state.activeConversationUuid = null
