@@ -1755,7 +1755,6 @@
             "title": "Kom i gang",
             "overview": "Giv mig et overblik",
             "journal": "Skriv journalnotat",
-            "files": "Find vedhæftede filer",
             "shifts": "Hvad har jeg af vagter?",
             "citizenWeek": "Opsummer sidste uge",
             "citizenGoals": "Hvilke mål mangler opfølgning?",
@@ -1770,7 +1769,6 @@
         "quickPrompts": {
             "overview": "Giv mig et overblik over min dag",
             "journal": "Skriv et journalnotat for ",
-            "files": "Find de vedhæftede filer om ",
             "shifts": "Hvilke vagter har jeg de næste syv dage?",
             "citizenWeek": "Opsummer den seneste uge",
             "citizenGoals": "Hvilke mål mangler opfølgning?",
@@ -20423,10 +20421,11 @@
         "regenerate": "Generér igen",
         "empty": "Intet resumé endnu.",
         "aiNote": "Genereret af CitizenOne AI ud fra dagens noter, medicin, hændelser og magtanvendelse.",
+        "omitted": "{count} af dagens registreringer er ikke med i resuméet. De vigtigste er taget med først.",
         "counts": {
             "journals": "Noter",
             "medsGiven": "Medicin givet",
-            "medsMissed": "Medicin glemt",
+            "medsMissed": "Medicin ikke registreret",
             "incidents": "Hændelser",
             "useOfForce": "Magtanvendelse"
         }
