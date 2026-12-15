@@ -41,6 +41,9 @@ describe('which requests are a user change', () => {
         assert.equal(isUserChange('PUT', '/patient/notifications/5/read'), false)
         assert.equal(isUserChange('POST', '/user/citizen-care-hour-location-logs/batch'), false)
         assert.equal(isUserChange('POST', '/user/fst/refresh-status'), false)
+        // The offer page explains a card payment that could not start; other offer writes still count.
+        assert.equal(isUserChange('POST', '/user/offers/24f50c35-6b64-49d6-b66e-ba78b51eb2d0/pay'), false)
+        assert.equal(isUserChange('POST', '/user/offers/24f50c35-6b64-49d6-b66e-ba78b51eb2d0/accept'), true)
     })
 })
 
