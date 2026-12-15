@@ -6,6 +6,8 @@ import { useIsDesktopApp } from '@/composables/useIsDesktopApp'
 import { ANSWER_FEEDBACK_REASONS, nextFeedback } from '@/composables/codyFeedback'
 import type { AnswerRating, AnswerFeedbackReason } from '@/composables/codyFeedback'
 import { memoryNoteFor, noteAfterConfirm } from '@/composables/codyMemory'
+import { ownLimit, readAllowance } from '@/composables/codyAllowance'
+import type { AllowanceNotice } from '@/composables/codyAllowance'
 import { codyMemoryService } from '@/components/api/user/CodyMemoryService'
 import { isProposalCard } from '@/composables/codyProposal'
 import { sourceLinksFrom, withoutSourcesComment } from '@/composables/codySources'
@@ -231,6 +233,8 @@ export function createCodyChat() {
         cards: [] as AnswerCard[],
         // The storage-full note under an answer is shown once per session.
         memoryStorageFullShown: false,
+        /** Near the end of the day's included answers: how many are left. */
+        allowance: null as AllowanceNotice | null,
         // Kept so an answer can be re-asked without the user retyping the question.
         lastRequest: {
             prompt: '',
@@ -585,6 +589,8 @@ export function createCodyChat() {
         const limited = rateLimitError(error)
 
         if (limited) {
+            // The banner says it now; "2 left" under it would be wrong.
+            state.allowance = null
             state.error = limited
 
             return
@@ -635,10 +641,21 @@ export function createCodyChat() {
 
         // A user's own day is not the company's. "You have used your own
         // allowance, your administrator can raise it" says what happened and
-        // who to ask; the company message says only that somebody else spent it
-        // - and offers a purchase that would not help.
+        // who to ask; the company message says only that somebody else spent it.
+        // The way out depends on who set the limit - see codyAllowance.ts.
         if (error?.limit === 'user_daily') {
-            return { message: error?.message ?? t('assistants.ownDailyLimit'), isLimit: true }
+            const { messageKey, action } = ownLimit(error, {
+                canManage: error?.can_manage_licenses === true || isAtLeast('Admin') || can('manage_licenses'),
+                inDesktopApp: !!inDesktopApp,
+            })
+
+            return {
+                message: messageKey ? t(messageKey) : error?.message ?? t('assistants.ownDailyLimit'),
+                isLimit: true,
+                isDaily: action === 'buy' || action === 'ask',
+                canBuy: action === 'buy',
+                canAdjust: action === 'settings',
+            }
         }
 
         // The company's monthly spend cap. It lifts on the 1st, not in minutes,
@@ -805,6 +822,9 @@ export function createCodyChat() {
                 : [...state.cards],
             memoryNote,
         })
+
+        // An answer that was stopped carries no count; the last one still holds.
+        if (response && 'allowance' in response) state.allowance = readAllowance(response.allowance)
 
         if (response.conversation_id) {
             state.aiElements.conversationId = response.conversation_id
