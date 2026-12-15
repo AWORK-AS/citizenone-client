@@ -35,6 +35,7 @@
     "test:schedule-care-hours-removal": "node schedule-care-hours-removal.mjs",
     "test:shift-end-day-offset": "node shift-end-day-offset.mjs",
     "test:schedule-paste-message": "node schedule-paste-message.mjs",
+    "test:calendar-shift-citizen": "node calendar-shift-citizen.mjs",
     "test:salary-dk-connect": "node salary-dk-connect.mjs",
     "test:danlon-connect": "node danlon-connect.mjs",
     "test:risk-assessment-trend-graph": "node risk-assessment-trend-graph.mjs",
