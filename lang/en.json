@@ -18775,6 +18775,8 @@
     },
     "support": {
         "chatWithSupport": "Chat with support",
+        "chatUnavailable": "The chat could not be opened",
+        "chatUnavailableHelp": "Try again in a moment, call +45 80 83 01 14, or write to support{'@'}citizenone.dk.",
         "helpAndResources": "Help and resources",
         "courseDetails": "If you and your colleagues need a course in CitizenOne, click the button below to see what we can offer to get you well prepared",
         "findGuidesHere": "Find guides here",

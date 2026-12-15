@@ -28,7 +28,7 @@ interface WelcomeTourState {
 export function useWelcomeTour() {
     const userStore = useUserStore() as any
     const { isAtLeast } = usePermissions()
-    const { revealAndOpenChat } = useObiyenChat()
+    const chat = useObiyenChat()
 
     const tour = useState<WelcomeTourState>('welcomeTour', () => ({
         active: false, route: null, index: 0, launched: false, restart: false,
@@ -68,7 +68,7 @@ export function useWelcomeTour() {
         const wasRestart = tour.value.restart
         tour.value = { ...tour.value, active: false, index: 0 }
 
-        if (openChat) revealAndOpenChat()
+        if (openChat) chat.openChat()
 
         // Nothing to record for a replay.
         if (wasRestart) return

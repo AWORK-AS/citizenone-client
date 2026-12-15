@@ -89,7 +89,7 @@
             <img src="/img/milo/milo-avatar.png" alt="" width="40" height="40"
                 class="size-10 shrink-0 rounded-xl object-cover" aria-hidden="true" />
             <p class="text-sm text-slate-700">{{ $t('firstSteps.help') }}</p>
-            <button type="button" @click="revealAndOpenChat()"
+            <button type="button" @click="openChat()"
                 class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-ai-ink ring-1 ring-ai/40 hover:bg-ai-bg">
                 <Icon name="ph:chat-circle-dots" class="size-4" aria-hidden="true" />
                 {{ $t('firstSteps.askMilo') }}
@@ -123,7 +123,7 @@ const emit = defineEmits<{ (e: 'openModules'): void }>()
 
 const userStore = useUserStore() as any
 const { finishFirstSteps } = useWelcomeTour()
-const { revealAndOpenChat } = useObiyenChat()
+const { openChat } = useObiyenChat()
 
 const steps = computed(() => firstSteps(props.role))
 const checklist = ref<ChecklistStep[]>([])

@@ -1,8 +1,10 @@
 import { obiyenChatIdentityService } from '@/components/api/user/ObiyenChatIdentityService'
 import { forgetChatSession } from '@/composables/obiyenChatSession'
+import { loadChatWidget, waitUntil } from '@/composables/obiyenChatLoader'
 import { codyAdoptionService } from '@/components/api/user/CodyAdoptionService'
 import { attributesKnownFromUser, obiyenChatAttributes } from '@/composables/obiyenChatAttributes'
 import { useUserStore } from '@/store/user'
+import { useAlert } from '@/composables/alert'
 
 // Shared control for the Obiyen chat bubble: hidden by default, only shown
 // after the user explicitly clicks "Chat with support" (components/modules/
@@ -143,13 +145,31 @@ export function useObiyenChat() {
         identify()
 
         const bubble = getBubble()
-        if (!bubble) return false
+        if (!bubble) {
+            // Ready for the next click, if the first load failed.
+            loadChatWidget()
+            return false
+        }
 
         bubble.style.display = ''
         try { sessionStorage.setItem(REVEALED_KEY, '1') } catch { /* ignore */ }
         bubble.click()
 
         return true
+    }
+
+    /**
+     * For a button whose only job is to open the chat: waits for a widget that
+     * is still on its way, and says how else to reach support when it does not
+     * come, instead of doing nothing.
+     */
+    async function openChat(): Promise<boolean> {
+        const i18n = (useNuxtApp() as any).$i18nGlobal
+        if (revealAndOpenChat()) return true
+        if (await waitUntil(() => !!getBubble(), 8000) && revealAndOpenChat()) return true
+
+        useAlert().errorAlert(String(i18n.t('support.chatUnavailable')), String(i18n.t('support.chatUnavailableHelp')))
+        return false
     }
 
     /**
@@ -222,7 +242,7 @@ export function useObiyenChat() {
     /** "?" on a page: open Milo with that page's questions. */
     function askAbout(questions: string[]) {
         suggest(questions)
-        revealAndOpenChat()
+        openChat()
     }
 
     /**
@@ -257,5 +277,5 @@ export function useObiyenChat() {
         forgetChatSession()
     }
 
-    return { isRevealedThisSession, hideBubble, identify, revealAndOpenChat, suggest, suggestInApp, askAbout, setSideOffset, setPage, setHiddenHere, resetOnLogout }
+    return { isRevealedThisSession, hideBubble, identify, revealAndOpenChat, openChat, suggest, suggestInApp, askAbout, setSideOffset, setPage, setHiddenHere, resetOnLogout }
 }
