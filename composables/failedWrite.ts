@@ -32,6 +32,8 @@ const NOT_A_CHANGE = [
     /mark-?(as-)?read|\/read$/,
     /location-logs/,
     /\/fst\/refresh-status/,
+    // Starting a card payment on an offer: the offer page says itself why it could not start.
+    /\/offers\/[^/]+\/pay$/,
 ]
 
 export function isUserChange(method: string, url: string): boolean {
