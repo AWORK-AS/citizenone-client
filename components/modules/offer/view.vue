@@ -223,7 +223,7 @@
                     {{ $t('offers.decline') }}
                 </FormButton>
             </div>
-            <FormButton v-if="offer.mitid" buttonStyle="link" class="text-[12px]" @click="useCode = !useCode" data-testid="offer-mitid-switch">
+            <FormButton v-if="offer.mitid" buttonStyle="link" class="text-[12px] !whitespace-normal text-left" @click="useCode = !useCode" data-testid="offer-mitid-switch">
                 {{ useCode ? $t('offers.mitid.useMitId') : $t('offers.mitid.useCode') }}
             </FormButton>
 

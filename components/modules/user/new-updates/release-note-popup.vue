@@ -82,6 +82,6 @@ async function dismiss() {
 
 function askMilo() {
     dismiss()
-    useObiyenChat().revealAndOpenChat()
+    useObiyenChat().openChat()
 }
 </script>

@@ -247,7 +247,7 @@ async function navigateToCourses() {
 }
 
 function openChatWithSupport() {
-    useObiyenChat().revealAndOpenChat()
     closeSlide()
+    useObiyenChat().openChat()
 }
 </script>

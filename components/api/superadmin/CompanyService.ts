@@ -32,6 +32,15 @@ class CompanyService extends BaseAPIService {
         return await this.request(`/superadmin/companies/${companyUuid}/apps`, 'GET', params)
     }
 
+    // FMK is ordered before it works: status none/ordered/live, and "FMK klar" marks it live.
+    async getFmkStatus(companyUuid: any): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/fmk-status`, 'GET')
+    }
+
+    async markFmkLive(companyUuid: any): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/fmk-live`, 'POST')
+    }
+
     async getInvoicesPerCompany(companyUuid: any, params: object): Promise<any> {
         return await this.request(`/superadmin/companies/${companyUuid}/invoices`, 'GET', params)
     }

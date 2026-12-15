@@ -49,6 +49,12 @@ class AppService extends BaseAPIService {
         return await this.request(`/user/apps/${appUuid}/trial/cancel`, 'DELETE')
     }
 
+    // FMK is ordered before it works for the company and paid once it is live.
+    // Returns { data: { fmk_status } }.
+    async orderFmk(): Promise<any> {
+        return await this.request(`/user/apps/fmk/order`, 'POST')
+    }
+
     async getCategories(): Promise<any> {
         return await this.request(`/user/app-categories`, 'GET')
     }

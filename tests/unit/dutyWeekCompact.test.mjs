@@ -45,7 +45,7 @@ describe('"what\'s new" popups come from Release notes, not code', () => {
         assert.match(layout, /<ModulesUserNewUpdatesReleaseNotePopup /)
         assert.match(popup, /releaseNoteService\.getPopup\(path\)/)
         assert.match(popup, /releaseNoteService\.dismissPopup\(current\.uuid\)/)
-        assert.match(popup, /useObiyenChat\(\)\.revealAndOpenChat\(\)/)
+        assert.match(popup, /useObiyenChat\(\)\.openChat\(\)/)
         assert.doesNotMatch(popup, /localStorage/)
     })
 })
@@ -78,7 +78,7 @@ describe('Milo opens with questions about the page', () => {
         assert.match(plugin, /\(nuxtApp as any\)\.\$i18nGlobal/) // plugins/i18n.ts provides it; there is no $i18n
         assert.match(plugin, /if \(to\.path !== from\.path\) \{\n\s*suggestInApp\(\)/)
         // Discreet: never opens on its own inside the app.
-        assert.match(plugin, /s\.setAttribute\("data-proactive", "off"\)/)
+        assert.match(read('composables/obiyenChatLoader.ts'), /s\.setAttribute\('data-proactive', 'off'\)/)
         assert.match(chat, /t\('helpGuide\.miloHelpLabel'\)/)
         // It must never be able to stop the app from starting.
         assert.match(plugin, /if \(!i18n\?\.t\) return/)

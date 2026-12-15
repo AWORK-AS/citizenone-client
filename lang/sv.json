@@ -1345,6 +1345,15 @@
         "apps": "Apps",
         "authorizationDenied": "Auktorisation har avvisats",
         "buyMoreLicenses": "Köp fler licenser",
+        "fmkOrder": {
+            "order": "Beställ FMK",
+            "ordering": "Beställer ...",
+            "orderNote": "Ni betalar först när FMK är uppsatt och klart för er.",
+            "orderedTitle": "FMK är beställt",
+            "orderedBody": "Tack för er beställning. Vi förbereder och sätter upp er FMK-integration. Vi kontaktar er när den är klar.",
+            "adminCanOrder": "Er administratör kan beställa FMK till företaget.",
+            "failed": "FMK kunde inte beställas. Försök igen."
+        },
         "categories": {
             "all": "Alla appar",
             "citizenone": "CitizenOne",
@@ -13532,7 +13541,16 @@
                 "caseNumberNext": "Nästa insatsnummer",
                 "caseNumberFrom": "Från datum",
                 "requestsToManager": "Förfrågningar går till närmaste chef",
-                "requestsToManagerHint": "Semester- och frånvaroförfrågningar, extratimmar och kompensationsledighet går bara till medarbetarens närmaste chef (anges under HR-uppgifter). Har medarbetaren ingen chef går de som tidigare till avdelningens administratörer."
+                "requestsToManagerHint": "Semester- och frånvaroförfrågningar, extratimmar och kompensationsledighet går bara till medarbetarens närmaste chef (anges under HR-uppgifter). Har medarbetaren ingen chef går de som tidigare till avdelningens administratörer.",
+                "certificateReminderSkip": "Inga intygspåminnelser för",
+                "certificateReminderSkipHelp": "Anställda med de valda anställningsformerna får inga påminnelser om intyg som löper ut, och ingen annan påminns om dem heller, inte heller den gemensamma brevlådan.",
+                "certificateReminderSkipStatuses": {
+                    "permanent": "Tillsvidareanställda",
+                    "temporary": "Visstidsanställda",
+                    "substitute": "Vikarier",
+                    "consultant": "Konsulter",
+                    "hourly": "Timanställda"
+                }
             }
         },
         "licenseOverview": {
@@ -18690,6 +18708,8 @@
     },
     "support": {
         "chatWithSupport": "Chatt med support",
+        "chatUnavailable": "Chatten kunde inte öppnas",
+        "chatUnavailableHelp": "Försök igen om en stund, ring +45 80 83 01 14 eller skriv till support{'@'}citizenone.dk.",
         "helpAndResources": "Hjälp och resurser",
         "courseDetails": "Om du och dina kollegaer har använd för ett kurs i CitizenOne, så klicka på knappen nedenfor för att se, vad vi kan tilbyde, så I blir bra klädt på",
         "findGuidesHere": "Hitta vejledninger här",
