@@ -49,6 +49,15 @@ export function useAppActivation(options: { checkoutContainerId: string, onTrial
             return
         }
 
+        // FMK needs a setup per company before it works: until it is live it is
+        // ordered on its own page, never bought. The list may not carry
+        // fmk_status, so anything short of 'live' goes to the page.
+        if (app?.generic_name === 'fmk' && app?.fmk_status !== 'live' && !app?.user_activated) {
+            navigateTo('/apps/fmk')
+
+            return
+        }
+
         activation.selectedApp = app
         activation.isTermsOpen = true
     }

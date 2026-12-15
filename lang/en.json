@@ -1345,6 +1345,15 @@
         "apps": "Apps",
         "authorizationDenied": "Authorization was denied",
         "buyMoreLicenses": "Buy more licenses",
+        "fmkOrder": {
+            "order": "Order FMK",
+            "ordering": "Ordering ...",
+            "orderNote": "You only pay once FMK is set up and ready for you.",
+            "orderedTitle": "FMK is ordered",
+            "orderedBody": "Thank you for your order. We are preparing and setting up your FMK integration. We will contact you when it is ready.",
+            "adminCanOrder": "Your administrator can order FMK for the company.",
+            "failed": "FMK could not be ordered. Please try again."
+        },
         "categories": {
             "all": "All apps",
             "citizenone": "CitizenOne",

@@ -79,6 +79,25 @@
                                 v-if="app.url_field" @click="openPartner(app.url_field)">
                                 {{ $t('apps.goToPartner') }}
                             </FormButton>
+                            <!-- FMK needs its own setup with Sundhedsdatastyrelsen per company. Until a
+                                 superadmin marks it live it is ordered here, never paid; checkout
+                                 opens once it is live. -->
+                            <template v-else-if="fmkPending">
+                                <div v-if="app.fmk_status === 'ordered'" role="status"
+                                    class="space-y-1 rounded-xl border border-[#2dbab2] bg-[#f0faf9] p-3 text-sm">
+                                    <p class="font-semibold text-primary">{{ $t('apps.fmkOrder.orderedTitle') }}</p>
+                                    <p class="text-gray-700">{{ $t('apps.fmkOrder.orderedBody') }}</p>
+                                </div>
+                                <template v-else-if="isAdmin">
+                                    <FormButton type="button" buttonStyle="app-order-now" class="w-full justify-center"
+                                        :disabled="fmkOrder.isBusy" @click="orderFmk()">
+                                        {{ fmkOrder.isBusy ? $t('apps.fmkOrder.ordering') : $t('apps.fmkOrder.order') }}
+                                    </FormButton>
+                                    <p class="text-xs text-gray-500">{{ $t('apps.fmkOrder.orderNote') }}</p>
+                                </template>
+                                <p v-else class="text-sm text-gray-600">{{ $t('apps.fmkOrder.adminCanOrder') }}</p>
+                                <p v-if="fmkOrder.error" class="text-xs text-red-600" role="alert">{{ fmkOrder.error }}</p>
+                            </template>
                             <template v-else-if="app.user_activated && destination">
                                 <FormButton type="button" buttonStyle="primary" class="w-full justify-center"
                                     @click="navigateTo(destination.path)">
@@ -113,7 +132,7 @@
 
                             <!-- Free trial. The card is saved through the same checkout a purchase
                                  uses; nothing is charged until the trial ends. -->
-                            <div v-if="(app.trial_enabled || trial?.source === 'superadmin') && trial" id="app-trial-offer"
+                            <div v-if="!fmkPending && (app.trial_enabled || trial?.source === 'superadmin') && trial" id="app-trial-offer"
                                 class="space-y-2 border-t border-gray-100 pt-3 transition-shadow duration-700"
                                 :class="highlightTrial ? 'rounded-lg ring-2 ring-tertiary ring-offset-4' : ''">
                                 <template v-if="trial.available && isAdmin">
@@ -405,6 +424,22 @@ const suggestionPriceText = computed(() => {
     const unit = price.value.unit ? `/${String(price.value.unit).toLowerCase()}` : ''
     return `${formatAmount(price.value.discountedAmount)}${unit} ${t('excludeVat')}`
 })
+// FMK before it is live for the company: ordered, not bought (see the backend's FmkOrderService).
+const fmkPending = computed(() => state.app?.generic_name === 'fmk'
+    && state.app?.fmk_status !== 'live' && !state.app?.user_activated)
+const fmkOrder = reactive({ isBusy: false, error: '' })
+
+async function orderFmk() {
+    fmkOrder.error = ''
+    fmkOrder.isBusy = true
+    try {
+        const response = await appService.orderFmk()
+        if (state.app) state.app.fmk_status = response?.data?.fmk_status ?? 'ordered'
+    } catch (error: any) {
+        fmkOrder.error = error?.message || t('apps.fmkOrder.failed')
+    }
+    fmkOrder.isBusy = false
+}
 const trial = computed(() => state.app?.trial ?? null)
 // Who asked, from the backend (purchasers only). An older backend sends nothing and the line stays away.
 const suggesters = ref<{ firstname: string, suggested_at: string }[]>([])
