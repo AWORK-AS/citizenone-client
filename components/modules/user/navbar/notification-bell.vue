@@ -557,7 +557,7 @@ async function handleNotifClick(notif: any) {
         return
     }
     // FindSocialeTilbud.dk connected or ended the connection: to its settings page.
-    if (getCategory(notif.type) === 'fst_connected' || getCategory(notif.type) === 'fst_disconnected') {
+    if (['fst_connected', 'fst_disconnected'].includes(getCategory(notif.type))) {
         if (!notif.read_at) {
             try {
                 await notificationService.markSystemNotificationAsRead(notif.id)
