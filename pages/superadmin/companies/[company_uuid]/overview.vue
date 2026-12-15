@@ -63,6 +63,34 @@
                             </div>
                         </div>
 
+                        <!-- FMK is ordered before it works: each company needs its own setup
+                             with Sundhedsdatastyrelsen. "FMK klar" lets the customer buy it and
+                             mails the company's admins. -->
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-gray-900">FMK</h3>
+                                    <p v-if="state.fmk?.status === 'live'" class="text-sm text-gray-600 mt-1">
+                                        Live siden {{ formatDate(state.fmk.live_at) }}
+                                    </p>
+                                    <p v-else-if="state.fmk?.status === 'ordered'" class="text-sm text-gray-600 mt-1">
+                                        Bestilt {{ formatDate(state.fmk.ordered_at) }}<template v-if="state.fmk.ordered_by"> af {{ state.fmk.ordered_by }}</template>
+                                    </p>
+                                    <p v-else class="text-sm text-gray-400 mt-1">Ikke bestilt</p>
+                                </div>
+                                <FormButton v-if="state.fmk && state.fmk.status !== 'live' && can('manage_companies')"
+                                    type="button" buttonStyle="primary" class="flex-shrink-0"
+                                    :disabled="state.isMarkingFmkLive" @click="state.modal.isFmkLiveOpen = true">
+                                    FMK klar
+                                </FormButton>
+                            </div>
+                        </div>
+
+                        <DialogConfirmation :isModalOpen="state.modal.isFmkLiveOpen"
+                            title="FMK klar"
+                            message="Er FMK-integrationen sat op og testet for denne virksomhed? Kunden kan derefter købe FMK, og virksomhedens administratorer får en mail om, at FMK er klar."
+                            @close="state.modal.isFmkLiveOpen = false" @confirm="markFmkLive" />
+
                         <DialogConfirmation :isModalOpen="state.modal.isApplyDefaultsOpen"
                             title="Anvend branchens standard"
                             :message="`Firmaets sider, modulvalg, feltopsætning og ord sættes til standarden for branchen. Ingen data slettes, og du kan fortryde bagefter.`"
@@ -250,7 +278,9 @@ const state = reactive({
     company: null as any,
     industryDefaults: null as any,
     isApplyingDefaults: false,
-    modal: { isApplyDefaultsOpen: false },
+    modal: { isApplyDefaultsOpen: false, isFmkLiveOpen: false },
+    fmk: null as null | { status: 'none' | 'ordered' | 'live', ordered_at: string | null, ordered_by: string | null, live_at: string | null },
+    isMarkingFmkLive: false,
     subscription: null as any,
     licensesCount: null as any,
     apps: [] as any[],
@@ -291,6 +321,7 @@ async function fetchAll() {
         fetchLicensesCount(),
         fetchApps(),
         fetchIndustryDefaults(),
+        fetchFmkStatus(),
     ])
     state.isPageLoading = false
 }
@@ -303,6 +334,31 @@ async function fetchIndustryDefaults() {
         // A company whose industry has no defaults is not an error worth a banner.
         state.industryDefaults = null
     }
+}
+
+async function fetchFmkStatus() {
+    try {
+        const response = await companyService.getFmkStatus(companyUuid)
+        state.fmk = response?.data ?? null
+    } catch (_) {
+        state.fmk = null
+    }
+}
+
+async function markFmkLive() {
+    state.modal.isFmkLiveOpen = false
+    state.error = {}
+    state.isMarkingFmkLive = true
+    try {
+        const response = await companyService.markFmkLive(companyUuid)
+        if (response?.data) {
+            state.fmk = response.data
+            successAlert(`${t('alert.success')}!`, 'FMK er markeret klar, og administratorerne har fået besked')
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isMarkingFmkLive = false
 }
 
 function confirmApplyDefaults() {

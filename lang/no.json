@@ -1345,6 +1345,15 @@
         "apps": "Apper",
         "authorizationDenied": "Autorisation ble avvist",
         "buyMoreLicenses": "Kjøp flere lisenser",
+        "fmkOrder": {
+            "order": "Bestill FMK",
+            "ordering": "Bestiller ...",
+            "orderNote": "Dere betaler først når FMK er satt opp og klart for dere.",
+            "orderedTitle": "FMK er bestilt",
+            "orderedBody": "Takk for bestillingen. Vi klargjør og setter opp FMK-integrasjonen deres. Vi kontakter dere når den er klar.",
+            "adminCanOrder": "Administratoren deres kan bestille FMK til virksomheten.",
+            "failed": "FMK kunne ikke bestilles. Prøv igjen."
+        },
         "categories": {
             "all": "Alle apper",
             "citizenone": "CitizenOne",
