@@ -3,7 +3,7 @@
         <NuxtLayout name="user">
 
             <Head>
-                <Title>{{ state.item?.title ?? $t('epikrise.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <Title>{{ $t('epikrise.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
             <template #breadcrumb>

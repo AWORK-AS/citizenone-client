@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <Title>{{ state.form?.title ?? $t('publicForm.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
+        <Title>{{ $t('publicForm.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
         <!-- A patient's personal link must never end up in a search engine or a referrer header. -->
         <Meta name="robots" content="noindex, nofollow" />
         <Meta name="referrer" content="no-referrer" />
