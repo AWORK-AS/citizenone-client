@@ -6267,7 +6267,8 @@
                 "publishedSummary": "{count} vakt(er) publisert for {employees} ansatt(e), {start} – {end}.",
                 "alreadyLiveSummary": "{count} vakt(er) lå allerede i den publiserte vaktplanen og ble ikke lagt til igjen.",
                 "nothingPublished": "Ingen utkastvakter samsvarte med valgt periode og avdelinger, så ingenting ble publisert.",
-                "remainingDrafts": "{count} utkastvakt(er) er fortsatt ikke publisert ({start} – {end}). Publiser igjen med den perioden og de riktige avdelingene for å gjøre dem aktive."
+                "remainingDrafts": "{count} utkastvakt(er) er fortsatt ikke publisert ({start} – {end}). Publiser igjen med den perioden og de riktige avdelingene for å gjøre dem aktive.",
+                "showRemaining": "Vis vaktene i kladden"
             },
             "publishEmployees": {
                 "label": "Ansatte (valgfritt)",
@@ -6357,6 +6358,8 @@
                 "button": "Slett alle kladder",
                 "title": "Slett alle kladdevakter",
                 "confirmation": "Er du sikker på at du vil slette alle kladdevakter for dette selskapet? Denne handlingen kan ikke angres.",
+                "confirmationCount": "Du er i ferd med å slette {count} utkastvakt(er) i hele virksomheten, fra {start} til {end}. Det gjelder alle avdelinger og ansatte og kan ikke angres.",
+                "nothingToDelete": "Det er ingen utkastvakter å slette.",
                 "successAlert": "Alle kladdevakter er slettet."
             },
             "publish": "Publiser",
