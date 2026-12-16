@@ -1665,6 +1665,8 @@
         "actions": {
             "copy": "Copy",
             "copied": "Copied",
+            "newAnswer": "New answer",
+            "toLatest": "Go to the latest",
             "copyFailed": "Could not copy the answer",
             "insert": "Insert",
             "stop": "Stop",

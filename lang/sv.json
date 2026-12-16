@@ -1665,6 +1665,8 @@
         "actions": {
             "copy": "Kopiera",
             "copied": "Kopierat",
+            "newAnswer": "Nytt svar",
+            "toLatest": "Gå till det senaste",
             "copyFailed": "Kunde inte kopiera svaret",
             "insert": "Infoga",
             "stop": "Stoppa",
