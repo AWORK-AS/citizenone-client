@@ -284,7 +284,7 @@
                 </div>
                 <p class="text-xs text-gray-400">
                     {{ $t('citizens.citizenJournals.mentions.hint') }}
-                    <span v-if="hasPredefinedContent">&middot; {{ $t('journalContents.slashHint') }}</span>
+                    <span v-if="hasShortcuts">&middot; {{ $t('journalContents.slashHint') }}</span>
                 </p>
                 <ModulesUserCitizenJournalPendingChips data-testid="journal-tooth-findings" icon="ph:tooth"
                     :items="state.toothFindings.map((finding) => `${finding.fdi_number} ${surfaceLetters(finding.surfaces)} · ${$t(`citizens.toothChart.statuses.${finding.status}`)}`)"
@@ -856,6 +856,8 @@ const isDentalClinic = computed(() => {
 })
 const hasPredefinedContent = computed(() =>
     userStore.getUser?.company?.onboarding_preferences?.modules?.predefinedContent !== false)
+// Dental clinics only: for everyone else "/" is just a character.
+const hasShortcuts = computed(() => isDentalClinic.value && hasPredefinedContent.value)
 const shortcuts = useShortcutFeed()
 const language = useI18n()
 
@@ -900,7 +902,7 @@ const editorContentConfig = ref({
     // "/" inserts a predefined text, by its shortcut or name.
     mention: mentionConfig([{
         marker: '/',
-        feed: (term: string) => hasPredefinedContent.value ? shortcuts.feed(term) : [],
+        feed: (term: string) => hasShortcuts.value ? shortcuts.feed(term) : [],
         itemRenderer: renderShortcutItem,
         minimumCharacters: 0,
     }]),
@@ -1852,7 +1854,7 @@ function closeChoices() {
 // start. So it is held in place until the dialog is gone, or until somebody has
 // started writing: words that land at the top of a note are easily missed.
 function returnToNote() {
-    if (!contentEditor || !contentEditorUsed.value) return
+    if (!isDentalClinic.value || !contentEditor || !contentEditorUsed.value) return
 
     const { model, editing } = contentEditor
     const position = model.document.selection.getLastPosition()
@@ -1883,7 +1885,7 @@ function returnToNote() {
 // content. Before the editor has been clicked into, the text goes at the end.
 function insertJournalContent(html: string) {
     if (!html) return
-    if (!contentEditor || (!state.formJournal.content && !contentEditorUsed.value)) {
+    if (!contentEditor || (!state.formJournal.content && !(isDentalClinic.value && contentEditorUsed.value))) {
         state.formJournal.content = html
     } else {
         const model = contentEditor.model
