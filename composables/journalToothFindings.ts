@@ -11,6 +11,9 @@ export const TOOTH_STATUSES = [
     'sealant', 'fracture', 'extracted', 'missing', 'planned', 'observation', 'not_erupted',
 ]
 
+/** Work done on a tooth, as opposed to something seen on it. Kept in sync with CitizenToothStatus::TREATMENTS. */
+export const TOOTH_TREATMENTS = ['filling', 'crown', 'bridge', 'root_canal', 'implant', 'veneer', 'sealant', 'extracted']
+
 export interface ToothFinding {
     tooth_uuid: string
     fdi_number: number

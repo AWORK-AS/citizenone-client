@@ -43,3 +43,25 @@ export function alreadyOnEstimate(estimates: any[], lines: EstimateLine[]): stri
             && lines.some((line) => line.service_uuid === existing.service_uuid && line.tooth_uuid === (existing.tooth_uuid ?? null))))
         .map((estimate) => estimate.estimate_number)
 }
+
+export interface AgreedLine extends EstimateLine {
+    line_uuid: string
+    estimate_number: string
+}
+
+/**
+ * The work that is already agreed with the patient: a planned line on an
+ * accepted estimate, one for each tooth. `taken` are lines this note marks
+ * already, so a second filling does not mark the same one again.
+ */
+export function agreedLines(estimates: any[], lines: EstimateLine[], taken: string[] = []): AgreedLine[] {
+    const planned = estimates
+        .filter((estimate) => estimate.status === 'accepted')
+        .flatMap((estimate) => (estimate.lines ?? [])
+            .filter((line: any) => line.status === 'planned' && !taken.includes(line.uuid))
+            .map((line: any) => ({ ...line, estimate_number: estimate.estimate_number })))
+    return lines.flatMap((line) => {
+        const match = planned.find((entry) => entry.service_uuid === line.service_uuid && (entry.tooth_uuid ?? null) === line.tooth_uuid)
+        return match ? [{ ...line, line_uuid: match.uuid, estimate_number: match.estimate_number }] : []
+    })
+}

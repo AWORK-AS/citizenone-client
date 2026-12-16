@@ -10294,6 +10294,13 @@
             "remove": "Remove from the tooth chart"
         },
         "priceEstimate": {
+            "markDone": "Mark as done on price estimate {number}",
+            "done": {
+                "onSave": "Marked as done when the note is saved:",
+                "onUpdate": "Marked as done when you press Update:",
+                "notFromDraft": "Not marked as done while the note is a draft:",
+                "remove": "Do not mark as done"
+            },
             "service": "On the price estimate",
             "none": "Does not go on the price estimate",
             "serviceHelp": "The text can also put a service from the price list on the patient's price estimate when the note is saved.",

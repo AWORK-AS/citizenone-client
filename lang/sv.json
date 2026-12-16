@@ -10294,6 +10294,13 @@
             "remove": "Ta bort från tandkartan"
         },
         "priceEstimate": {
+            "markDone": "Markera som utfört på prisuppskattning {number}",
+            "done": {
+                "onSave": "Markeras som utfört när anteckningen sparas:",
+                "onUpdate": "Markeras som utfört när du trycker på Uppdatera:",
+                "notFromDraft": "Markeras inte som utfört så länge anteckningen är ett utkast:",
+                "remove": "Markera inte som utfört"
+            },
             "service": "På prisuppskattningen",
             "none": "Läggs inte på prisuppskattningen",
             "serviceHelp": "Texten kan också lägga en tjänst från prislistan på patientens prisuppskattning när anteckningen sparas.",

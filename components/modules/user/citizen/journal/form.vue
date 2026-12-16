@@ -294,6 +294,10 @@
                     :items="state.estimateLines.map((line) => line.fdi_number ? `${line.fdi_number} · ${line.name}` : line.name)"
                     :text="$t(`journalContents.priceEstimate.${pendingText}`)" :isWarning="state.formJournal.is_draft"
                     :removeLabel="$t('journalContents.priceEstimate.remove')" @remove="(index: number) => state.estimateLines.splice(index, 1)" />
+                <ModulesUserCitizenJournalPendingChips data-testid="journal-done-lines" icon="ph:check-circle"
+                    :items="state.doneLines.map((line) => `${line.fdi_number ? `${line.fdi_number} · ` : ''}${line.name} (${line.estimate_number})`)"
+                    :text="$t(`journalContents.priceEstimate.done.${pendingText}`)" :isWarning="state.formJournal.is_draft"
+                    :removeLabel="$t('journalContents.priceEstimate.done.remove')" @remove="(index: number) => state.doneLines.splice(index, 1)" />
                 <FormError :error="v$?.formJournal?.content?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.content?.[0]" />
             </div>
@@ -680,6 +684,7 @@
             :content="state.choicesContent" :teeth="isDentalClinic ? state.options.teeth : []"
             :toothStatus="state.choicesToothStatus" :recorded="state.recordedTeeth"
             :service="state.choicesService" :estimates="state.estimates"
+            :takenLines="state.doneLines.map((line) => line.line_uuid)"
             @close="closeChoices"
             @insert="onChoicesInsert" />
 
@@ -742,7 +747,7 @@ import { journalNoteTagService } from '@/components/api/user/JournalNoteTagServi
 import { journalTitleService } from '@/components/api/user/JournalTitleService'
 import { toothChartService } from '@/components/api/user/ToothChartService'
 import { priceEstimateService } from '@/components/api/user/PriceEstimateService'
-import type { EstimateLine, TextService } from '@/composables/journalEstimateLines'
+import type { AgreedLine, EstimateLine, TextService } from '@/composables/journalEstimateLines'
 import { surfaceLetters, type ToothFinding } from '@/composables/journalToothFindings'
 import { teethService } from '@/components/api/user/TeethService'
 import { planService } from '@/components/api/user/PlanService'
@@ -994,6 +999,7 @@ const state = reactive({
     choicesService: null as TextService | null,
     estimates: [] as any[],
     estimateLines: [] as EstimateLine[],
+    doneLines: [] as AgreedLine[],
     // Audit P2.1/P2.2: lets the user see and deselect specific journals/plans
     // before AI generation, rather than the AI silently having access to
     // everything with no visibility or control.
@@ -1791,6 +1797,7 @@ watch(() => props.draftCitizenUuid, clearDentalWork)
 function clearDentalWork() {
     state.toothFindings = []
     state.estimateLines = []
+    state.doneLines = []
 }
 
 // To say which estimate it goes on, and that the work is there already.
@@ -1825,10 +1832,11 @@ function dentalWorkPayload() {
             ? { tooth_findings: state.toothFindings.map(({ tooth_uuid, status, surfaces }) => ({ tooth_uuid, status, surfaces })) } : {}),
         ...(state.estimateLines.length > 0
             ? { estimate_lines: state.estimateLines.map(({ service_uuid, tooth_uuid }) => ({ service_uuid, tooth_uuid })) } : {}),
+        ...(state.doneLines.length > 0 ? { completed_estimate_lines: state.doneLines.map((line) => line.line_uuid) } : {}),
     }
 }
 
-function onChoicesInsert(html: string, toothUuids: string[] = [], findings: ToothFinding[] = [], lines: EstimateLine[] = []) {
+function onChoicesInsert(html: string, toothUuids: string[] = [], findings: ToothFinding[] = [], lines: EstimateLine[] = [], done: AgreedLine[] = []) {
     state.modal.isChoosingJournalContent = false
     insertJournalContent(html)
     returnToNote()
@@ -1840,6 +1848,7 @@ function onChoicesInsert(html: string, toothUuids: string[] = [], findings: Toot
     }
     state.toothFindings.push(...findings)
     state.estimateLines.push(...lines)
+    state.doneLines.push(...done)
 }
 
 function closeChoices() {

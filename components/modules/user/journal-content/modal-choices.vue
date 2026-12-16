@@ -61,7 +61,17 @@
                     </span>
                 </label>
 
-                <label v-if="props.service" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                <!-- Agreed with the patient already: the work is marked done there instead of quoted again. -->
+                <label v-if="agreed.length > 0" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                    <input v-model="state.isDone" type="checkbox" data-testid="journal-choice-done"
+                        class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
+                    <span>
+                        {{ $t('journalContents.priceEstimate.markDone', { number: [...new Set(agreed.map((line) => line.estimate_number))].join(', ') }) }}:
+                        <strong>{{ agreed.map((line) => line.fdi_number ? `${line.fdi_number} ${line.name}` : line.name).join(', ') }}</strong>
+                    </span>
+                </label>
+
+                <label v-if="props.service && !(workLines.length > 0 && estimateLines.length === 0)" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
                     <input v-model="isOnEstimate" type="checkbox" data-testid="journal-choice-estimate"
                         class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
                     <span>
@@ -98,8 +108,8 @@ import { choiceOptionLabel, parseChoiceLists, resolveChoiceLists } from '@/compo
 import {
     hasChewingSurface, resolveToothFields, SURFACE_LETTERS, surfaceCode, toothFieldsIn, typedTeeth, unknownSurfaces,
 } from '@/composables/journalToothFields'
-import { alreadyOnEstimate, estimateLinesFor, openDraft, type TextService } from '@/composables/journalEstimateLines'
-import { findingsFor, replacedOnChart } from '@/composables/journalToothFindings'
+import { agreedLines, alreadyOnEstimate, estimateLinesFor, openDraft, type TextService } from '@/composables/journalEstimateLines'
+import { findingsFor, replacedOnChart, TOOTH_TREATMENTS } from '@/composables/journalToothFindings'
 import moment from 'moment'
 import { useI18n } from 'vue-i18n'
 
@@ -135,6 +145,11 @@ const props = defineProps({
         type: Array as () => any[],
         default: () => [],
     },
+    // Agreed lines the note marks as done already.
+    takenLines: {
+        type: Array as () => string[],
+        default: () => [],
+    },
 })
 
 const emit = defineEmits(['close', 'insert'])
@@ -149,6 +164,7 @@ const state = reactive({
     isOnChart: true,
     // Null until the person decides: then it follows whether the work is there already.
     isOnEstimate: null as boolean | null,
+    isDone: true,
     isChecked: false,
 })
 
@@ -159,6 +175,7 @@ watch(() => props.isModalOpen, (isOpen) => {
     state.surface = ''
     state.isOnChart = true
     state.isOnEstimate = null
+    state.isDone = true
     state.isChecked = false
     // After the dialog has put focus on its own close button.
     setTimeout(() => body.value?.querySelector<HTMLElement>('input, select')?.focus(), 50)
@@ -196,7 +213,13 @@ const findings = computed(() => updatesChart.value && state.isOnChart && !toothP
 const replaced = computed(() => replacedOnChart(props.recorded, findings.value).map((row) =>
     `${row.fdi_number} ${t(`citizens.toothChart.statuses.${row.status}`)} (${t(`citizens.toothChart.surfaces.${row.surface}`)})`))
 
-const estimateLines = computed(() => props.service && !toothProblem.value ? estimateLinesFor(props.service, chosenTeeth.value) : [])
+const workLines = computed(() => props.service && !toothProblem.value ? estimateLinesFor(props.service, chosenTeeth.value) : [])
+// A text about something seen or planned says nothing about work being carried out.
+const agreed = computed(() => !props.toothStatus || TOOTH_TREATMENTS.includes(props.toothStatus)
+    ? agreedLines(props.estimates, workLines.value, props.takenLines) : [])
+const doneLines = computed(() => state.isDone ? agreed.value : [])
+// What is left to quote.
+const estimateLines = computed(() => workLines.value.filter((line) => !doneLines.value.some((done) => done.tooth_uuid === line.tooth_uuid)))
 const draft = computed(() => openDraft(props.estimates, moment().format('YYYY-MM-DD')))
 const already = computed(() => alreadyOnEstimate(props.estimates, estimateLines.value))
 const isOnEstimate = computed({
@@ -249,6 +272,6 @@ function insert() {
     state.isChecked = true
     if (toothProblem.value || surfaceProblem.value) return
     emit('insert', result.value, chosenTeeth.value.map((tooth) => tooth.uuid), findings.value,
-        isOnEstimate.value ? estimateLines.value : [])
+        isOnEstimate.value ? estimateLines.value : [], doneLines.value)
 }
 </script>

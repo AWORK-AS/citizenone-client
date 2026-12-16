@@ -10294,6 +10294,13 @@
             "remove": "Fjern fra tandkortet"
         },
         "priceEstimate": {
+            "markDone": "Markér som udført på prisoverslag {number}",
+            "done": {
+                "onSave": "Markeres som udført, når notatet gemmes:",
+                "onUpdate": "Markeres som udført, når du trykker Opdater:",
+                "notFromDraft": "Markeres ikke som udført, så længe notatet er et udkast:",
+                "remove": "Markér ikke som udført"
+            },
             "service": "På prisoverslaget",
             "none": "Kommer ikke på prisoverslaget",
             "serviceHelp": "Teksten kan også lægge en ydelse fra prislisten på patientens prisoverslag, når notatet gemmes.",

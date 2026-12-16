@@ -6,7 +6,7 @@
  */
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { alreadyOnEstimate, estimateLinesFor, openDraft } from '../../composables/journalEstimateLines.ts'
+import { agreedLines, alreadyOnEstimate, estimateLinesFor, openDraft } from '../../composables/journalEstimateLines.ts'
 
 const service = { uuid: 's', name: 'Plastfyldning', unit_price: 950 }
 const t36 = { uuid: 'a', fdi_number: 36 }
@@ -42,4 +42,22 @@ describe('already there', () => {
         assert.deepEqual([on('draft', { tooth_uuid: 'b' }), on('draft', { service_uuid: 'q' }), on('accepted', { status: 'done' })], [[], [], []])
     })
     test('not one the patient declined', () => assert.deepEqual(on('declined'), []))
+})
+
+describe('agreed work', () => {
+    const planned = (uuid, tooth) => ({ uuid, service_uuid: 's', tooth_uuid: tooth, status: 'planned' })
+    const accepted = (...lines) => [{ status: 'accepted', estimate_number: '7', lines }]
+    const uuids = (estimates, teeth, taken) => agreedLines(estimates, estimateLinesFor(service, teeth), taken).map((line) => line.line_uuid)
+    test('one line for each tooth that has one', () => {
+        assert.deepEqual(uuids(accepted(planned('1', 'a'), planned('2', 'a'), planned('3', 'x')), [t36, t37]), ['1'])
+    })
+    test('the next one when the first is taken', () => {
+        assert.deepEqual(uuids(accepted(planned('1', 'a'), planned('2', 'a')), [t36], ['1']), ['2'])
+        assert.deepEqual(uuids(accepted(planned('1', 'a')), [t36], ['1']), [])
+    })
+    test('not finished work or an estimate nobody accepted', () => {
+        assert.deepEqual(uuids(accepted({ ...planned('1', 'a'), status: 'done' }), [t36]), [])
+        assert.deepEqual(uuids([{ status: 'sent', estimate_number: '7', lines: [planned('1', 'a')] }], [t36]), [])
+    })
+    test('a service without a tooth', () => assert.deepEqual(uuids(accepted(planned('1', null)), []), ['1']))
 })
