@@ -226,7 +226,7 @@
                     </p>
                     <div class="flex-1 flex flex-wrap items-center gap-2 justify-end">
                         <button type="button"
-                            v-if="userStore.getUser?.company?.onboarding_preferences?.modules?.predefinedContent !== false"
+                            v-if="hasPredefinedContent"
                             class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors"
                             @click="state.modal.isSelectJournalContent = true">
                             <Icon name="ph:list-bullets" class="size-4" aria-hidden="true" />
@@ -282,7 +282,22 @@
                         {{ $t('assistants.reviewNotice') }}
                     </p>
                 </div>
-                <p class="text-xs text-gray-400">{{ $t('citizens.citizenJournals.mentions.hint') }}</p>
+                <p class="text-xs text-gray-400">
+                    {{ $t('citizens.citizenJournals.mentions.hint') }}
+                    <span v-if="hasShortcuts">&middot; {{ $t('journalContents.slashHint') }}</span>
+                </p>
+                <ModulesUserCitizenJournalPendingChips data-testid="journal-tooth-findings" icon="ph:tooth"
+                    :items="state.toothFindings.map((finding) => `${finding.fdi_number} ${surfaceLetters(finding.surfaces)} · ${$t(`citizens.toothChart.statuses.${finding.status}`)}`)"
+                    :text="$t(`journalContents.toothChart.${pendingText}`)" :isWarning="state.formJournal.is_draft"
+                    :removeLabel="$t('journalContents.toothChart.remove')" @remove="(index: number) => state.toothFindings.splice(index, 1)" />
+                <ModulesUserCitizenJournalPendingChips data-testid="journal-estimate-lines" icon="ph:receipt"
+                    :items="state.estimateLines.map((line) => line.fdi_number ? `${line.fdi_number} · ${line.name}` : line.name)"
+                    :text="$t(`journalContents.priceEstimate.${pendingText}`)" :isWarning="state.formJournal.is_draft"
+                    :removeLabel="$t('journalContents.priceEstimate.remove')" @remove="(index: number) => state.estimateLines.splice(index, 1)" />
+                <ModulesUserCitizenJournalPendingChips data-testid="journal-done-lines" icon="ph:check-circle"
+                    :items="state.doneLines.map((line) => `${line.fdi_number ? `${line.fdi_number} · ` : ''}${line.name} (${line.estimate_number})`)"
+                    :text="$t(`journalContents.priceEstimate.done.${pendingText}`)" :isWarning="state.formJournal.is_draft"
+                    :removeLabel="$t('journalContents.priceEstimate.done.remove')" @remove="(index: number) => state.doneLines.splice(index, 1)" />
                 <FormError :error="v$?.formJournal?.content?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.content?.[0]" />
             </div>
@@ -666,7 +681,11 @@
         <ModulesUserJournalContentModalSelect :isModalOpen="state.modal.isSelectJournalContent"
             @close="state.modal.isSelectJournalContent = false" @select="onSelectJournalContent" />
         <ModulesUserJournalContentModalChoices :isModalOpen="state.modal.isChoosingJournalContent"
-            :content="state.choicesContent" @close="state.modal.isChoosingJournalContent = false"
+            :content="state.choicesContent" :teeth="isDentalClinic ? state.options.teeth : []"
+            :toothStatus="state.choicesToothStatus" :recorded="state.recordedTeeth"
+            :service="state.choicesService" :estimates="state.estimates"
+            :takenLines="state.doneLines.map((line) => line.line_uuid)"
+            @close="closeChoices"
             @insert="onChoicesInsert" />
 
         <DialogConfirmation :isModalOpen="state.modal.isUpgradeStorageOpen && !isDesktopApp"
@@ -726,6 +745,10 @@ import { formFieldConfigService } from '@/components/api/user/FormFieldConfigSer
 import { journalService } from '@/components/api/user/JournalService'
 import { journalNoteTagService } from '@/components/api/user/JournalNoteTagService'
 import { journalTitleService } from '@/components/api/user/JournalTitleService'
+import { toothChartService } from '@/components/api/user/ToothChartService'
+import { priceEstimateService } from '@/components/api/user/PriceEstimateService'
+import type { AgreedLine, EstimateLine, TextService } from '@/composables/journalEstimateLines'
+import { surfaceLetters, type ToothFinding } from '@/composables/journalToothFindings'
 import { teethService } from '@/components/api/user/TeethService'
 import { planService } from '@/components/api/user/PlanService'
 import { goalService } from '@/components/api/user/GoalService'
@@ -738,6 +761,8 @@ import { RadioGroup, RadioGroupOption } from '@headlessui/vue'
 import ClassicEditor from '@/utils/editor'
 import { Mention } from 'ckeditor5'
 import { MentionCustomization, mentionConfig } from '@/utils/journal-mentions'
+import { onShortcutPicked, renderShortcutItem, useShortcutFeed } from '@/utils/journal-shortcuts'
+import { toothFieldsIn, toothLabel } from '@/composables/journalToothFields'
 import { AutoCapitalize } from '@/utils/editor-auto-capitalize'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
@@ -833,6 +858,13 @@ const isDentalClinic = computed(() => {
         || industry?.en_name === 'Dentists and dental hygienists'
         || userStore?.getUser?.industry === 'Dentists and dental hygienists'
 })
+const hasPredefinedContent = computed(() =>
+    userStore.getUser?.company?.onboarding_preferences?.modules?.predefinedContent !== false)
+// Dental too: price estimates are theirs alone.
+const usesPriceEstimates = usePriceEstimates()
+// Dental clinics only: for everyone else "/" is just a character.
+const hasShortcuts = computed(() => isDentalClinic.value && hasPredefinedContent.value)
+const shortcuts = useShortcutFeed()
 const language = useI18n()
 
 const { t } = useI18n()
@@ -873,7 +905,13 @@ const editorContentConfig = ref({
     },
     extraPlugins: [ContentUploadAdapterPlugin, Mention, MentionCustomization, AutoCapitalize],
     // Roadmap 357: @ tags a colleague (notified) or a citizen (initials only).
-    mention: mentionConfig(),
+    // "/" inserts a predefined text, by its shortcut or name.
+    mention: mentionConfig([{
+        marker: '/',
+        feed: (term: string) => hasShortcuts.value ? shortcuts.feed(term) : [],
+        itemRenderer: renderShortcutItem,
+        minimumCharacters: 0,
+    }]),
     height: 500  // Set the editor height here
 }) as any
 const editorNoteConfig = ref({
@@ -956,6 +994,15 @@ const state = reactive({
     },
     // A predefined text with choice lists, while its options are being chosen.
     choicesContent: '',
+    choicesToothStatus: null as string | null,
+    // The patient's tooth chart as it stands, and what this note adds to it.
+    recordedTeeth: [] as any[],
+    toothFindings: [] as ToothFinding[],
+    // The same for the patient's price estimates.
+    choicesService: null as TextService | null,
+    estimates: [] as any[],
+    estimateLines: [] as EstimateLine[],
+    doneLines: [] as AgreedLine[],
     // Audit P2.1/P2.2: lets the user see and deselect specific journals/plans
     // before AI generation, rather than the AI silently having access to
     // everything with no visibility or control.
@@ -1548,6 +1595,7 @@ watch(() => state.hasChanges, (hasChanges) => {
 async function setFormJournalFromSelected(journal: any) {
     setWellbeingFromJournal(journal)
     state.notifiedUsers = Array.isArray(journal.notified_users) ? journal.notified_users : []
+    if (journal.uuid !== state.formJournal.uuid) clearDentalWork()
     state.formJournal = {
         id: journal.id,
         uuid: journal.uuid,
@@ -1698,7 +1746,7 @@ function submitForm() {
             isAutoSaving: state.isAutoSaving,
             formJournal: state.formJournal,
             // Spread into the save request by the modals (create and edit).
-            visitAndHours: visitAndHoursPayload(),
+            visitAndHours: { ...visitAndHoursPayload(), ...dentalWorkPayload() },
             pending_survey_answers: collectAnsweredSurveyPayloads(),
             // Only sent when the ruler is shown, so saving from a form without
             // it leaves the note's scores alone.
@@ -1720,23 +1768,126 @@ const contentEditorUsed = ref(false)
 
 function onContentEditorReady(editor: any) {
     contentEditor = editor
+    onShortcutPicked(editor, onSelectJournalContent)
 }
 
-// A predefined text with choice lists ("{tablet | serum}") asks for the
-// options first; one without goes straight in.
+// A text may have been added or changed while the picker was open.
+watch(() => state.modal.isSelectJournalContent, (isOpen) => {
+    if (!isOpen) shortcuts.refresh()
+})
+
+// A predefined text with choice lists ("{tablet | serum}"), or a dental text
+// with a tooth or surface in it, asks first; one without goes straight in.
 function onSelectJournalContent(selected: any) {
     state.modal.isSelectJournalContent = false
-    if (countChoiceLists(selected?.content) > 0) {
+    const fields = toothFieldsIn(selected?.content)
+    const service = usesPriceEstimates.value && selected?.service?.is_active ? selected.service : null
+    if (countChoiceLists(selected?.content) > 0 || service || (isDentalClinic.value && (fields.tooth || fields.surface))) {
         state.choicesContent = selected.content
+        state.choicesToothStatus = isDentalClinic.value ? selected.tooth_status ?? null : null
+        if (state.choicesToothStatus) fetchRecordedTeeth()
+        state.choicesService = service
+        if (service) fetchEstimates()
         state.modal.isChoosingJournalContent = true
         return
     }
     insertJournalContent(selected?.content ?? '')
 }
 
-function onChoicesInsert(html: string) {
+// What was meant for one patient never follows the form to another.
+watch(() => props.draftCitizenUuid, clearDentalWork)
+
+function clearDentalWork() {
+    state.toothFindings = []
+    state.estimateLines = []
+    state.doneLines = []
+}
+
+// To say which estimate it goes on, and that the work is there already.
+async function fetchEstimates() {
+    state.estimates = []
+    try {
+        const response = await priceEstimateService.getEstimates(String(props.draftCitizenUuid || citizenUuid))
+        state.estimates = response?.data ?? []
+    } catch {
+        state.estimates = []
+    }
+}
+
+// Only to say what is about to be replaced: the text can be inserted without it.
+async function fetchRecordedTeeth() {
+    state.recordedTeeth = []
+    try {
+        const response = await toothChartService.getChart(String(props.draftCitizenUuid || citizenUuid))
+        state.recordedTeeth = response?.data?.statuses ?? []
+    } catch {
+        state.recordedTeeth = []
+    }
+}
+
+const pendingText = computed(() => state.formJournal.is_draft ? 'notFromDraft' : props.formType === 'update' ? 'onUpdate' : 'onSave')
+
+// Not with an autosave: chart and estimate change when the person saves, once.
+function dentalWorkPayload() {
+    if (state.isAutoSaving || state.formJournal.is_draft) return {}
+    return {
+        ...(state.toothFindings.length > 0
+            ? { tooth_findings: state.toothFindings.map(({ tooth_uuid, status, surfaces }) => ({ tooth_uuid, status, surfaces })) } : {}),
+        ...(state.estimateLines.length > 0
+            ? { estimate_lines: state.estimateLines.map(({ service_uuid, tooth_uuid }) => ({ service_uuid, tooth_uuid })) } : {}),
+        ...(state.doneLines.length > 0 ? { completed_estimate_lines: state.doneLines.map((line) => line.line_uuid) } : {}),
+    }
+}
+
+function onChoicesInsert(html: string, toothUuids: string[] = [], findings: ToothFinding[] = [], lines: EstimateLine[] = [], done: AgreedLine[] = []) {
     state.modal.isChoosingJournalContent = false
     insertJournalContent(html)
+    returnToNote()
+
+    // The teeth in the text are the teeth the note is about, so it shows on the tooth chart.
+    if (toothUuids.length > 0) {
+        state.formJournal.is_for_teeth = true
+        state.formJournal.teeth = [...new Set([...state.formJournal.teeth, ...toothUuids])]
+    }
+    state.toothFindings.push(...findings)
+    state.estimateLines.push(...lines)
+    state.doneLines.push(...done)
+}
+
+function closeChoices() {
+    state.modal.isChoosingJournalContent = false
+    returnToNote()
+}
+
+// Ready to write on where the text ended. The closing dialog hands focus back
+// to the note by itself, and the browser then puts the cursor at the very
+// start. So it is held in place until the dialog is gone, or until somebody has
+// started writing: words that land at the top of a note are easily missed.
+function returnToNote() {
+    if (!isDentalClinic.value || !contentEditor || !contentEditorUsed.value) return
+
+    const { model, editing } = contentEditor
+    const position = model.document.selection.getLastPosition()
+    const version = model.document.version
+
+    const until = Date.now() + 600
+    const isWaiting = () => model.document.version === version && Date.now() < until
+    const putBack = () => {
+        model.change((writer: any) => writer.setSelection(position))
+        editing.view.focus()
+    }
+    // At once when focus arrives, so not even the next key can land at the start.
+    const onFocus = () => { if (isWaiting()) putBack() }
+    const hold = () => {
+        if (!isWaiting()) {
+            editing.view.document.off('focus', onFocus)
+            return
+        }
+        if (!editing.view.document.isFocused || !model.document.selection.getFirstPosition().isEqual(position)) putBack()
+        requestAnimationFrame(hold)
+    }
+    editing.view.document.on('focus', onFocus, { priority: 'lowest' })
+    hold()
 }
 
 // Into the note where the cursor is, keeping what is already written, so
@@ -1744,7 +1895,7 @@ function onChoicesInsert(html: string) {
 // content. Before the editor has been clicked into, the text goes at the end.
 function insertJournalContent(html: string) {
     if (!html) return
-    if (!contentEditor || !state.formJournal.content) {
+    if (!contentEditor || (!state.formJournal.content && !(isDentalClinic.value && contentEditorUsed.value))) {
         state.formJournal.content = html
     } else {
         const model = contentEditor.model
@@ -2229,7 +2380,11 @@ async function fetchAllTeeth() {
             response.data.forEach(
                 (teeth: any) => options.push({
                     value: teeth?.uuid,
-                    label: language.locale.value === 'en' ? teeth?.en_name : teeth?.dk_name,
+                    uuid: teeth?.uuid,
+                    fdi_number: teeth?.fdi_number,
+                    en_name: teeth?.en_name,
+                    dk_name: teeth?.dk_name,
+                    label: toothLabel(teeth, language.locale.value),
                 })
             )
             state.options.teeth = options

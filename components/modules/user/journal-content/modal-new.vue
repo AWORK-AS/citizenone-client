@@ -34,6 +34,9 @@ const state = reactive({
     error: {} as Error,
     formJournalContent: {
         name: '',
+        shortcut: '',
+        tooth_status: '',
+        service_uuid: null as string | null,
         content: '',
     },
     isPageLoading: false,
@@ -53,6 +56,9 @@ async function saveJournalContent(journalContentDetails: any) {
     try {
         const params = {
             name: journalContentDetails.name,
+            shortcut: journalContentDetails.shortcut || null,
+            tooth_status: journalContentDetails.tooth_status || null,
+            service_uuid: journalContentDetails.service_uuid || null,
             content: journalContentDetails.content,
         }
         await journalContentService.saveJournalContent(params)

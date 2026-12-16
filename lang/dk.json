@@ -94,6 +94,24 @@
             "all": "Alle"
         }
     },
+    "recentNotes": {
+        "title": "Seneste notater",
+        "show": "Vis seneste notater",
+        "search": "Søg i notater",
+        "start": "Fra",
+        "end": "Til",
+        "sinceLast": "Siden sidste rapport ({date})",
+        "noEarlierReport": "Ingen tidligere rapport – viser de sidste 30 dage",
+        "insert": "Indsæt",
+        "inserted": "Notatet er indsat i rapporten",
+        "noTarget": "Rapporten har intet tekstfelt at indsætte notatet i",
+        "empty": "Ingen notater i perioden",
+        "more": "Vis flere",
+        "readMore": "Læs mere",
+        "readLess": "Vis mindre",
+        "error": "Notaterne kunne ikke hentes",
+        "templateNotice": "Notater kan indsættes, når rapporten er gemt. Teksten fra skabelonen udfyldes først, når du gemmer."
+    },
     "attachFromDocuments": {
         "computer": "Fra computer",
         "documents": "Fra @:terms.citizenDefinite{''}s dokumenter",
@@ -1884,6 +1902,8 @@
                 "chat": "Besked"
             }
         },
+        "connectionLost": "Forbindelsen til Cody AI blev afbrudt. Prøv igen.",
+        "connectionLostWithFiles": "Forbindelsen blev afbrudt, mens Cody AI læste din fil. Prøv igen med én fil ad gangen. Er det en stor scannet PDF, så del den op i mindre filer.",
         "couldNotAnswer": "Jeg kunne ikke svare på det. Prøv igen - og bliver det ved, så sig det til en administrator.",
         "budgetSpent": "Jeres ekstra kapacitet er brugt, og dagens inkluderede svar er også brugt. Fyld op for at fortsætte i dag.",
         "allowanceLeft": "Det var dagens sidste inkluderede Cody AI-svar | {count} Cody AI-svar tilbage i dag | {count} Cody AI-svar tilbage i dag",
@@ -10291,9 +10311,57 @@
         "assessment": "Vurdering"
     },
     "journalContents": {
+        "slashHint": "Skriv / for at indsætte en fast tekst.",
+        "toothChart": {
+            "status": "På tandkortet",
+            "none": "Opdaterer ikke tandkortet",
+            "statusHelp": "Teksten kan også registrere tanden på tandkortet, når notatet gemmes. Den skal have feltet for tand.",
+            "update": "Opdatér tandkortet",
+            "replaces": "Erstatter det der står nu",
+            "onSave": "Kommer på tandkortet, når notatet gemmes:",
+            "onUpdate": "Kommer på tandkortet, når du trykker Opdater:",
+            "notFromDraft": "Et udkast opdaterer ikke tandkortet. Fjern fluebenet ved Udkast, hvis det skal med:",
+            "remove": "Fjern fra tandkortet"
+        },
+        "priceEstimate": {
+            "markDone": "Markér som udført på prisoverslag {number}",
+            "done": {
+                "onSave": "Markeres som udført, når notatet gemmes:",
+                "onUpdate": "Markeres som udført, når du trykker Opdater:",
+                "notFromDraft": "Markeres ikke som udført, så længe notatet er et udkast:",
+                "remove": "Markér ikke som udført"
+            },
+            "service": "På prisoverslaget",
+            "none": "Kommer ikke på prisoverslaget",
+            "serviceHelp": "Teksten kan også lægge en ydelse fra prislisten på patientens prisoverslag, når notatet gemmes.",
+            "addTo": "Læg på prisoverslag {number}",
+            "addToNew": "Læg på et nyt prisoverslag",
+            "already": "Står allerede på prisoverslag {number}",
+            "onSave": "Kommer på prisoverslaget, når notatet gemmes:",
+            "onUpdate": "Kommer på prisoverslaget, når du trykker Opdater:",
+            "notFromDraft": "Kommer ikke på prisoverslaget, så længe notatet er et udkast:",
+            "remove": "Fjern fra prisoverslaget"
+        },
+        "toothFields": {
+            "syntaxHint": "Skriv {tooth} og {surface} der hvor tand og flade skal stå. Man udfylder dem, når teksten indsættes.",
+            "addTooth": "Indsæt tand",
+            "addSurface": "Indsæt flade",
+            "tooth": "Tand",
+            "toothPlaceholder": "fx 36 eller 36, 37",
+            "surface": "Flade",
+            "surfacePlaceholder": "fx mod",
+            "needTooth": "Skriv tandens nummer.",
+            "unknownTooth": "Tand {tooth} findes ikke.",
+            "needSurface": "Vælg mindst én flade.",
+            "unknownSurface": "Ukendt flade: {surface}. Brug M, O, D, B eller L.",
+            "frontTooth": "En fortand har ingen tyggeflade (O)."
+        },
         "addnNewJournalContent": "Nyt journalindhold",
         "editJournalContent": "Rediger journalindhold",
         "form": {
+            "shortcut": "Genvej",
+            "shortcutPlaceholder": "fx fyld",
+            "shortcutHelp": "Skriv skråstreg og genvejen i et notat, så bliver teksten indsat. Genvejen er ét ord.",
             "alert": {
                 "journalContentSuccessfullyUpdated": "Journalindhold blev opdateret",
                 "newJournalContentSuccessfullySaved": "Journalindhold blev gemt"
@@ -10305,6 +10373,7 @@
         "newJournalContent": "Nyt journalindhold",
         "selectJournalContent": "Vælg journalindhold",
         "table": {
+            "shortcut": "Genvej",
             "actions": {
                 "delete": "Slet",
                 "edit": "Rediger"

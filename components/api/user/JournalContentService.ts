@@ -5,6 +5,11 @@ class JournalContentService extends BaseAPIService {
         return await this.request(`/user/journal-contents`, 'GET', params)
     }
 
+    // Every text at once, for the "/" menu in a note.
+    async getJournalContentList(): Promise<any> {
+        return await this.request(`/user/journal-contents/all/list`, 'GET')
+    }
+
     async getJournalContent(journalContentUuid: any): Promise<any> {
         return await this.request(`/user/journal-contents/${journalContentUuid}`, 'GET')
     }

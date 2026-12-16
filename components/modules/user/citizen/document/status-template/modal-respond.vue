@@ -1,10 +1,17 @@
 <template>
     <div>
-        <Modal size="xl" :title="$t('citizens.documents.createTemplate.createReport')" :show="props.isModalOpen"
-            @close="closeModal">
-            <template #modal-body>
+        <!-- Roadmap #187: the citizen's recent notes beside the report. -->
+        <ModalSideBySide sizeLeft="xl" sizeRight="xs"
+            :titleLeft="$t('citizens.documents.createTemplate.createReport')" :titleRight="$t('recentNotes.title')"
+            :show="props.isModalOpen" :showRightModal="showRecentNotes" @close="closeModal"
+            @closeRightModal="recentNotes.hidden = true">
+            <template #modal-left>
                 <LoadingSpinner :isActive="state.isPageLoading">
-                    <div class="space-y-5">
+                    <div class="space-y-5" @focusin="rememberField">
+                        <button v-if="scaleCitizenUuid && recentNotes.hidden" type="button" data-testid="recent-notes-show"
+                            class="text-sm text-tertiary hover:text-tertiary-800" @click="recentNotes.hidden = false">
+                            {{ $t('recentNotes.show') }}
+                        </button>
                         <div class="space-y-3 px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg">
                             <Alert type="danger" :text="state?.error?.message"
                                 v-if="state.error?.message && state.error.message.length > 0" />
@@ -273,7 +280,11 @@
                     </div>
                 </LoadingSpinner>
             </template>
-        </Modal>
+            <template #modal-right>
+                <ModulesUserCitizenJournalRecentNotesPanel v-if="props.isModalOpen && scaleCitizenUuid"
+                    :citizenUuid="scaleCitizenUuid" :sinceQuery="recentNotesSince" @insert="insertNote" />
+            </template>
+        </ModalSideBySide>
     </div>
 </template>
 
@@ -291,6 +302,8 @@ import { usePermissions } from '@/composables/usePermissions'
 import { useCitizenAutoFill } from '@/composables/citizenAutoFill'
 import { useCitizenStore } from '@/store/citizen'
 import type { Error } from '@/types'
+import { useRecentNotesInsert } from '@/composables/recentNotesInsert'
+import { sinceQueryForStatusReport } from '@/utils/recentNotes'
 import { saveAs } from 'file-saver'
 
 const { expandGroups, responseKey } = useFormGroups()
@@ -331,6 +344,10 @@ const state = reactive({
     useFollowUpReminder: false,
 })
 
+const { recentNotes, rememberField, insertNote, resetRecentNotes } = useRecentNotesInsert(() => state.form?.data?.form_fields ?? [])
+const recentNotesSince = computed(() => sinceQueryForStatusReport(props.selectedFormStatusTemplate))
+const showRecentNotes = computed(() => !!scaleCitizenUuid.value && !recentNotes.hidden)
+
 const { formatDateToReadable } = useDatetimeFormatter()
 const { isAtLeast, can } = usePermissions()
 const canSaveAndDownload = computed(() => isAtLeast('Admin') || can('save_and_download_citizen_document'))
@@ -370,6 +387,7 @@ function refreshDocuments() {
 
 watch(() => props.isModalOpen, (isModalOpen: any) => {
     if (isModalOpen) {
+        resetRecentNotes()
         fetchForm()
     }
 })

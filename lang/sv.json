@@ -94,6 +94,24 @@
             "all": "Alla"
         }
     },
+    "recentNotes": {
+        "title": "Senaste anteckningar",
+        "show": "Visa senaste anteckningar",
+        "search": "Sök i anteckningar",
+        "start": "Från",
+        "end": "Till",
+        "sinceLast": "Sedan senaste rapport ({date})",
+        "noEarlierReport": "Ingen tidigare rapport – visar de senaste 30 dagarna",
+        "insert": "Infoga",
+        "inserted": "Anteckningen har infogats i rapporten",
+        "noTarget": "Rapporten har inget textfält att infoga anteckningen i",
+        "empty": "Inga anteckningar under perioden",
+        "more": "Visa fler",
+        "readMore": "Läs mer",
+        "readLess": "Visa mindre",
+        "error": "Anteckningarna kunde inte hämtas",
+        "templateNotice": "Anteckningar kan infogas när rapporten har sparats. Texten från mallen fylls i först när du sparar."
+    },
     "attachFromDocuments": {
         "computer": "Från datorn",
         "documents": "Från @:terms.citizenDefinite{''}s dokument",
@@ -1884,6 +1902,8 @@
                 "chat": "Meddelande"
             }
         },
+        "connectionLost": "Anslutningen till Cody AI bröts. Försök igen.",
+        "connectionLostWithFiles": "Anslutningen bröts medan Cody AI läste din fil. Försök igen med en fil i taget. Om det är en stor skannad PDF, dela upp den i mindre filer.",
         "couldNotAnswer": "Jag kunde inte svara på det. Försök igen - och om det fortsätter, säg till en administratör.",
         "budgetSpent": "Er extra kapacitet är slut, och dagens inkluderade svar är också använda. Fyll på för att fortsätta i dag.",
         "allowanceLeft": "Det var dagens sista inkluderade Cody AI-svar | {count} Cody AI-svar kvar i dag | {count} Cody AI-svar kvar i dag",
@@ -10291,9 +10311,57 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "slashHint": "Skriv / för att infoga en sparad text.",
+        "toothChart": {
+            "status": "På tandkartan",
+            "none": "Uppdaterar inte tandkartan",
+            "statusHelp": "Texten kan också registrera tanden på tandkartan när anteckningen sparas. Den måste ha fältet för tand.",
+            "update": "Uppdatera tandkartan",
+            "replaces": "Ersätter det som står nu",
+            "onSave": "Läggs på tandkartan när anteckningen sparas:",
+            "onUpdate": "Läggs på tandkartan när du trycker på Uppdatera:",
+            "notFromDraft": "Ett utkast uppdaterar inte tandkartan. Avmarkera utkast om det ska med:",
+            "remove": "Ta bort från tandkartan"
+        },
+        "priceEstimate": {
+            "markDone": "Markera som utfört på prisuppskattning {number}",
+            "done": {
+                "onSave": "Markeras som utfört när anteckningen sparas:",
+                "onUpdate": "Markeras som utfört när du trycker på Uppdatera:",
+                "notFromDraft": "Markeras inte som utfört så länge anteckningen är ett utkast:",
+                "remove": "Markera inte som utfört"
+            },
+            "service": "På prisuppskattningen",
+            "none": "Läggs inte på prisuppskattningen",
+            "serviceHelp": "Texten kan också lägga en tjänst från prislistan på patientens prisuppskattning när anteckningen sparas.",
+            "addTo": "Lägg på prisuppskattning {number}",
+            "addToNew": "Lägg på en ny prisuppskattning",
+            "already": "Finns redan på prisuppskattning {number}",
+            "onSave": "Läggs på prisuppskattningen när anteckningen sparas:",
+            "onUpdate": "Läggs på prisuppskattningen när du trycker på Uppdatera:",
+            "notFromDraft": "Läggs inte på prisuppskattningen så länge anteckningen är ett utkast:",
+            "remove": "Ta bort från prisuppskattningen"
+        },
+        "toothFields": {
+            "syntaxHint": "Skriv {tooth} och {surface} där tand och yta ska stå. De fylls i när texten infogas.",
+            "addTooth": "Infoga tand",
+            "addSurface": "Infoga yta",
+            "tooth": "Tand",
+            "toothPlaceholder": "t.ex. 36 eller 36, 37",
+            "surface": "Yta",
+            "surfacePlaceholder": "t.ex. mod",
+            "needTooth": "Skriv tandens nummer.",
+            "unknownTooth": "Tand {tooth} finns inte.",
+            "needSurface": "Välj minst en yta.",
+            "unknownSurface": "Okänd yta: {surface}. Använd M, O, D, B eller L.",
+            "frontTooth": "En framtand har ingen tuggyta (O)."
+        },
         "addnNewJournalContent": "Nytt journalindhold",
         "editJournalContent": "Redigera journalindhold",
         "form": {
+            "shortcut": "Genväg",
+            "shortcutPlaceholder": "t.ex. fyll",
+            "shortcutHelp": "Skriv snedstreck och genvägen i en anteckning så infogas texten. Genvägen är ett ord.",
             "alert": {
                 "journalContentSuccessfullyUpdated": "Journalindhold har uppdaterats",
                 "newJournalContentSuccessfullySaved": "Journalindhold har sparats"
@@ -10305,6 +10373,7 @@
         "newJournalContent": "Nytt journalindhold",
         "selectJournalContent": "Välj journalindhold",
         "table": {
+            "shortcut": "Genväg",
             "actions": {
                 "delete": "Radera",
                 "edit": "Redigera"

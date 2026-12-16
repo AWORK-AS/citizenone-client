@@ -13,7 +13,7 @@ const emit = defineEmits<{ login: [] }>()
         <Icon name="ph:identification-card" class="mx-auto size-10 text-[#1b6d8a]" aria-hidden="true" />
         <h2 class="mt-3 text-lg font-semibold text-[#1a2332]">{{ $t('fmk.login.title') }}</h2>
         <p class="mx-auto mt-1 max-w-lg text-sm text-[#64748b]">{{ $t('fmk.login.text') }}</p>
-        <FormButton buttonStyle="primary" class="mt-5 rounded-md" :disabled="pending" @click="emit('login')">
+        <FormButton buttonStyle="primary" class="mx-auto mt-5 rounded-md" :disabled="pending" @click="emit('login')">
             <Icon :name="pending ? 'ph:spinner' : 'ph:sign-in'" :class="['size-4', pending && 'motion-safe:animate-spin']" aria-hidden="true" />
             {{ pending ? $t('fmk.login.redirecting') : $t('fmk.login.button') }}
         </FormButton>
