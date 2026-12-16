@@ -226,7 +226,7 @@
                     </p>
                     <div class="flex-1 flex flex-wrap items-center gap-2 justify-end">
                         <button type="button"
-                            v-if="userStore.getUser?.company?.onboarding_preferences?.modules?.predefinedContent !== false"
+                            v-if="hasPredefinedContent"
                             class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors"
                             @click="state.modal.isSelectJournalContent = true">
                             <Icon name="ph:list-bullets" class="size-4" aria-hidden="true" />
@@ -282,7 +282,10 @@
                         {{ $t('assistants.reviewNotice') }}
                     </p>
                 </div>
-                <p class="text-xs text-gray-400">{{ $t('citizens.citizenJournals.mentions.hint') }}</p>
+                <p class="text-xs text-gray-400">
+                    {{ $t('citizens.citizenJournals.mentions.hint') }}
+                    <span v-if="hasPredefinedContent">&middot; {{ $t('journalContents.slashHint') }}</span>
+                </p>
                 <FormError :error="v$?.formJournal?.content?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.content?.[0]" />
             </div>
@@ -666,7 +669,8 @@
         <ModulesUserJournalContentModalSelect :isModalOpen="state.modal.isSelectJournalContent"
             @close="state.modal.isSelectJournalContent = false" @select="onSelectJournalContent" />
         <ModulesUserJournalContentModalChoices :isModalOpen="state.modal.isChoosingJournalContent"
-            :content="state.choicesContent" @close="state.modal.isChoosingJournalContent = false"
+            :content="state.choicesContent" :teeth="isDentalClinic ? state.options.teeth : []"
+            @close="closeChoices"
             @insert="onChoicesInsert" />
 
         <DialogConfirmation :isModalOpen="state.modal.isUpgradeStorageOpen && !isDesktopApp"
@@ -738,6 +742,8 @@ import { RadioGroup, RadioGroupOption } from '@headlessui/vue'
 import ClassicEditor from '@/utils/editor'
 import { Mention } from 'ckeditor5'
 import { MentionCustomization, mentionConfig } from '@/utils/journal-mentions'
+import { onShortcutPicked, renderShortcutItem, useShortcutFeed } from '@/utils/journal-shortcuts'
+import { toothFieldsIn, toothLabel } from '@/composables/journalToothFields'
 import { AutoCapitalize } from '@/utils/editor-auto-capitalize'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
@@ -833,6 +839,9 @@ const isDentalClinic = computed(() => {
         || industry?.en_name === 'Dentists and dental hygienists'
         || userStore?.getUser?.industry === 'Dentists and dental hygienists'
 })
+const hasPredefinedContent = computed(() =>
+    userStore.getUser?.company?.onboarding_preferences?.modules?.predefinedContent !== false)
+const shortcuts = useShortcutFeed()
 const language = useI18n()
 
 const { t } = useI18n()
@@ -873,7 +882,13 @@ const editorContentConfig = ref({
     },
     extraPlugins: [ContentUploadAdapterPlugin, Mention, MentionCustomization, AutoCapitalize],
     // Roadmap 357: @ tags a colleague (notified) or a citizen (initials only).
-    mention: mentionConfig(),
+    // "/" inserts a predefined text, by its shortcut or name.
+    mention: mentionConfig([{
+        marker: '/',
+        feed: (term: string) => hasPredefinedContent.value ? shortcuts.feed(term) : [],
+        itemRenderer: renderShortcutItem,
+        minimumCharacters: 0,
+    }]),
     height: 500  // Set the editor height here
 }) as any
 const editorNoteConfig = ref({
@@ -1720,13 +1735,20 @@ const contentEditorUsed = ref(false)
 
 function onContentEditorReady(editor: any) {
     contentEditor = editor
+    onShortcutPicked(editor, onSelectJournalContent)
 }
 
-// A predefined text with choice lists ("{tablet | serum}") asks for the
-// options first; one without goes straight in.
+// A text may have been added or changed while the picker was open.
+watch(() => state.modal.isSelectJournalContent, (isOpen) => {
+    if (!isOpen) shortcuts.refresh()
+})
+
+// A predefined text with choice lists ("{tablet | serum}"), or a dental text
+// with a tooth or surface in it, asks first; one without goes straight in.
 function onSelectJournalContent(selected: any) {
     state.modal.isSelectJournalContent = false
-    if (countChoiceLists(selected?.content) > 0) {
+    const fields = toothFieldsIn(selected?.content)
+    if (countChoiceLists(selected?.content) > 0 || (isDentalClinic.value && (fields.tooth || fields.surface))) {
         state.choicesContent = selected.content
         state.modal.isChoosingJournalContent = true
         return
@@ -1734,9 +1756,52 @@ function onSelectJournalContent(selected: any) {
     insertJournalContent(selected?.content ?? '')
 }
 
-function onChoicesInsert(html: string) {
+function onChoicesInsert(html: string, toothUuids: string[] = []) {
     state.modal.isChoosingJournalContent = false
     insertJournalContent(html)
+    returnToNote()
+
+    // The teeth in the text are the teeth the note is about, so it shows on the tooth chart.
+    if (toothUuids.length > 0) {
+        state.formJournal.is_for_teeth = true
+        state.formJournal.teeth = [...new Set([...state.formJournal.teeth, ...toothUuids])]
+    }
+}
+
+function closeChoices() {
+    state.modal.isChoosingJournalContent = false
+    returnToNote()
+}
+
+// Ready to write on where the text ended. The closing dialog hands focus back
+// to the note by itself, and the browser then puts the cursor at the very
+// start. So it is held in place until the dialog is gone, or until somebody has
+// started writing: words that land at the top of a note are easily missed.
+function returnToNote() {
+    if (!contentEditor || !contentEditorUsed.value) return
+
+    const { model, editing } = contentEditor
+    const position = model.document.selection.getLastPosition()
+    const version = model.document.version
+
+    const until = Date.now() + 600
+    const isWaiting = () => model.document.version === version && Date.now() < until
+    const putBack = () => {
+        model.change((writer: any) => writer.setSelection(position))
+        editing.view.focus()
+    }
+    // At once when focus arrives, so not even the next key can land at the start.
+    const onFocus = () => { if (isWaiting()) putBack() }
+    const hold = () => {
+        if (!isWaiting()) {
+            editing.view.document.off('focus', onFocus)
+            return
+        }
+        if (!editing.view.document.isFocused || !model.document.selection.getFirstPosition().isEqual(position)) putBack()
+        requestAnimationFrame(hold)
+    }
+    editing.view.document.on('focus', onFocus, { priority: 'lowest' })
+    hold()
 }
 
 // Into the note where the cursor is, keeping what is already written, so
@@ -1744,7 +1809,7 @@ function onChoicesInsert(html: string) {
 // content. Before the editor has been clicked into, the text goes at the end.
 function insertJournalContent(html: string) {
     if (!html) return
-    if (!contentEditor || !state.formJournal.content) {
+    if (!contentEditor || (!state.formJournal.content && !contentEditorUsed.value)) {
         state.formJournal.content = html
     } else {
         const model = contentEditor.model
@@ -2229,7 +2294,11 @@ async function fetchAllTeeth() {
             response.data.forEach(
                 (teeth: any) => options.push({
                     value: teeth?.uuid,
-                    label: language.locale.value === 'en' ? teeth?.en_name : teeth?.dk_name,
+                    uuid: teeth?.uuid,
+                    fdi_number: teeth?.fdi_number,
+                    en_name: teeth?.en_name,
+                    dk_name: teeth?.dk_name,
+                    label: toothLabel(teeth, language.locale.value),
                 })
             )
             state.options.teeth = options

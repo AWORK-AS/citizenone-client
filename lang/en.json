@@ -10281,9 +10281,27 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "slashHint": "Type / to insert a saved text.",
+        "toothFields": {
+            "syntaxHint": "Write {tooth} and {surface} where the tooth and surface belong. They are filled in when the text is inserted.",
+            "addTooth": "Insert tooth",
+            "addSurface": "Insert surface",
+            "tooth": "Tooth",
+            "toothPlaceholder": "e.g. 36 or 36, 37",
+            "surface": "Surface",
+            "surfacePlaceholder": "e.g. mod",
+            "needTooth": "Write the number of the tooth.",
+            "unknownTooth": "There is no tooth {tooth}.",
+            "needSurface": "Choose at least one surface.",
+            "unknownSurface": "Unknown surface: {surface}. Use M, O, D, B or L.",
+            "frontTooth": "A front tooth has no chewing surface (O)."
+        },
         "addnNewJournalContent": "New journal content",
         "editJournalContent": "Edit journal content",
         "form": {
+            "shortcut": "Shortcut",
+            "shortcutPlaceholder": "e.g. fill",
+            "shortcutHelp": "Type a slash and the shortcut in a note to insert the text. The shortcut is one word.",
             "alert": {
                 "journalContentSuccessfullyUpdated": "Journal content successfully updated",
                 "newJournalContentSuccessfullySaved": "Journal content successfully saved"
@@ -10295,6 +10313,7 @@
         "newJournalContent": "New journal content",
         "selectJournalContent": "Select journal content",
         "table": {
+            "shortcut": "Shortcut",
             "actions": {
                 "delete": "Delete",
                 "edit": "Edit"

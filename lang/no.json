@@ -10281,9 +10281,27 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "slashHint": "Skriv / for å sette inn en fast tekst.",
+        "toothFields": {
+            "syntaxHint": "Skriv {tooth} og {surface} der tann og flate skal stå. De fylles ut når teksten settes inn.",
+            "addTooth": "Sett inn tann",
+            "addSurface": "Sett inn flate",
+            "tooth": "Tann",
+            "toothPlaceholder": "f.eks. 36 eller 36, 37",
+            "surface": "Flate",
+            "surfacePlaceholder": "f.eks. mod",
+            "needTooth": "Skriv nummeret på tannen.",
+            "unknownTooth": "Tann {tooth} finnes ikke.",
+            "needSurface": "Velg minst én flate.",
+            "unknownSurface": "Ukjent flate: {surface}. Bruk M, O, D, B eller L.",
+            "frontTooth": "En fortann har ingen tyggeflate (O)."
+        },
         "addnNewJournalContent": "Nytt journalinnhold",
         "editJournalContent": "Rediger journalinnhold",
         "form": {
+            "shortcut": "Snarvei",
+            "shortcutPlaceholder": "f.eks. fyll",
+            "shortcutHelp": "Skriv skråstrek og snarveien i et notat, så settes teksten inn. Snarveien er ett ord.",
             "alert": {
                 "journalContentSuccessfullyUpdated": "Journalinnhold ble oppdatert",
                 "newJournalContentSuccessfullySaved": "Journalinnhold ble lagret"
@@ -10295,6 +10313,7 @@
         "newJournalContent": "Nytt journalinnhold",
         "selectJournalContent": "Velg journalinnhold",
         "table": {
+            "shortcut": "Snarvei",
             "actions": {
                 "delete": "Slett",
                 "edit": "Rediger"

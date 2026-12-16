@@ -10281,9 +10281,27 @@
         "assessment": "Vurdering"
     },
     "journalContents": {
+        "slashHint": "Skriv / for at indsætte en fast tekst.",
+        "toothFields": {
+            "syntaxHint": "Skriv {tooth} og {surface} der hvor tand og flade skal stå. Man udfylder dem, når teksten indsættes.",
+            "addTooth": "Indsæt tand",
+            "addSurface": "Indsæt flade",
+            "tooth": "Tand",
+            "toothPlaceholder": "fx 36 eller 36, 37",
+            "surface": "Flade",
+            "surfacePlaceholder": "fx mod",
+            "needTooth": "Skriv tandens nummer.",
+            "unknownTooth": "Tand {tooth} findes ikke.",
+            "needSurface": "Vælg mindst én flade.",
+            "unknownSurface": "Ukendt flade: {surface}. Brug M, O, D, B eller L.",
+            "frontTooth": "En fortand har ingen tyggeflade (O)."
+        },
         "addnNewJournalContent": "Nyt journalindhold",
         "editJournalContent": "Rediger journalindhold",
         "form": {
+            "shortcut": "Genvej",
+            "shortcutPlaceholder": "fx fyld",
+            "shortcutHelp": "Skriv skråstreg og genvejen i et notat, så bliver teksten indsat. Genvejen er ét ord.",
             "alert": {
                 "journalContentSuccessfullyUpdated": "Journalindhold blev opdateret",
                 "newJournalContentSuccessfullySaved": "Journalindhold blev gemt"
@@ -10295,6 +10313,7 @@
         "newJournalContent": "Nyt journalindhold",
         "selectJournalContent": "Vælg journalindhold",
         "table": {
+            "shortcut": "Genvej",
             "actions": {
                 "delete": "Slet",
                 "edit": "Rediger"

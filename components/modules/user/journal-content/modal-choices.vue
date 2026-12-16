@@ -7,8 +7,35 @@
     <Modal size="lg" :title="$t('journalContents.choices.title')" titleIcon="ph:list-checks" titleIconColor="174560"
         :show="props.isModalOpen" @close="emit('close')">
         <template #modal-body>
-            <div class="space-y-5" data-testid="journal-choices">
-                <p class="text-sm text-gray-600">{{ $t('journalContents.choices.hint') }}</p>
+            <!-- Enter inserts from any field, so a text can be written without the mouse. -->
+            <div ref="body" class="space-y-5" data-testid="journal-choices" @keydown.enter="onEnter">
+                <p class="text-sm text-gray-600" v-if="lists.length > 0">{{ $t('journalContents.choices.hint') }}</p>
+
+                <div v-if="fields.tooth" class="space-y-1">
+                    <FormLabel for="journal_choice_tooth" :label="$t('journalContents.toothFields.tooth')" />
+                    <input id="journal_choice_tooth" v-model="state.tooth" type="text" inputmode="numeric" autocomplete="off"
+                        data-testid="journal-choice-tooth" :placeholder="$t('journalContents.toothFields.toothPlaceholder')"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#174560]">
+                    <p class="text-xs text-gray-500" v-if="chosenTeeth.length > 0">{{ chosenTeeth.map((tooth) => tooth.label).join(', ') }}</p>
+                    <FormError :error="toothError" />
+                </div>
+
+                <div v-if="fields.surface" class="space-y-1.5">
+                    <FormLabel for="journal_choice_surface" :label="$t('journalContents.toothFields.surface')" />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="journal_choice_surface" v-model="state.surface" type="text" autocomplete="off"
+                            data-testid="journal-choice-surface" :placeholder="$t('journalContents.toothFields.surfacePlaceholder')"
+                            class="w-28 rounded-lg border border-gray-300 px-3 py-2.5 text-sm uppercase outline-none placeholder:normal-case focus:border-[#174560]">
+                        <button v-for="option in surfaceOptions" :key="option.letter" type="button"
+                            :data-testid="`journal-choice-surface-${option.letter}`" :aria-pressed="surface.includes(option.letter)"
+                            :class="['rounded-lg px-2.5 py-2 text-xs font-medium ring-1 ring-inset transition', surface.includes(option.letter)
+                                ? 'bg-[#174560] text-white ring-[#174560]' : 'bg-white text-gray-600 ring-gray-200 hover:bg-gray-50']"
+                            @click="toggleSurface(option.letter)">
+                            {{ option.letter }} · {{ $t(`citizens.toothChart.surfaces.${option.surface}`) }}
+                        </button>
+                    </div>
+                    <FormError :error="surfaceError" />
+                </div>
 
                 <div v-for="list in lists" :key="list.index" class="space-y-1">
                     <FormLabel :for="`journal_choice_${list.index}`"
@@ -25,7 +52,7 @@
                 <div class="space-y-1">
                     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t('journalContents.choices.preview') }}</p>
                     <div class="prose prose-sm max-w-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3"
-                        data-testid="journal-choices-preview" v-html="preview" />
+                        data-testid="journal-choices-preview" v-html="result" />
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -44,6 +71,10 @@
 
 <script setup lang="ts">
 import { choiceOptionLabel, parseChoiceLists, resolveChoiceLists } from '@/composables/journalChoiceLists'
+import {
+    hasChewingSurface, resolveToothFields, SURFACE_LETTERS, surfaceCode, toothFieldsIn, typedTeeth, unknownSurfaces,
+} from '@/composables/journalToothFields'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
     isModalOpen: {
@@ -54,17 +85,72 @@ const props = defineProps({
         type: String,
         default: '',
     },
+    // A dental clinic's teeth. Without them "{tand}" is ordinary text.
+    teeth: {
+        type: Array as () => any[],
+        default: () => [],
+    },
 })
 
 const emit = defineEmits(['close', 'insert'])
+const { t } = useI18n()
+const body = ref<HTMLElement | null>(null)
 
 const state = reactive({
     choices: [] as number[],
+    // Never carried over from the last text: a tooth nobody typed must not end up in a note.
+    tooth: '',
+    surface: '',
+    isChecked: false,
 })
 
 watch(() => props.isModalOpen, (isOpen) => {
-    if (isOpen) state.choices = lists.value.map(() => 0)
+    if (!isOpen) return
+    state.choices = lists.value.map(() => 0)
+    state.tooth = ''
+    state.surface = ''
+    state.isChecked = false
+    // After the dialog has put focus on its own close button.
+    setTimeout(() => body.value?.querySelector<HTMLElement>('input, select')?.focus(), 50)
 })
+
+const fields = computed(() => props.teeth.length > 0 ? toothFieldsIn(props.content) : { tooth: false, surface: false })
+const toothNumbers = computed(() => typedTeeth(state.tooth))
+const chosenTeeth = computed(() => toothNumbers.value
+    .map((number) => props.teeth.find((tooth) => String(tooth.fdi_number) === number))
+    .filter(Boolean))
+const surface = computed(() => surfaceCode(state.surface))
+const surfaceOptions = computed(() => SURFACE_LETTERS.filter(({ letter }) => letter !== 'O' || !hasFrontTooth.value))
+const hasFrontTooth = computed(() => chosenTeeth.value.some((tooth) => !hasChewingSurface(tooth.fdi_number)))
+
+const toothProblem = computed(() => {
+    if (!fields.value.tooth) return ''
+    if (toothNumbers.value.length === 0) return t('journalContents.toothFields.needTooth')
+    const unknown = toothNumbers.value.find((number) => !props.teeth.some((tooth) => String(tooth.fdi_number) === number))
+    return unknown ? t('journalContents.toothFields.unknownTooth', { tooth: unknown }) : ''
+})
+const surfaceProblem = computed(() => {
+    if (!fields.value.surface) return ''
+    if (!surface.value) return t('journalContents.toothFields.needSurface')
+    const unknown = unknownSurfaces(surface.value)
+    if (unknown.length > 0) return t('journalContents.toothFields.unknownSurface', { surface: unknown.join(', ') })
+    return surface.value.includes('O') && hasFrontTooth.value ? t('journalContents.toothFields.frontTooth') : ''
+})
+const toothError = computed(() => state.isChecked ? toothProblem.value : '')
+const surfaceError = computed(() => state.isChecked ? surfaceProblem.value : '')
+
+function toggleSurface(letter: string) {
+    state.surface = surface.value.includes(letter)
+        ? surface.value.replace(letter, '')
+        : surfaceCode(surface.value + letter)
+}
+
+function onEnter(event: KeyboardEvent) {
+    // On a button, Enter presses that button.
+    if ((event.target as HTMLElement)?.tagName === 'BUTTON') return
+    event.preventDefault()
+    insert()
+}
 
 // Each list with the few words before it, so "1. …starter på" says which
 // choice it is without the person having to count braces.
@@ -73,15 +159,26 @@ const lists = computed(() => {
     return segments.flatMap((segment, position) => {
         if (segment.type !== 'choice') return []
         const before = segments[position - 1]
-        const text = before?.type === 'text' ? choiceOptionLabel(before.html) : ''
+        const html = before?.type === 'text' ? before.html : ''
+        const text = choiceOptionLabel(props.teeth.length > 0 ? resolveToothFields(html, { tooth: '…', surface: '…' }) : html)
         const context = text.split(/\s+/).filter(Boolean).slice(-4).join(' ')
         return [{ index: segment.index, options: segment.options, context }]
     })
 })
 
-const preview = computed(() => resolveChoiceLists(props.content, state.choices))
+const result = computed(() => {
+    const text = resolveChoiceLists(props.content, state.choices)
+    if (!fields.value.tooth && !fields.value.surface) return text
+    // Only what passed the check reaches the note, so nothing typed here is ever markup.
+    return resolveToothFields(text, {
+        tooth: toothProblem.value ? '' : toothNumbers.value.join(', '),
+        surface: surfaceProblem.value ? '' : surface.value,
+    })
+})
 
 function insert() {
-    emit('insert', resolveChoiceLists(props.content, state.choices))
+    state.isChecked = true
+    if (toothProblem.value || surfaceProblem.value) return
+    emit('insert', result.value, chosenTeeth.value.map((tooth) => tooth.uuid))
 }
 </script>

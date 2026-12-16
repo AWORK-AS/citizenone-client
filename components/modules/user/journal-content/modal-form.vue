@@ -11,6 +11,17 @@
                 <FormError :error="props?.error?.errors?.name?.[0]" />
             </div>
             <div class="space-y-1">
+                <FormLabel for="shortcut" :label="$t('journalContents.form.shortcut')" />
+                <div class="flex items-center gap-2">
+                    <span class="text-gray-500" aria-hidden="true">/</span>
+                    <FormTextField id="shortcut" name="shortcut" :maxLength="30"
+                        :placeholder="$t('journalContents.form.shortcutPlaceholder')"
+                        v-model="state.formJournalContent.shortcut" />
+                </div>
+                <p class="text-xs text-gray-500">{{ $t('journalContents.form.shortcutHelp') }}</p>
+                <FormError :error="props?.error?.errors?.shortcut?.[0]" />
+            </div>
+            <div class="space-y-1">
                 <p class="text-sm text-gray-600">
                     {{ $t('journalContents.form.content') }}
                 </p>
@@ -80,6 +91,7 @@ const state = reactive({
     error: {} as Error,
     formJournalContent: {
         name: '',
+        shortcut: '',
         content: '',
     },
 })
@@ -107,6 +119,7 @@ watch(() => props.selectedJournalContent, (newValue: any) => {
     if (newValue != null) {
         state.formJournalContent = {
             name: newValue.name,
+            shortcut: newValue.shortcut ?? '',
             content: newValue.content,
         }
     }

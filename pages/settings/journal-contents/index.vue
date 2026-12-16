@@ -29,8 +29,12 @@
                             <template #body
                                 v-if="!(state.isTableLoading || (state.journalContents?.data?.length === 0))">
                                 <tr v-for="(journalContent, index) in state.journalContents?.data" :key="index">
-                                    <td width="50%">
+                                    <td width="35%">
                                         <span>{{ journalContent?.name }}</span>
+                                    </td>
+                                    <td width="15%">
+                                        <span v-if="journalContent?.shortcut"
+                                            class="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs text-gray-700">/{{ journalContent.shortcut }}</span>
                                     </td>
                                     <td width="50%">
                                         <div class="flex items-end justify-end gap-2">
@@ -81,6 +85,7 @@ const breadcrumbLinks = [
 const state = reactive({
     columnHeaders: [
         { name: 'journalContents.table.name', isTranslateName: true, sorter: true, key: 'name' },
+        { name: 'journalContents.table.shortcut', isTranslateName: true, sorter: true, key: 'shortcut' },
         { name: '' },
     ],
     dataFilter: {
