@@ -4,6 +4,7 @@ export interface ShortcutText {
     name: string
     shortcut: string | null
     content: string
+    tooth_status?: string | null
 }
 
 /**

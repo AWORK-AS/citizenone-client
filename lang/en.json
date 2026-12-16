@@ -10282,6 +10282,17 @@
     },
     "journalContents": {
         "slashHint": "Type / to insert a saved text.",
+        "toothChart": {
+            "status": "On the tooth chart",
+            "none": "Does not update the tooth chart",
+            "statusHelp": "The text can also record the tooth on the tooth chart when the note is saved. It needs the tooth field.",
+            "update": "Update the tooth chart",
+            "replaces": "Replaces what is there now",
+            "onSave": "Goes on the tooth chart when the note is saved:",
+            "onUpdate": "Goes on the tooth chart when you press Update:",
+            "notFromDraft": "A draft does not update the tooth chart. Untick draft to include it:",
+            "remove": "Remove from the tooth chart"
+        },
         "toothFields": {
             "syntaxHint": "Write {tooth} and {surface} where the tooth and surface belong. They are filled in when the text is inserted.",
             "addTooth": "Insert tooth",

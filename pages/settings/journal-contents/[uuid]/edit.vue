@@ -57,6 +57,7 @@ const state = reactive({
     formJournalContent: {
         name: '',
         shortcut: '',
+        tooth_status: '',
         content: '',
     },
     isPageLoading: false,
@@ -75,6 +76,7 @@ async function fetchJournalContent() {
             state.formJournalContent = {
                 name: response?.data?.name ?? '',
                 shortcut: response?.data?.shortcut ?? '',
+                tooth_status: response?.data?.tooth_status ?? '',
                 content: response?.data?.content ?? '',
             }
         }
@@ -91,6 +93,7 @@ async function updateJournalContent(journalContentDetails: any) {
         const params = {
             name: journalContentDetails.name,
             shortcut: journalContentDetails.shortcut || null,
+            tooth_status: journalContentDetails.tooth_status || null,
             content: journalContentDetails.content,
         }
         const response = await journalContentService.updateJournalContent(journalContentUuid, params)

@@ -107,6 +107,7 @@ async function fetchJournalContents() {
             // A text with choice lists asks for options when inserted; say so.
             label: item.choice_lists_count > 0 ? `${item.name} · ${t('journalContents.choices.badge')}` : item.name,
             content: item.content,
+            tooth_status: item.tooth_status,
         }))
     } catch (error: any) {
         state.error = error

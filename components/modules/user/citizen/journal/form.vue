@@ -286,6 +286,24 @@
                     {{ $t('citizens.citizenJournals.mentions.hint') }}
                     <span v-if="hasPredefinedContent">&middot; {{ $t('journalContents.slashHint') }}</span>
                 </p>
+                <!-- Put on the tooth chart with the note, so it is in sight until then and can be taken off again. -->
+                <div v-if="state.toothFindings.length > 0" data-testid="journal-tooth-findings"
+                    class="rounded-lg border border-gray-200 bg-slate-50 px-3 py-2 text-sm text-gray-700">
+                    <p :class="state.formJournal.is_draft ? 'text-amber-700' : ''">
+                        {{ $t(`journalContents.toothChart.${state.formJournal.is_draft ? 'notFromDraft' : props.formType === 'update' ? 'onUpdate' : 'onSave'}`) }}
+                    </p>
+                    <div class="mt-1.5 flex flex-wrap gap-2">
+                        <span v-for="(finding, index) in state.toothFindings" :key="index"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium ring-1 ring-gray-200">
+                            <Icon name="ph:tooth" class="size-3.5" aria-hidden="true" />
+                            {{ finding.fdi_number }} {{ surfaceLetters(finding.surfaces) }} · {{ $t(`citizens.toothChart.statuses.${finding.status}`) }}
+                            <button type="button" :aria-label="$t('journalContents.toothChart.remove')" class="text-gray-400 hover:text-gray-700"
+                                @click="state.toothFindings.splice(index, 1)">
+                                <Icon name="ph:x" class="size-3.5" aria-hidden="true" />
+                            </button>
+                        </span>
+                    </div>
+                </div>
                 <FormError :error="v$?.formJournal?.content?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.content?.[0]" />
             </div>
@@ -670,6 +688,7 @@
             @close="state.modal.isSelectJournalContent = false" @select="onSelectJournalContent" />
         <ModulesUserJournalContentModalChoices :isModalOpen="state.modal.isChoosingJournalContent"
             :content="state.choicesContent" :teeth="isDentalClinic ? state.options.teeth : []"
+            :toothStatus="state.choicesToothStatus" :recorded="state.recordedTeeth"
             @close="closeChoices"
             @insert="onChoicesInsert" />
 
@@ -730,6 +749,8 @@ import { formFieldConfigService } from '@/components/api/user/FormFieldConfigSer
 import { journalService } from '@/components/api/user/JournalService'
 import { journalNoteTagService } from '@/components/api/user/JournalNoteTagService'
 import { journalTitleService } from '@/components/api/user/JournalTitleService'
+import { toothChartService } from '@/components/api/user/ToothChartService'
+import { surfaceLetters, type ToothFinding } from '@/composables/journalToothFindings'
 import { teethService } from '@/components/api/user/TeethService'
 import { planService } from '@/components/api/user/PlanService'
 import { goalService } from '@/components/api/user/GoalService'
@@ -971,6 +992,10 @@ const state = reactive({
     },
     // A predefined text with choice lists, while its options are being chosen.
     choicesContent: '',
+    choicesToothStatus: null as string | null,
+    // The patient's tooth chart as it stands, and what this note adds to it.
+    recordedTeeth: [] as any[],
+    toothFindings: [] as ToothFinding[],
     // Audit P2.1/P2.2: lets the user see and deselect specific journals/plans
     // before AI generation, rather than the AI silently having access to
     // everything with no visibility or control.
@@ -1563,6 +1588,7 @@ watch(() => state.hasChanges, (hasChanges) => {
 async function setFormJournalFromSelected(journal: any) {
     setWellbeingFromJournal(journal)
     state.notifiedUsers = Array.isArray(journal.notified_users) ? journal.notified_users : []
+    if (journal.uuid !== state.formJournal.uuid) state.toothFindings = []
     state.formJournal = {
         id: journal.id,
         uuid: journal.uuid,
@@ -1713,7 +1739,7 @@ function submitForm() {
             isAutoSaving: state.isAutoSaving,
             formJournal: state.formJournal,
             // Spread into the save request by the modals (create and edit).
-            visitAndHours: visitAndHoursPayload(),
+            visitAndHours: { ...visitAndHoursPayload(), ...toothFindingsPayload() },
             pending_survey_answers: collectAnsweredSurveyPayloads(),
             // Only sent when the ruler is shown, so saving from a form without
             // it leaves the note's scores alone.
@@ -1750,13 +1776,37 @@ function onSelectJournalContent(selected: any) {
     const fields = toothFieldsIn(selected?.content)
     if (countChoiceLists(selected?.content) > 0 || (isDentalClinic.value && (fields.tooth || fields.surface))) {
         state.choicesContent = selected.content
+        state.choicesToothStatus = isDentalClinic.value ? selected.tooth_status ?? null : null
+        if (state.choicesToothStatus) fetchRecordedTeeth()
         state.modal.isChoosingJournalContent = true
         return
     }
     insertJournalContent(selected?.content ?? '')
 }
 
-function onChoicesInsert(html: string, toothUuids: string[] = []) {
+// What was meant for one patient's chart never follows the form to another.
+watch(() => props.draftCitizenUuid, () => { state.toothFindings = [] })
+
+// Only to say what is about to be replaced: the text can be inserted without it.
+async function fetchRecordedTeeth() {
+    state.recordedTeeth = []
+    try {
+        const response = await toothChartService.getChart(String(props.draftCitizenUuid || citizenUuid))
+        state.recordedTeeth = response?.data?.statuses ?? []
+    } catch {
+        state.recordedTeeth = []
+    }
+}
+
+// Not with an autosave: the chart changes when the person saves, once.
+function toothFindingsPayload() {
+    if (state.isAutoSaving || state.formJournal.is_draft || state.toothFindings.length === 0) return {}
+    return {
+        tooth_findings: state.toothFindings.map(({ tooth_uuid, status, surfaces }) => ({ tooth_uuid, status, surfaces })),
+    }
+}
+
+function onChoicesInsert(html: string, toothUuids: string[] = [], findings: ToothFinding[] = []) {
     state.modal.isChoosingJournalContent = false
     insertJournalContent(html)
     returnToNote()
@@ -1766,6 +1816,7 @@ function onChoicesInsert(html: string, toothUuids: string[] = []) {
         state.formJournal.is_for_teeth = true
         state.formJournal.teeth = [...new Set([...state.formJournal.teeth, ...toothUuids])]
     }
+    state.toothFindings.push(...findings)
 }
 
 function closeChoices() {

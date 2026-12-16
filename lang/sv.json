@@ -10282,6 +10282,17 @@
     },
     "journalContents": {
         "slashHint": "Skriv / för att infoga en sparad text.",
+        "toothChart": {
+            "status": "På tandkartan",
+            "none": "Uppdaterar inte tandkartan",
+            "statusHelp": "Texten kan också registrera tanden på tandkartan när anteckningen sparas. Den måste ha fältet för tand.",
+            "update": "Uppdatera tandkartan",
+            "replaces": "Ersätter det som står nu",
+            "onSave": "Läggs på tandkartan när anteckningen sparas:",
+            "onUpdate": "Läggs på tandkartan när du trycker på Uppdatera:",
+            "notFromDraft": "Ett utkast uppdaterar inte tandkartan. Avmarkera utkast om det ska med:",
+            "remove": "Ta bort från tandkartan"
+        },
         "toothFields": {
             "syntaxHint": "Skriv {tooth} och {surface} där tand och yta ska stå. De fylls i när texten infogas.",
             "addTooth": "Infoga tand",

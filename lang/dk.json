@@ -10282,6 +10282,17 @@
     },
     "journalContents": {
         "slashHint": "Skriv / for at indsætte en fast tekst.",
+        "toothChart": {
+            "status": "På tandkortet",
+            "none": "Opdaterer ikke tandkortet",
+            "statusHelp": "Teksten kan også registrere tanden på tandkortet, når notatet gemmes. Den skal have feltet for tand.",
+            "update": "Opdatér tandkortet",
+            "replaces": "Erstatter det der står nu",
+            "onSave": "Kommer på tandkortet, når notatet gemmes:",
+            "onUpdate": "Kommer på tandkortet, når du trykker Opdater:",
+            "notFromDraft": "Et udkast opdaterer ikke tandkortet. Fjern fluebenet ved Udkast, hvis det skal med:",
+            "remove": "Fjern fra tandkortet"
+        },
         "toothFields": {
             "syntaxHint": "Skriv {tooth} og {surface} der hvor tand og flade skal stå. Man udfylder dem, når teksten indsættes.",
             "addTooth": "Indsæt tand",

@@ -10282,6 +10282,17 @@
     },
     "journalContents": {
         "slashHint": "Skriv / for å sette inn en fast tekst.",
+        "toothChart": {
+            "status": "På tannkartet",
+            "none": "Oppdaterer ikke tannkartet",
+            "statusHelp": "Teksten kan også registrere tannen på tannkartet når notatet lagres. Den må ha feltet for tann.",
+            "update": "Oppdater tannkartet",
+            "replaces": "Erstatter det som står nå",
+            "onSave": "Kommer på tannkartet når notatet lagres:",
+            "onUpdate": "Kommer på tannkartet når du trykker Oppdater:",
+            "notFromDraft": "Et utkast oppdaterer ikke tannkartet. Fjern haken ved utkast hvis det skal med:",
+            "remove": "Fjern fra tannkartet"
+        },
         "toothFields": {
             "syntaxHint": "Skriv {tooth} og {surface} der tann og flate skal stå. De fylles ut når teksten settes inn.",
             "addTooth": "Sett inn tann",

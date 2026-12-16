@@ -55,6 +55,7 @@ const state = reactive({
     formJournalContent: {
         name: '',
         shortcut: '',
+        tooth_status: '',
         content: '',
     },
     isPageLoading: false,
@@ -67,6 +68,7 @@ async function saveJournalContent(journalContentDetails: any) {
         const params = {
             name: journalContentDetails.name,
             shortcut: journalContentDetails.shortcut || null,
+            tooth_status: journalContentDetails.tooth_status || null,
             content: journalContentDetails.content,
         }
         const response = await journalContentService.saveJournalContent(params)

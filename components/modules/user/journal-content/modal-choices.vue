@@ -49,6 +49,18 @@
                     </select>
                 </div>
 
+                <label v-if="updatesChart" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                    <input v-model="state.isOnChart" type="checkbox" data-testid="journal-choice-chart"
+                        class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
+                    <span>
+                        {{ $t('journalContents.toothChart.update') }}:
+                        <strong>{{ $t(`citizens.toothChart.statuses.${props.toothStatus}`) }}</strong>
+                        <span v-if="state.isOnChart && replaced.length > 0" class="block text-xs text-amber-700" data-testid="journal-choice-replaced">
+                            {{ $t('journalContents.toothChart.replaces') }}: {{ replaced.join(', ') }}
+                        </span>
+                    </span>
+                </label>
+
                 <div class="space-y-1">
                     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t('journalContents.choices.preview') }}</p>
                     <div class="prose prose-sm max-w-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3"
@@ -74,6 +86,7 @@ import { choiceOptionLabel, parseChoiceLists, resolveChoiceLists } from '@/compo
 import {
     hasChewingSurface, resolveToothFields, SURFACE_LETTERS, surfaceCode, toothFieldsIn, typedTeeth, unknownSurfaces,
 } from '@/composables/journalToothFields'
+import { findingsFor, replacedOnChart } from '@/composables/journalToothFindings'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
@@ -90,6 +103,15 @@ const props = defineProps({
         type: Array as () => any[],
         default: () => [],
     },
+    // What the text puts on the tooth chart, and what stands there now.
+    toothStatus: {
+        type: String as () => string | null,
+        default: null,
+    },
+    recorded: {
+        type: Array as () => any[],
+        default: () => [],
+    },
 })
 
 const emit = defineEmits(['close', 'insert'])
@@ -101,6 +123,7 @@ const state = reactive({
     // Never carried over from the last text: a tooth nobody typed must not end up in a note.
     tooth: '',
     surface: '',
+    isOnChart: true,
     isChecked: false,
 })
 
@@ -109,6 +132,7 @@ watch(() => props.isModalOpen, (isOpen) => {
     state.choices = lists.value.map(() => 0)
     state.tooth = ''
     state.surface = ''
+    state.isOnChart = true
     state.isChecked = false
     // After the dialog has put focus on its own close button.
     setTimeout(() => body.value?.querySelector<HTMLElement>('input, select')?.focus(), 50)
@@ -138,6 +162,13 @@ const surfaceProblem = computed(() => {
 })
 const toothError = computed(() => state.isChecked ? toothProblem.value : '')
 const surfaceError = computed(() => state.isChecked ? surfaceProblem.value : '')
+
+const updatesChart = computed(() => !!props.toothStatus && fields.value.tooth)
+const findings = computed(() => updatesChart.value && state.isOnChart && !toothProblem.value && !surfaceProblem.value
+    ? findingsFor(chosenTeeth.value, fields.value.surface ? surface.value : '', props.toothStatus as string)
+    : [])
+const replaced = computed(() => replacedOnChart(props.recorded, findings.value).map((row) =>
+    `${row.fdi_number} ${t(`citizens.toothChart.statuses.${row.status}`)} (${t(`citizens.toothChart.surfaces.${row.surface}`)})`))
 
 function toggleSurface(letter: string) {
     state.surface = surface.value.includes(letter)
@@ -179,6 +210,6 @@ const result = computed(() => {
 function insert() {
     state.isChecked = true
     if (toothProblem.value || surfaceProblem.value) return
-    emit('insert', result.value, chosenTeeth.value.map((tooth) => tooth.uuid))
+    emit('insert', result.value, chosenTeeth.value.map((tooth) => tooth.uuid), findings.value)
 }
 </script>
