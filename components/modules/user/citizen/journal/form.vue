@@ -846,7 +846,6 @@ const hasCarePlans = computed(() => userStore?.getUser?.company?.onboarding_pref
 // only offered there. Same rule as the other dental features: the industry's
 // system name, with the English industry name still counting until every
 // install is migrated.
-const usesPriceEstimates = usePriceEstimates()
 const isDentalClinic = computed(() => {
     const industry = userStore?.getUser?.company?.industry
 
@@ -856,6 +855,8 @@ const isDentalClinic = computed(() => {
 })
 const hasPredefinedContent = computed(() =>
     userStore.getUser?.company?.onboarding_preferences?.modules?.predefinedContent !== false)
+// Dental too: price estimates are theirs alone.
+const usesPriceEstimates = usePriceEstimates()
 // Dental clinics only: for everyone else "/" is just a character.
 const hasShortcuts = computed(() => isDentalClinic.value && hasPredefinedContent.value)
 const shortcuts = useShortcutFeed()
