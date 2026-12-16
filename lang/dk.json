@@ -1884,6 +1884,8 @@
                 "chat": "Besked"
             }
         },
+        "connectionLost": "Forbindelsen til Cody AI blev afbrudt. Prøv igen.",
+        "connectionLostWithFiles": "Forbindelsen blev afbrudt, mens Cody AI læste din fil. Prøv igen med én fil ad gangen. Er det en stor scannet PDF, så del den op i mindre filer.",
         "couldNotAnswer": "Jeg kunne ikke svare på det. Prøv igen - og bliver det ved, så sig det til en administrator.",
         "budgetSpent": "Jeres ekstra kapacitet er brugt, og dagens inkluderede svar er også brugt. Fyld op for at fortsætte i dag.",
         "allowanceLeft": "Det var dagens sidste inkluderede Cody AI-svar | {count} Cody AI-svar tilbage i dag | {count} Cody AI-svar tilbage i dag",

@@ -2,6 +2,7 @@ import { aIAssistantService } from '@/components/api/user/AIAssistantService'
 import { saveAs } from 'file-saver'
 import { fileSelectionProblem, filesFromHistory, isStorageFull, markKeptFiles, MAX_FILES } from '@/composables/codyFiles'
 import type { CodyFile } from '@/composables/codyFiles'
+import { connectionLostKey, isConnectionLost } from '@/composables/codyFailure'
 import { useIsDesktopApp } from '@/composables/useIsDesktopApp'
 import { ANSWER_FEEDBACK_REASONS, nextFeedback } from '@/composables/codyFeedback'
 import type { AnswerRating, AnswerFeedbackReason } from '@/composables/codyFeedback'
@@ -604,10 +605,10 @@ export function createCodyChat() {
                 fetchConversations()
             }
         } catch (error: any) {
-            reportFailure(error)
-            // Nothing was asked. The question and its files go back in the field,
-            // ready to send once there is room, unless something new is written there.
-            if (asked && isStorageFull(error) && !state.newMessage.trim() && state.files.length === 0) {
+            reportFailure(error, (asked?.files.length ?? 0) > 0)
+            // No answer came. The question and its files go back in the field,
+            // ready to send again, unless something new is written there.
+            if (asked && (isStorageFull(error) || isConnectionLost(error)) && !state.newMessage.trim() && state.files.length === 0) {
                 state.newMessage = asked.text
                 state.files = asked.files
                 state.mentionedEntities = asked.entities
@@ -627,7 +628,7 @@ export function createCodyChat() {
      *
      * The daily ceiling keeps the banner: that one carries a button.
      */
-    function reportFailure(error: any) {
+    function reportFailure(error: any, hadFiles = false) {
         const limited = rateLimitError(error)
 
         if (limited) {
@@ -638,7 +639,8 @@ export function createCodyChat() {
             return
         }
 
-        const message = typeof error?.message === 'string' ? error.message.trim() : ''
+        const lost = connectionLostKey(error, hadFiles)
+        const message = lost ? t(lost) : typeof error?.message === 'string' ? error.message.trim() : ''
 
         state.messages.push({
             type: 'bot',

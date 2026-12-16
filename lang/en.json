@@ -1884,6 +1884,8 @@
                 "chat": "Message"
             }
         },
+        "connectionLost": "The connection to Cody AI was lost. Try again.",
+        "connectionLostWithFiles": "The connection was lost while Cody AI was reading your file. Try again with one file at a time. If it is a large scanned PDF, split it into smaller files.",
         "couldNotAnswer": "I could not answer that. Try again - and if it keeps happening, tell an administrator.",
         "budgetSpent": "Your extra capacity is spent, and today's included answers are used too. Top up to carry on today.",
         "allowanceLeft": "That was today's last included Cody AI answer | {count} Cody AI answer left today | {count} Cody AI answers left today",
