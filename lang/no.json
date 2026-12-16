@@ -1711,6 +1711,8 @@
         },
         "tools": {
             "daily_brief": "Leser dagens oversikt",
+            "since_last_shift": "Leser hva som har skjedd siden du var her",
+            "draft_chat_message": "Skriver en melding",
             "my_shifts": "Leser vaktene dine",
             "my_tasks": "Leser oppgavene dine",
             "my_messages": "Teller uleste meldinger",
@@ -1752,6 +1754,8 @@
             "help": "Hvordan kan jeg hjelpe deg i dag?"
         },
         "quick": {
+            "nextStep": "Neste steg",
+            "sinceLast": "Hva har skjedd siden sist?",
             "title": "Kom i gang",
             "overview": "Gi meg en oversikt",
             "journal": "Skriv journalnotat",
@@ -1767,6 +1771,7 @@
             "fillHint": "skriv navn"
         },
         "quickPrompts": {
+            "sinceLast": "Hva har skjedd siden jeg var her sist?",
             "overview": "Gi meg en oversikt over dagen min",
             "journal": "Skriv et journalnotat for ",
             "shifts": "Hvilke vakter har jeg de neste sju dagene?",
