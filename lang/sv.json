@@ -20513,7 +20513,10 @@
     },
     "dentalRecalls": {
         "title": "Kallelser",
-        "help": "Patienter som ska kallas till kontroll. SMS, e-post och appnotiser skickas automatiskt. Brev och samtal står här, eftersom ett system inte kan utföra dem.",
+        "help": "Patienter som ska kallas till kontroll. SMS, e-post och appnotiser skickas automatiskt. Brev och samtal står här, eftersom ett system inte kan utföra dem. En patient som inte reagerar får en påminnelse till efter 14 dagar. Därefter står det Svarar inte. En patient som redan har en tid kallas inte.",
+        "notResponding": "Svarar inte",
+        "remindedTwice": "Påmind två gånger",
+        "hasAppointment": "Har tid",
         "overdueCount": "patienter är försenade",
         "daysOverdue": "dagar försenad",
         "markContacted": "Markera som kallad",

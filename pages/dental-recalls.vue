@@ -47,6 +47,21 @@
                             {{ $t('dentalRecalls.overdueCount') }}
                         </p>
 
+                        <!-- Reminded twice and still silent: these are the ones to ring. -->
+                        <button type="button" v-if="state.notRespondingCount > 0"
+                            @click="state.onlyNotResponding = !state.onlyNotResponding"
+                            :aria-pressed="state.onlyNotResponding" :class="[
+                                'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset transition',
+                                state.onlyNotResponding
+                                    ? 'bg-red-600 text-white ring-red-600'
+                                    : 'bg-red-50 text-red-700 ring-red-200 hover:bg-red-100'
+                            ]">
+                            <Icon name="ph:phone-call" class="size-4" />
+                            {{ $t('dentalRecalls.notResponding') }}
+                            <span class="tabular-nums">{{ state.notRespondingCount }}</span>
+                            <Icon name="ph:x" class="size-3.5" v-if="state.onlyNotResponding" />
+                        </button>
+
                         <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg overflow-x-auto">
                             <table class="min-w-full text-sm">
                                 <thead>
@@ -59,7 +74,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="recall in state.recalls" :key="recall.citizen_uuid"
+                                    <tr v-for="recall in visibleRecalls" :key="recall.citizen_uuid"
                                         class="border-t border-gray-100">
                                         <td class="px-4 py-3">
                                             <button type="button" class="font-medium text-primary hover:underline"
@@ -97,7 +112,8 @@
                                                     ? $t(`citizens.form.dental.recallChannel.${recall.recall_channel}`)
                                                     : $t('dentalRecalls.noChannel') }}
                                             </span>
-                                            <p class="text-xs text-amber-700" v-if="recall.needs_manual_contact">
+                                            <p class="text-xs text-amber-700"
+                                                v-if="recall.needs_manual_contact && !recall.next_appointment_at">
                                                 {{ $t('dentalRecalls.manual') }}
                                             </p>
                                             <p class="text-xs text-gray-500" v-else-if="!recall.auto_reminder">
@@ -106,6 +122,22 @@
                                         </td>
                                         <td class="px-4 py-3 text-gray-600 tabular-nums">
                                             {{ recall.last_reminder_sent_at ? formatDate(recall.last_reminder_sent_at) : '' }}
+                                            <p class="text-xs text-gray-500" v-if="recall.reminder_count > 1">
+                                                {{ $t('dentalRecalls.remindedTwice') }}
+                                            </p>
+                                            <!-- Has a time already: nobody needs to ring them. -->
+                                            <p class="mt-1" v-if="recall.next_appointment_at">
+                                                <span
+                                                    class="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200">
+                                                    <Icon name="ph:calendar-check" class="size-3.5" />
+                                                    {{ $t('dentalRecalls.hasAppointment') }}
+                                                    {{ formatDate(recall.next_appointment_at) }}
+                                                </span>
+                                            </p>
+                                            <span v-if="recall.is_not_responding"
+                                                class="mt-1 inline-flex rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-200">
+                                                {{ $t('dentalRecalls.notResponding') }}
+                                            </span>
                                         </td>
                                         <td class="px-4 py-3 text-right">
                                             <div class="inline-flex items-center gap-2">
@@ -153,6 +185,8 @@ const breadcrumbLinks = [{ name: 'dentalRecalls.title', translate: true, href: '
 const state = reactive({
     recalls: [] as any[],
     overdueCount: 0,
+    notRespondingCount: 0,
+    onlyNotResponding: false,
     withinDays: 30,
     isPageLoading: true,
     error: '',
@@ -170,6 +204,10 @@ const windowOptions = computed(() => [
     { value: 30, label: t('dentalRecalls.window.month') },
     { value: 90, label: t('dentalRecalls.window.quarter') },
 ])
+
+const visibleRecalls = computed(() => state.onlyNotResponding
+    ? state.recalls.filter((recall: any) => recall.is_not_responding)
+    : state.recalls)
 
 function channelIcon(channel: string | null): string {
     return {
@@ -192,6 +230,9 @@ async function load() {
         const response = await dentalRecallService.getRecalls({ within_days: state.withinDays })
         state.recalls = response?.data?.recalls || []
         state.overdueCount = response?.data?.overdue_count || 0
+        state.notRespondingCount = response?.data?.not_responding_count || 0
+        // The last one was just called: show the whole list again, not an empty one.
+        if (!state.notRespondingCount) state.onlyNotResponding = false
     } catch (error: any) {
         state.error = error?.message || ''
     } finally {
