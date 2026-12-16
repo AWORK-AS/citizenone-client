@@ -1665,6 +1665,8 @@
         "actions": {
             "copy": "Copy",
             "copied": "Copied",
+            "newAnswer": "New answer",
+            "toLatest": "Go to the latest",
             "copyFailed": "Could not copy the answer",
             "insert": "Insert",
             "stop": "Stop",
@@ -1711,6 +1713,8 @@
         },
         "tools": {
             "daily_brief": "Reading today's overview",
+            "since_last_shift": "Reading what happened while you were away",
+            "draft_chat_message": "Writing a message",
             "my_shifts": "Reading your shifts",
             "my_tasks": "Reading your tasks",
             "my_messages": "Counting unread messages",
@@ -1752,6 +1756,8 @@
             "help": "How can I help you today?"
         },
         "quick": {
+            "nextStep": "Next step",
+            "sinceLast": "What happened since last time?",
             "title": "Get started",
             "overview": "Give me an overview",
             "journal": "Write a journal note",
@@ -1767,6 +1773,7 @@
             "fillHint": "add a name"
         },
         "quickPrompts": {
+            "sinceLast": "What has happened since I was last here?",
             "overview": "Give me an overview of my day",
             "journal": "Write a journal note for ",
             "shifts": "What shifts do I have in the next seven days?",
@@ -6322,7 +6329,8 @@
                 "publishedSummary": "{count} shift(s) published for {employees} employee(s), {start} – {end}.",
                 "alreadyLiveSummary": "{count} shift(s) were already in the published schedule and were not added again.",
                 "nothingPublished": "No draft shifts matched the selected period and departments, so nothing was published.",
-                "remainingDrafts": "{count} draft shift(s) are still unpublished ({start} – {end}). Publish again with that period and the right departments to make them live."
+                "remainingDrafts": "{count} draft shift(s) are still unpublished ({start} – {end}). Publish again with that period and the right departments to make them live.",
+                "showRemaining": "Show the shifts in the draft"
             },
             "publishEmployees": {
                 "label": "Employees (optional)",
@@ -6412,6 +6420,8 @@
                 "button": "Delete all drafts",
                 "title": "Delete all draft schedules",
                 "confirmation": "Are you sure you want to delete all draft schedules for this company? This action cannot be undone.",
+                "confirmationCount": "You are about to delete {count} draft shift(s) across the whole company, from {start} to {end}. This covers all departments and employees and cannot be undone.",
+                "nothingToDelete": "There are no draft shifts to delete.",
                 "successAlert": "All draft schedules have been deleted."
             },
             "publish": "Publish",
@@ -20588,7 +20598,10 @@
     },
     "dentalRecalls": {
         "title": "Recalls",
-        "help": "Patients due for a check-up. SMS, email and app notifications go out automatically. Letters and phone calls are listed here, because a system cannot make them.",
+        "help": "Patients due for a check-up. SMS, email and app notifications go out automatically. Letters and phone calls are listed here, because a system cannot make them. A patient who does not react gets one more reminder after 14 days. After that they are marked Not responding. A patient who already has an appointment is not called in.",
+        "notResponding": "Not responding",
+        "remindedTwice": "Reminded twice",
+        "hasAppointment": "Has appointment",
         "overdueCount": "patients are overdue",
         "daysOverdue": "days overdue",
         "markContacted": "Mark as called in",

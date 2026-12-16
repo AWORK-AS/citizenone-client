@@ -1665,6 +1665,8 @@
         "actions": {
             "copy": "Kopiera",
             "copied": "Kopierat",
+            "newAnswer": "Nytt svar",
+            "toLatest": "Gå till det senaste",
             "copyFailed": "Kunde inte kopiera svaret",
             "insert": "Infoga",
             "stop": "Stoppa",
@@ -1711,6 +1713,8 @@
         },
         "tools": {
             "daily_brief": "Läser dagens överblick",
+            "since_last_shift": "Läser vad som hänt sedan du var här",
+            "draft_chat_message": "Skriver ett meddelande",
             "my_shifts": "Läser dina skift",
             "my_tasks": "Läser dina uppgifter",
             "my_messages": "Räknar olästa meddelanden",
@@ -1752,6 +1756,8 @@
             "help": "Hur kan jag hjälpa dig i dag?"
         },
         "quick": {
+            "nextStep": "Nästa steg",
+            "sinceLast": "Vad har hänt sedan sist?",
             "title": "Kom i gång",
             "overview": "Ge mig en överblick",
             "journal": "Skriv journalanteckning",
@@ -1767,6 +1773,7 @@
             "fillHint": "skriv namn"
         },
         "quickPrompts": {
+            "sinceLast": "Vad har hänt sedan jag var här senast?",
             "overview": "Ge mig en överblick över min dag",
             "journal": "Skriv en journalanteckning för ",
             "shifts": "Vilka skift har jag de kommande sju dagarna?",
@@ -6267,7 +6274,8 @@
                 "publishedSummary": "{count} pass publicerade för {employees} medarbetare, {start} – {end}.",
                 "alreadyLiveSummary": "{count} pass fanns redan i det publicerade schemat och lades inte till igen.",
                 "nothingPublished": "Inga utkastpass matchade den valda perioden och avdelningarna, så inget publicerades.",
-                "remainingDrafts": "{count} utkastpass är fortfarande opublicerade ({start} – {end}). Publicera igen med den perioden och rätt avdelningar för att göra dem aktiva."
+                "remainingDrafts": "{count} utkastpass är fortfarande opublicerade ({start} – {end}). Publicera igen med den perioden och rätt avdelningar för att göra dem aktiva.",
+                "showRemaining": "Visa passen i utkastet"
             },
             "publishEmployees": {
                 "label": "Medarbetare (valfritt)",
@@ -6357,6 +6365,8 @@
                 "button": "Radera alla utkast",
                 "title": "Radera alla utkastscheman",
                 "confirmation": "Är du säker på att du vill radera alla utkastscheman för detta företag? Denna åtgärd kan inte ångras.",
+                "confirmationCount": "Du håller på att radera {count} utkastpass i hela företaget, från {start} till {end}. Det gäller alla avdelningar och medarbetare och kan inte ångras.",
+                "nothingToDelete": "Det finns inga utkastpass att radera.",
                 "successAlert": "Alla utkastscheman har raderats."
             },
             "publish": "Publicera",
@@ -20503,7 +20513,10 @@
     },
     "dentalRecalls": {
         "title": "Kallelser",
-        "help": "Patienter som ska kallas till kontroll. SMS, e-post och appnotiser skickas automatiskt. Brev och samtal står här, eftersom ett system inte kan utföra dem.",
+        "help": "Patienter som ska kallas till kontroll. SMS, e-post och appnotiser skickas automatiskt. Brev och samtal står här, eftersom ett system inte kan utföra dem. En patient som inte reagerar får en påminnelse till efter 14 dagar. Därefter står det Svarar inte. En patient som redan har en tid kallas inte.",
+        "notResponding": "Svarar inte",
+        "remindedTwice": "Påmind två gånger",
+        "hasAppointment": "Har tid",
         "overdueCount": "patienter är försenade",
         "daysOverdue": "dagar försenad",
         "markContacted": "Markera som kallad",

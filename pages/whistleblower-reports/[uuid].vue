@@ -3,7 +3,7 @@
         <NuxtLayout name="user">
 
             <Head>
-                <Title>{{ state.report?.reference ?? $t('whistleblower.inbox.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <Title>{{ $t('whistleblower.inbox.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
             <template #breadcrumb>

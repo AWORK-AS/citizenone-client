@@ -29,7 +29,7 @@
             </template>
 
             <template #header>
-                <div class="flex items-center gap-x-3">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <span>{{ $t('dutySchedules.draft.pageTitle') }}</span>
                     <div class="flex items-center gap-1.5 bg-primary/10 border border-primary/20 rounded-lg px-2.5 py-1">
                         <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 5h2a1 1 0 001-1v-3a1 1 0 00-1-1h-2a1 1 0 00-1 1v3a1 1 0 001 1z"/></svg>
@@ -45,33 +45,34 @@
 
 
             <template #settings>
-                <div class="flex items-center gap-3">
-                <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5">
+                <div class="flex flex-wrap items-center gap-3" data-testid="draft-toolbar">
+                <div class="flex flex-wrap items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5">
                     <NuxtLink to="/schedules/draft/published"
                         class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:bg-white hover:text-primary hover:shadow-sm transition-all whitespace-nowrap">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         {{ $t('dutySchedules.published.seePrevious') }}
                     </NuxtLink>
-                    <div class="w-px h-4 bg-slate-200"></div>
+                    <div class="hidden xl:block w-px h-4 bg-slate-200"></div>
                     <button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:bg-white hover:text-primary hover:shadow-sm transition-all whitespace-nowrap"
                         @click="navigateTo('/schedules/draft/templates')">
                         <Icon name="ph:note" class="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{{ $t('dutySchedules.draftTemplates.draftTemplates') }}</span>
                     </button>
-                    <div class="w-px h-4 bg-slate-200"></div>
+                    <div class="hidden xl:block w-px h-4 bg-slate-200"></div>
                     <button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:bg-white hover:text-primary hover:shadow-sm transition-all whitespace-nowrap"
                         @click="state.modal.isPresetsOpen = true">
                         <Icon name="ph:list-dashes-bold" class="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{{ $t('dutySchedules.draft.preset.viewPresets') }}</span>
                     </button>
-                    <div class="w-px h-4 bg-slate-200"></div>
+                    <div class="hidden xl:block w-px h-4 bg-slate-200"></div>
                     <button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:bg-white hover:text-primary hover:shadow-sm transition-all whitespace-nowrap"
                         @click="state.modal.isSaveAsPresetOpen = true">
                         <Icon name="ph:floppy-disk" class="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{{ $t('dutySchedules.draft.preset.saveAsPreset') }}</span>
                     </button>
-                    <div class="w-px h-4 bg-slate-200"></div>
+                    <div class="hidden xl:block w-px h-4 bg-slate-200"></div>
                     <button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-red-500 hover:bg-white hover:text-red-600 hover:shadow-sm transition-all whitespace-nowrap"
+                        data-testid="draft-delete-all"
                         @click="state.modal.isDeleteAllOpen = true">
                         <Icon name="ph:trash" class="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{{ $t('dutySchedules.draft.deleteAll.button') }}</span>
@@ -87,8 +88,8 @@
                 </div>
             </template>
             <template #guided-tour>
-                <div class="flex items-center gap-2 flex-1">
-                    <div class="flex-1"></div>
+                <div class="flex flex-wrap items-center justify-end gap-2 flex-1" data-testid="draft-date-row">
+                    <div class="hidden sm:block flex-1"></div>
                     <!-- Uge/månedsvisning toggle - præcis som udgivet vagtplan -->
                     <div id="schedule-date-picker-target" class="flex items-center"></div>
                     <div class="hidden lg:block h-5 w-px bg-slate-200" />
@@ -138,7 +139,7 @@
 
                 <ModulesUserDutyScheduleDraftWeekView ref="weekView"
                     v-if="state.calendarView === 'week' && state.hasContext"
-                    :key="state.weekViewKey"
+                    :key="state.weekViewKey" :initialDate="state.initialDate"
                     @openPresets="state.modal.isPresetsOpen = true"
                     @openSavePreset="state.modal.isSaveAsPresetOpen = true"
                     @openPublish="state.modal.isPublishDraftOpen = true"
@@ -163,7 +164,7 @@
             <ModulesUserDutyScheduleDraftModalShiftTypes :isModalOpen="state.modal.isShowAllShiftTypes"
                 @close="state.modal.isShowAllShiftTypes = false" />
             <ModulesUserDutyScheduleDraftModalPublish :isModalOpen="state.modal.isPublishDraftOpen"
-                @close="state.modal.isPublishDraftOpen = false" />
+                @close="state.modal.isPublishDraftOpen = false" @showDrafts="showDrafts" />
             <ModulesUserDutyScheduleDraftModalSelectDepartment
                 :isModalOpen="state.modal.isSelectDepartmentModalOpen"
                 @close="state.modal.isSelectDepartmentModalOpen = false"
@@ -184,10 +185,15 @@
 const runtimeConfig = useRuntimeConfig()
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { useDepartmentStore } from '@/store/department'
+import { useDraftDutyScheduleStore } from '@/store/draft-duty-schedule'
+import { departmentService } from '@/components/api/user/DepartmentService'
+import { userService } from '@/components/api/user/UserService'
+import { isAllDepartments } from '@/utils/calendarExport'
 import { useI18n } from 'vue-i18n'
 
 const customPagesStore = useCustomPagesStore() as any
 const departmentStore = useDepartmentStore() as any
+const draftDutyScheduleStore = useDraftDutyScheduleStore() as any
 const weekView = ref<any>(null)
 
 const state = reactive({
@@ -195,6 +201,7 @@ const state = reactive({
     hasContext: true,
     hideBanner: false,
     weekViewKey: 0,
+    initialDate: '',
     modal: {
         isPublishDraftOpen: false,
         isShowAllShiftTypes: false,
@@ -215,6 +222,33 @@ onMounted(() => {
 function selectDepartment() {
     state.hasContext = true
     state.modal.isSelectDepartmentModalOpen = false
+}
+
+// From "x draft shifts are still unpublished" to the week they start in. The count
+// covers the whole company, so a chosen department could leave that week empty.
+// Remounting the week view also drops any search or filter hiding them.
+async function showDrafts(date: string) {
+    state.modal.isPublishDraftOpen = false
+    await switchToAllDepartments()
+    draftDutyScheduleStore.setCurrentPageNumber(1)
+    state.calendarView = 'week'
+    state.initialDate = date
+    state.weekViewKey++
+}
+
+async function switchToAllDepartments() {
+    if (isAllDepartments(departmentStore.getSelectedDepartmentName, departmentStore.getSelectedDepartment)) return
+    try {
+        const departments = await departmentService.getAllDepartments({})
+        const all = departments?.data?.find((item: any) => isAllDepartments(item?.name, item))
+        if (!all) return
+        await userService.updateSelectedDepartment({ department_uuid: all.uuid })
+        departmentStore.setSelectedDepartment(all)
+        departmentStore.setSelectedDepartmentName(all.name)
+        departmentStore.setSelectedDepartmentColor(all.color)
+    } catch {
+        // The week still opens, for the department already chosen.
+    }
 }
 
 function reloadPage() {

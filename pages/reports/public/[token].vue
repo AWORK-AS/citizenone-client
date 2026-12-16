@@ -1,7 +1,7 @@
 <template>
 
     <Head>
-        <Title>{{ state.report?.title ?? $t('citizenReports.reports') }} - {{ runtimeConfig?.public?.appName }}</Title>
+        <Title>{{ $t('citizenReports.reports') }} - {{ runtimeConfig?.public?.appName }}</Title>
     </Head>
 
     <LoadingSpinner :isActive="state.isLoading">

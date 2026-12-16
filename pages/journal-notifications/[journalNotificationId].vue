@@ -4,7 +4,7 @@
 
             <Head>
                 <Title>
-                    {{ state.journal?.data?.title }} - {{ runtimeConfig?.public?.appName }}
+                    {{ $t('journalNotifications.unreadJournalNotes') }} - {{ runtimeConfig?.public?.appName }}
                 </Title>
             </Head>
 

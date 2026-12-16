@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-[#F5F6F8]">
 
         <Head>
-            <Title>{{ $t('attendance.checkIn') }} – {{ state.protocol?.name ?? '' }}</Title>
+            <Title>{{ $t('attendance.checkIn') }} – {{ runtimeConfig?.public?.appName }}</Title>
         </Head>
 
         <!-- Top bar -->
@@ -138,6 +138,8 @@ import { citizenProtocolService } from '@/components/api/user/CitizenProtocolSer
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
+
+const runtimeConfig = useRuntimeConfig()
 
 const { formatLocalized } = useDatetimeFormatter()
 

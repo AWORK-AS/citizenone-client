@@ -3,7 +3,7 @@
         <NuxtLayout name="user">
 
             <Head>
-                <Title>{{ headline }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <Title>{{ $t('inquiries.inquiries') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
             <template #breadcrumb>

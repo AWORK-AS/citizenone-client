@@ -960,6 +960,13 @@
 
 <script setup lang="ts">
 const emit = defineEmits(['openPresets', 'openSavePreset', 'bannerClosed'])
+const props = defineProps({
+    // Opens the view on this day's week, employees with a shift that day first.
+    initialDate: {
+        type: String,
+        default: '',
+    },
+})
 import moment from 'moment'
 import { draftScheduleService } from '@/components/api/user/DraftScheduleService'
 import { useEntireShiftEdit } from '@/composables/useEntireShiftEdit'
@@ -984,7 +991,7 @@ const hasManageFavoritesAccess = computed(() => true)
 const departmentStore = useDepartmentStore()
 const draftDutyScheduleStore = useDraftDutyScheduleStore() as any
 const { formatNumber } = useNumberFormatter()
-const currentDate = ref(moment())
+const currentDate = ref(props.initialDate ? moment(props.initialDate) : moment())
 const month = computed(() => currentDate.value.format('MMMM'))
 const year = computed(() => currentDate.value.format('YYYY'))
 const expandedRecords = reactive([] as boolean[])
@@ -1087,7 +1094,7 @@ const state = reactive({
         showProgressBar: false,
         totalRequests: 0,
     },
-    selectedDate: moment().format('YYYY-MM-DD'),
+    selectedDate: currentDate.value.format('YYYY-MM-DD'),
     showAllShifts: false,
     showAllShiftTypes: false,
     showWarningDialog: false,
@@ -1105,7 +1112,7 @@ const state = reactive({
         sortField: 'firstname',
         sortOrder: 'ascend',
         // undefined follows the company default, null is turned off, a date is the picked day
-        firstShiftDate: undefined as string | null | undefined,
+        firstShiftDate: (props.initialDate || undefined) as string | null | undefined,
     },
     isRemoveShift: false,
     isUpdateShift: false,

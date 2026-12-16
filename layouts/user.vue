@@ -661,7 +661,10 @@
                                     <slot name="settings"></slot>
                                 </div>
                             </div>
-                            <div class="mt-3 flex justify-between items-center order-2" v-if="$slots.header">
+                            <!-- A toolbar that does not fit beside the title moves to the next line,
+                                 instead of pushing its last buttons outside the window. -->
+                            <div class="mt-3 flex justify-between items-center order-2"
+                                :class="$slots.settings && 'flex-wrap gap-y-2'" v-if="$slots.header">
                                 <h1 class="text-xl lg:text-2xl text-slate-900 font-semibold tracking-tight">
                                     <slot name="header"></slot>
                                 </h1>
