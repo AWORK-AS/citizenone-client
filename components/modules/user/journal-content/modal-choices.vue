@@ -111,10 +111,12 @@ watch(() => props.isModalOpen, (isOpen) => {
     state.surface = ''
     state.isChecked = false
     // After the dialog has put focus on its own close button.
-    setTimeout(() => body.value?.querySelector<HTMLElement>('input, select')?.focus(), 50)
+    if (isDental.value) setTimeout(() => body.value?.querySelector<HTMLElement>('input, select')?.focus(), 50)
 })
 
-const fields = computed(() => props.teeth.length > 0 ? toothFieldsIn(props.content) : { tooth: false, surface: false })
+// Writing without the mouse is for dental clinics; for others the dialog is as it was.
+const isDental = computed(() => props.teeth.length > 0)
+const fields = computed(() => isDental.value ? toothFieldsIn(props.content) : { tooth: false, surface: false })
 const toothNumbers = computed(() => typedTeeth(state.tooth))
 const chosenTeeth = computed(() => toothNumbers.value
     .map((number) => props.teeth.find((tooth) => String(tooth.fdi_number) === number))
@@ -147,7 +149,7 @@ function toggleSurface(letter: string) {
 
 function onEnter(event: KeyboardEvent) {
     // On a button, Enter presses that button.
-    if ((event.target as HTMLElement)?.tagName === 'BUTTON') return
+    if (!isDental.value || (event.target as HTMLElement)?.tagName === 'BUTTON') return
     event.preventDefault()
     insert()
 }

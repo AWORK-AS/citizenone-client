@@ -10,7 +10,7 @@
                 <FormError :error="v$?.formJournalContent?.name?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.name?.[0]" />
             </div>
-            <div class="space-y-1">
+            <div v-if="industryHasFeature('journalShortcuts')" class="space-y-1">
                 <FormLabel for="shortcut" :label="$t('journalContents.form.shortcut')" />
                 <div class="flex items-center gap-2">
                     <span class="text-gray-500" aria-hidden="true">/</span>
@@ -70,6 +70,7 @@ const props = defineProps({
 const emit = defineEmits(['closeModal', 'isPageLoading', 'submitForm'])
 
 const { t } = useI18n()
+const { industryHasFeature } = useIndustryFeatures()
 
 const editor = ref(ClassicEditor)
 const editorConfig = ref({
