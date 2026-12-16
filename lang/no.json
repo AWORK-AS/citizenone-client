@@ -20503,9 +20503,10 @@
     },
     "dentalRecalls": {
         "title": "Innkallinger",
-        "help": "Pasienter som skal innkalles til kontroll. SMS, e-post og appvarsler sendes automatisk. Brev og oppringninger står her, fordi et system ikke kan utføre dem. En pasient som ikke reagerer får én påminnelse til etter 14 dager. Deretter står det Svarer ikke.",
+        "help": "Pasienter som skal innkalles til kontroll. SMS, e-post og appvarsler sendes automatisk. Brev og oppringninger står her, fordi et system ikke kan utføre dem. En pasient som ikke reagerer får én påminnelse til etter 14 dager. Deretter står det Svarer ikke. En pasient som allerede har time blir ikke innkalt.",
         "notResponding": "Svarer ikke",
         "remindedTwice": "Påminnet to ganger",
+        "hasAppointment": "Har time",
         "overdueCount": "pasienter er forfalt",
         "daysOverdue": "dager over tiden",
         "markContacted": "Merk som innkalt",

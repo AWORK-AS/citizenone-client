@@ -112,7 +112,8 @@
                                                     ? $t(`citizens.form.dental.recallChannel.${recall.recall_channel}`)
                                                     : $t('dentalRecalls.noChannel') }}
                                             </span>
-                                            <p class="text-xs text-amber-700" v-if="recall.needs_manual_contact">
+                                            <p class="text-xs text-amber-700"
+                                                v-if="recall.needs_manual_contact && !recall.next_appointment_at">
                                                 {{ $t('dentalRecalls.manual') }}
                                             </p>
                                             <p class="text-xs text-gray-500" v-else-if="!recall.auto_reminder">
@@ -123,6 +124,15 @@
                                             {{ recall.last_reminder_sent_at ? formatDate(recall.last_reminder_sent_at) : '' }}
                                             <p class="text-xs text-gray-500" v-if="recall.reminder_count > 1">
                                                 {{ $t('dentalRecalls.remindedTwice') }}
+                                            </p>
+                                            <!-- Has a time already: nobody needs to ring them. -->
+                                            <p class="mt-1" v-if="recall.next_appointment_at">
+                                                <span
+                                                    class="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200">
+                                                    <Icon name="ph:calendar-check" class="size-3.5" />
+                                                    {{ $t('dentalRecalls.hasAppointment') }}
+                                                    {{ formatDate(recall.next_appointment_at) }}
+                                                </span>
                                             </p>
                                             <span v-if="recall.is_not_responding"
                                                 class="mt-1 inline-flex rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-200">
