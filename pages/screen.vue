@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <Title>{{ feed?.name ?? $t('infoScreenDisplay.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
+        <Title>{{ $t('infoScreenDisplay.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
     </Head>
 
     <div class="info-screen fixed inset-0 overflow-hidden bg-[#0a1f33] text-white" :class="{ 'cursor-none': !!feed }">

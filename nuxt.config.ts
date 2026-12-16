@@ -1,6 +1,7 @@
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'url'
 import VueI18nVitePlugin from '@intlify/unplugin-vue-i18n/vite'
+import { GOOGLE_TAG_PAGES } from './utils/googleTagPages'
 
 // Audit C-07: baseline security response headers applied to every route.
 // These are safe to enforce (no known breakage). The CSP is shipped as
@@ -93,19 +94,11 @@ export default defineNuxtConfig({
           async: true,
           defer: true,
         },
-        // Google Tag Manager. Not inside the duty schedule embedded on a
-        // customer's website: their visitors are not ours to track. Not on the
-        // company-invitation page either: its link carries a signed grant.
+        // Google Tag Manager, only where people log in and sign up. See
+        // utils/googleTagPages.ts for why it must never run on a page with citizens.
         {
-          innerHTML: `if(!location.pathname.startsWith('/embed/duty-schedules/')&&!location.pathname.startsWith('/accept-company-invite'))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-THK4R7KD');`,
+          innerHTML: `if(new RegExp('${GOOGLE_TAG_PAGES}').test(location.pathname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-THK4R7KD');`,
           tagPosition: 'head',
-        },
-      ],
-      // Google Tag Manager (noscript) — placed immediately after <body>
-      noscript: [
-        {
-          innerHTML: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-THK4R7KD" height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
-          tagPosition: 'bodyOpen',
         },
       ],
     }

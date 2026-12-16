@@ -3,7 +3,7 @@
         <NuxtLayout name="superadmin">
 
             <Head>
-                <Title>{{ state.company?.data?.name || $t('superadmin.companies.company') }} - {{
+                <Title>{{ $t('superadmin.companies.company') }} - {{
                     runtimeConfig?.public?.appName }}</Title>
             </Head>
             <template #header>{{ state.company?.data?.name || $t('superadmin.companies.company') }}</template>

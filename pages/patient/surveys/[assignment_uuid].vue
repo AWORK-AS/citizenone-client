@@ -3,7 +3,7 @@
         <NuxtLayout name="patient">
 
             <Head>
-                <Title>{{ state.survey?.survey?.title ?? $t('surveys.citizen.mySurveys') }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <Title>{{ $t('surveys.citizen.mySurveys') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
             <template #header>{{ state.survey?.survey?.title }}</template>
