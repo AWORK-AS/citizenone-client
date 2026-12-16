@@ -94,6 +94,24 @@
             "all": "Alla"
         }
     },
+    "recentNotes": {
+        "title": "Senaste anteckningar",
+        "show": "Visa senaste anteckningar",
+        "search": "Sök i anteckningar",
+        "start": "Från",
+        "end": "Till",
+        "sinceLast": "Sedan senaste rapport ({date})",
+        "noEarlierReport": "Ingen tidigare rapport – visar de senaste 30 dagarna",
+        "insert": "Infoga",
+        "inserted": "Anteckningen har infogats i rapporten",
+        "noTarget": "Rapporten har inget textfält att infoga anteckningen i",
+        "empty": "Inga anteckningar under perioden",
+        "more": "Visa fler",
+        "readMore": "Läs mer",
+        "readLess": "Visa mindre",
+        "error": "Anteckningarna kunde inte hämtas",
+        "templateNotice": "Anteckningar kan infogas när rapporten har sparats. Texten från mallen fylls i först när du sparar."
+    },
     "attachFromDocuments": {
         "computer": "Från datorn",
         "documents": "Från @:terms.citizenDefinite{''}s dokument",

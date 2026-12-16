@@ -94,6 +94,24 @@
             "all": "Alle"
         }
     },
+    "recentNotes": {
+        "title": "Seneste notater",
+        "show": "Vis seneste notater",
+        "search": "Søg i notater",
+        "start": "Fra",
+        "end": "Til",
+        "sinceLast": "Siden sidste rapport ({date})",
+        "noEarlierReport": "Ingen tidligere rapport – viser de sidste 30 dage",
+        "insert": "Indsæt",
+        "inserted": "Notatet er indsat i rapporten",
+        "noTarget": "Rapporten har intet tekstfelt at indsætte notatet i",
+        "empty": "Ingen notater i perioden",
+        "more": "Vis flere",
+        "readMore": "Læs mere",
+        "readLess": "Vis mindre",
+        "error": "Notaterne kunne ikke hentes",
+        "templateNotice": "Notater kan indsættes, når rapporten er gemt. Teksten fra skabelonen udfyldes først, når du gemmer."
+    },
     "attachFromDocuments": {
         "computer": "Fra computer",
         "documents": "Fra @:terms.citizenDefinite{''}s dokumenter",

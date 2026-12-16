@@ -94,6 +94,24 @@
             "all": "Alle"
         }
     },
+    "recentNotes": {
+        "title": "Siste notater",
+        "show": "Vis siste notater",
+        "search": "Søk i notater",
+        "start": "Fra",
+        "end": "Til",
+        "sinceLast": "Siden siste rapport ({date})",
+        "noEarlierReport": "Ingen tidligere rapport – viser de siste 30 dagene",
+        "insert": "Sett inn",
+        "inserted": "Notatet er satt inn i rapporten",
+        "noTarget": "Rapporten har ikke noe tekstfelt å sette notatet inn i",
+        "empty": "Ingen notater i perioden",
+        "more": "Vis flere",
+        "readMore": "Les mer",
+        "readLess": "Vis mindre",
+        "error": "Notatene kunne ikke hentes",
+        "templateNotice": "Notater kan settes inn når rapporten er lagret. Teksten fra malen fylles først ut når du lagrer."
+    },
     "attachFromDocuments": {
         "computer": "Fra datamaskin",
         "documents": "Fra @:terms.citizenDefinite{''}s dokumenter",
