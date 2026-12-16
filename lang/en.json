@@ -10935,7 +10935,8 @@
                 "inbox": "{count} mails moved to Inbox",
                 "trash": "{count} mails moved to Trash",
                 "archive": "{count} mails archived"
-            }
+            },
+            "notMoved": "{count} of the mails could not be moved. The list has been reloaded."
         },
         "backToMail": "Back to the mail"
     },

@@ -10935,7 +10935,8 @@
                 "inbox": "{count} e-poster flyttet til Innboks",
                 "trash": "{count} e-poster flyttet til Papirkurv",
                 "archive": "{count} e-poster arkivert"
-            }
+            },
+            "notMoved": "{count} av e-postene kunne ikke flyttes. Listen er lastet inn på nytt."
         },
         "backToMail": "Tilbake til e-posten"
     },

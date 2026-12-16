@@ -10935,7 +10935,8 @@
                 "inbox": "{count} mejl flyttade till Inkorgen",
                 "trash": "{count} mejl flyttade till Papperskorgen",
                 "archive": "{count} mejl arkiverade"
-            }
+            },
+            "notMoved": "{count} av mejlen kunde inte flyttas. Listan har laddats om."
         },
         "backToMail": "Tillbaka till meddelandet"
     },
