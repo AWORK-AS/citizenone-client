@@ -85,10 +85,12 @@ const { t } = useI18n()
 const KNOWN_TOOLS = [
     'daily_brief',
     'my_shifts',
+    'since_last_shift',
     'my_tasks',
     'my_messages',
     'create_task',
     'draft_journal_note',
+    'draft_chat_message',
     'refer_to_milo',
     'remember_about_me',
 ]

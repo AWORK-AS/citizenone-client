@@ -25,7 +25,7 @@ describe('starterMode', () => {
         }
         for (const l of ['en', 'sv', 'no']) assert.deepEqual(modes[l], modes.dk)
         assert.deepEqual(modes.dk, {
-            overview: 'send', journal: 'fill', shifts: 'send',
+            sinceLast: 'send', overview: 'send', journal: 'fill', shifts: 'send',
             citizenWeek: 'send', citizenGoals: 'send', citizenNote: 'fill',
             nextShift: 'send', myTasks: 'send', newTask: 'fill', unread: 'send', message: 'fill',
         })
@@ -53,7 +53,9 @@ describe('startersFor', async () => {
         assert.equal(keys('schedule')[0], 'nextShift')
         assert.deepEqual(keys('tasks').slice(0, 2), ['myTasks', 'newTask'])
         assert.equal(keys('messages')[0], 'unread')
-        assert.deepEqual(keys(null), ['overview', 'journal', 'message', 'shifts'])
+        assert.deepEqual(keys(null), ['sinceLast', 'overview', 'journal', 'message'])
+        // Without a schedule there is no last shift to count from.
+        assert.ok(!keys(null, { hasModule: (m) => m !== 'Duty Schedule', tasksEnabled: true }).includes('sinceLast'))
     })
     it('tags the open citizen only for starters about them', () => {
         const tagged = (group) => startersFor(group, all).filter((s) => s.openCitizen).map((s) => s.key)

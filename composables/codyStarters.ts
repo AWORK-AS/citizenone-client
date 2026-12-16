@@ -39,6 +39,8 @@ export interface StarterAccess {
 }
 
 const STARTER: Record<string, Starter> = {
+    // Counts from the user's own last shift, so it needs the schedule.
+    sinceLast: { key: 'sinceLast', icon: 'ph:arrow-u-up-left', module: 'Duty Schedule' },
     overview: { key: 'overview', icon: 'ph:file-text' },
     journal: { key: 'journal', icon: 'ph:pencil-simple-line', module: 'Journals' },
     shifts: { key: 'shifts', icon: 'ph:calendar-blank', module: 'Duty Schedule' },
@@ -57,9 +59,9 @@ const STARTER: Record<string, Starter> = {
  * a company without the page's own modules still gets a full row.
  */
 const PAGE_STARTERS: Record<string, string[]> = {
-    default: ['overview', 'journal', 'message', 'shifts'],
+    default: ['sinceLast', 'overview', 'journal', 'message', 'shifts'],
     citizen: ['citizenWeek', 'citizenGoals', 'citizenNote', 'overview'],
-    schedule: ['nextShift', 'shifts', 'overview', 'journal'],
+    schedule: ['nextShift', 'sinceLast', 'shifts', 'overview', 'journal'],
     tasks: ['myTasks', 'newTask', 'overview', 'shifts', 'journal'],
     messages: ['unread', 'overview', 'shifts', 'journal'],
 }

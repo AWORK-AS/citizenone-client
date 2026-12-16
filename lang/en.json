@@ -1711,6 +1711,8 @@
         },
         "tools": {
             "daily_brief": "Reading today's overview",
+            "since_last_shift": "Reading what happened while you were away",
+            "draft_chat_message": "Writing a message",
             "my_shifts": "Reading your shifts",
             "my_tasks": "Reading your tasks",
             "my_messages": "Counting unread messages",
@@ -1752,6 +1754,8 @@
             "help": "How can I help you today?"
         },
         "quick": {
+            "nextStep": "Next step",
+            "sinceLast": "What happened since last time?",
             "title": "Get started",
             "overview": "Give me an overview",
             "journal": "Write a journal note",
@@ -1767,6 +1771,7 @@
             "fillHint": "add a name"
         },
         "quickPrompts": {
+            "sinceLast": "What has happened since I was last here?",
             "overview": "Give me an overview of my day",
             "journal": "Write a journal note for ",
             "shifts": "What shifts do I have in the next seven days?",

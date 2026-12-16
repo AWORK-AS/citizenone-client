@@ -218,6 +218,19 @@
                             </template>
                         </div>
 
+                        <!-- The next step: the citizen is tagged again and the sentence is
+                        started in the field. Nothing is sent from here. -->
+                        <div v-if="index === state.messages.length - 1 && followUps.length" role="group"
+                            :aria-label="$t('assistants.quick.nextStep')" class="mt-2 flex flex-wrap gap-1.5">
+                            <button v-for="followUp in followUps" :key="followUp.key" type="button"
+                                :disabled="!canFollowUp"
+                                @click="startFollowUp($t(`assistants.quickPrompts.${followUp.key}`), message.about)"
+                                class="flex min-h-8 items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-blue-700 transition-colors hover:border-blue-700 disabled:opacity-50">
+                                <Icon :name="followUp.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+                                {{ $t(`assistants.quick.${followUp.key}`) }}
+                            </button>
+                        </div>
+
                         <!-- Why it was bad, in one tap. Asked only right after the thumbs
                         down, and never required: the thumbs alone is already saved. -->
                         <div v-if="message.feedbackGiven && message.feedback === 'down'"
@@ -338,6 +351,7 @@ import { useUserStore } from '@/store/user'
 import { useCodyChat, ANSWER_FEEDBACK_REASONS } from '@/composables/useCodyChat'
 import type { CodyMessage } from '@/composables/useCodyChat'
 import { starterMode, starterGroup, startersFor, type Starter } from '@/composables/codyStarters'
+import { followUpsFor, mayReplaceDraft } from '@/composables/codyFollowUps'
 import { splitWords, nextShown, revealedText } from '@/composables/codyReveal'
 import { companyHasModule } from '@/composables/pageAccess'
 import { CODY_MEMORY_PAGE } from '@/composables/codyMemory'
@@ -369,6 +383,7 @@ const {
     declineMemory,
     regenerateAnswer,
     useStarter,
+    startFollowUp,
     tagOpenCitizen,
     stopGenerating,
     downloadFile,
@@ -390,14 +405,26 @@ async function onStarter(starter: Starter, prompt: string) {
     else useStarter(prompt)
 }
 
-const starters = computed(() => {
+const access = computed(() => {
     const company = userStore.getUser?.company
 
-    return startersFor(starterGroup(page.value?.key, String(route.name ?? '')), {
+    return {
         hasModule: (name: string) => companyHasModule(company?.module_pages, name),
         tasksEnabled: !!company?.tasks_workflow_enabled,
-    })
+    }
 })
+
+const starters = computed(() => startersFor(starterGroup(page.value?.key, String(route.name ?? '')), access.value))
+
+// Only under the newest answer, and not while the next one is on its way.
+const followUps = computed(() => state.isGeneratingResponse || state.isStreaming
+    ? []
+    : followUpsFor(state.messages[state.messages.length - 1], access.value))
+
+const canFollowUp = computed(() => mayReplaceDraft(
+    state.newMessage,
+    followUps.value.map((followUp) => t(`assistants.quickPrompts.${followUp.key}`)),
+))
 
 const RATINGS = [
     { value: 'up', icon: 'ph:thumbs-up' },
