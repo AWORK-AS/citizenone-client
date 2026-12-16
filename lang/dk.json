@@ -20588,7 +20588,9 @@
     },
     "dentalRecalls": {
         "title": "Indkaldelser",
-        "help": "Patienter der skal indkaldes til kontrol. SMS, e-mail og app-beskeder sendes automatisk. Brev og opkald står her, fordi et system ikke kan foretage dem.",
+        "help": "Patienter der skal indkaldes til kontrol. SMS, e-mail og app-beskeder sendes automatisk. Brev og opkald står her, fordi et system ikke kan foretage dem. En patient der ikke reagerer får en påmindelse mere efter 14 dage. Derefter står der Svarer ikke.",
+        "notResponding": "Svarer ikke",
+        "remindedTwice": "Påmindet to gange",
         "overdueCount": "patienter er overskredet",
         "daysOverdue": "dage over tid",
         "markContacted": "Markér som indkaldt",

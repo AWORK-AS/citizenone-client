@@ -20588,7 +20588,9 @@
     },
     "dentalRecalls": {
         "title": "Recalls",
-        "help": "Patients due for a check-up. SMS, email and app notifications go out automatically. Letters and phone calls are listed here, because a system cannot make them.",
+        "help": "Patients due for a check-up. SMS, email and app notifications go out automatically. Letters and phone calls are listed here, because a system cannot make them. A patient who does not react gets one more reminder after 14 days. After that they are marked Not responding.",
+        "notResponding": "Not responding",
+        "remindedTwice": "Reminded twice",
         "overdueCount": "patients are overdue",
         "daysOverdue": "days overdue",
         "markContacted": "Mark as called in",
