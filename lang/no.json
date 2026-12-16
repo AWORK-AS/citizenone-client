@@ -10291,9 +10291,57 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "slashHint": "Skriv / for å sette inn en fast tekst.",
+        "toothChart": {
+            "status": "På tannkartet",
+            "none": "Oppdaterer ikke tannkartet",
+            "statusHelp": "Teksten kan også registrere tannen på tannkartet når notatet lagres. Den må ha feltet for tann.",
+            "update": "Oppdater tannkartet",
+            "replaces": "Erstatter det som står nå",
+            "onSave": "Kommer på tannkartet når notatet lagres:",
+            "onUpdate": "Kommer på tannkartet når du trykker Oppdater:",
+            "notFromDraft": "Et utkast oppdaterer ikke tannkartet. Fjern haken ved utkast hvis det skal med:",
+            "remove": "Fjern fra tannkartet"
+        },
+        "priceEstimate": {
+            "markDone": "Marker som utført på prisoverslag {number}",
+            "done": {
+                "onSave": "Markeres som utført når notatet lagres:",
+                "onUpdate": "Markeres som utført når du trykker Oppdater:",
+                "notFromDraft": "Markeres ikke som utført så lenge notatet er et utkast:",
+                "remove": "Ikke marker som utført"
+            },
+            "service": "På prisoverslaget",
+            "none": "Kommer ikke på prisoverslaget",
+            "serviceHelp": "Teksten kan også legge en tjeneste fra prislisten på pasientens prisoverslag når notatet lagres.",
+            "addTo": "Legg på prisoverslag {number}",
+            "addToNew": "Legg på et nytt prisoverslag",
+            "already": "Står allerede på prisoverslag {number}",
+            "onSave": "Kommer på prisoverslaget når notatet lagres:",
+            "onUpdate": "Kommer på prisoverslaget når du trykker Oppdater:",
+            "notFromDraft": "Kommer ikke på prisoverslaget så lenge notatet er et utkast:",
+            "remove": "Fjern fra prisoverslaget"
+        },
+        "toothFields": {
+            "syntaxHint": "Skriv {tooth} og {surface} der tann og flate skal stå. De fylles ut når teksten settes inn.",
+            "addTooth": "Sett inn tann",
+            "addSurface": "Sett inn flate",
+            "tooth": "Tann",
+            "toothPlaceholder": "f.eks. 36 eller 36, 37",
+            "surface": "Flate",
+            "surfacePlaceholder": "f.eks. mod",
+            "needTooth": "Skriv nummeret på tannen.",
+            "unknownTooth": "Tann {tooth} finnes ikke.",
+            "needSurface": "Velg minst én flate.",
+            "unknownSurface": "Ukjent flate: {surface}. Bruk M, O, D, B eller L.",
+            "frontTooth": "En fortann har ingen tyggeflate (O)."
+        },
         "addnNewJournalContent": "Nytt journalinnhold",
         "editJournalContent": "Rediger journalinnhold",
         "form": {
+            "shortcut": "Snarvei",
+            "shortcutPlaceholder": "f.eks. fyll",
+            "shortcutHelp": "Skriv skråstrek og snarveien i et notat, så settes teksten inn. Snarveien er ett ord.",
             "alert": {
                 "journalContentSuccessfullyUpdated": "Journalinnhold ble oppdatert",
                 "newJournalContentSuccessfullySaved": "Journalinnhold ble lagret"
@@ -10305,6 +10353,7 @@
         "newJournalContent": "Nytt journalinnhold",
         "selectJournalContent": "Velg journalinnhold",
         "table": {
+            "shortcut": "Snarvei",
             "actions": {
                 "delete": "Slett",
                 "edit": "Rediger"

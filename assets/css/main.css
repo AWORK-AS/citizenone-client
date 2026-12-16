@@ -1406,6 +1406,12 @@ body > .multiselect-dropdown { z-index: 106 !important; }
     font-weight: 600;
 }
 
+/* The row that Enter takes is dark: white text on it. */
+.ck.ck-mentions .ck-button.ck-on .co-shortcut-item .co-mention-item__name,
+.ck.ck-mentions .ck-button.ck-on .co-shortcut-item .co-mention-item__badge {
+    color: #fff;
+}
+
 /* ----------------------------------------------------------------------------------------------------
     Toasts
 

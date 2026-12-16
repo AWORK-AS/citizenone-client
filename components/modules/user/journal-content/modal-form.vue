@@ -10,6 +10,17 @@
                 <FormError :error="v$?.formJournalContent?.name?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.name?.[0]" />
             </div>
+            <div v-if="industryHasFeature('journalShortcuts')" class="space-y-1">
+                <FormLabel for="shortcut" :label="$t('journalContents.form.shortcut')" />
+                <div class="flex items-center gap-2">
+                    <span class="text-gray-500" aria-hidden="true">/</span>
+                    <FormTextField id="shortcut" name="shortcut" :maxLength="30"
+                        :placeholder="$t('journalContents.form.shortcutPlaceholder')"
+                        v-model="state.formJournalContent.shortcut" />
+                </div>
+                <p class="text-xs text-gray-500">{{ $t('journalContents.form.shortcutHelp') }}</p>
+                <FormError :error="props?.error?.errors?.shortcut?.[0]" />
+            </div>
             <div class="space-y-1">
                 <p class="text-sm text-gray-600">
                     {{ $t('journalContents.form.content') }}
@@ -20,6 +31,20 @@
                 <FormError :error="v$?.formJournalContent?.content?.$errors[0]?.$message.toString()" />
                 <FormError :error="props?.error?.errors?.content?.[0]" />
             </div>
+            <div v-if="industryHasFeature('toothChart')" class="space-y-1">
+                <FormLabel for="tooth_status" :label="$t('journalContents.toothChart.status')" />
+                <select id="tooth_status" v-model="state.formJournalContent.tooth_status" data-testid="tooth-status"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#174560]">
+                    <option value="">{{ $t('journalContents.toothChart.none') }}</option>
+                    <option v-for="status in TOOTH_STATUSES" :key="status" :value="status">
+                        {{ $t(`citizens.toothChart.statuses.${status}`) }}
+                    </option>
+                </select>
+                <p class="text-xs text-gray-500">{{ $t('journalContents.toothChart.statusHelp') }}</p>
+                <FormError :error="props?.error?.errors?.tooth_status?.[0]" />
+            </div>
+            <ModulesUserJournalContentServiceSelect v-model="state.formJournalContent.service_uuid"
+                :error="props?.error?.errors?.service_uuid?.[0]" />
         </div>
         <div class="mt-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -40,6 +65,7 @@ import ClassicEditor from '@/utils/editor'
 import { useVuelidate } from "@vuelidate/core"
 import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from "vue-i18n"
+import { TOOTH_STATUSES } from '@/composables/journalToothFindings'
 import type { Error } from '@/types'
 
 const props = defineProps({
@@ -59,6 +85,7 @@ const props = defineProps({
 const emit = defineEmits(['closeModal', 'isPageLoading', 'submitForm'])
 
 const { t } = useI18n()
+const { industryHasFeature } = useIndustryFeatures()
 
 const editor = ref(ClassicEditor)
 const editorConfig = ref({
@@ -80,6 +107,9 @@ const state = reactive({
     error: {} as Error,
     formJournalContent: {
         name: '',
+        shortcut: '',
+        tooth_status: '',
+        service_uuid: null as string | null,
         content: '',
     },
 })
@@ -107,6 +137,9 @@ watch(() => props.selectedJournalContent, (newValue: any) => {
     if (newValue != null) {
         state.formJournalContent = {
             name: newValue.name,
+            shortcut: newValue.shortcut ?? '',
+            tooth_status: newValue.tooth_status ?? '',
+            service_uuid: newValue.service_uuid ?? null,
             content: newValue.content,
         }
     }
