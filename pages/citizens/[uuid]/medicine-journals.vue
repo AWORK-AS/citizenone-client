@@ -164,7 +164,7 @@
                 </div>
 
                 <!-- TOOLBAR -->
-                <div class="flex flex-col-reverse xl:flex-row justify-between gap-3">
+                <div class="flex flex-col-reverse xl:flex-row xl:flex-wrap-reverse justify-between gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <div class="flex items-center bg-gray-100 rounded-lg p-1 gap-1 max-w-full overflow-x-auto">
                             <button v-for="mode in viewModes" :key="mode.key" @click="state.viewMode = mode.key"
@@ -189,8 +189,8 @@
                             </button>
                         </div>
                     </div>
-                    <!-- Find + actions: search flexes/shrinks, buttons stay on one line -->
-                    <div class="flex items-center gap-2 flex-wrap xl:flex-nowrap xl:flex-1 xl:min-w-0 xl:justify-end">
+                    <!-- Find + actions: moves to its own line when it does not fit next to the view switcher -->
+                    <div class="flex items-center gap-2 flex-wrap xl:flex-auto xl:justify-end">
                         <div class="w-full sm:flex-1 sm:min-w-0 lg:flex-none lg:w-64">
                             <TableSearch @search="handleSearch" />
                         </div>
@@ -209,7 +209,7 @@
                         <!-- Secondary actions: buttons on wide screens, folded into the "..."
                              menu below xl - they only fit inline from ~1220px up, and below that
                              they pushed search and filter off the edge of the toolbar. -->
-                        <div class="hidden xl:flex items-center gap-2">
+                        <div class="hidden xl:flex xl:flex-wrap items-center gap-2">
                             <FormButton buttonStyle="action" class="rounded-md shrink-0"
                                 @click="state.modal.isNewPouringOpen = true"
                                 v-if="isAtLeast('Admin') || can('create_citizen_medicine')">

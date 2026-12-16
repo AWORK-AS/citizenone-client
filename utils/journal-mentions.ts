@@ -117,9 +117,10 @@ export function MentionCustomization(editor: any) {
 }
 
 /**
- * Mention config shared by the journal content and note editors.
+ * Mention config shared by the journal content and note editors. `extraFeeds`
+ * adds other markers, such as "/" for predefined texts.
  */
-export function mentionConfig() {
+export function mentionConfig(extraFeeds: object[] = []) {
     return {
         dropdownLimit: 8,
         feeds: [
@@ -129,6 +130,7 @@ export function mentionConfig() {
                 itemRenderer: renderMentionItem,
                 minimumCharacters: 0,
             },
+            ...extraFeeds,
         ],
     }
 }

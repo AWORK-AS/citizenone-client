@@ -16,6 +16,24 @@
                 {{ $t('journalContents.choices.addList') }}
             </button>
         </div>
+        <!-- Dental clinics only: filled in when the text is inserted (see composables/journalToothFields). -->
+        <div v-if="industryHasFeature('toothChart')" class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-gray-600">{{ $t('journalContents.toothFields.syntaxHint', toothTokens) }}</p>
+            <div class="flex gap-2">
+                <button type="button" data-testid="tooth-field-insert"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[#174560] ring-1 ring-gray-200 hover:bg-gray-100"
+                    @click="emit('insert', toothTokens.tooth)">
+                    <Icon name="ph:tooth" class="size-4" aria-hidden="true" />
+                    {{ $t('journalContents.toothFields.addTooth') }}
+                </button>
+                <button type="button" data-testid="surface-field-insert"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[#174560] ring-1 ring-gray-200 hover:bg-gray-100"
+                    @click="emit('insert', toothTokens.surface)">
+                    <Icon name="ph:grid-four" class="size-4" aria-hidden="true" />
+                    {{ $t('journalContents.toothFields.addSurface') }}
+                </button>
+            </div>
+        </div>
         <div v-if="state.isOpen" class="space-y-2">
             <FormLabel for="choice_list_options" :label="$t('journalContents.choices.optionsLabel')" />
             <textarea id="choice_list_options" v-model="state.options" rows="3" data-testid="choice-list-options"
@@ -37,9 +55,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { choiceListToken } from '@/composables/journalChoiceLists'
+import { toothFieldTokens } from '@/composables/journalToothFields'
 
 const emit = defineEmits(['insert'])
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const { industryHasFeature } = useIndustryFeatures()
+
+const toothTokens = computed(() => toothFieldTokens(locale.value))
 
 // The example list, built from the placeholder: braces and bars cannot sit in
 // a vue-i18n message, which reads them as its own syntax.

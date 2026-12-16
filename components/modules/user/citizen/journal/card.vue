@@ -143,8 +143,7 @@
                 </div>
                 <div class="text-sm">
                     <p v-for="(tooth, index) in journal?.teeth" :key="index">
-                        {{ tooth?.number }}.
-                        {{ language.locale.value === 'en' ? tooth?.en_name : tooth?.dk_name }}
+                        {{ toothLabel(tooth, language.locale.value) }}
                     </p>
                 </div>
                 <p class="text-xs">
@@ -216,6 +215,7 @@
 </template>
 
 <script setup lang="ts">
+import { toothLabel } from '@/composables/journalToothFields'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { useTerminology } from '@/composables/useTerminology'
