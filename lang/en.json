@@ -10293,6 +10293,18 @@
             "notFromDraft": "A draft does not update the tooth chart. Untick draft to include it:",
             "remove": "Remove from the tooth chart"
         },
+        "priceEstimate": {
+            "service": "On the price estimate",
+            "none": "Does not go on the price estimate",
+            "serviceHelp": "The text can also put a service from the price list on the patient's price estimate when the note is saved.",
+            "addTo": "Add to price estimate {number}",
+            "addToNew": "Add to a new price estimate",
+            "already": "Already on price estimate {number}",
+            "onSave": "Goes on the price estimate when the note is saved:",
+            "onUpdate": "Goes on the price estimate when you press Update:",
+            "notFromDraft": "Does not go on the price estimate while the note is a draft:",
+            "remove": "Remove from the price estimate"
+        },
         "toothFields": {
             "syntaxHint": "Write {tooth} and {surface} where the tooth and surface belong. They are filled in when the text is inserted.",
             "addTooth": "Insert tooth",

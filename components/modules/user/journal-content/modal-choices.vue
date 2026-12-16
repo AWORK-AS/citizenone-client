@@ -61,6 +61,18 @@
                     </span>
                 </label>
 
+                <label v-if="props.service" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                    <input v-model="isOnEstimate" type="checkbox" data-testid="journal-choice-estimate"
+                        class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
+                    <span>
+                        {{ draft ? $t('journalContents.priceEstimate.addTo', { number: draft.estimate_number }) : $t('journalContents.priceEstimate.addToNew') }}:
+                        <strong>{{ props.service.name }}{{ price }}</strong>
+                        <span v-if="already.length > 0" class="block text-xs text-amber-700" data-testid="journal-choice-already">
+                            {{ $t('journalContents.priceEstimate.already', { number: already.join(', ') }) }}
+                        </span>
+                    </span>
+                </label>
+
                 <div class="space-y-1">
                     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t('journalContents.choices.preview') }}</p>
                     <div class="prose prose-sm max-w-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3"
@@ -86,7 +98,9 @@ import { choiceOptionLabel, parseChoiceLists, resolveChoiceLists } from '@/compo
 import {
     hasChewingSurface, resolveToothFields, SURFACE_LETTERS, surfaceCode, toothFieldsIn, typedTeeth, unknownSurfaces,
 } from '@/composables/journalToothFields'
+import { alreadyOnEstimate, estimateLinesFor, openDraft, type TextService } from '@/composables/journalEstimateLines'
 import { findingsFor, replacedOnChart } from '@/composables/journalToothFindings'
+import moment from 'moment'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
@@ -112,10 +126,19 @@ const props = defineProps({
         type: Array as () => any[],
         default: () => [],
     },
+    // What the text puts on the price estimate, and the estimates the patient has.
+    service: {
+        type: Object as () => TextService | null,
+        default: null,
+    },
+    estimates: {
+        type: Array as () => any[],
+        default: () => [],
+    },
 })
 
 const emit = defineEmits(['close', 'insert'])
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const body = ref<HTMLElement | null>(null)
 
 const state = reactive({
@@ -124,6 +147,8 @@ const state = reactive({
     tooth: '',
     surface: '',
     isOnChart: true,
+    // Null until the person decides: then it follows whether the work is there already.
+    isOnEstimate: null as boolean | null,
     isChecked: false,
 })
 
@@ -133,6 +158,7 @@ watch(() => props.isModalOpen, (isOpen) => {
     state.tooth = ''
     state.surface = ''
     state.isOnChart = true
+    state.isOnEstimate = null
     state.isChecked = false
     // After the dialog has put focus on its own close button.
     setTimeout(() => body.value?.querySelector<HTMLElement>('input, select')?.focus(), 50)
@@ -169,6 +195,18 @@ const findings = computed(() => updatesChart.value && state.isOnChart && !toothP
     : [])
 const replaced = computed(() => replacedOnChart(props.recorded, findings.value).map((row) =>
     `${row.fdi_number} ${t(`citizens.toothChart.statuses.${row.status}`)} (${t(`citizens.toothChart.surfaces.${row.surface}`)})`))
+
+const estimateLines = computed(() => props.service && !toothProblem.value ? estimateLinesFor(props.service, chosenTeeth.value) : [])
+const draft = computed(() => openDraft(props.estimates, moment().format('YYYY-MM-DD')))
+const already = computed(() => alreadyOnEstimate(props.estimates, estimateLines.value))
+const isOnEstimate = computed({
+    get: () => state.isOnEstimate ?? already.value.length === 0,
+    set: (value: boolean) => { state.isOnEstimate = value },
+})
+const price = computed(() => props.service?.unit_price == null ? '' : `, ${new Intl.NumberFormat(locale.value === 'en' ? 'en-GB' : 'da-DK', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+}).format(props.service.unit_price)}`)
 
 function toggleSurface(letter: string) {
     state.surface = surface.value.includes(letter)
@@ -210,6 +248,7 @@ const result = computed(() => {
 function insert() {
     state.isChecked = true
     if (toothProblem.value || surfaceProblem.value) return
-    emit('insert', result.value, chosenTeeth.value.map((tooth) => tooth.uuid), findings.value)
+    emit('insert', result.value, chosenTeeth.value.map((tooth) => tooth.uuid), findings.value,
+        isOnEstimate.value ? estimateLines.value : [])
 }
 </script>

@@ -10293,6 +10293,18 @@
             "notFromDraft": "Et udkast opdaterer ikke tandkortet. Fjern fluebenet ved Udkast, hvis det skal med:",
             "remove": "Fjern fra tandkortet"
         },
+        "priceEstimate": {
+            "service": "På prisoverslaget",
+            "none": "Kommer ikke på prisoverslaget",
+            "serviceHelp": "Teksten kan også lægge en ydelse fra prislisten på patientens prisoverslag, når notatet gemmes.",
+            "addTo": "Læg på prisoverslag {number}",
+            "addToNew": "Læg på et nyt prisoverslag",
+            "already": "Står allerede på prisoverslag {number}",
+            "onSave": "Kommer på prisoverslaget, når notatet gemmes:",
+            "onUpdate": "Kommer på prisoverslaget, når du trykker Opdater:",
+            "notFromDraft": "Kommer ikke på prisoverslaget, så længe notatet er et udkast:",
+            "remove": "Fjern fra prisoverslaget"
+        },
         "toothFields": {
             "syntaxHint": "Skriv {tooth} og {surface} der hvor tand og flade skal stå. Man udfylder dem, når teksten indsættes.",
             "addTooth": "Indsæt tand",

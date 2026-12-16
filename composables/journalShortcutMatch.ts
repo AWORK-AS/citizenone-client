@@ -5,6 +5,7 @@ export interface ShortcutText {
     shortcut: string | null
     content: string
     tooth_status?: string | null
+    service?: { uuid: string; name: string; unit_price: number | null; is_active?: boolean } | null
 }
 
 /**

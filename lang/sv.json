@@ -10293,6 +10293,18 @@
             "notFromDraft": "Ett utkast uppdaterar inte tandkartan. Avmarkera utkast om det ska med:",
             "remove": "Ta bort från tandkartan"
         },
+        "priceEstimate": {
+            "service": "På prisuppskattningen",
+            "none": "Läggs inte på prisuppskattningen",
+            "serviceHelp": "Texten kan också lägga en tjänst från prislistan på patientens prisuppskattning när anteckningen sparas.",
+            "addTo": "Lägg på prisuppskattning {number}",
+            "addToNew": "Lägg på en ny prisuppskattning",
+            "already": "Finns redan på prisuppskattning {number}",
+            "onSave": "Läggs på prisuppskattningen när anteckningen sparas:",
+            "onUpdate": "Läggs på prisuppskattningen när du trycker på Uppdatera:",
+            "notFromDraft": "Läggs inte på prisuppskattningen så länge anteckningen är ett utkast:",
+            "remove": "Ta bort från prisuppskattningen"
+        },
         "toothFields": {
             "syntaxHint": "Skriv {tooth} och {surface} där tand och yta ska stå. De fylls i när texten infogas.",
             "addTooth": "Infoga tand",

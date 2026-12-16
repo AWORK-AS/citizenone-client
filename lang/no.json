@@ -10293,6 +10293,18 @@
             "notFromDraft": "Et utkast oppdaterer ikke tannkartet. Fjern haken ved utkast hvis det skal med:",
             "remove": "Fjern fra tannkartet"
         },
+        "priceEstimate": {
+            "service": "På prisoverslaget",
+            "none": "Kommer ikke på prisoverslaget",
+            "serviceHelp": "Teksten kan også legge en tjeneste fra prislisten på pasientens prisoverslag når notatet lagres.",
+            "addTo": "Legg på prisoverslag {number}",
+            "addToNew": "Legg på et nytt prisoverslag",
+            "already": "Står allerede på prisoverslag {number}",
+            "onSave": "Kommer på prisoverslaget når notatet lagres:",
+            "onUpdate": "Kommer på prisoverslaget når du trykker Oppdater:",
+            "notFromDraft": "Kommer ikke på prisoverslaget så lenge notatet er et utkast:",
+            "remove": "Fjern fra prisoverslaget"
+        },
         "toothFields": {
             "syntaxHint": "Skriv {tooth} og {surface} der tann og flate skal stå. De fylles ut når teksten settes inn.",
             "addTooth": "Sett inn tann",

@@ -43,6 +43,8 @@
                 <p class="text-xs text-gray-500">{{ $t('journalContents.toothChart.statusHelp') }}</p>
                 <FormError :error="props?.error?.errors?.tooth_status?.[0]" />
             </div>
+            <ModulesUserJournalContentServiceSelect v-model="state.formJournalContent.service_uuid"
+                :error="props?.error?.errors?.service_uuid?.[0]" />
         </div>
         <div class="mt-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -107,6 +109,7 @@ const state = reactive({
         name: '',
         shortcut: '',
         tooth_status: '',
+        service_uuid: null as string | null,
         content: '',
     },
 })
@@ -136,6 +139,7 @@ watch(() => props.selectedJournalContent, (newValue: any) => {
             name: newValue.name,
             shortcut: newValue.shortcut ?? '',
             tooth_status: newValue.tooth_status ?? '',
+            service_uuid: newValue.service_uuid ?? null,
             content: newValue.content,
         }
     }

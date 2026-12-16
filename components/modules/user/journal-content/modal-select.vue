@@ -108,6 +108,7 @@ async function fetchJournalContents() {
             label: item.choice_lists_count > 0 ? `${item.name} · ${t('journalContents.choices.badge')}` : item.name,
             content: item.content,
             tooth_status: item.tooth_status,
+            service: item.service,
         }))
     } catch (error: any) {
         state.error = error
