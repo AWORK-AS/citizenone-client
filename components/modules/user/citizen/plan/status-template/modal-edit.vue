@@ -1,8 +1,11 @@
 <template>
     <div>
-        <Modal size="xl" :title="$t('plansandgoals.editStatusTemplate.editReport')" :show="props.isModalOpen"
-            @close="closeModal">
-            <template #modal-body>
+        <!-- Roadmap #187: the citizen's recent notes beside the report while it is written. -->
+        <ModalSideBySide sizeLeft="xl" sizeRight="xs"
+            :titleLeft="$t('plansandgoals.editStatusTemplate.editReport')" :titleRight="$t('recentNotes.title')"
+            :show="props.isModalOpen" :showRightModal="showRecentNotes" @close="closeModal"
+            @closeRightModal="recentNotes.hidden = true">
+            <template #modal-left>
                 <LoadingSpinner :isActive="state.isPageLoading">
 
                     <div v-if="state.currentStep === 1" class="space-y-5">
@@ -61,7 +64,11 @@
                         </div>
                     </div>
 
-                    <div v-else class="space-y-5">
+                    <div v-else class="space-y-5" @focusin="rememberField">
+                        <button v-if="scaleCitizenUuid && recentNotes.hidden" type="button" data-testid="recent-notes-show"
+                            class="text-sm text-tertiary hover:text-tertiary-800" @click="recentNotes.hidden = false">
+                            {{ $t('recentNotes.show') }}
+                        </button>
                         <div class="space-y-3 px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg">
                             <Alert type="danger" :text="state?.error?.message"
                                 v-if="state.error?.message && state.error.message.length > 0" />
@@ -339,7 +346,11 @@
                     </div>
                 </LoadingSpinner>
             </template>
-        </Modal>
+            <template #modal-right>
+                <ModulesUserCitizenJournalRecentNotesPanel v-if="props.isModalOpen && scaleCitizenUuid && state.currentStep !== 1"
+                    :citizenUuid="scaleCitizenUuid" :sinceQuery="recentNotesSince" @insert="insertNote" />
+            </template>
+        </ModalSideBySide>
     </div>
 
 </template>
@@ -362,6 +373,8 @@ import { usePermissions } from '@/composables/usePermissions'
 import type { Error } from '@/types'
 import { saveAs } from 'file-saver'
 import { useCitizenStore } from '@/store/citizen'
+import { useRecentNotesInsert } from '@/composables/recentNotesInsert'
+import { sinceQueryForStatusReport } from '@/utils/recentNotes'
 
 const { expandGroups, responseKey, restoreResponses } = useFormGroups()
 
@@ -423,6 +436,11 @@ const state = reactive({
     status: {} as any,
 })
 
+const { recentNotes, rememberField, insertNote, resetRecentNotes } = useRecentNotesInsert(() => state.form?.data?.form_fields ?? [])
+// Since the report before this one: the one being edited is left out.
+const recentNotesSince = computed(() => sinceQueryForStatusReport(state.formStatusTemplate, props.selectedStatus?.uuid))
+const showRecentNotes = computed(() => !!scaleCitizenUuid.value && state.currentStep !== 1 && !recentNotes.hidden)
+
 const rules = computed(() => {
     return {
         formStatusTemplate: {
@@ -472,7 +490,7 @@ function closeModal() {
 
 watch(() => props.isModalOpen, (isModalOpen: any) => {
     if (isModalOpen) {
-
+        resetRecentNotes()
         state.formStatusTemplate.form_uuid = state.status?.form?.uuid || ''
 
         fetchAllForms()

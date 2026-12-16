@@ -94,6 +94,24 @@
             "all": "Everyone"
         }
     },
+    "recentNotes": {
+        "title": "Recent notes",
+        "show": "Show recent notes",
+        "search": "Search notes",
+        "start": "From",
+        "end": "To",
+        "sinceLast": "Since last report ({date})",
+        "noEarlierReport": "No earlier report – showing the last 30 days",
+        "insert": "Insert",
+        "inserted": "The note was inserted into the report",
+        "noTarget": "The report has no text field to insert the note into",
+        "empty": "No notes in this period",
+        "more": "Show more",
+        "readMore": "Read more",
+        "readLess": "Show less",
+        "error": "The notes could not be loaded",
+        "templateNotice": "Notes can be inserted once the report is saved. The template text is filled in when you save."
+    },
     "attachFromDocuments": {
         "computer": "From computer",
         "documents": "From @:terms.citizenDefinite{''}'s documents",
