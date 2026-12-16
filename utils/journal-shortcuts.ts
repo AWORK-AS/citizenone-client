@@ -39,7 +39,7 @@ export function useShortcutFeed() {
 
 export function renderShortcutItem(item: ShortcutFeedItem): HTMLElement {
     const row = document.createElement('span')
-    row.classList.add('co-mention-item')
+    row.classList.add('co-mention-item', 'co-shortcut-item')
 
     const name = document.createElement('span')
     name.classList.add('co-mention-item__name')

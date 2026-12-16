@@ -18,6 +18,8 @@ import { useUserStore } from '@/store/user'
 const FEATURE_INDUSTRIES: Record<string, string[]> = {
     /** The tooth chart, and the dental fields on the patient's record. */
     toothChart: ['dental'],
+    /** "/fyld" in a note inserts a predefined text. Other industries write as they always have. */
+    journalShortcuts: ['dental'],
     /** Calling patients back in when a check-up falls due. */
     recalls: ['dental'],
     /** Quoting a price before treatment starts. */
