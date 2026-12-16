@@ -2,7 +2,7 @@
     <div>
 
         <Head>
-            <Title>{{ $t('attendance.participantList') }} – {{ state.protocol?.name ?? '' }}</Title>
+            <Title>{{ $t('attendance.participantList') }} – {{ runtimeConfig?.public?.appName }}</Title>
         </Head>
 
         <!-- Screen-only toolbar -->
@@ -151,6 +151,8 @@ import { protocolService } from '@/components/api/user/ProtocolService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
+
+const runtimeConfig = useRuntimeConfig()
 
 const { formatLocalized } = useDatetimeFormatter()
 

@@ -1665,6 +1665,8 @@
         "actions": {
             "copy": "Kopiér",
             "copied": "Kopieret",
+            "newAnswer": "Nyt svar",
+            "toLatest": "Gå til det nyeste",
             "copyFailed": "Kunne ikke kopiere svaret",
             "insert": "Indsæt",
             "stop": "Stop",
@@ -1711,6 +1713,8 @@
         },
         "tools": {
             "daily_brief": "Læser dagens overblik",
+            "since_last_shift": "Læser hvad der er sket, siden du var her",
+            "draft_chat_message": "Skriver en besked",
             "my_shifts": "Læser dine vagter",
             "my_tasks": "Læser dine opgaver",
             "my_messages": "Tæller ulæste beskeder",
@@ -1752,6 +1756,8 @@
             "help": "Hvordan kan jeg hjælpe dig i dag?"
         },
         "quick": {
+            "nextStep": "Næste skridt",
+            "sinceLast": "Hvad er sket siden sidst?",
             "title": "Kom i gang",
             "overview": "Giv mig et overblik",
             "journal": "Skriv journalnotat",
@@ -1767,6 +1773,7 @@
             "fillHint": "skriv navn"
         },
         "quickPrompts": {
+            "sinceLast": "Hvad er der sket, siden jeg var her sidst?",
             "overview": "Giv mig et overblik over min dag",
             "journal": "Skriv et journalnotat for ",
             "shifts": "Hvilke vagter har jeg de næste syv dage?",
@@ -6322,7 +6329,8 @@
                 "publishedSummary": "{count} vagt(er) offentliggjort for {employees} medarbejder(e), {start} – {end}.",
                 "alreadyLiveSummary": "{count} vagt(er) lå allerede i den offentliggjorte vagtplan og blev ikke tilføjet igen.",
                 "nothingPublished": "Ingen kladdevagter matchede den valgte periode og afdelinger, så intet blev offentliggjort.",
-                "remainingDrafts": "{count} kladdevagt(er) er stadig ikke offentliggjort ({start} – {end}). Offentliggør igen med den periode og de rigtige afdelinger for at gøre dem aktive."
+                "remainingDrafts": "{count} kladdevagt(er) er stadig ikke offentliggjort ({start} – {end}). Offentliggør igen med den periode og de rigtige afdelinger for at gøre dem aktive.",
+                "showRemaining": "Vis vagterne i kladden"
             },
             "publishEmployees": {
                 "label": "Medarbejdere (valgfrit)",
@@ -6412,6 +6420,8 @@
                 "button": "Slet alle kladder",
                 "title": "Slet alle kladdevagter",
                 "confirmation": "Er du sikker på, at du vil slette alle kladdevagter for denne virksomhed? Denne handling kan ikke fortrydes.",
+                "confirmationCount": "Du er ved at slette {count} kladdevagt(er) i hele virksomheden, fra {start} til {end}. Det gælder alle afdelinger og medarbejdere og kan ikke fortrydes.",
+                "nothingToDelete": "Der er ingen kladdevagter at slette.",
                 "successAlert": "Alle kladdevagter er slettet."
             },
             "publish": "Offentliggør",
@@ -20588,7 +20598,10 @@
     },
     "dentalRecalls": {
         "title": "Indkaldelser",
-        "help": "Patienter der skal indkaldes til kontrol. SMS, e-mail og app-beskeder sendes automatisk. Brev og opkald står her, fordi et system ikke kan foretage dem.",
+        "help": "Patienter der skal indkaldes til kontrol. SMS, e-mail og app-beskeder sendes automatisk. Brev og opkald står her, fordi et system ikke kan foretage dem. En patient der ikke reagerer får en påmindelse mere efter 14 dage. Derefter står der Svarer ikke. En patient der allerede har en tid bliver ikke indkaldt.",
+        "notResponding": "Svarer ikke",
+        "remindedTwice": "Påmindet to gange",
+        "hasAppointment": "Har tid",
         "overdueCount": "patienter er overskredet",
         "daysOverdue": "dage over tid",
         "markContacted": "Markér som indkaldt",

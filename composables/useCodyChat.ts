@@ -11,6 +11,7 @@ import type { AllowanceNotice } from '@/composables/codyAllowance'
 import { codyMemoryService } from '@/components/api/user/CodyMemoryService'
 import { isProposalCard } from '@/composables/codyProposal'
 import { sourceLinksFrom, withoutSourcesComment } from '@/composables/codySources'
+import { citizenOfAnswer, type FollowUpCitizen } from '@/composables/codyFollowUps'
 import type { SourceLink } from '@/composables/codySources'
 import type { CodyMemoryNote } from '@/composables/codyMemory'
 import { rememberConversation, rememberedConversation } from '@/composables/codyResume'
@@ -110,6 +111,8 @@ export interface CodyMessage {
     feedbackReason?: AnswerFeedbackReason | null
     /** Rated in this session: the thanks line shows, and the reasons stay open after a thumbs down. */
     feedbackGiven?: boolean
+    /** The one citizen the answer is about, for the next-step buttons (codyFollowUps.ts). */
+    about?: FollowUpCitizen | null
     /**
      * What happened to Cody's memory on this answer, when it is worth saying:
      * a sentence Cody AI asks to remember ("Ja / Nej"), what came of the
@@ -247,6 +250,7 @@ export function createCodyChat() {
         lastRequest: {
             prompt: '',
             citizenUuids: [] as string[],
+            citizens: [] as FollowUpCitizen[],
             employeeUuids: [] as string[],
         },
     })
@@ -849,6 +853,7 @@ export function createCodyChat() {
             uuid: response?.message_uuid ?? response?.data?.message_uuid ?? null,
             sources: response?.sources ?? [],
             sourceLinks: sourceLinksFrom(response?.source_links),
+            about: citizenOfAnswer(state.lastRequest.citizens, response?.sources),
             companyDataStatus: response?.company_data_status ?? 'ready',
             // Copied, not referenced: the next question resets these, and an
             // answer's receipt and cards belong to that answer for as long as it
@@ -983,6 +988,12 @@ export function createCodyChat() {
         requestComposerFocus()
     }
 
+    /** A next step under an answer: the sentence started, its citizen tagged again. Sends nothing. */
+    function startFollowUp(prompt: string, citizen: FollowUpCitizen | null | undefined) {
+        state.mentionedEntities = citizen ? [{ ...citizen, type: 'citizen' }] : []
+        useStarter(prompt)
+    }
+
     function handleEnterKey() {
         if (state.mention.isOpen && state.mention.results.length > 0) {
             selectMention(state.mention.results[0])
@@ -1087,6 +1098,7 @@ export function createCodyChat() {
 
         state.lastRequest.prompt = state.newMessage
         state.lastRequest.citizenUuids = state.mentionedEntities.filter((e) => e.type === 'citizen').map((e) => e.uuid)
+        state.lastRequest.citizens = state.mentionedEntities.filter((e) => e.type === 'citizen').map(({ uuid, label }) => ({ uuid, label }))
         state.lastRequest.employeeUuids = state.mentionedEntities.filter((e) => e.type !== 'citizen').map((e) => e.uuid)
 
         state.newMessage = ''
@@ -1124,6 +1136,7 @@ export function createCodyChat() {
         confirmMemory,
         declineMemory,
         useStarter,
+        startFollowUp,
         handleEnterKey,
         onFilesSelected,
         removeFile,

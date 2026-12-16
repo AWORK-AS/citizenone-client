@@ -3,7 +3,7 @@
         <NuxtLayout name="patient">
 
             <Head>
-                <Title>{{ state.assignment?.form?.title ?? $t('patient.nav.forms') }} - {{ runtimeConfig?.public?.appName }}</Title>
+                <Title>{{ $t('patient.nav.forms') }} - {{ runtimeConfig?.public?.appName }}</Title>
             </Head>
 
             <template #header>{{ state.assignment?.form?.title }}</template>

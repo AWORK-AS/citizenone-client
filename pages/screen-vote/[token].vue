@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <Title>{{ state.poll?.question ?? $t('infoScreenVote.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
+        <Title>{{ $t('infoScreenVote.title') }} - {{ runtimeConfig?.public?.appName }}</Title>
     </Head>
 
     <div class="min-h-screen bg-[#f8fafc] px-4 py-8">

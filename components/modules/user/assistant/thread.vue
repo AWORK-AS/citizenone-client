@@ -2,9 +2,10 @@
     <!-- Chat container. Messages are top-anchored, including the initial
     greeting, so the conversation always reads downward from the same starting
     point. -->
-    <div class="flex-1 overflow-y-auto scroll-smooth">
-        <div class="cody-thread px-4 py-5 space-y-5">
-            <div v-for="(message, index) in state.messages" :key="index">
+    <div class="relative flex min-h-0 flex-1 flex-col">
+    <div ref="scroller" class="flex-1 overflow-y-auto">
+        <div ref="content" class="cody-thread px-4 py-5 space-y-5">
+            <div v-for="(message, index) in state.messages" :key="index" :data-cody-turn="message.type">
                 <!-- What you said. A bubble only as wide as its text, hung on the
                 right: the full-width dark slab it used to be read as a banner or a
                 button, not as something a person had said. -->
@@ -218,6 +219,19 @@
                             </template>
                         </div>
 
+                        <!-- The next step: the citizen is tagged again and the sentence is
+                        started in the field. Nothing is sent from here. -->
+                        <div v-if="index === state.messages.length - 1 && followUps.length" role="group"
+                            :aria-label="$t('assistants.quick.nextStep')" class="mt-2 flex flex-wrap gap-1.5">
+                            <button v-for="followUp in followUps" :key="followUp.key" type="button"
+                                :disabled="!canFollowUp"
+                                @click="startFollowUp($t(`assistants.quickPrompts.${followUp.key}`), message.about)"
+                                class="cody-next flex min-h-8 items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-blue-700 transition-colors hover:border-blue-700 disabled:opacity-50">
+                                <Icon :name="followUp.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+                                {{ $t(`assistants.quick.${followUp.key}`) }}
+                            </button>
+                        </div>
+
                         <!-- Why it was bad, in one tap. Asked only right after the thumbs
                         down, and never required: the thumbs alone is already saved. -->
                         <div v-if="message.feedbackGiven && message.feedback === 'down'"
@@ -303,7 +317,7 @@
                 </button>
             </div>
 
-            <div v-if="state.isGeneratingResponse" class="flex items-start gap-2.5">
+            <div v-if="state.isGeneratingResponse" data-cody-turn="waiting" class="flex items-start gap-2.5">
                 <ModulesUserNavbarCodyMark :size="20" state="working" class="mt-0.5 shrink-0" />
                 <!-- The dots are what waiting looks like when there is nothing to
                 say. As soon as a tool is running, the tool says it instead. -->
@@ -329,6 +343,18 @@
             </div>
         </div>
     </div>
+
+    <!-- The way down to what is below the edge. It only speaks up when an answer
+    came in while the reader was somewhere else. -->
+    <Transition name="cody-down">
+        <button v-if="!atEnd && !moving" type="button" @click="toEnd"
+            :aria-label="unseen ? undefined : $t('assistants.actions.toLatest')"
+            class="absolute bottom-3 left-1/2 flex h-8 min-w-8 -translate-x-1/2 items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 text-xs font-medium text-ai-ink shadow-md hover:border-cody/50 hover:bg-cody-pale">
+            <span v-if="unseen" class="pl-1">{{ $t('assistants.actions.newAnswer') }}</span>
+            <Icon name="ph:arrow-down" class="size-4 shrink-0" aria-hidden="true" />
+        </button>
+    </Transition>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -338,6 +364,8 @@ import { useUserStore } from '@/store/user'
 import { useCodyChat, ANSWER_FEEDBACK_REASONS } from '@/composables/useCodyChat'
 import type { CodyMessage } from '@/composables/useCodyChat'
 import { starterMode, starterGroup, startersFor, type Starter } from '@/composables/codyStarters'
+import { followUpsFor, mayReplaceDraft } from '@/composables/codyFollowUps'
+import { useCodyScroll } from '@/composables/useCodyScroll'
 import { splitWords, nextShown, revealedText } from '@/composables/codyReveal'
 import { companyHasModule } from '@/composables/pageAccess'
 import { CODY_MEMORY_PAGE } from '@/composables/codyMemory'
@@ -369,6 +397,7 @@ const {
     declineMemory,
     regenerateAnswer,
     useStarter,
+    startFollowUp,
     tagOpenCitizen,
     stopGenerating,
     downloadFile,
@@ -390,14 +419,27 @@ async function onStarter(starter: Starter, prompt: string) {
     else useStarter(prompt)
 }
 
-const starters = computed(() => {
+const access = computed(() => {
     const company = userStore.getUser?.company
 
-    return startersFor(starterGroup(page.value?.key, String(route.name ?? '')), {
+    return {
         hasModule: (name: string) => companyHasModule(company?.module_pages, name),
         tasksEnabled: !!company?.tasks_workflow_enabled,
-    })
+    }
 })
+
+const starters = computed(() => startersFor(starterGroup(page.value?.key, String(route.name ?? '')), access.value))
+
+// Only under the newest answer, once it is written out: a next step offered in
+// the middle of a sentence is in the way of reading it.
+const followUps = computed(() => state.isGeneratingResponse || state.isStreaming || isWriting.value
+    ? []
+    : followUpsFor(state.messages[state.messages.length - 1], access.value))
+
+const canFollowUp = computed(() => mayReplaceDraft(
+    state.newMessage,
+    followUps.value.map((followUp) => t(`assistants.quickPrompts.${followUp.key}`)),
+))
 
 const RATINGS = [
     { value: 'up', icon: 'ph:thumbs-up' },
@@ -410,12 +452,14 @@ const RATINGS = [
  * steady writing; one that arrives whole is played out in under a second. Only
  * the text waits: cards, receipts and the buttons under it are there at once,
  * and copy always takes the whole answer. Nobody who asked their system for
- * less motion sees any of it.
+ * less motion sees any of it. The next-step buttons are the one exception: they
+ * come when the text is done.
  */
 const reducedMotion = typeof window !== 'undefined'
     && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 const reveal = reactive({ index: -1, words: [] as string[], shown: 0, arrivedAt: 0 })
+const isWriting = computed(() => reveal.index === state.messages.length - 1 && reveal.shown < reveal.words.length)
 let revealFrame = 0
 let lastTick = 0
 
@@ -458,6 +502,20 @@ watch(() => {
         lastTick = performance.now()
         revealFrame = requestAnimationFrame(tick)
     }
+})
+
+const scroller = ref<HTMLElement | null>(null)
+const content = ref<HTMLElement | null>(null)
+const { atEnd, unseen, moving, follow, arrived, toEnd, jumpToEnd } = useCodyScroll({ scroller, content, reducedMotion })
+
+watch(() => state.isGeneratingResponse, (asking) => {
+    if (asking) follow()
+})
+
+// Another list is another conversation; a longer one is the next turn in this.
+watch(() => [state.messages, state.messages.length] as const, ([messages, length], [before, lengthBefore]) => {
+    if (messages !== before) jumpToEnd()
+    else if (length > lengthBefore && messages[length - 1]?.type === 'bot') arrived()
 })
 
 onBeforeUnmount(() => {
@@ -636,6 +694,24 @@ const greeting = computed(() => {
     /* The first memory: one soft ring of Cody's colour, once. */
     .cody-first-memory {
         animation: cody-glow 1.2s ease-out 1;
+    }
+
+    /* The next steps come one by one, after the answer is written. */
+    .cody-next {
+        animation: cody-rise 240ms ease-out backwards;
+    }
+
+    .cody-next:nth-child(2) { animation-delay: 70ms; }
+    .cody-next:nth-child(3) { animation-delay: 140ms; }
+
+    .cody-down-enter-active,
+    .cody-down-leave-active {
+        transition: opacity 150ms ease-out;
+    }
+
+    .cody-down-enter-from,
+    .cody-down-leave-to {
+        opacity: 0;
     }
 
     .cody-dots span {

@@ -45,7 +45,7 @@
 
             <div v-if="state.mentionedEntities.length > 0" class="flex flex-wrap gap-1.5 mb-2">
                 <div v-for="entity in state.mentionedEntities" :key="entity.uuid"
-                    class="flex items-center gap-1.5 bg-ai-bg text-xs text-ai-ink pl-2.5 pr-1.5 py-1.5 rounded-md">
+                    class="cody-tag flex items-center gap-1.5 bg-ai-bg text-xs text-ai-ink pl-2.5 pr-1.5 py-1.5 rounded-md">
                     <Icon :name="entity.type === 'employee' ? 'ph:identification-badge' : 'ph:at'"
                         class="h-3.5 w-3.5" />
                     <span class="max-w-[150px] truncate">{{ entity.label }}</span>
@@ -301,3 +301,19 @@ const AI_GOVERNANCE_URLS: Record<string, string> = {
 
 const aiGovernanceUrl = computed(() => AI_GOVERNANCE_URLS[locale.value] ?? AI_GOVERNANCE_URLS.en)
 </script>
+
+<style scoped>
+/* Who the message is about, as it is tagged: a small pop and one ring, so the
+   name is seen before anything is written about the person. */
+@media (prefers-reduced-motion: no-preference) {
+    .cody-tag {
+        animation: cody-tag 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@keyframes cody-tag {
+    0% { transform: scale(0.85); box-shadow: 0 0 0 0 rgb(14 165 168 / 0.5); }
+    35% { transform: scale(1.04); }
+    100% { transform: none; box-shadow: 0 0 0 7px rgb(14 165 168 / 0); }
+}
+</style>
