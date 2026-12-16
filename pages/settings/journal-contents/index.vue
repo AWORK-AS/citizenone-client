@@ -24,15 +24,15 @@
                         v-if="state.error?.message && state.error.message.length > 0" />
                     <TableSearch @search="handleSearch" />
                     <div class="table-responsive">
-                        <Table :columnHeaders="state.columnHeaders" :data="state.journalContents"
+                        <Table :columnHeaders="columnHeaders" :data="state.journalContents"
                             :isLoading="state.isTableLoading" :sortData="state.sortData" @sort="sort">
                             <template #body
                                 v-if="!(state.isTableLoading || (state.journalContents?.data?.length === 0))">
                                 <tr v-for="(journalContent, index) in state.journalContents?.data" :key="index">
-                                    <td width="35%">
+                                    <td :width="hasShortcuts ? '35%' : '50%'">
                                         <span>{{ journalContent?.name }}</span>
                                     </td>
-                                    <td width="15%">
+                                    <td v-if="hasShortcuts" width="15%">
                                         <span v-if="journalContent?.shortcut"
                                             class="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs text-gray-700">/{{ journalContent.shortcut }}</span>
                                     </td>
@@ -73,6 +73,14 @@ import type { Error } from '@/types'
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
 const { t } = useI18n()
+const { industryHasFeature } = useIndustryFeatures()
+
+const hasShortcuts = computed(() => industryHasFeature('journalShortcuts'))
+const columnHeaders = computed(() => [
+    { name: 'journalContents.table.name', isTranslateName: true, sorter: true, key: 'name' },
+    ...(hasShortcuts.value ? [{ name: 'journalContents.table.shortcut', isTranslateName: true, sorter: true, key: 'shortcut' }] : []),
+    { name: '' },
+])
 let currentTablePage = 1
 const breadcrumbLinks = [
     {
@@ -83,11 +91,6 @@ const breadcrumbLinks = [
 ]
 
 const state = reactive({
-    columnHeaders: [
-        { name: 'journalContents.table.name', isTranslateName: true, sorter: true, key: 'name' },
-        { name: 'journalContents.table.shortcut', isTranslateName: true, sorter: true, key: 'shortcut' },
-        { name: '' },
-    ],
     dataFilter: {
         search: ''
     },
