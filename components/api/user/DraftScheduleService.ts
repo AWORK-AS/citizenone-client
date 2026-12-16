@@ -61,6 +61,10 @@ class DraftScheduleService extends BaseAPIService {
         return await this.request(`/user/draft-schedules/overview/compensatory-vacation-hours`, 'GET', params)
     }
 
+    async getCompanyDraftSummary(): Promise<any> {
+        return await this.request(`/user/draft-schedules/company/summary`, 'GET')
+    }
+
     async deleteAllCompanyDraftSchedules(): Promise<any> {
         return await this.request(`/user/draft-schedules/company/all`, 'DELETE')
     }

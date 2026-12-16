@@ -31,6 +31,11 @@
                             start: formatDate(state.summary.remaining.date_start),
                             end: formatDate(state.summary.remaining.date_end),
                         })" />
+                    <FormButton type="button" buttonStyle="cancel" class="w-full" data-testid="show-remaining-drafts"
+                        v-if="state.summary?.remaining?.count > 0 && state.summary.remaining.date_start"
+                        @click="emit('showDrafts', state.summary.remaining.date_start)">
+                        {{ $t('dutySchedules.draft.alert.showRemaining') }}
+                    </FormButton>
                     <FormButton buttonStyle="primary" class="w-full mt-2" @click="navigateTo('/schedules')">
                         {{ $t('dutySchedules.draft.backToPublished') }}
                     </FormButton>
@@ -121,7 +126,7 @@ const props = defineProps({
     },
 })
 const { t } = useI18n()
-const emit = defineEmits(['close', 'refreshDutySchedules'])
+const emit = defineEmits(['close', 'refreshDutySchedules', 'showDrafts'])
 const customPagesStore = useCustomPagesStore() as any
 
 const state = reactive({

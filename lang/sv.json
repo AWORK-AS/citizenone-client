@@ -6272,7 +6272,8 @@
                 "publishedSummary": "{count} pass publicerade för {employees} medarbetare, {start} – {end}.",
                 "alreadyLiveSummary": "{count} pass fanns redan i det publicerade schemat och lades inte till igen.",
                 "nothingPublished": "Inga utkastpass matchade den valda perioden och avdelningarna, så inget publicerades.",
-                "remainingDrafts": "{count} utkastpass är fortfarande opublicerade ({start} – {end}). Publicera igen med den perioden och rätt avdelningar för att göra dem aktiva."
+                "remainingDrafts": "{count} utkastpass är fortfarande opublicerade ({start} – {end}). Publicera igen med den perioden och rätt avdelningar för att göra dem aktiva.",
+                "showRemaining": "Visa passen i utkastet"
             },
             "publishEmployees": {
                 "label": "Medarbetare (valfritt)",
@@ -6362,6 +6363,8 @@
                 "button": "Radera alla utkast",
                 "title": "Radera alla utkastscheman",
                 "confirmation": "Är du säker på att du vill radera alla utkastscheman för detta företag? Denna åtgärd kan inte ångras.",
+                "confirmationCount": "Du håller på att radera {count} utkastpass i hela företaget, från {start} till {end}. Det gäller alla avdelningar och medarbetare och kan inte ångras.",
+                "nothingToDelete": "Det finns inga utkastpass att radera.",
                 "successAlert": "Alla utkastscheman har raderats."
             },
             "publish": "Publicera",

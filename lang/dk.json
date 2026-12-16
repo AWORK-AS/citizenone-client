@@ -6327,7 +6327,8 @@
                 "publishedSummary": "{count} vagt(er) offentliggjort for {employees} medarbejder(e), {start} – {end}.",
                 "alreadyLiveSummary": "{count} vagt(er) lå allerede i den offentliggjorte vagtplan og blev ikke tilføjet igen.",
                 "nothingPublished": "Ingen kladdevagter matchede den valgte periode og afdelinger, så intet blev offentliggjort.",
-                "remainingDrafts": "{count} kladdevagt(er) er stadig ikke offentliggjort ({start} – {end}). Offentliggør igen med den periode og de rigtige afdelinger for at gøre dem aktive."
+                "remainingDrafts": "{count} kladdevagt(er) er stadig ikke offentliggjort ({start} – {end}). Offentliggør igen med den periode og de rigtige afdelinger for at gøre dem aktive.",
+                "showRemaining": "Vis vagterne i kladden"
             },
             "publishEmployees": {
                 "label": "Medarbejdere (valgfrit)",
@@ -6417,6 +6418,8 @@
                 "button": "Slet alle kladder",
                 "title": "Slet alle kladdevagter",
                 "confirmation": "Er du sikker på, at du vil slette alle kladdevagter for denne virksomhed? Denne handling kan ikke fortrydes.",
+                "confirmationCount": "Du er ved at slette {count} kladdevagt(er) i hele virksomheden, fra {start} til {end}. Det gælder alle afdelinger og medarbejdere og kan ikke fortrydes.",
+                "nothingToDelete": "Der er ingen kladdevagter at slette.",
                 "successAlert": "Alle kladdevagter er slettet."
             },
             "publish": "Offentliggør",

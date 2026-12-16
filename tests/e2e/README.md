@@ -1009,6 +1009,29 @@ that citizen again, so it can be rerun as is.
 CO_TOKEN='<token>' CO_ARCHIVED_CITIZEN='<uuid>' CO_ARCHIVED_NAME='<first name>' node tests/e2e/citizen-list-hidden-hints.mjs
 ```
 
+### `draft-schedule-toolbar-fits` — AW-2026-12085
+
+On the draft duty schedule every toolbar button, "Slet alle kladder" and "Spørg
+Milo" included, is inside the window from 1920 down to 390 px, and "Slet alle
+kladder" opens its confirmation. The script never confirms it. Needs an Admin
+token with access to the duty schedule.
+
+```
+CO_TOKEN='<token>' node tests/e2e/draft-schedule-toolbar-fits.mjs
+```
+
+### `draft-schedule-remaining` — AW-2026-12085
+
+"Slet alle kladder" names how many shifts it deletes and their dates (the script
+cancels it), and "Vis vagterne i kladden" under the yellow box after publishing
+opens the week the drafts start in, on all departments, with the employees who
+have a shift that day at the top. Publishes only an empty period in 2001. It
+leaves the token's user on all departments.
+
+```
+CO_TOKEN='<token>' CO_DRAFT_START=2028-07-10 CO_DRAFT_END=2028-07-28 CO_DRAFT_COUNT=180 node tests/e2e/draft-schedule-remaining.mjs
+```
+
 ### `treatments-roadmap-626` — `CO_TOKEN` (admin) + `CO_CITIZEN_UUID`, optional `CO_TOKEN_LIMITED`
 
 Roadmap #626 (treatments): template default values + required/optional fields,

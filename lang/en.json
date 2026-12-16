@@ -6327,7 +6327,8 @@
                 "publishedSummary": "{count} shift(s) published for {employees} employee(s), {start} – {end}.",
                 "alreadyLiveSummary": "{count} shift(s) were already in the published schedule and were not added again.",
                 "nothingPublished": "No draft shifts matched the selected period and departments, so nothing was published.",
-                "remainingDrafts": "{count} draft shift(s) are still unpublished ({start} – {end}). Publish again with that period and the right departments to make them live."
+                "remainingDrafts": "{count} draft shift(s) are still unpublished ({start} – {end}). Publish again with that period and the right departments to make them live.",
+                "showRemaining": "Show the shifts in the draft"
             },
             "publishEmployees": {
                 "label": "Employees (optional)",
@@ -6417,6 +6418,8 @@
                 "button": "Delete all drafts",
                 "title": "Delete all draft schedules",
                 "confirmation": "Are you sure you want to delete all draft schedules for this company? This action cannot be undone.",
+                "confirmationCount": "You are about to delete {count} draft shift(s) across the whole company, from {start} to {end}. This covers all departments and employees and cannot be undone.",
+                "nothingToDelete": "There are no draft shifts to delete.",
                 "successAlert": "All draft schedules have been deleted."
             },
             "publish": "Publish",
