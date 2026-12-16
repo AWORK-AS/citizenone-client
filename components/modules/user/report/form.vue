@@ -1,5 +1,7 @@
 <template>
-    <form @submit.prevent="submitForm()" class="mt-6 max-w-3xl">
+    <!-- Roadmap #187: the citizen's recent notes beside the report; below it on small screens. -->
+    <div class="mt-6 flex flex-col xl:flex-row xl:items-start gap-6">
+    <form @submit.prevent="submitForm()" class="w-full max-w-3xl">
         <Alert type="danger" :text="props?.error?.message"
             v-if="props.error && props.error.length > 0 || props.error?.message" />
         <FormSection>
@@ -65,6 +67,14 @@
             </div>
         </div>
     </form>
+    <aside v-if="state.form.citizen_uuid" data-testid="report-recent-notes"
+        class="w-full xl:w-96 shrink-0 xl:sticky xl:top-4 rounded-lg bg-white shadow-sm ring-1 ring-gray-900/5 p-4 space-y-3">
+        <h3 class="text-base font-semibold text-gray-900">{{ $t('recentNotes.title') }}</h3>
+        <ModulesUserCitizenJournalRecentNotesPanel :citizenUuid="state.form.citizen_uuid"
+            :sinceQuery="recentNotesSince" :canInsert="canInsertNote"
+            :notice="canInsertNote ? '' : $t('recentNotes.templateNotice')" @insert="insertNote" />
+    </aside>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -77,6 +87,7 @@ import { useVuelidate } from '@vuelidate/core'
 import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
+import { appendHtml, htmlQuote, sinceQueryForRapport, type RecentNote } from '@/utils/recentNotes'
 
 const props = defineProps({
     error: {
@@ -155,6 +166,17 @@ const rules = computed(() => ({
 }))
 
 const v$ = useVuelidate(rules, state)
+
+// A new report with a template does not send its text: the server fills it
+// from the template when it is saved (see submitForm), so a quote put in now
+// would be lost. Notes can be quoted once the report is saved.
+const canInsertNote = computed(() => !(props.formType === 'create' && !!state.form.report_template_uuid))
+const recentNotesSince = computed(() => sinceQueryForRapport(state.form.report_template_uuid, props.selectedReport?.uuid))
+
+function insertNote(note: RecentNote) {
+    if (!canInsertNote.value) return
+    state.form.body = appendHtml(state.form.body, htmlQuote(note))
+}
 
 function submitForm() {
     v$.value.$validate()
