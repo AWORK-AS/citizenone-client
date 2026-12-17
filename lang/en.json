@@ -9021,7 +9021,15 @@
                 "connectedToast": "Google Calendar is connected. Your events appear within a minute.",
                 "disconnectedToast": "Google Calendar is disconnected.",
                 "connectFailed": "Google Calendar could not be connected. Try again.",
-                "popupBlocked": "Your browser blocked the Google sign-in window. Allow pop-ups for CitizenOne and try again."
+                "popupBlocked": "Your browser blocked the Google sign-in window. Allow pop-ups for CitizenOne and try again.",
+                "complete": {
+                    "title": "Google Calendar",
+                    "working": "Connecting Google Calendar…",
+                    "connected": "Google Calendar is connected. This window closes by itself.",
+                    "failed": "Google Calendar was not connected. Close this window and connect again from the calendar.",
+                    "signedOut": "You aren't signed in to CitizenOne in this browser, so Google Calendar was not connected. Sign in, then connect again from the calendar.",
+                    "close": "Close window"
+                }
             }
         },
         "createJournalNote": "Create @:terms.journalNote{''}",

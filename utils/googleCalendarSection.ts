@@ -43,32 +43,81 @@ export function googleCalendarSection(response: unknown): GoogleCalendarSection 
 }
 
 /**
- * The origin the backend's callback page posts from: the API base URL's
- * scheme, host and port. A relative base is on the page's own origin.
+ * Ticket 09: the sign-in popup ends on the web app's own page
+ * (pages/google-calendar/complete.vue), which finishes the connection signed
+ * in as the employee and then tells the window how it went. Google's sign-in
+ * pages often cut `window.opener`, so it tells the window three ways, all on
+ * the web origin: a BroadcastChannel, a localStorage write (the window gets a
+ * storage event), and postMessage when the opener survived. The message type
+ * stays the one the window has always listened for.
  */
-export function apiOrigin(apiBaseURL: unknown, pageOrigin?: string): string | null {
-    if (typeof apiBaseURL !== 'string' || apiBaseURL === '') return null
-    try {
-        return new URL(apiBaseURL, pageOrigin).origin
-    } catch {
-        return null
+export const GOOGLE_CALENDAR_SIGNAL_TYPE = 'google-calendar-connected'
+export const GOOGLE_CALENDAR_SIGNAL_CHANNEL = 'citizenone-google-calendar'
+export const GOOGLE_CALENDAR_SIGNAL_KEY = 'citizenone-google-calendar-signal'
+
+export function googleCalendarSignal(success: boolean): { type: string, success: boolean } {
+    return { type: GOOGLE_CALENDAR_SIGNAL_TYPE, success: success === true }
+}
+
+/** Our signal, as sent (an object) or as stored (JSON); null for anything else. */
+export function readGoogleCalendarSignal(data: unknown): { success: boolean } | null {
+    let value = data
+    if (typeof value === 'string') {
+        try {
+            value = JSON.parse(value)
+        } catch {
+            return null
+        }
     }
+    if (!isObject(value) || value.type !== GOOGLE_CALENDAR_SIGNAL_TYPE) return null
+    return { success: value.success === true }
 }
 
 /**
- * True for the message the sign-in popup posts when it is done
- * (`{ type: 'google-calendar-connected', success }`), and only when it comes
- * from the API origin.
+ * True for the completion page's postMessage, and only when it comes from
+ * the web app's own origin (the page's origin). The backend's callback no
+ * longer posts anything, so the API origin is not trusted.
  */
 export function isGoogleCalendarConnectedMessage(
     event: { origin?: string, data?: unknown } | null | undefined,
-    apiBaseURL: unknown,
-    pageOrigin?: string,
+    pageOrigin: unknown,
 ): boolean {
-    if (!event) return false
-    const expected = apiOrigin(apiBaseURL, pageOrigin)
-    if (!expected || event.origin !== expected) return false
-    return isObject(event.data) && event.data.type === 'google-calendar-connected'
+    if (!event || typeof pageOrigin !== 'string' || pageOrigin === '') return false
+    if (event.origin !== pageOrigin) return false
+    return readGoogleCalendarSignal(event.data) !== null
+}
+
+/** The signal in a storage event (only ever from the same origin), or null. */
+export function googleCalendarSignalFromStorage(
+    event: { key?: string | null, newValue?: string | null } | null | undefined,
+): { success: boolean } | null {
+    if (!event || event.key !== GOOGLE_CALENDAR_SIGNAL_KEY || typeof event.newValue !== 'string') return null
+    return readGoogleCalendarSignal(event.newValue)
+}
+
+/** The completion code in the page's address (`?code=`), when it looks like one the backend makes. */
+export function completionCodeFrom(query: unknown): string | null {
+    return typeof query === 'string' && /^[A-Za-z0-9]{1,128}$/.test(query) ? query : null
+}
+
+export type GoogleCalendarCompletionOutcome =
+    | { view: 'connected' }
+    | { view: 'signedOut' }
+    | { view: 'failed', message: string | null }
+
+/**
+ * What the completion page shows for the answer to
+ * POST /user/google-calendar/complete (`{ success, message }`). A 401 means
+ * nobody is signed in in this browser. Other refusals carry the backend's
+ * translated message; a server error's text is never shown.
+ */
+export function googleCalendarCompletionOutcome(status: number, body: unknown): GoogleCalendarCompletionOutcome {
+    if (status === 200 && isObject(body) && body.success === true) return { view: 'connected' }
+    if (status === 401) return { view: 'signedOut' }
+    const message = status < 500 && isObject(body) && typeof body.message === 'string' && body.message.trim() !== ''
+        ? body.message.trim()
+        : null
+    return { view: 'failed', message }
 }
 
 /**

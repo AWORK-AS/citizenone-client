@@ -9021,7 +9021,15 @@
                 "connectedToast": "Google Kalender är ansluten. Dina händelser visas inom en minut.",
                 "disconnectedToast": "Google Kalender är frånkopplad.",
                 "connectFailed": "Google Kalender kunde inte anslutas. Försök igen.",
-                "popupBlocked": "Webbläsaren blockerade Googles inloggningsfönster. Tillåt popup-fönster för CitizenOne och försök igen."
+                "popupBlocked": "Webbläsaren blockerade Googles inloggningsfönster. Tillåt popup-fönster för CitizenOne och försök igen.",
+                "complete": {
+                    "title": "Google Kalender",
+                    "working": "Ansluter Google Kalender…",
+                    "connected": "Google Kalender är ansluten. Fönstret stängs av sig självt.",
+                    "failed": "Google Kalender anslöts inte. Stäng fönstret och anslut igen från kalendern.",
+                    "signedOut": "Du är inte inloggad i CitizenOne i den här webbläsaren, så Google Kalender anslöts inte. Logga in och anslut igen från kalendern.",
+                    "close": "Stäng fönstret"
+                }
             }
         },
         "createJournalNote": "Skapa @:terms.journalNote{''}",

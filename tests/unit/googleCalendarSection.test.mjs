@@ -11,8 +11,14 @@ import {
     googleCalendarSection,
     googleSignInSettled,
     GOOGLE_SIGN_IN_WAIT_MS,
-    apiOrigin,
     isGoogleCalendarConnectedMessage,
+    googleCalendarSignal,
+    readGoogleCalendarSignal,
+    googleCalendarSignalFromStorage,
+    GOOGLE_CALENDAR_SIGNAL_KEY,
+    GOOGLE_CALENDAR_SIGNAL_CHANNEL,
+    completionCodeFrom,
+    googleCalendarCompletionOutcome,
 } from '../../utils/googleCalendarSection.ts'
 
 describe('google calendar section', () => {
@@ -89,31 +95,81 @@ describe('google calendar section', () => {
     })
 })
 
-describe('popup message', () => {
-    const api = 'https://api.example.dk/api'
+describe('signal from the completion page (ticket 09)', () => {
+    const web = 'https://app.example.dk'
 
-    test('the API origin is the scheme, host and port of the API base URL', () => {
-        assert.equal(apiOrigin('https://api.example.dk/api'), 'https://api.example.dk')
-        assert.equal(apiOrigin('http://127.0.0.1:8000/api'), 'http://127.0.0.1:8000')
-        assert.equal(apiOrigin('/api', 'https://app.example.dk'), 'https://app.example.dk', 'a relative base is on the page origin')
-        assert.equal(apiOrigin(undefined), null)
-        assert.equal(apiOrigin(''), null)
-        assert.equal(apiOrigin('/api'), null, 'relative with no page origin')
+    test('the signal keeps the popup message type the window knows', () => {
+        assert.deepEqual(googleCalendarSignal(true), { type: 'google-calendar-connected', success: true })
+        assert.deepEqual(googleCalendarSignal(false), { type: 'google-calendar-connected', success: false })
+        assert.equal(GOOGLE_CALENDAR_SIGNAL_CHANNEL, 'citizenone-google-calendar')
+        assert.equal(GOOGLE_CALENDAR_SIGNAL_KEY, 'citizenone-google-calendar-signal')
     })
 
-    test('trusts only our type from the API origin', () => {
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: { type: 'google-calendar-connected', success: true } }, api), true)
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: { type: 'google-calendar-connected', success: false } }, api), true, 'a failed sign-in still ends the wait')
+    test('reads our signal as an object or as stored JSON, and nothing else', () => {
+        assert.deepEqual(readGoogleCalendarSignal({ type: 'google-calendar-connected', success: true }), { success: true })
+        assert.deepEqual(readGoogleCalendarSignal('{"type":"google-calendar-connected","success":true,"at":1}'), { success: true })
+        assert.deepEqual(readGoogleCalendarSignal({ type: 'google-calendar-connected' }), { success: false }, 'no success flag counts as failed, still ends the wait')
+        assert.deepEqual(readGoogleCalendarSignal({ type: 'google-calendar-connected', success: 'yes' }), { success: false })
+        assert.equal(readGoogleCalendarSignal({ type: 'google-drive-auth-complete', success: true }), null)
+        assert.equal(readGoogleCalendarSignal('google-calendar-connected'), null)
+        assert.equal(readGoogleCalendarSignal('{not json'), null)
+        assert.equal(readGoogleCalendarSignal(null), null)
+        assert.equal(readGoogleCalendarSignal(['google-calendar-connected']), null)
     })
 
-    test('ignores other origins, other types and junk', () => {
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://evil.example.com', data: { type: 'google-calendar-connected', success: true } }, api), false)
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk.evil.com', data: { type: 'google-calendar-connected', success: true } }, api), false)
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: { type: 'google-drive-auth-complete' } }, api), false)
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: 'google-calendar-connected' }, api), false)
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: null }, api), false)
-        assert.equal(isGoogleCalendarConnectedMessage(null, api), false)
-        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: { type: 'google-calendar-connected' } }, undefined), false, 'no API base, trust nothing')
+    test('a popup message counts only from the web app\'s own origin', () => {
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: web, data: { type: 'google-calendar-connected', success: true } }, web), true)
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: web, data: { type: 'google-calendar-connected', success: false } }, web), true, 'a failed sign-in still ends the wait')
+    })
+
+    test('ignores other origins (the API origin too), other types and junk', () => {
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: { type: 'google-calendar-connected', success: true } }, web), false, 'the backend page no longer posts')
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://evil.example.com', data: { type: 'google-calendar-connected', success: true } }, web), false)
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://app.example.dk.evil.com', data: { type: 'google-calendar-connected', success: true } }, web), false)
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: web, data: { type: 'google-drive-auth-complete' } }, web), false)
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: web, data: null }, web), false)
+        assert.equal(isGoogleCalendarConnectedMessage(null, web), false)
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: web, data: { type: 'google-calendar-connected' } }, undefined), false, 'no page origin, trust nothing')
+        assert.equal(isGoogleCalendarConnectedMessage({ origin: '', data: { type: 'google-calendar-connected' } }, ''), false)
+    })
+
+    test('a storage event counts only for our key with a new value', () => {
+        const value = JSON.stringify({ type: 'google-calendar-connected', success: true, at: 5 })
+        assert.deepEqual(googleCalendarSignalFromStorage({ key: GOOGLE_CALENDAR_SIGNAL_KEY, newValue: value }), { success: true })
+        assert.equal(googleCalendarSignalFromStorage({ key: GOOGLE_CALENDAR_SIGNAL_KEY, newValue: null }), null, 'the page removing the key again')
+        assert.equal(googleCalendarSignalFromStorage({ key: '_token', newValue: value }), null)
+        assert.equal(googleCalendarSignalFromStorage({ key: null, newValue: null }), null, 'localStorage.clear()')
+        assert.equal(googleCalendarSignalFromStorage(null), null)
+    })
+})
+
+describe('completion page (ticket 09)', () => {
+    test('takes the completion code from the address only when it looks like one', () => {
+        const code = 'aB3dE5gH7jK9mN1pQ3sT5vX7zA9cE1gI3kM5oQ7sU9wY1aC3'
+        assert.equal(completionCodeFrom(code), code)
+        assert.equal(completionCodeFrom([code]), null, 'a repeated query parameter')
+        assert.equal(completionCodeFrom(''), null)
+        assert.equal(completionCodeFrom(undefined), null)
+        assert.equal(completionCodeFrom('abc<script>'), null)
+        assert.equal(completionCodeFrom('a'.repeat(129)), null)
+    })
+
+    test('connected only on a 200 that says success', () => {
+        assert.deepEqual(googleCalendarCompletionOutcome(200, { success: true, message: 'Google Calendar is connected.' }), { view: 'connected' })
+        assert.deepEqual(googleCalendarCompletionOutcome(200, { message: 'odd' }), { view: 'failed', message: 'odd' })
+        assert.deepEqual(googleCalendarCompletionOutcome(200, null), { view: 'failed', message: null })
+    })
+
+    test('a 401 means nobody is signed in in this browser', () => {
+        assert.deepEqual(googleCalendarCompletionOutcome(401, { message: 'Unauthenticated.' }), { view: 'signedOut' })
+    })
+
+    test('any other answer fails with the backend\'s translated message, or none', () => {
+        assert.deepEqual(googleCalendarCompletionOutcome(403, { success: false, message: 'Started by another user.' }), { view: 'failed', message: 'Started by another user.' })
+        assert.deepEqual(googleCalendarCompletionOutcome(422, { success: false, message: 'Not connected.' }), { view: 'failed', message: 'Not connected.' })
+        assert.deepEqual(googleCalendarCompletionOutcome(500, '<html>'), { view: 'failed', message: null }, 'a server page is never shown')
+        assert.deepEqual(googleCalendarCompletionOutcome(500, { message: 'SQLSTATE secret' }), { view: 'failed', message: null }, 'a server error\'s text is never shown')
+        assert.deepEqual(googleCalendarCompletionOutcome(404, { message: '   ' }), { view: 'failed', message: null })
     })
 })
 

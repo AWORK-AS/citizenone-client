@@ -181,10 +181,18 @@
 <script setup lang="ts">
 import { myCalendarService } from '@/components/api/user/MyCalendarService'
 import { googleCalendarService } from '@/components/api/user/GoogleCalendarService'
-import { GOOGLE_SIGN_IN_WAIT_MS, googleCalendarSection, googleSignInSettled, isGoogleCalendarConnectedMessage, type GoogleCalendarSection } from '@/utils/googleCalendarSection'
+import {
+    GOOGLE_CALENDAR_SIGNAL_CHANNEL,
+    GOOGLE_SIGN_IN_WAIT_MS,
+    googleCalendarSection,
+    googleCalendarSignalFromStorage,
+    googleSignInSettled,
+    isGoogleCalendarConnectedMessage,
+    readGoogleCalendarSignal,
+    type GoogleCalendarSection,
+} from '@/utils/googleCalendarSection'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
-import { useRuntimeConfig } from '#app'
 import type { Error } from '@/types'
 
 const props = defineProps({
@@ -219,7 +227,6 @@ const state = reactive({
 
 const { t } = useI18n()
 const { successAlert } = useAlert()
-const runtimeConfig = useRuntimeConfig()
 
 // The duty schedule's URL carries shifts, which the Google connection doesn't push.
 const googleSection = computed<GoogleCalendarSection>(() =>
@@ -296,6 +303,8 @@ async function fetchGoogleStatus() {
 }
 
 let onGoogleMessage: ((event: MessageEvent) => void) | null = null
+let onGoogleStorage: ((event: StorageEvent) => void) | null = null
+let googleChannel: BroadcastChannel | null = null
 let onWindowFocus: (() => void) | null = null
 let stopWaitingTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -325,17 +334,38 @@ async function connectGoogle() {
 function startWaitingForGoogle() {
     stopWaitingForGoogle()
 
-    // The backend's callback page posts { type: 'google-calendar-connected', success }
-    // to this window and closes. Only that message from the API origin counts.
-    onGoogleMessage = (event: MessageEvent) => {
-        if (!isGoogleCalendarConnectedMessage(event, runtimeConfig.public.apiBaseURL, window.location.origin)) return
+    // Ticket 09: the popup ends on the web app's completion page
+    // (pages/google-calendar/complete.vue), which finishes the connection and
+    // signals { type: 'google-calendar-connected', success } on this origin:
+    // a BroadcastChannel, a storage event, and postMessage when Google's pages
+    // left the opener in place. The first to arrive settles the wait.
+    const settle = (success: boolean) => {
         stopWaitingForGoogle()
-        if (event.data?.success === true) {
+        if (success) {
             successAlert(`${t('alert.success')}!`, t('events.subscribe.google.connectedToast'))
         } else {
             state.google.error = t('events.subscribe.google.connectFailed')
         }
         fetchGoogleStatus()
+    }
+
+    onGoogleMessage = (event: MessageEvent) => {
+        if (!isGoogleCalendarConnectedMessage(event, window.location.origin)) return
+        settle(readGoogleCalendarSignal(event.data)?.success === true)
+    }
+    onGoogleStorage = (event: StorageEvent) => {
+        const signal = googleCalendarSignalFromStorage(event)
+        if (signal) settle(signal.success)
+    }
+    try {
+        googleChannel = new BroadcastChannel(GOOGLE_CALENDAR_SIGNAL_CHANNEL)
+        googleChannel.onmessage = (event: MessageEvent) => {
+            const signal = readGoogleCalendarSignal(event.data)
+            if (signal) settle(signal.success)
+        }
+    } catch {
+        // Older browser: the storage event and the focus reload still work.
+        googleChannel = null
     }
 
     // Google's sign-in pages can cut the link back to this window, so the
@@ -347,6 +377,7 @@ function startWaitingForGoogle() {
     }
 
     window.addEventListener('message', onGoogleMessage)
+    window.addEventListener('storage', onGoogleStorage)
     window.addEventListener('focus', onWindowFocus)
 
     // A sign-in left open longer than its state lives can't connect any more:
@@ -355,14 +386,18 @@ function startWaitingForGoogle() {
     stopWaitingTimer = setTimeout(stopWaitingForGoogle, GOOGLE_SIGN_IN_WAIT_MS)
 }
 
-// Settled: the popup's message came (connected or failed), the status shows
-// the connection, the window closed, or the sign-in ran out of time.
+// Settled: the completion page's signal came (connected or failed), the
+// status shows the connection, the window closed, or the sign-in ran out of time.
 function stopWaitingForGoogle() {
     if (typeof window === 'undefined') return
     if (onGoogleMessage) window.removeEventListener('message', onGoogleMessage)
+    if (onGoogleStorage) window.removeEventListener('storage', onGoogleStorage)
     if (onWindowFocus) window.removeEventListener('focus', onWindowFocus)
     if (stopWaitingTimer) clearTimeout(stopWaitingTimer)
+    googleChannel?.close()
     onGoogleMessage = null
+    onGoogleStorage = null
+    googleChannel = null
     onWindowFocus = null
     stopWaitingTimer = null
 }

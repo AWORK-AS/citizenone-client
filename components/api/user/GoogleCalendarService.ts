@@ -18,6 +18,34 @@ class GoogleCalendarService extends BaseAPIService {
     async disconnect(): Promise<any> {
         return await this.request('/user/google-calendar/disconnect', 'POST')
     }
+
+    /**
+     * Ticket 09: the completion page in the sign-in popup hands back the code
+     * the backend's callback put in its address, signed in as the employee.
+     * Answers `{ success, message }`; read it with googleCalendarCompletionOutcome().
+     * Plain fetch, not this.request(): an ended session (401) would send the
+     * popup through the sign-in page, and the page says so itself instead.
+     * Resolves with any HTTP answer; rejects only when there is none.
+     */
+    async complete(code: string): Promise<{ status: number, body: unknown }> {
+        const token = localStorage.getItem('_token')
+        const response = await fetch(`${useRuntimeConfig().public.apiBaseURL}/user/google-calendar/complete`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ code }),
+        })
+        let body: unknown = null
+        try {
+            body = await response.json()
+        } catch {
+            body = null
+        }
+        return { status: response.status, body }
+    }
 }
 
 export const googleCalendarService = new GoogleCalendarService()

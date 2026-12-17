@@ -9021,7 +9021,15 @@
                 "connectedToast": "Google Kalender er koblet til. Avtalene dine vises innen ett minutt.",
                 "disconnectedToast": "Google Kalender er koblet fra.",
                 "connectFailed": "Google Kalender kunne ikke kobles til. Prøv igjen.",
-                "popupBlocked": "Nettleseren blokkerte Googles påloggingsvindu. Tillat popup-vinduer for CitizenOne og prøv igjen."
+                "popupBlocked": "Nettleseren blokkerte Googles påloggingsvindu. Tillat popup-vinduer for CitizenOne og prøv igjen.",
+                "complete": {
+                    "title": "Google Kalender",
+                    "working": "Kobler til Google Kalender…",
+                    "connected": "Google Kalender er koblet til. Vinduet lukkes av seg selv.",
+                    "failed": "Google Kalender ble ikke koblet til. Lukk vinduet og koble til på nytt fra kalenderen.",
+                    "signedOut": "Du er ikke logget inn i CitizenOne i denne nettleseren, så Google Kalender ble ikke koblet til. Logg inn og koble til på nytt fra kalenderen.",
+                    "close": "Lukk vinduet"
+                }
             }
         },
         "createJournalNote": "Opprett @:terms.journalNote{''}",
