@@ -3229,7 +3229,18 @@
             "uploadFile": "Upload fil",
             "uploadFileHelp": "Du kan også gemme mails fra Outlook her, både fra indbakken og sendte mails. Træk mailen fra Outlook ud på skrivebordet (eller vælg Filer > Gem som), og upload filen (.msg eller .eml) her eller træk den ind på siden.",
             "useTemplate": "Brug skabelon",
-            "viewDraftFile": "Vis udkastfiler"
+            "viewDraftFile": "Vis udkastfiler",
+            "moveToIntervention": {
+                "action": "Flyt til anden @:terms.citizen{''}",
+                "title": "Flyt mappe til anden @:terms.citizen{''}",
+                "hint": "Mappen {folder} flyttes med alt indhold.",
+                "intervention": "Flyt til",
+                "folder": "Læg i mappe",
+                "topLevel": "Øverste niveau (ingen mappe)",
+                "archived": "arkiveret",
+                "move": "Flyt",
+                "moved": "Mappen er flyttet."
+            }
         },
         "editCitizen": "Rediger @.capitalize:terms.citizen{''}",
         "editCitizenForm": "Rediger @:terms.citizen{'formular'}",
@@ -25880,5 +25891,14 @@
             "failed": "Regningen kunne ikke sendes.",
             "provider": "Ydernummer:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "CPR-nummeret findes allerede",
+        "text": "CPR-nummeret på henvendelsen findes allerede. Tilknyt henvendelsen i stedet for at oprette en dublet.",
+        "link": "Tilknyt",
+        "archivedNote": "Arkiveret – genåbnes",
+        "createNew": "Opret ny alligevel",
+        "linked": "Henvendelsen er tilknyttet.",
+        "inquiryNumber": "Henvendelse nr. {number}"
     }
 }

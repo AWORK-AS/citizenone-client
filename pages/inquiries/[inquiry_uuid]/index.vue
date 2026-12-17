@@ -47,6 +47,15 @@
                             <Icon name="ph:user-plus" class="size-4" />
                             {{ tt('inquiries.table.actions.convertAsCitizen') }}
                         </FormButton>
+                        <!-- AW-2026-12233: straight to the intervention the inquiry became. -->
+                        <NuxtLink v-else-if="state.inquiry?.citizen?.uuid" :to="`/citizens/${state.inquiry.citizen.uuid}/journals`"
+                            class="inline-flex items-center gap-1 rounded-full bg-[#e6f6ee] px-3 py-1.5 text-[13px] font-bold text-[#177a53] hover:underline">
+                            <Icon name="ph:check" class="size-4" />
+                            {{ tt('inquiries.table.status.convertedAsCitizen') }}:
+                            {{ [state.inquiry.citizen.firstname, state.inquiry.citizen.lastname].filter(Boolean).join(' ') }}<template
+                                v-if="state.inquiry.citizen.case_number"> · {{ state.inquiry.citizen.case_number }}</template>
+                            <Icon name="ph:arrow-square-out" class="size-3.5" />
+                        </NuxtLink>
                         <span v-else
                             class="inline-flex items-center gap-1 rounded-full bg-[#e6f6ee] px-3 py-1.5 text-[13px] font-bold text-[#177a53]">
                             <Icon name="ph:check" class="size-4" />
@@ -241,7 +250,12 @@
 
             <DialogConfirmation :isModalOpen="state.isConvertOpen"
                 :message="$t('inquiries.table.confirmation.convertAsCitizenConfirmation') + '?'"
-                @close="state.isConvertOpen = false" @confirm="convert" />
+                @close="state.isConvertOpen = false" @confirm="convert()" />
+            <ModulesUserInquiryModalExistingCitizen :isModalOpen="state.isExistingCitizenOpen"
+                :citizens="state.existingCitizens" :isBusy="state.isConverting"
+                @close="state.isExistingCitizenOpen = false"
+                @link="(uuid: string) => convert({ citizen_uuid: uuid })"
+                @createNew="convert({ create_new: true })" />
         </NuxtLayout>
     </div>
 </template>
@@ -283,6 +297,10 @@ const state = reactive({
     error: {} as Error,
     inquiry: null as any,
     isConvertOpen: false,
+    // AW-2026-12233: interventions that already have the inquiry's CPR number.
+    isExistingCitizenOpen: false,
+    existingCitizens: [] as any[],
+    isConverting: false,
     isEditOpen: false,
     isLostOpen: false,
     pendingLostSlug: '' as string,
@@ -310,6 +328,7 @@ const headline = computed(() => {
 })
 
 const subline = computed(() => [
+    state.inquiry?.inquiry_number ? t('inquiryCaseLink.inquiryNumber', { number: state.inquiry.inquiry_number }) : '',
     state.inquiry?.form
         ? formLabel(state.inquiry.form, { shelter: shelterName.value, crisisCenter: crisisCenterName.value })
         : state.inquiry?.inquiry_type === 'shelter' ? shelterName.value : crisisCenterName.value,
@@ -459,16 +478,28 @@ async function submitMove(slug: string, details: Record<string, any> = {}) {
     }
 }
 
-async function convert() {
+async function convert(params: { citizen_uuid?: string, create_new?: boolean } = {}) {
     state.isConvertOpen = false
+    state.isConverting = true
     try {
-        const response = await citizenInquiryService.convertInquiry(inquiryUuid)
+        const response = await citizenInquiryService.convertInquiry(inquiryUuid, params)
         if (response) {
+            state.isExistingCitizenOpen = false
             await fetchAll()
-            successAlert(`${t('alert.success')}!`, `${t('inquiries.form.alert.inquirySuccessfullyConverted')}.`)
+            successAlert(`${t('alert.success')}!`, params.citizen_uuid
+                ? t('inquiryCaseLink.linked')
+                : `${t('inquiries.form.alert.inquirySuccessfullyConverted')}.`)
         }
     } catch (error: any) {
-        errorAlert(t('alert.warning'), error?.message ?? t('inquiries.form.alert.inquiryConversionFailed'))
+        // The CPR number already has an intervention: ask instead of making a second one.
+        if (error?.code === 'inquiry_convert_cpr_exists') {
+            state.existingCitizens = error.citizens ?? []
+            state.isExistingCitizenOpen = true
+        } else {
+            state.isExistingCitizenOpen = false
+            errorAlert(t('alert.warning'), error?.message ?? t('inquiries.form.alert.inquiryConversionFailed'))
+        }
     }
+    state.isConverting = false
 }
 </script>

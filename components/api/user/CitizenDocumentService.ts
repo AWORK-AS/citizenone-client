@@ -25,6 +25,16 @@ class CitizenDocumentService extends BaseAPIService {
         return await this.request(`/user/citizen-file-folders/${directoryUuid}`, 'PUT', params)
     }
 
+    // A folder and everything in it to another indsats; Admins only (AW-2026-12233).
+    async moveFolderToCitizen(folderUuid: string, params: { target_citizen_uuid: string, target_folder_uuid?: string | null }): Promise<any> {
+        return await this.request(`/user/citizen-file-folders/${folderUuid}/move-to-citizen`, 'PUT', params)
+    }
+
+    // The interventions a folder can be moved to, archived ones too; Admins only (AW-2026-12233).
+    async getFolderMoveTargets(): Promise<any> {
+        return await this.request(`/user/citizen-file-folders/move-targets/list`, 'GET')
+    }
+
     async moveFile(fileUuid: any, params: object): Promise<any> {
         return await this.request(`/user/citizen-file-folders/${fileUuid}/move-file`, 'PUT', params)
     }

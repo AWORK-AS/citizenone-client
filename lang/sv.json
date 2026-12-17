@@ -3229,7 +3229,18 @@
             "uploadFile": "Upload fil",
             "uploadFileHelp": "Du kan också spara mejl från Outlook här, både mottagna och skickade. Dra mejlet från Outlook till skrivbordet (eller välj Arkiv > Spara som) och ladda upp filen (.msg eller .eml) här eller dra in den på sidan.",
             "useTemplate": "Använd mall",
-            "viewDraftFile": "Visa udkastfiler"
+            "viewDraftFile": "Visa udkastfiler",
+            "moveToIntervention": {
+                "action": "Flytta till annan @:terms.citizen{''}",
+                "title": "Flytta mapp till annan @:terms.citizen{''}",
+                "hint": "Mappen {folder} flyttas med allt innehåll.",
+                "intervention": "Flytta till",
+                "folder": "Lägg i mapp",
+                "topLevel": "Översta nivån (ingen mapp)",
+                "archived": "arkiverad",
+                "move": "Flytta",
+                "moved": "Mappen har flyttats."
+            }
         },
         "editCitizen": "Redigera @.capitalize:terms.citizen{''}",
         "editCitizenForm": "Redigera borgerformular",
@@ -25795,5 +25806,14 @@
             "failed": "Räkningen kunde inte skickas.",
             "provider": "Ydernummer:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "Personnumret finns redan",
+        "text": "Personnumret på förfrågan finns redan. Koppla förfrågan till den i stället för att skapa en dubblett.",
+        "link": "Koppla",
+        "archivedNote": "Arkiverad – öppnas igen",
+        "createNew": "Skapa ny ändå",
+        "linked": "Förfrågan har kopplats.",
+        "inquiryNumber": "Förfrågan nr {number}"
     }
 }

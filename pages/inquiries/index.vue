@@ -422,7 +422,12 @@
 
             <DialogConfirmation :isModalOpen="state.modal.isConvertInquiryOpen"
                 :message="$t('inquiries.table.confirmation.convertAsCitizenConfirmation') + '?'"
-                @close="state.modal.isConvertInquiryOpen = false" @confirm="convertInquiry" />
+                @close="state.modal.isConvertInquiryOpen = false" @confirm="convertInquiry()" />
+            <ModulesUserInquiryModalExistingCitizen :isModalOpen="state.modal.isExistingCitizenOpen"
+                :citizens="state.existingCitizens" :isBusy="state.isTableLoading"
+                @close="state.modal.isExistingCitizenOpen = false"
+                @link="(uuid: string) => convertInquiry({ citizen_uuid: uuid })"
+                @createNew="convertInquiry({ create_new: true })" />
             <DialogConfirmation :isModalOpen="state.modal.isDeleteInquiryOpen"
                 :message="$t('inquiries.table.confirmation.deleteInquiryConfirmation') + '?'"
                 @close="state.modal.isDeleteInquiryOpen = false" @confirm="deleteInquiry" />
@@ -715,12 +720,15 @@ const state = reactive({
     modal: {
         isAddInquiryOpen: false,
         isConvertInquiryOpen: false,
+        isExistingCitizenOpen: false,
         isEditInquiryOpen: false,
         isDeleteInquiryOpen: false,
         isExportDepartmentOpen: false,
         isUnassignedConvertedOpen: false,
     },
     selectedInquiry: {} as any,
+    // AW-2026-12233: interventions that already have the inquiry's CPR number.
+    existingCitizens: [] as any[],
     forms: [] as InquiryForm[],
     formsLoaded: false,
     newInquiryForm: null as InquiryForm | null,
@@ -901,18 +909,29 @@ function convertInquiryConfirmation(inquiry: any) {
     state.modal.isConvertInquiryOpen = true
 }
 
-async function convertInquiry() {
+async function convertInquiry(params: { citizen_uuid?: string, create_new?: boolean } = {}) {
     state.error = {}
     state.isTableLoading = true
     try {
         const inquiryUuid = state.selectedInquiry?.uuid
-        const response = await citizenInquiryService.convertInquiry(inquiryUuid)
+        const response = await citizenInquiryService.convertInquiry(inquiryUuid, params)
         if (response) {
+            state.modal.isExistingCitizenOpen = false
             fetchInquiries()
-            successAlert(`${t('alert.success')}!`, `${t('inquiries.table.alert.participantSuccessfullyConvertedAsCitizen')}.`)
+            successAlert(`${t('alert.success')}!`, params.citizen_uuid
+                ? t('inquiryCaseLink.linked')
+                : `${t('inquiries.table.alert.participantSuccessfullyConvertedAsCitizen')}.`)
         }
     } catch (error: any) {
-        state.error = error
+        // The CPR number already has an intervention: ask instead of making a second one.
+        if (error?.code === 'inquiry_convert_cpr_exists') {
+            state.modal.isConvertInquiryOpen = false
+            state.existingCitizens = error.citizens ?? []
+            state.modal.isExistingCitizenOpen = true
+        } else {
+            state.modal.isExistingCitizenOpen = false
+            state.error = error
+        }
     }
     state.isTableLoading = false
 }

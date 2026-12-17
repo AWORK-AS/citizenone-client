@@ -155,7 +155,7 @@
                                                 <Icon name="ph:download-simple" class="size-4" aria-hidden="true" />
                                                 {{ $t('citizens.documents.table.actions.download') }}
                                             </FormButton>
-                                            <ModulesUserCitizenRowActionMenu :items="documentActions(document)" />
+                                            <ModulesUserCitizenRowActionMenu :items="documentActions(document)" floating />
                                         </div>
                                     </td>
                                 </tr>
@@ -190,6 +190,9 @@
                 <ModulesUserCitizenDocumentModalMoveFile :isModalOpen="state.modal.isMoveFileOpen"
                     :selectedDocument="state.selectedDocument" @close="state.modal.isMoveFileOpen = false"
                     @refreshDocuments="fetchDocuments" />
+                <ModulesUserCitizenDocumentModalMoveFolderToCitizen :isModalOpen="state.modal.isMoveFolderToInterventionOpen"
+                    :selectedDocument="state.selectedDocument" :citizenUuid="citizenUuid"
+                    @close="state.modal.isMoveFolderToInterventionOpen = false" @refreshDocuments="fetchDocuments" />
                 <ModulesUserCitizenDocumentShareLinkModalSend :isModalOpen="state.modal.isSendLinkOpen"
                     :selectedDocument="state.selectedDocument" @close="state.modal.isSendLinkOpen = false" />
                 <ModulesUserCitizenDocumentShareLinkModalView :isModalOpen="state.modal.isViewShareLinksOpen"
@@ -282,6 +285,8 @@ function documentActions(document: any) {
         document?.type === 'file' && { key: 'share', icon: 'ph:share', label: shareLabel(document), run: () => confirmDocumentShareUnshare(document) },
         canDownloadDocuments.value && { key: 'send', icon: 'ph:paper-plane-tilt', label: t('citizens.documents.table.actions.sendLink'), run: () => openSendLink(document) },
         document?.type === 'file' && { key: 'move', icon: 'ph:arrows-out', label: t('citizens.documents.table.actions.move'), run: () => moveFileConfirmation(document) },
+        // AW-2026-12233: a whole folder to another intervention, Admins only.
+        document?.type === 'folder' && isAtLeast('Admin') && { key: 'move-to-intervention', icon: 'ph:arrows-left-right', label: t('citizens.documents.moveToIntervention.action'), run: () => moveFolderToInterventionConfirmation(document) },
         canMoveToTreatmentPhotos(document) && { key: 'treatment-photo', icon: 'ph:camera', label: t('treatmentPhotosSettings.documents.moveToTreatmentPhotos'), run: () => moveToTreatmentPhotos(document) },
         (isAtLeast('Admin') || can('update_citizen_document')) && { key: 'edit', icon: 'ph:pencil-simple', label: t('citizens.documents.table.actions.edit'), run: () => editDocument(document) },
         isAtLeast('Admin') && { key: 'access', icon: 'ph:lock', label: t('citizens.documents.table.actions.access'), run: () => viewDocumentAccess(document) },
@@ -385,6 +390,7 @@ const state = reactive({
         isEditDocumentOpen: false,
         isEditDocumentDraftOpen: false,
         isMoveFileOpen: false,
+        isMoveFolderToInterventionOpen: false,
         isSendLinkOpen: false,
         isShareDocumentOpen: false,
         isUpgradeStorageOpen: false,
@@ -750,6 +756,11 @@ async function archiveDocument() {
         state.error = error
     }
     state.isTableLoading = false
+}
+
+function moveFolderToInterventionConfirmation(document: any) {
+    state.selectedDocument = document
+    state.modal.isMoveFolderToInterventionOpen = true
 }
 
 function moveFileConfirmation(document: any) {
