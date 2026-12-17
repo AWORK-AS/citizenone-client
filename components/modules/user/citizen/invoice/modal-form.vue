@@ -30,7 +30,7 @@
                         <div class="flex items-center gap-2">
                             <div class="w-56" v-if="templateOptions.length">
                                 <FormSelect id="template" :options="templateOptions" v-model="state.templateUuid"
-                                    @change="applyTemplate" :placeholder="$t('invoiceTemplates.use')" />
+                                    @change="pickTemplate" :placeholder="$t('invoiceTemplates.use')" />
                             </div>
                             <FormButton buttonStyle="action" buttonSize="xs" @click="addLine">
                                 <Icon name="ph:plus" class="size-4" />
@@ -61,7 +61,7 @@
                                 <tr v-for="(line, index) in state.form.lines" :key="index" class="align-top">
                                     <td class="py-1 pr-2">
                                         <FormSelect :id="`service-${index}`" :options="serviceOptions"
-                                            v-model="line.service_uuid" @change="applyService(line)"
+                                            v-model="line.service_uuid" @change="(uuid: any) => pickService(line, uuid)"
                                             :placeholder="$t('citizens.invoices.form.freeLine')" />
                                     </td>
                                     <td class="py-1 pr-2">
@@ -277,6 +277,20 @@ const serviceOptions = computed(() => (props.services || []).map((service: any) 
     // by group in the same search box.
     label: [service.category?.name, service.code, service.name].filter(Boolean).join(' · '),
 })))
+
+// The select says "change" before it updates the model, so the new value is put
+// in place first. Without it the first pick left the price empty and the
+// invoice was saved with the company's VAT rate and no subsidy.
+function pickService(line: any, uuid: any) {
+    line.service_uuid = uuid || null
+    applyService(line)
+}
+
+// Waits for the model, so the picker is emptied after it has been filled.
+async function pickTemplate() {
+    await nextTick()
+    applyTemplate()
+}
 
 // Picking a service fills the line with what the catalogue says, and the price
 // can still be corrected on the spot.
