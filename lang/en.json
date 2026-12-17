@@ -10358,8 +10358,10 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "showHelp": "Show help",
         "slashHint": "Type / to insert a saved text.",
         "toothChart": {
+            "updateHelp": "The tooth gets this status on the tooth chart when you save the note. Clear the box if the chart should not change.",
             "status": "On the tooth chart",
             "none": "Does not update the tooth chart",
             "statusHelp": "The text can also record the tooth on the tooth chart when the note is saved. It needs the tooth field.",
@@ -10371,6 +10373,8 @@
             "remove": "Remove from the tooth chart"
         },
         "priceEstimate": {
+            "addHelp": "The service goes on a price estimate when you save the note. The estimate is not sent to the patient by itself.",
+            "markDoneHelp": "The patient has agreed to this work. When you save the note, it is marked as done on the price estimate with the date of the note.",
             "markDone": "Mark as done on price estimate {number}",
             "done": {
                 "onSave": "Marked as done when the note is saved:",
@@ -10390,6 +10394,8 @@
             "remove": "Remove from the price estimate"
         },
         "toothFields": {
+            "surfaceHelp": "Type the letters or press the surfaces. MOD means mesial, occlusal and distal.",
+            "toothHelp": "Type the tooth number, e.g. 36. Put a comma between several teeth.",
             "syntaxHint": "Write {tooth} and {surface} where the tooth and surface belong. They are filled in when the text is inserted.",
             "addTooth": "Insert tooth",
             "addSurface": "Insert surface",

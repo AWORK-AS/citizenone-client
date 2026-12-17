@@ -10358,8 +10358,10 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "showHelp": "Visa hjälp",
         "slashHint": "Skriv / för att infoga en sparad text.",
         "toothChart": {
+            "updateHelp": "Tanden får denna status på tandkartan när du sparar anteckningen. Ta bort bocken om tandkartan inte ska ändras.",
             "status": "På tandkartan",
             "none": "Uppdaterar inte tandkartan",
             "statusHelp": "Texten kan också registrera tanden på tandkartan när anteckningen sparas. Den måste ha fältet för tand.",
@@ -10371,6 +10373,8 @@
             "remove": "Ta bort från tandkartan"
         },
         "priceEstimate": {
+            "addHelp": "Tjänsten läggs på ett kostnadsförslag när du sparar anteckningen. Kostnadsförslaget skickas inte till patienten av sig självt.",
+            "markDoneHelp": "Patienten har sagt ja till detta arbete. När du sparar anteckningen markeras det som utfört på kostnadsförslaget med anteckningens datum.",
             "markDone": "Markera som utfört på prisuppskattning {number}",
             "done": {
                 "onSave": "Markeras som utfört när anteckningen sparas:",
@@ -10390,6 +10394,8 @@
             "remove": "Ta bort från prisuppskattningen"
         },
         "toothFields": {
+            "surfaceHelp": "Skriv bokstäverna eller tryck på ytorna. MOD betyder mesial, ocklusal och distal.",
+            "toothHelp": "Skriv tandens nummer, t.ex. 36. Skriv komma mellan flera tänder.",
             "syntaxHint": "Skriv {tooth} och {surface} där tand och yta ska stå. De fylls i när texten infogas.",
             "addTooth": "Infoga tand",
             "addSurface": "Infoga yta",

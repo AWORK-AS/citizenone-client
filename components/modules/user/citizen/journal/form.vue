@@ -761,7 +761,8 @@ import { RadioGroup, RadioGroupOption } from '@headlessui/vue'
 import ClassicEditor from '@/utils/editor'
 import { Mention } from 'ckeditor5'
 import { MentionCustomization, mentionConfig } from '@/utils/journal-mentions'
-import { onShortcutPicked, renderShortcutItem, useShortcutFeed } from '@/utils/journal-shortcuts'
+import { onShortcutPicked, renderShortcutItem, useShortcutFeed, type ShortcutFeedItem } from '@/utils/journal-shortcuts'
+import { useDentalTextTooltip } from '@/composables/useDentalTextTooltip'
 import { toothFieldsIn, toothLabel } from '@/composables/journalToothFields'
 import { AutoCapitalize } from '@/utils/editor-auto-capitalize'
 import { useVuelidate } from "@vuelidate/core"
@@ -865,6 +866,7 @@ const usesPriceEstimates = usePriceEstimates()
 // Dental clinics only: for everyone else "/" is just a character.
 const hasShortcuts = computed(() => isDentalClinic.value && hasPredefinedContent.value)
 const shortcuts = useShortcutFeed()
+const { tooltip: textTooltip } = useDentalTextTooltip()
 const language = useI18n()
 
 const { t } = useI18n()
@@ -909,7 +911,7 @@ const editorContentConfig = ref({
     mention: mentionConfig([{
         marker: '/',
         feed: (term: string) => hasShortcuts.value ? shortcuts.feed(term) : [],
-        itemRenderer: renderShortcutItem,
+        itemRenderer: (item: ShortcutFeedItem) => renderShortcutItem(item, textTooltip(item)),
         minimumCharacters: 0,
     }]),
     height: 500  // Set the editor height here

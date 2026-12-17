@@ -3,7 +3,7 @@
         <FormLabel :for="props.for" :label="props.label" />
         <span ref="triggerRef" class="inline-flex" @pointerenter="onPointerEnter" @pointerleave="onPointerLeave">
             <!-- type="button": a click must never submit the form around it. -->
-            <button type="button" :aria-label="props.helpLabel" :aria-expanded="state.visible"
+            <button type="button" :tabindex="props.isSkippedByTab ? -1 : undefined" :aria-label="props.helpLabel" :aria-expanded="state.visible"
                 class="inline-flex items-center justify-center rounded-full text-gray-400 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 :class="state.visible ? 'text-primary' : ''" @click.stop.prevent="toggle">
                 <Icon name="ph:question" class="h-4 w-4" />
@@ -28,6 +28,8 @@ const props = defineProps({
     label: { type: String, required: true },
     help: { type: String, required: true },
     helpLabel: { type: String, required: true },
+    // For a form written without the mouse, where Tab must go from field to field.
+    isSkippedByTab: { type: Boolean, default: false },
 })
 
 const POPOVER_WIDTH = 288
