@@ -363,6 +363,7 @@ watch(() => route.query.fmk_login, (status) => {
                 <div v-if="loginNotice" role="status" class="rounded-xl border px-4 py-3 text-sm"
                     :class="loginNotice.tone === 'ok' ? 'border-[#2dbab2]/40 bg-[#f0faf9] text-[#1a2332]' : 'border-[#fecaca] bg-[#fef2f2] text-[#991b1b]'">
                     {{ t(loginNotice.key) }}
+                    <p v-if="loginNotice.tone === 'error' && fmkLogin.session.value?.test_error" class="mt-1 break-words text-xs">{{ t('fmk.login.testReason', { reason: fmkLogin.session.value.test_error }) }}</p>
                 </div>
                 <p v-if="fmkLogin.error.value" role="alert" class="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">{{ fmkLogin.error.value }}</p>
 

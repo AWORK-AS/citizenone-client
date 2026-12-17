@@ -53,6 +53,9 @@
                                                         <span v-if="item.name === 'Duty schedules'">
                                                             {{ customPagesStore.getCustomPagesName?.dutySchedules }}
                                                         </span>
+                                                        <span v-if="item.name === 'Calendar'">
+                                                            {{ $t('sidebar.calendar') }}
+                                                        </span>
                                                         <span v-if="item.name === 'Protocols'">
                                                             {{ $t('sidebar.protocols') }}
                                                         </span>
@@ -120,6 +123,9 @@
                                         </span>
                                         <span v-if="item.name === 'Duty schedules'">
                                             {{ customPagesStore.getCustomPagesName?.dutySchedules }}
+                                        </span>
+                                        <span v-if="item.name === 'Calendar'">
+                                            {{ $t('sidebar.calendar') }}
                                         </span>
                                         <span v-if="item.name === 'Protocols'">
                                             {{ $t('sidebar.protocols') }}
@@ -331,6 +337,15 @@ const navigation = ref([
             'citizen-schedules'
         ]
     },
+    {
+        // Roadmap #379: the citizen's own appointments, read-only.
+        name: 'Calendar',
+        href: '/citizen/calendar',
+        icon: 'ph:calendar-blank',
+        activeRouteNames: [
+            'citizen-calendar'
+        ]
+    },
 ] as any[])
 
 // Sections an admin switched off must not appear in the sidebar. The resolved
@@ -341,11 +356,18 @@ const visibleNavigation = computed(() => {
         Overview: 'overview',
         Messages: 'messages',
         'Duty schedules': 'duty_schedules',
+        Calendar: 'calendar',
         Surveys: 'surveys',
         Protocols: 'protocols',
     }
 
-    return navigation.value.filter((item: any) => visibility[sectionByName[item.name]] !== false)
+    // The calendar starts off (Roadmap #379), so it only shows once the server says it is on.
+    const onlyWhenOn = ['calendar']
+
+    return navigation.value.filter((item: any) => {
+        const section = sectionByName[item.name]
+        return onlyWhenOn.includes(section) ? visibility[section] === true : visibility[section] !== false
+    })
 })
 
 const sidebarOpen = ref(false)

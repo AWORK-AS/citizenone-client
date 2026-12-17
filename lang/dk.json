@@ -3229,7 +3229,18 @@
             "uploadFile": "Upload fil",
             "uploadFileHelp": "Du kan også gemme mails fra Outlook her, både fra indbakken og sendte mails. Træk mailen fra Outlook ud på skrivebordet (eller vælg Filer > Gem som), og upload filen (.msg eller .eml) her eller træk den ind på siden.",
             "useTemplate": "Brug skabelon",
-            "viewDraftFile": "Vis udkastfiler"
+            "viewDraftFile": "Vis udkastfiler",
+            "moveToIntervention": {
+                "action": "Flyt til anden @:terms.citizen{''}",
+                "title": "Flyt mappe til anden @:terms.citizen{''}",
+                "hint": "Mappen {folder} flyttes med alt indhold.",
+                "intervention": "Flyt til",
+                "folder": "Læg i mappe",
+                "topLevel": "Øverste niveau (ingen mappe)",
+                "archived": "arkiveret",
+                "move": "Flyt",
+                "moved": "Mappen er flyttet."
+            }
         },
         "editCitizen": "Rediger @.capitalize:terms.citizen{''}",
         "editCitizenForm": "Rediger @:terms.citizen{'formular'}",
@@ -3821,6 +3832,16 @@
                 "type": "Type",
                 "viewInterventionHourLog": "Vis log over indsatstimer",
                 "work": "Arbejdstid"
+            },
+            "overview": {
+                "title": "Overblik over timerne",
+                "byType": "Hvad tiden er brugt på ({hours} t registreret)",
+                "againstSchedule": "Vagtplan mod registreret tid",
+                "planned": "Vagtplan",
+                "registered": "Registreret",
+                "difference": "Forskel",
+                "hint": "Minus betyder, at der er registreret færre timer end på vagtplanen. Kun vagter, der er slut, tæller med. Kørsel er ikke talt med.",
+                "withoutType": "Uden timetype"
             },
             "byType": {
                 "title": "Timer pr. type:"
@@ -9576,6 +9597,27 @@
         "title": "Formularfeltkonfiguration"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Bed om underskrift",
+            "settingHint": "Den der udfylder formularen, skriver under: navn, telefon, e-mail og en underskrift tegnet med musen eller en finger. Den kommer med på PDF'en.",
+            "title": "Underskrift",
+            "hint": "Skriv under på formularen, før du gemmer.",
+            "name": "Navn",
+            "phone": "Telefon",
+            "email": "E-mail",
+            "drawHere": "Skriv under her med musen eller fingeren",
+            "clear": "Ryd",
+            "required": "Udfyld dit navn og skriv under, før du gemmer.",
+            "signedBy": "Underskrevet af {name} den {date}",
+            "signAgain": "Skriv under igen",
+            "keepSignature": "Behold underskriften",
+            "logo": "Logo",
+            "logoHint": "Vises øverst på formularen og på dens PDF. Uden et logo bruges jeres firmalogo.",
+            "logoUpload": "Upload logo",
+            "logoChange": "Skift logo",
+            "logoRemove": "Fjern logo",
+            "logoCompany": "Jeres firmalogo bruges."
+        },
         "community": {
             "sharedBadge": "Delt",
             "fromCommunityBadge": "Fra CitizenOne-fællesskabet",
@@ -13590,6 +13632,7 @@
                 "portalPreviewMessagesCitizen": "Samtaler med personalet",
                 "portalPreviewOverview": "Daglig oversigt med opslagstavlen",
                 "portalPreviewDutySchedules": "De vagter der er planlagt for dem",
+                "portalPreviewCalendarCitizen": "Deres egne aftaler, uden beskrivelser og interne noter",
                 "portalPreviewSurveys": "Spørgeskemaer der er tildelt dem",
                 "portalPreviewProtocols": "Deres eget check ind og check ud",
                 "portalNeverDrafts": "Journalnotater der er kladder",
@@ -25250,7 +25293,8 @@
                 "login": "Login til FMK kunne ikke bekræftes. Prøv igen.",
                 "organisation": "Dit MitID Erhverv hører til en anden organisation end denne. Log ind med MitID Erhverv for dette tilbud.",
                 "sts": "FMK kunne ikke udstede dit ID-kort. Prøv igen om lidt."
-            }
+            },
+            "testReason": "Svar fra NSP (vises kun i test): {reason}"
         },
         "consent": {
             "open": "Vis privatmarkeret medicin",
@@ -25624,7 +25668,6 @@
         "terms": "Jeg har læst og accepterer CitizenOnes",
         "termsLink": "vilkår og betingelser",
         "sendCode": "Send kode til min e-mail",
-        "codeHint": "Du bekræfter med en kode, vi sender til din e-mail.",
         "codeSent": "Vi har sendt en kode til {email}. Den virker i 15 minutter.",
         "code": "Kode",
         "resendCode": "Send ny kode",
@@ -25681,15 +25724,13 @@
         },
         "mitid": {
             "accept": "Acceptér med MitID Erhverv",
-            "hint": "Du bekræfter med MitID Erhverv for {company}. Vi tjekker, at CVR-nummeret passer.",
-            "useCode": "Har du ikke MitID Erhverv? Bekræft med en kode på mail i stedet",
-            "useMitId": "Brug MitID Erhverv i stedet",
+            "hint": "Vælger du MitID Erhverv, tjekker vi også, at CVR-nummeret passer til {company}.",
             "accepted": "Tilbuddet er accepteret med MitID Erhverv.",
             "confirmed": "Bekræftet med MitID Erhverv for CVR {cvr}",
             "errors": {
-                "customer_offer_mitid_failed": "MitID Erhverv blev ikke gennemført. Prøv igen, eller bekræft med en kode på mail.",
-                "customer_offer_mitid_cvr_mismatch": "Du loggede ind med MitID Erhverv for et andet CVR-nummer end virksomhedens. Log ind for den rigtige virksomhed, eller bekræft med en kode på mail.",
-                "customer_offer_mitid_unavailable": "Accept med MitID Erhverv er ikke muligt lige nu. Bekræft med en kode på mail i stedet.",
+                "customer_offer_mitid_failed": "MitID Erhverv blev ikke gennemført. Prøv igen, eller acceptér med knappen.",
+                "customer_offer_mitid_cvr_mismatch": "Du loggede ind med MitID Erhverv for et andet CVR-nummer end virksomhedens. Log ind for den rigtige virksomhed, eller acceptér med knappen.",
+                "customer_offer_mitid_unavailable": "Accept med MitID Erhverv er ikke muligt lige nu. Acceptér med knappen i stedet.",
                 "customer_offer_changed": "Tilbuddet er ændret, mens du var hos MitID. Gennemgå den nye version.",
                 "customer_offer_expired": "Tilbuddet er udløbet. Skriv til din kontakt hos CitizenOne.",
                 "customer_offer_closed": "Tilbuddet kan ikke længere accepteres."
@@ -25848,5 +25889,14 @@
             "failed": "Regningen kunne ikke sendes.",
             "provider": "Ydernummer:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "CPR-nummeret findes allerede",
+        "text": "CPR-nummeret på henvendelsen findes allerede. Tilknyt henvendelsen i stedet for at oprette en dublet.",
+        "link": "Tilknyt",
+        "archivedNote": "Arkiveret – genåbnes",
+        "createNew": "Opret ny alligevel",
+        "linked": "Henvendelsen er tilknyttet.",
+        "inquiryNumber": "Henvendelse nr. {number}"
     }
 }

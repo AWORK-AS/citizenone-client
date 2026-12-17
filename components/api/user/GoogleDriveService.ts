@@ -59,21 +59,24 @@ class GoogleDriveService extends BaseAPIService {
         return await this.request(`/user/google-drive/files/${fileId}`, 'PATCH', params)
     }
 
-    async generateFormPdf(formUuid: string, responses: Record<string, any>, parentId?: string, uploadToDrive: boolean = true): Promise<any> {
+    /** Roadmap #408: `signature` is printed on the PDF when the form asks for one. */
+    async generateFormPdf(formUuid: string, responses: Record<string, any>, parentId?: string, uploadToDrive: boolean = true, signature?: object): Promise<any> {
         return await this.request('/user/google-drive/generate-form-pdf', 'POST', {
             form_uuid: formUuid,
             responses,
             parent_id: parentId,
             upload_to_drive: uploadToDrive,
+            ...(signature ? { signature } : {}),
         })
     }
 
-    async generateFormPdfAndDownload(formUuid: string, responses: Record<string, any>, parentId?: string, uploadToDrive: boolean = true): Promise<Blob | null> {
+    async generateFormPdfAndDownload(formUuid: string, responses: Record<string, any>, parentId?: string, uploadToDrive: boolean = true, signature?: object): Promise<Blob | null> {
         return await this.requestBlob('/user/google-drive/generate-form-pdf', 'POST', {
             form_uuid: formUuid,
             responses,
             parent_id: parentId,
             upload_to_drive: uploadToDrive,
+            ...(signature ? { signature } : {}),
         })
     }
 }

@@ -60,7 +60,7 @@
 
                 <!-- The offer -->
                 <ModulesOfferView v-else-if="state.step === 'offer' && state.offer" ref="view" :offer="state.offer"
-                    :messages="state.messages" :needsCode="false" :busy="state.sending" :posting="state.posting"
+                    :messages="state.messages" :busy="state.sending" :posting="state.posting"
                     :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
                     @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt" @pay="startPayment" />
             </LoadingSpinner>

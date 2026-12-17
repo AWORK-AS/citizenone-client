@@ -259,6 +259,10 @@
                             </p>
                         </div>
 
+                        <!-- Roadmap #408: the form asks whoever fills it in to sign. -->
+                        <FormSignatureBlock v-if="signatureEnabled" :key="state.signatureKey" v-model="state.signature"
+                            :prefill="signatureFromUser(userStore.getUser)" :existing="existingSignature"
+                            :showError="state.signatureError" />
                         <div class="space-y-1">
                             <div class="w-fit flex items-center cursor-pointer" @click="state.isDraft = !state.isDraft">
                                 <FormCheckbox id="is_draft" :value="state.isDraft" />
@@ -306,6 +310,8 @@ import { tableAnswerPayload } from '@/composables/tableAnswer'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { usePermissions } from '@/composables/usePermissions'
 import type { Error } from '@/types'
+import { useUserStore } from '@/store/user'
+import { appendSignature, emptySignature, signatureFromUser, signatureMissing } from '~/utils/formSignature'
 import { useRecentNotesInsert } from '@/composables/recentNotesInsert'
 import { sinceQueryForStatusReport } from '@/utils/recentNotes'
 import { saveAs } from 'file-saver'
@@ -354,6 +360,10 @@ const state = reactive({
     form: [] as any,
     isPageLoading: false,
     isDraft: false,
+    // Roadmap #408
+    signature: emptySignature(),
+    signatureError: false,
+    signatureKey: 0,
     useFollowUpReminder: false,
 })
 
@@ -420,6 +430,10 @@ async function fetchForm() {
             }
 
             state.form = response
+            // Roadmap #408: each report starts unsigned, the signer's details filled in again.
+            state.signature = emptySignature()
+            state.signatureError = false
+            state.signatureKey++
 
             if (state.form?.data?.form_fields && props.savedResponses) {
                 restoreResponses(state.form.data.form_fields, props.savedResponses)
@@ -455,7 +469,24 @@ function onFileChange(fieldIndex: number, event: any) {
     state.form.data.form_fields[fieldIndex].responses = file
 }
 
+// Roadmap #408: signing, when the form asks for it.
+const userStore = useUserStore() as any
+const signatureEnabled = computed(() => !!state.form?.data?.signature_enabled)
+const existingSignature = computed(() => null)
+
+/** Stops a save that still needs a signature, and shows why. */
+function signatureBlocked(): boolean {
+    state.signatureError = signatureMissing(signatureEnabled.value, state.signature, {
+        isDraft: state.isDraft,
+        alreadySigned: !!existingSignature.value,
+    })
+    return state.signatureError
+}
+
 async function submitResponse() {
+    if (signatureBlocked()) {
+        return
+    }
     state.error = {}
     state.isPageLoading = true
     try {
@@ -463,6 +494,7 @@ async function submitResponse() {
         const current_file_uuid = props.selectedFormStatusTemplate.current_file_uuid
 
         let params = new FormData()
+        appendSignature(params, signatureEnabled.value, state.signature)
         params.append('folder_uuid', props.selectedFormStatusTemplate?.folder_uuid?.toString())
         params.append('form_uuid', props.selectedFormStatusTemplate?.form_uuid?.toString())
         if (props.selectedFormStatusTemplate.subgoal_uuid) {
@@ -531,6 +563,9 @@ async function submitResponse() {
 }
 
 async function submitResponseAndDownloadPDF() {
+    if (signatureBlocked()) {
+        return
+    }
     state.error = {}
     state.isPageLoading = true
     try {
@@ -538,6 +573,7 @@ async function submitResponseAndDownloadPDF() {
         const current_file_uuid = props.selectedFormStatusTemplate.current_file_uuid
 
         let params = new FormData()
+        appendSignature(params, signatureEnabled.value, state.signature)
         params.append('folder_uuid', props.selectedFormStatusTemplate?.folder_uuid?.toString())
         params.append('form_uuid', props.selectedFormStatusTemplate?.form_uuid?.toString())
         if (props.selectedFormStatusTemplate.subgoal_uuid) {

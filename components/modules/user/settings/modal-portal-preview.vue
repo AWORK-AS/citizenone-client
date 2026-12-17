@@ -126,6 +126,11 @@ const SECTIONS: Record<string, any[]> = {
             preview: 'settings.company.form.portalPreviewDutySchedules',
         },
         {
+            key: 'calendar', icon: 'ph:calendar-blank',
+            label: 'settings.company.form.portalSectionCalendar',
+            preview: 'settings.company.form.portalPreviewCalendarCitizen',
+        },
+        {
             key: 'surveys', icon: 'ph:clipboard-text',
             label: 'settings.company.form.portalSectionSurveys',
             preview: 'settings.company.form.portalPreviewSurveys',

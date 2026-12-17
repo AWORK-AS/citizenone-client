@@ -233,6 +233,9 @@
                                 </div>
                             </div>
                         </div>
+                        <!-- Roadmap #408: the form asks whoever fills it in to sign. -->
+                        <FormSignatureBlock v-if="signatureEnabled" :key="state.signatureKey" v-model="state.signature"
+                            :prefill="signatureFromUser(userStore.getUser)" :showError="state.signatureError" />
                         <div class="mt-6">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <FormButton type="button" buttonStyle="primary" @click="submitResponse">
@@ -264,6 +267,8 @@ import { useAlert } from '@/composables/alert'
 import { scaleAnswerPayload } from '@/composables/scaleAnswer'
 import { tableAnswerPayload } from '@/composables/tableAnswer'
 import type { Error } from '@/types'
+import { useUserStore } from '@/store/user'
+import { appendSignature, emptySignature, signatureForJson, signatureFromUser, signatureMissing } from '~/utils/formSignature'
 import { saveAs } from 'file-saver'
 import { googledriveService } from '~/components/api/user/GoogleDriveService'
 import { useCitizenStore } from '@/store/citizen'
@@ -308,6 +313,10 @@ const { t } = useI18n()
 const { successAlert } = useAlert()
 
 const state = reactive({
+    // Roadmap #408
+    signature: emptySignature(),
+    signatureError: false,
+    signatureKey: 0,
     error: {} as Error,
     form: [] as any,
     isPageLoading: false,
@@ -345,6 +354,10 @@ async function fetchForm() {
             }
 
             state.form = response
+            // Roadmap #408: each document starts unsigned.
+            state.signature = emptySignature()
+            state.signatureError = false
+            state.signatureKey++
         }
     } catch (error: any) {
         state.error = error
@@ -376,7 +389,20 @@ function onFileChange(fieldIndex: number, event: any) {
     state.form.data.form_fields[fieldIndex].responses = file
 }
 
+// Roadmap #408: signing, when the form asks for it.
+const userStore = useUserStore() as any
+const signatureEnabled = computed(() => !!state.form?.data?.signature_enabled)
+
+/** Stops a save that still needs a signature, and shows why. */
+function signatureBlocked(): boolean {
+    state.signatureError = signatureMissing(signatureEnabled.value, state.signature)
+    return state.signatureError
+}
+
 async function submitResponse() {
+    if (signatureBlocked()) {
+        return
+    }
     state.error = {}
     state.isPageLoading = true
     try {
@@ -428,12 +454,14 @@ async function submitResponse() {
                 props.selectedFormStatusTemplate?.form_uuid,
                 responses,
                 props.parentFolderId || undefined,
-                true
+                true,
+                signatureForJson(signatureEnabled.value, state.signature)
             )
             successAlert(`${t('alert.success')}!`, `${t('drive.createTemplate.alert.templateSuccessfullyAdded')}.`)
         } else {
             // Local: use FormData and include folder_uuid
             let params = new FormData()
+            appendSignature(params, signatureEnabled.value, state.signature)
             params.append('form_uuid', props.selectedFormStatusTemplate?.form_uuid?.toString())
             params.append('folder_uuid', props.selectedFormStatusTemplate?.folder_uuid?.toString())
 
@@ -491,6 +519,9 @@ async function submitResponse() {
 }
 
 async function submitResponseAndDownloadPDF() {
+    if (signatureBlocked()) {
+        return
+    }
     state.error = {}
     state.isPageLoading = true
     try {
@@ -544,7 +575,8 @@ async function submitResponseAndDownloadPDF() {
                 props.selectedFormStatusTemplate?.form_uuid,
                 responses,
                 props.parentFolderId || undefined,
-                true
+                true,
+                signatureForJson(signatureEnabled.value, state.signature)
             )
 
             if (pdfBlob) {
@@ -554,6 +586,7 @@ async function submitResponseAndDownloadPDF() {
         } else {
             // Local: use FormData and include folder_uuid
             let params = new FormData()
+            appendSignature(params, signatureEnabled.value, state.signature)
             params.append('form_uuid', props.selectedFormStatusTemplate?.form_uuid?.toString())
             params.append('folder_uuid', props.selectedFormStatusTemplate?.folder_uuid?.toString())
 
