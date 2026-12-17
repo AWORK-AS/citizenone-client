@@ -25077,7 +25077,8 @@
             "withAuthorisation": "{name} (auth. {code})",
             "registeredBy": "registered by {by}",
             "admittedTitle": "The citizen is admitted to hospital",
-            "relationTitle": "Linked: {type}"
+            "relationTitle": "Linked: {type}",
+            "authorisedBy": "authorised by {by}"
         },
         "medication": {
             "unnamed": "Unnamed drug",
@@ -25179,7 +25180,9 @@
             "withdrawnHint": "If the medicine is still active in CitizenOne, stop it here too.",
             "maxPerDose": "At most {amount} per dose",
             "maxPerDay": "At most {amount} per day",
-            "lastChanged": "Last changed: FMK {fmk} · CitizenOne {local}"
+            "lastChanged": "Last changed: FMK {fmk} · CitizenOne {local}",
+            "sameAsAbove": "The same medicine in FMK as the row above. The dosage is both fixed and as needed.",
+            "takenOverCombined": "The dosage in FMK is both fixed and as needed, so the medicine is taken over as two drafts. Fill in the dosage plan in both before it is given."
         },
         "details": {
             "intro": "The information about the drug medication from FMK. Codes are in brackets.",
@@ -25216,7 +25219,8 @@
             "prescriptions": "Prescriptions",
             "effectuations": "Dispensings",
             "withdrawn": "Withdrawn",
-            "followUp": "Follow-up dates"
+            "followUp": "Follow-up dates",
+            "reimbursementClause": "Conditional reimbursement"
         },
         "open": "Shared Medication Record (FMK)",
         "openShort": "Fetch from FMK",
@@ -25275,7 +25279,8 @@
             "laterPeriods": "{count} later dosage period | {count} later dosage periods",
             "vkaRepeats": "The week schedule repeats",
             "vkaNotSpecifiedAfter": "Note: Dosage after this is not given",
-            "vkaEndPassed": "Dosage end date has passed"
+            "vkaEndPassed": "Dosage end date has passed",
+            "earlierPeriods": "{count} earlier dosage period | {count} earlier dosage periods"
         },
         "effectuation": {
             "methods": {
@@ -25383,7 +25388,10 @@
             "reason": "Reason: {reason}",
             "cancel": "Cancel",
             "cancelled": "The request has been cancelled.",
-            "drugMedication": "Drug medication {id}"
+            "drugMedication": "Drug medication {id}",
+            "orderLegend": "Order",
+            "orderNow": "Also order at the pharmacy when the prescription is issued",
+            "orderedFrom": "Ordered from {pharmacy}"
         },
         "basket": {
             "title": "Order from pharmacy",
@@ -25450,6 +25458,31 @@
             "show": "Show remaining amount",
             "left": "Remaining: {amount} {unit}",
             "dispensed": "dispensed {amount} {unit}"
+        },
+        "localList": {
+            "note": "This list is your own medicine plan in CitizenOne. It does not come from the Shared Medication Record (FMK).",
+            "link": "See the Shared Medication Record",
+            "takenOver": "Taken over from the Shared Medication Record"
+        },
+        "schedule": {
+            "caption": "Dosage schedule",
+            "dayColumn": "Day",
+            "noTime": "No time",
+            "times": {
+                "morning": "Morning",
+                "noon": "Noon",
+                "evening": "Evening",
+                "night": "Night"
+            },
+            "daily": "Every day",
+            "anyDay": "As needed",
+            "day": "Day {number}",
+            "asNeeded": "as needed",
+            "repeatsDaily": "Repeats every day",
+            "repeatsWeekly": "Repeats every week",
+            "repeatsEvery": "Repeats every {count} days",
+            "notRepeated": "Does not repeat",
+            "notRepeatedUntil": "Does not repeat. Ends {date}"
         }
     },
     "givenMedicineExport": {

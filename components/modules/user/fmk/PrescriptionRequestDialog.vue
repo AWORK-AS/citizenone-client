@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, reactive, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { FmkAddressee, FmkDrugMedication, FmkGeneralPractitioner } from '@/types/fmk'
-import { fmkAddresseeSuggestions, fmkWithOwnGp } from '@/utils/fmk'
+import type { FmkAddressee, FmkCardSummary, FmkDrugMedication, FmkGeneralPractitioner } from '@/types/fmk'
+import { fmkAddresseeSuggestions, fmkPharmacySuggestions, fmkWithOwnGp } from '@/utils/fmk'
 import { fMKService } from '@/components/api/user/FMKService'
+import { useFmkPharmacyForm } from '@/composables/useFmkPharmacyForm'
 
 /**
  * GK 16.1: ask for a new prescription for one drug medication. Staff choose
  * who receives it (suggested from the card, or any doctor, hospital or
  * municipality by its number), and either let the doctor choose the package
  * or ask for the same package as last time, with quantity and, if wanted,
- * several dispensings.
+ * several dispensings. The medicine can be ordered at the same time, so the
+ * pharmacy sends it, e.g. to the provider, when the doctor has prescribed it.
  */
-const props = defineProps<{ show: boolean, citizenUuid: string, medication: FmkDrugMedication | null, cardVersion?: string | null }>()
+const props = defineProps<{ show: boolean, citizenUuid: string, medication: FmkDrugMedication | null, card?: FmkCardSummary | null }>()
 const emit = defineEmits<{ close: [], sent: [], cardChanged: [] }>()
 
 const { t } = useI18n()
@@ -38,7 +40,11 @@ const suggestions = computed(() => fmkWithOwnGp(gp.value, props.medication ? fmk
 /** The package of the latest prescription, if any: "same as last time". */
 const lastPackage = computed(() => props.medication?.prescription_list?.find(p => p.package_number)?.package_number ?? null)
 
+const pharmacies = computed(() => (props.card ? fmkPharmacySuggestions(props.card) : []))
+const { form: pharmacyForm, valid: pharmacyValid, payload: pharmacyPayload, reset: resetPharmacy } = useFmkPharmacyForm(() => pharmacies.value)
+
 const form = reactive({
+    orderNow: false,
     receiver: 'other' as string,
     other: { name: '', type: 'Yder', id_source: 'Yder', id: '' } as FmkAddressee,
     packageChoice: 'doctor' as 'doctor' | 'same',
@@ -58,6 +64,8 @@ watch(() => props.show, (open) => {
     form.packageChoice = lastPackage.value ? 'same' : 'doctor'
     form.quantity = 1
     form.reiterate = false
+    form.orderNow = false
+    resetPharmacy()
     error.value = null
     fieldErrors.value = {}
 })
@@ -67,7 +75,7 @@ const addressee = computed<FmkAddressee | null>(() => {
     const s = suggestions.value[Number(form.receiver)]
     return s ? { name: s.name, type: s.type, id_source: s.id_source, id: s.id } as FmkAddressee : null
 })
-const canSend = computed(() => Boolean(addressee.value?.name && addressee.value?.id) && !sending.value)
+const canSend = computed(() => Boolean(addressee.value?.name && addressee.value?.id) && (!form.orderNow || pharmacyValid.value) && !sending.value)
 
 async function send() {
     if (!props.medication || !addressee.value) return
@@ -77,11 +85,12 @@ async function send() {
     try {
         await fMKService.requestPrescription(props.citizenUuid, {
             fmk_drug_medication_id: props.medication.identifier,
-            card_version: props.cardVersion ?? undefined,
+            card_version: props.card?.version ?? undefined,
             organisation: addressee.value,
             dispensing: form.packageChoice === 'same' && lastPackage.value
                 ? { package_number: lastPackage.value, package_quantity: form.quantity, reiteration: form.reiterate ? form.reiteration : null }
                 : null,
+            order: form.orderNow ? pharmacyPayload() : null,
         })
         emit('sent')
     } catch (cause: any) {
@@ -172,6 +181,18 @@ const inputClass = 'w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm 
                                 <option value="måneder">{{ $t('fmk.request.units.måneder') }}</option>
                             </select>
                         </div>
+                    </div>
+                </fieldset>
+
+                <!-- GK 16.1.1: ordered in the same request, with delivery to the provider. -->
+                <fieldset class="space-y-3">
+                    <legend class="mb-1 text-sm font-semibold text-[#1a2332]">{{ $t('fmk.request.orderLegend') }}</legend>
+                    <label class="flex cursor-pointer items-center gap-3 text-sm">
+                        <input v-model="form.orderNow" type="checkbox" class="size-4 accent-[#0f4c75]" />
+                        {{ $t('fmk.request.orderNow') }}
+                    </label>
+                    <div v-if="form.orderNow" class="rounded-xl border border-[#e2e8f0] p-3">
+                        <ModulesUserFmkPharmacyFields name="fmk-request" :form="pharmacyForm" :suggestions="pharmacies" />
                     </div>
                 </fieldset>
 

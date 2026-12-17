@@ -1,4 +1,4 @@
-import type { FmkLocalDosage, FmkRaw } from '@/types/fmk'
+import type { FmkDosagePeriod, FmkLocalDosage, FmkRaw, FmkScheduleDose } from '@/types/fmk'
 
 /** Text of an FMK value that may carry attributes ({ '#text': ..., '@source': ... }). */
 export function fmkText(value: FmkRaw | null | undefined): string | null {
@@ -212,13 +212,49 @@ function periodIsCurrent(p: DosagePeriodLike, today: string): boolean {
  * future or has ended (GK 5.8).
  */
 export function fmkDosageNow<P extends DosagePeriodLike>(periods: P[], today: string): {
-    state: 'current' | 'future' | 'ended' | 'none', current: P | null, later: P[], nextStart: string | null, lastEnd: string | null
+    state: 'current' | 'future' | 'ended' | 'none', current: P | null, earlier: P[], later: P[], nextStart: string | null, lastEnd: string | null
 } {
     const current = periods.find(p => periodIsCurrent(p, today)) ?? null
     const later = periods.filter(p => (p.start ?? '') > today)
+    // GK 5.4.3: earlier periods can be found too, also those without dosage.
+    const earlier = periods.filter(p => p !== current && !later.includes(p))
     const ends = periods.map(p => p.end).filter((e): e is string => Boolean(e)).sort()
     const state = current ? 'current' : later.length ? 'future' : periods.length ? 'ended' : 'none'
-    return { state, current, later, nextStart: later[0]?.start ?? null, lastEnd: ends[ends.length - 1] ?? null }
+    return { state, current, earlier, later, nextStart: later[0]?.start ?? null, lastEnd: ends[ends.length - 1] ?? null }
+}
+
+const TIME_ORDER = ['morning', 'noon', 'evening', 'night']
+
+/**
+ * GK 5.2.1: a period as rows (days) and columns (times). Named times come
+ * first in the order of the day, then clock times, then doses without a time.
+ * Day 1 is the start date, so each row also has its first date.
+ */
+export function fmkScheduleTable(period: Pick<FmkDosagePeriod, 'start' | 'schedule'>): { times: (string | null)[], rows: { day: number | null, date: string | null, cells: FmkScheduleDose[][] }[] } {
+    const schedule = period.schedule ?? []
+    const rank = (time: string | null) => (time === null ? '3' : TIME_ORDER.includes(time) ? `1${TIME_ORDER.indexOf(time)}` : `2${time}`)
+    const times = [...new Set(schedule.flatMap(d => d.doses.map(x => x.time)))].sort((a, b) => rank(a).localeCompare(rank(b)))
+    return {
+        times,
+        rows: schedule.map(d => ({
+            day: d.day,
+            date: d.day !== null && period.start ? addDays(period.start, d.day - 1) : null,
+            cells: times.map(time => d.doses.filter(x => x.time === time)),
+        })),
+    }
+}
+
+function addDays(day: string, count: number): string {
+    const d = new Date(`${day.slice(0, 10)}T12:00:00`)
+    d.setDate(d.getDate() + count)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** An amount without trailing zeros, with a decimal comma except in English: "1.50" -> "1,5". */
+export function fmkAmount(value: string | null, locale: string): string {
+    if (value === null || value.trim() === '' || Number.isNaN(Number(value))) return value ?? ''
+    const text = String(Number(value))
+    return locale.startsWith('en') ? text : text.replace('.', ',')
 }
 
 /** Monday of the ISO week of a YYYY-MM-DD date, as YYYY-MM-DD. */

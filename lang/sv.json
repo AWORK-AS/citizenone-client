@@ -24992,7 +24992,8 @@
             "withAuthorisation": "{name} (leg. {code})",
             "registeredBy": "registrerad av {by}",
             "admittedTitle": "Klienten är inlagd på sjukhus",
-            "relationTitle": "Kopplad: {type}"
+            "relationTitle": "Kopplad: {type}",
+            "authorisedBy": "auktoriserad av {by}"
         },
         "medication": {
             "unnamed": "Läkemedel utan namn",
@@ -25094,7 +25095,9 @@
             "withdrawnHint": "Om läkemedlet fortfarande är aktivt i CitizenOne, sätt ut det här också.",
             "maxPerDose": "Högst {amount} per gång",
             "maxPerDay": "Högst {amount} per dygn",
-            "lastChanged": "Senast ändrat: FMK {fmk} · CitizenOne {local}"
+            "lastChanged": "Senast ändrat: FMK {fmk} · CitizenOne {local}",
+            "sameAsAbove": "Samma läkemedel i FMK som raden ovanför. Doseringen är både fast och vid behov.",
+            "takenOverCombined": "Doseringen i FMK är både fast och vid behov. Läkemedlet har därför övertagits som två utkast. Fyll i doseringsplanen i båda innan det ges."
         },
         "details": {
             "intro": "Uppgifterna om ordinationen från FMK. Koder står inom parentes.",
@@ -25131,7 +25134,8 @@
             "prescriptions": "Recept",
             "effectuations": "Uttag",
             "withdrawn": "Utsatt",
-            "followUp": "Kontrolldatum"
+            "followUp": "Kontrolldatum",
+            "reimbursementClause": "Villkorad subvention"
         },
         "open": "Gemensamt läkemedelskort (FMK)",
         "openShort": "Hämta från FMK",
@@ -25190,7 +25194,8 @@
             "laterPeriods": "{count} senare doseringsperiod | {count} senare doseringsperioder",
             "vkaRepeats": "Veckoschemat upprepas",
             "vkaNotSpecifiedAfter": "Obs: Dosering därefter är inte angiven",
-            "vkaEndPassed": "Slutdatum för doseringen har passerat"
+            "vkaEndPassed": "Slutdatum för doseringen har passerat",
+            "earlierPeriods": "{count} tidigare doseringsperiod | {count} tidigare doseringsperioder"
         },
         "effectuation": {
             "methods": {
@@ -25298,7 +25303,10 @@
             "reason": "Orsak: {reason}",
             "cancel": "Ångra",
             "cancelled": "Begäran har ångrats.",
-            "drugMedication": "Ordination {id}"
+            "drugMedication": "Ordination {id}",
+            "orderLegend": "Beställning",
+            "orderNow": "Beställ också på apoteket när receptet är utfärdat",
+            "orderedFrom": "Beställs från {pharmacy}"
         },
         "basket": {
             "title": "Beställ från apotek",
@@ -25365,6 +25373,31 @@
             "show": "Visa restmängd",
             "left": "Rest: {amount} {unit}",
             "dispensed": "utlämnat {amount} {unit}"
+        },
+        "localList": {
+            "note": "Listan är er egen läkemedelsplan i CitizenOne. Den är inte hämtad från Fælles Medicinkort (FMK).",
+            "link": "Se Fælles Medicinkort",
+            "takenOver": "Övertaget från Fælles Medicinkort"
+        },
+        "schedule": {
+            "caption": "Doseringsschema",
+            "dayColumn": "Dag",
+            "noTime": "Utan tidpunkt",
+            "times": {
+                "morning": "Morgon",
+                "noon": "Middag",
+                "evening": "Kväll",
+                "night": "Natt"
+            },
+            "daily": "Varje dag",
+            "anyDay": "Vid behov",
+            "day": "Dag {number}",
+            "asNeeded": "vid behov",
+            "repeatsDaily": "Upprepas varje dag",
+            "repeatsWeekly": "Upprepas varje vecka",
+            "repeatsEvery": "Upprepas var {count}:e dag",
+            "notRepeated": "Upprepas inte",
+            "notRepeatedUntil": "Upprepas inte. Slutar {date}"
         }
     },
     "givenMedicineExport": {

@@ -257,3 +257,34 @@ describe('dosage in the comparison (GK 3.1.2)', () => {
         assert.equal(fmkLocalDosageText({ ...local.dosage, times: [] }), null)
     })
 })
+
+describe('dosage as a table (GK 5.2.1, 5.4.3)', () => {
+    const dose = (time, quantity, extra = {}) => ({ time, quantity, min: null, max: null, as_needed: false, ...extra })
+
+    test('rows are days with their date, columns are times in the order of the day', () => {
+        const table = fmk.fmkScheduleTable({ start: '2026-11-30', schedule: [
+            { day: 1, doses: [dose('evening', '2'), dose('morning', '1')] },
+            { day: 2, doses: [dose('08:00:00', '1'), dose('morning', '1')] },
+            { day: null, doses: [dose(null, null, { min: '1', max: '2', as_needed: true })] },
+        ] })
+        assert.deepEqual(table.times, ['morning', 'evening', '08:00:00', null])
+        assert.deepEqual(table.rows.map(r => r.date), ['2026-11-30', '2026-12-01', null])
+        assert.deepEqual(table.rows[0].cells.map(c => c.map(d => d.quantity)), [['1'], ['2'], [], []])
+        assert.equal(table.rows[2].cells[3][0].as_needed, true)
+    })
+    test('no schedule gives an empty table', () => assert.deepEqual(fmk.fmkScheduleTable({ start: null }), { times: [], rows: [] }))
+    test('amounts have no trailing zeros and a decimal comma outside English', () => {
+        assert.equal(fmk.fmkAmount('1.50', 'dk'), '1,5')
+        assert.equal(fmk.fmkAmount('2.0', 'sv'), '2')
+        assert.equal(fmk.fmkAmount('1.50', 'en'), '1.5')
+        assert.equal(fmk.fmkAmount(null, 'dk'), '')
+    })
+    test('earlier periods are found, also those without dosage', () => {
+        const p = (start, end, empty = false) => ({ start, end, undetermined: end === null, iteration_days: 1, empty })
+        const periods = [p('2026-10-01', '2026-10-02'), p('2026-10-03', '2026-10-09', true), p('2026-10-10', null), p('2027-01-01', null)]
+        const now = fmk.fmkDosageNow(periods, '2026-12-17')
+        assert.deepEqual(now.earlier, periods.slice(0, 2))
+        assert.deepEqual(now.later, periods.slice(3))
+        assert.deepEqual(fmk.fmkDosageNow(periods.slice(0, 2), '2026-12-17').earlier, periods.slice(0, 2))
+    })
+})

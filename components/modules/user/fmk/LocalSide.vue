@@ -81,11 +81,7 @@ function shown(field: string, value: string | null): string {
             <p v-if="changed" class="mt-1 text-[11px] text-[#854d0e]">{{ changed }}</p>
         </div>
 
-        <button v-if="local.is_draft" type="button" @click="emit('openLocal', local.uuid)"
-            class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#fed7aa] bg-[#fff7ed] px-3 py-1.5 text-xs font-semibold text-[#c2410c] transition-colors hover:border-[#c2410c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2dbab2]">
-            <Icon name="ph:pencil-simple-line" class="size-4" aria-hidden="true" />
-            {{ $t('fmk.compare.fillDosage') }}
-        </button>
+        <ModulesUserFmkFillPlanButton v-if="local.is_draft" class="mt-3" @click="emit('openLocal', local.uuid)" />
     </div>
     <p v-else class="flex items-center gap-1.5 text-sm text-[#94a3b8]">
         <Icon name="ph:minus-circle" class="size-4" aria-hidden="true" />

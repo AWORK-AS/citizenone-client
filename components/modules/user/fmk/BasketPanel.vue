@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, reactive, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { FmkBasketItem, FmkCardSummary, FmkPharmacy } from '@/types/fmk'
+import type { FmkBasketItem, FmkCardSummary } from '@/types/fmk'
 import { fmkPharmacySuggestions } from '@/utils/fmk'
 import { fMKService } from '@/components/api/user/FMKService'
 import { useAlert } from '@/composables/alert'
+import { useFmkPharmacyForm } from '@/composables/useFmkPharmacyForm'
 
 /**
  * GK 16.2/16.5: the order basket. Medicines with an open prescription are
@@ -24,18 +25,10 @@ const ordering = shallowRef(false)
 const error = shallowRef<string | null>(null)
 
 const suggestions = computed(() => fmkPharmacySuggestions(props.card))
-const form = reactive({
-    pharmacy: '0' as string,
-    other: { name: '', id_source: 'SOR', id: '' } as FmkPharmacy,
-    delivery: 'pickup' as string,
-    street: '', postCode: '', contact: '',
-    instruction: '',
-})
+const { form, valid, payload } = useFmkPharmacyForm(() => suggestions.value)
 const ready = computed(() => (items.value ?? []).filter(i => i.state === 'ready'))
 const waiting = computed(() => (items.value ?? []).filter(i => i.state === 'waiting'))
-const pharmacy = computed<FmkPharmacy | null>(() => (form.pharmacy === 'other' || !suggestions.value.length ? form.other : suggestions.value[Number(form.pharmacy)] ?? null))
-const canOrder = computed(() => ready.value.length > 0 && Boolean(pharmacy.value?.name && pharmacy.value?.id) && !ordering.value)
-const DELIVERY = ['send til anden adresse samme dag', 'send til anden adresse pr post', 'send til patientadresse samme dag', 'send til patientadresse pr post']
+const canOrder = computed(() => ready.value.length > 0 && valid.value && !ordering.value)
 
 async function run(call: () => Promise<any>) {
     pending.value = true
@@ -55,13 +48,11 @@ const add = (identifier: string) => run(() => fMKService.addToBasket(props.citiz
 const remove = (item: FmkBasketItem) => run(() => fMKService.removeFromBasket(props.citizenUuid, item.uuid))
 
 async function order() {
-    if (!pharmacy.value) return
+    if (!valid.value) return
     ordering.value = true
     try {
         const response = await fMKService.orderBasket(props.citizenUuid, {
-            pharmacy: pharmacy.value,
-            delivery: form.delivery === 'pickup' ? null : { priority: form.delivery, street: form.street || null, post_code: form.postCode || null, contact: form.contact || null },
-            instruction: form.instruction || null,
+            ...payload(),
             card_version: props.card.version ?? undefined,
         })
         const result = (response?.data ?? response) as { ordered: string[], waiting: string[] }
@@ -77,7 +68,6 @@ async function order() {
 }
 
 defineExpose({ load, add })
-const inputClass = 'w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#0f4c75] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2dbab2]'
 </script>
 
 <template>
@@ -115,40 +105,7 @@ const inputClass = 'w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm 
             </ul>
 
             <form v-if="canEdit" class="space-y-4 border-t border-[#f1f5f9] px-4 py-4 sm:px-6" @submit.prevent="order">
-                <fieldset class="space-y-2">
-                    <legend class="mb-1 text-sm font-semibold text-[#1a2332]">{{ $t('fmk.basket.pharmacy') }}</legend>
-                    <label v-for="(p, i) in suggestions" :key="p.id" class="flex cursor-pointer items-center gap-3 text-sm">
-                        <input v-model="form.pharmacy" type="radio" name="fmk-pharmacy" :value="String(i)" class="size-4 accent-[#0f4c75]" />
-                        <span>{{ p.name }} <span class="text-[#64748b]">({{ p.id_source }} {{ p.id }})</span></span>
-                    </label>
-                    <label v-if="suggestions.length" class="flex cursor-pointer items-center gap-3 text-sm">
-                        <input v-model="form.pharmacy" type="radio" name="fmk-pharmacy" value="other" class="size-4 accent-[#0f4c75]" />
-                        {{ $t('fmk.basket.otherPharmacy') }}
-                    </label>
-                    <div v-if="form.pharmacy === 'other' || !suggestions.length" class="grid gap-2 sm:grid-cols-3">
-                        <input v-model="form.other.name" :class="inputClass" class="sm:col-span-3" maxlength="200" :placeholder="$t('fmk.basket.pharmacyName')" :aria-label="$t('fmk.basket.pharmacyName')" />
-                        <select v-model="form.other.id_source" :class="inputClass" :aria-label="$t('fmk.request.idType')">
-                            <option value="SOR">SOR</option>
-                            <option value="EAN-Lokationsnummer">EAN</option>
-                            <option value="CVR-P">CVR-P</option>
-                        </select>
-                        <input v-model="form.other.id" :class="inputClass" class="sm:col-span-2" inputmode="numeric" maxlength="20" :placeholder="$t('fmk.request.number')" :aria-label="$t('fmk.request.number')" />
-                    </div>
-                </fieldset>
-
-                <label class="block text-sm">
-                    <span class="mb-1 block font-semibold text-[#1a2332]">{{ $t('fmk.basket.delivery') }}</span>
-                    <select v-model="form.delivery" :class="inputClass">
-                        <option value="pickup">{{ $t('fmk.basket.pickup') }}</option>
-                        <option v-for="d in DELIVERY" :key="d" :value="d">{{ $t(`fmk.basket.priorities.${DELIVERY.indexOf(d)}`) }}</option>
-                    </select>
-                </label>
-                <div v-if="form.delivery.includes('anden adresse')" class="grid gap-2 sm:grid-cols-3">
-                    <input v-model="form.street" :class="inputClass" class="sm:col-span-2" maxlength="100" :placeholder="$t('fmk.basket.street')" :aria-label="$t('fmk.basket.street')" />
-                    <input v-model="form.postCode" :class="inputClass" inputmode="numeric" maxlength="4" :placeholder="$t('fmk.basket.postCode')" :aria-label="$t('fmk.basket.postCode')" />
-                    <input v-model="form.contact" :class="inputClass" class="sm:col-span-3" maxlength="100" :placeholder="$t('fmk.basket.contact')" :aria-label="$t('fmk.basket.contact')" />
-                </div>
-                <input v-model="form.instruction" :class="inputClass" maxlength="200" :placeholder="$t('fmk.basket.instruction')" :aria-label="$t('fmk.basket.instruction')" />
+                <ModulesUserFmkPharmacyFields name="fmk-basket" :form="form" :suggestions="suggestions" />
 
                 <!-- GK 16.5.4: say that waiting medicines are not in this order. -->
                 <p v-if="waiting.length" role="status" class="rounded-lg border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-xs text-[#9a3412]">

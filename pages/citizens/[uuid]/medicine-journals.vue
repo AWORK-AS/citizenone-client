@@ -163,6 +163,13 @@
                     </button>
                 </div>
 
+                <!-- FMK GK 1.2: this list is the provider's own plan, not the Shared Medication Record. -->
+                <p v-if="hasFmkLicence" class="flex flex-wrap items-center gap-x-1.5 text-xs text-[#64748b]">
+                    <Icon name="ph:info" class="size-4 shrink-0" aria-hidden="true" />
+                    {{ $t('fmk.localList.note') }}
+                    <NuxtLink :to="`/citizens/${citizenUuid}/fmk`" class="rounded font-semibold text-[#0f4c75] hover:text-[#1b6d8a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2dbab2]">{{ $t('fmk.localList.link') }}</NuxtLink>
+                </p>
+
                 <!-- TOOLBAR -->
                 <div class="flex flex-col-reverse xl:flex-row xl:flex-wrap-reverse justify-between gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -481,6 +488,7 @@
                                                 <p class="text-sm font-medium text-gray-900 truncate">
                                                     {{ getMedicineName(medicine) }}
                                                 </p>
+                                                <ModulesUserFmkFromFmkBadge v-if="medicine.is_from_fmk" />
                                                 <ModulesUserCitizenMedicineSelfAdministeredBadge v-if="medicine.is_self_administered" />
                                                 <Tooltip v-if="medicine?.description" :text="medicine.description"
                                                     :wrap="true" class="shrink-0">
@@ -652,6 +660,7 @@
                                             <p class="text-sm font-medium text-gray-900">
                                                 {{ getMedicineName(medicine) }}
                                             </p>
+                                            <ModulesUserFmkFromFmkBadge v-if="medicine.is_from_fmk" />
                                             <ModulesUserCitizenMedicineSelfAdministeredBadge v-if="medicine.is_self_administered" />
                                             <Tooltip v-if="medicine?.description" :text="medicine.description"
                                                 :wrap="true" class="shrink-0">
@@ -709,7 +718,8 @@
                                             }}
                                         </span>
                                     </Tooltip>
-                                    <FormButton buttonStyle="action" class="rounded-md text-xs shrink-0"
+                                    <ModulesUserFmkFillPlanButton v-if="awaitsFmkPlan(medicine) && medicine?.is_editable && (isAtLeast('Admin') || can('update_citizen_medicine'))" @click="editMedicine(medicine)" />
+                                    <FormButton v-if="!awaitsFmkPlan(medicine)" buttonStyle="action" class="rounded-md text-xs shrink-0"
                                         @click="givePNMedicine(medicine)">
                                         <Icon name="ph:plus" class="size-3" />
                                         {{ medicine.is_self_administered ? $t('citizens.medicineJournals.page.handOutPN') : $t('citizens.medicineJournals.page.givePN') }}
@@ -841,6 +851,7 @@
                                                 <p class="truncate max-w-36">
                                                     {{ getMedicineName(medicine) }}
                                                 </p>
+                                                <ModulesUserFmkFromFmkBadge v-if="medicine.is_from_fmk" />
                                                 <ModulesUserCitizenMedicineSelfAdministeredBadge v-if="medicine.is_self_administered" compact />
                                                 <Tooltip v-if="medicine?.description" :text="medicine.description"
                                                     :wrap="true" class="shrink-0">
@@ -1054,6 +1065,7 @@
                                                     <p class="text-sm font-semibold text-gray-900 truncate">
                                                         {{ getMedicineName(medicine) }}
                                                     </p>
+                                                    <ModulesUserFmkFromFmkBadge v-if="medicine.is_from_fmk" />
                                                     <Tooltip v-if="medicine?.description" :text="medicine.description"
                                                         :wrap="true" class="shrink-0">
                                                         <Icon name="ph:info"
@@ -1140,10 +1152,11 @@
                                                     <Icon name="ph:eye" class="size-4" />
                                                 </FormButton>
                                             </Tooltip>
+                                            <ModulesUserFmkFillPlanButton v-if="awaitsFmkPlan(medicine) && medicine?.is_editable && (isAtLeast('Admin') || can('update_citizen_medicine'))" @click="editMedicine(medicine)" />
                                             <Tooltip
                                                 :text="$t('citizens.medicineJournals.table.actions.givePNMedicine')"
                                                 position="left"
-                                                v-if="medicine.is_pn_medicine && canGiveMedicine">
+                                                v-if="!awaitsFmkPlan(medicine) && medicine.is_pn_medicine && canGiveMedicine">
                                                 <FormButton :aria-label="$t('citizens.medicineJournals.table.actions.givePNMedicine')" buttonStyle="action" class="rounded-md text-xs shrink-0"
                                                     @click="givePNMedicine(medicine)">
                                                     <Icon name="ph:plus" class="size-3" />
@@ -1151,7 +1164,7 @@
                                             </Tooltip>
                                             <Tooltip :text="$t('citizens.medicineJournals.table.actions.giveMedicine')"
                                                 position="left"
-                                                v-else-if="!medicine.is_pn_medicine && canGiveMedicine">
+                                                v-else-if="!awaitsFmkPlan(medicine) && !medicine.is_pn_medicine && canGiveMedicine">
                                                 <FormButton :aria-label="$t('citizens.medicineJournals.table.actions.giveMedicine')" type="button" buttonStyle="action" class="rounded-md"
                                                     @click="giveMedicine(medicine)">
                                                     <Icon name="ph:plus" class="size-4" />
@@ -2212,6 +2225,9 @@ function openNewPlannedDelivery(selectedUuids: string[] = []) {
         : regularMedicines.value.filter((m: any) => !m.is_deactivated && !m.is_draft).map((m: any) => m.uuid)
     state.modal.isNewPlannedDeliveryOpen = true
 }
+
+// Taken over from FMK without a dosage plan yet: the backend refuses to give it.
+const awaitsFmkPlan = (medicine: any) => Boolean(medicine.is_from_fmk && medicine.is_draft)
 
 function giveMedicine(medicine: any) {
     state.selectedMedicine = medicine
