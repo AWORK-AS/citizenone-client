@@ -9,7 +9,10 @@
     <div class="min-h-screen bg-gray-50">
         <div class="mx-auto w-full max-w-2xl px-4 py-10">
             <div class="mb-6 flex items-center gap-x-2 text-primary">
-                <Icon name="ph:clipboard-text" class="h-6 w-6" aria-hidden="true" />
+                <!-- Roadmap #408: the form's logo, or the clinic's, when there is one. -->
+                <img v-if="state.logoUrl" :src="state.logoUrl" alt="" data-testid="public-form-logo"
+                    class="h-12 max-w-[200px] object-contain" @error="state.logoUrl = ''">
+                <Icon v-else name="ph:clipboard-text" class="h-6 w-6" aria-hidden="true" />
                 <span class="text-sm font-semibold">{{ state.companyName || $t('publicForm.title') }}</span>
             </div>
 
@@ -59,6 +62,10 @@
                         <ModulesSharedSurveyFill ref="formFill" :questions="fields" :answers="state.answers" withLayout />
                     </div>
 
+                    <!-- Roadmap #408: the patient signs with their name, phone, email and a drawn signature. -->
+                    <FormSignatureBlock v-if="state.form?.signature_enabled" v-model="state.signature"
+                        :showError="state.signatureError" />
+
                     <Alert type="danger" :text="state.errorText" v-if="state.errorText" />
 
                     <p class="text-xs text-slate-500">{{ $t('publicForm.fill.notice', { company: state.companyName }) }}</p>
@@ -88,6 +95,7 @@ import moment from 'moment'
 import { PublicFormLinkClient } from '@/components/api/public/PublicFormLinkClient'
 import { useUserStore } from '@/store/user'
 import { useI18n } from 'vue-i18n'
+import { emptySignature, signatureForJson, signatureMissing } from '~/utils/formSignature'
 
 definePageMeta({ layout: false })
 
@@ -112,6 +120,10 @@ const state = reactive({
     form: null as any,
     answers: {} as Record<string, any>,
     errorText: '',
+    // Roadmap #408
+    logoUrl: '',
+    signature: emptySignature(),
+    signatureError: false,
 })
 
 const closedIcon = computed(() => ({
@@ -131,6 +143,7 @@ onMounted(async () => {
     try {
         const response = await client.getSummary()
         state.companyName = response?.data?.company_name ?? ''
+        state.logoUrl = response?.data?.logo_url ?? ''
         if (response?.data?.status !== 'pending') close(response?.data?.status)
     } catch {
         close('notFound')
@@ -159,6 +172,7 @@ async function unlock() {
         const response = await client.unlock(state.birthday)
         state.form = response?.data?.form
         state.companyName = response?.data?.company_name ?? state.companyName
+        state.logoUrl = state.form?.logo_url ?? state.logoUrl
         state.step = 'fill'
         window.scrollTo({ top: 0 })
     } catch (error: any) {
@@ -179,9 +193,16 @@ async function submit() {
         return
     }
 
+    const signing = !!state.form?.signature_enabled
+    state.signatureError = signatureMissing(signing, state.signature)
+    if (state.signatureError) {
+        state.errorText = t('forms.signature.required')
+        return
+    }
+
     state.isSending = true
     try {
-        await client.submit(state.birthday, state.answers)
+        await client.submit(state.birthday, state.answers, signatureForJson(signing, state.signature))
         state.step = 'done'
         window.scrollTo({ top: 0 })
     } catch (error: any) {

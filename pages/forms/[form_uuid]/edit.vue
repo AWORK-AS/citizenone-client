@@ -108,6 +108,10 @@ async function fetchForm() {
                 show_citizen_profile_data: response.data?.show_citizen_profile_data ?? true,
                 citizen_profile_fields: response.data?.citizen_profile_fields ?? ['citizen_name'],
                 share_with_community: Boolean(response.data?.is_shared_with_community),
+                // Roadmap #408: the signature switch and the logo, so the builder shows what is saved.
+                signature_enabled: Boolean(response.data?.signature_enabled),
+                logo_url: response.data?.logo_url ?? null,
+                display_logo_url: response.data?.display_logo_url ?? null,
                 fields: [],
             }
             response?.data?.form_fields?.forEach((field: any) => {
@@ -138,10 +142,12 @@ async function updateForm(formDetails: any) {
             show_citizen_profile_data: formDetails.show_citizen_profile_data,
             citizen_profile_fields: formDetails.citizen_profile_fields,
             share_with_community: formDetails.share_with_community,
+            signature_enabled: formDetails.signature_enabled,
             is_active: true,
         }
         const response = await formService.updateForm(formUuid, params)
         if (response.data) {
+            await saveLogo(String(formUuid), formDetails)
             successAlert(`${t('alert.success')}!`, `${t('forms.alert.formSuccessfullyUpdated')}.`)
             navigateTo('/forms')
         }
@@ -149,5 +155,14 @@ async function updateForm(formDetails: any) {
         state.error = error
     }
     state.isPageLoading = false
+}
+
+/** Roadmap #408: saves the logo picked in the builder once the form exists. */
+async function saveLogo(uuid: string, formDetails: any) {
+    if (formDetails.logo_file) {
+        await formService.uploadLogo(uuid, formDetails.logo_file)
+    } else if (formDetails.remove_logo) {
+        await formService.removeLogo(uuid)
+    }
 }
 </script>

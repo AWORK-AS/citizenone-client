@@ -17,6 +17,23 @@ class FormService extends BaseAPIService {
         return await this.request(`/user/forms/${formUuid}`, 'PUT', params)
     }
 
+    /** Roadmap #408: the form's own logo, used instead of the company logo. */
+    async uploadLogo(formUuid: string, file: File): Promise<any> {
+        const params = new FormData()
+        params.append('logo', file, file.name)
+        return await this.request(`/user/forms/${formUuid}/logo`, 'POST', params)
+    }
+
+    /** Roadmap #408: who signed the reports written from a form. */
+    async getSignatures(formUuid: string): Promise<any> {
+        return await this.request(`/user/forms/${formUuid}/signatures`, 'GET')
+    }
+
+    /** Roadmap #408: back to the company logo. */
+    async removeLogo(formUuid: string): Promise<any> {
+        return await this.request(`/user/forms/${formUuid}/logo`, 'DELETE')
+    }
+
     async deleteForm(formUuid: any): Promise<any> {
         return await this.request(`/user/forms/${formUuid}`, 'DELETE')
     }

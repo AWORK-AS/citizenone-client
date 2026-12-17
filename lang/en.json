@@ -9586,6 +9586,27 @@
         "title": "Form Field Configuration"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Ask for a signature",
+            "settingHint": "Whoever fills in the form signs it: name, phone, email and a signature drawn with the mouse or a finger. It is printed on the PDF.",
+            "title": "Signature",
+            "hint": "Sign the form before you save it.",
+            "name": "Name",
+            "phone": "Phone",
+            "email": "Email",
+            "drawHere": "Sign here with your mouse or finger",
+            "clear": "Clear",
+            "required": "Fill in your name and sign before you save.",
+            "signedBy": "Signed by {name} on {date}",
+            "signAgain": "Sign again",
+            "keepSignature": "Keep the signature",
+            "logo": "Logo",
+            "logoHint": "Shown at the top of the form and on its PDF. Without one, your company logo is used.",
+            "logoUpload": "Upload logo",
+            "logoChange": "Change logo",
+            "logoRemove": "Remove logo",
+            "logoCompany": "Your company logo is used."
+        },
         "community": {
             "sharedBadge": "Shared",
             "fromCommunityBadge": "From CitizenOne community",

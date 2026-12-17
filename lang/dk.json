@@ -9586,6 +9586,27 @@
         "title": "Formularfeltkonfiguration"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Bed om underskrift",
+            "settingHint": "Den der udfylder formularen, skriver under: navn, telefon, e-mail og en underskrift tegnet med musen eller en finger. Den kommer med på PDF'en.",
+            "title": "Underskrift",
+            "hint": "Skriv under på formularen, før du gemmer.",
+            "name": "Navn",
+            "phone": "Telefon",
+            "email": "E-mail",
+            "drawHere": "Skriv under her med musen eller fingeren",
+            "clear": "Ryd",
+            "required": "Udfyld dit navn og skriv under, før du gemmer.",
+            "signedBy": "Underskrevet af {name} den {date}",
+            "signAgain": "Skriv under igen",
+            "keepSignature": "Behold underskriften",
+            "logo": "Logo",
+            "logoHint": "Vises øverst på formularen og på dens PDF. Uden et logo bruges jeres firmalogo.",
+            "logoUpload": "Upload logo",
+            "logoChange": "Skift logo",
+            "logoRemove": "Fjern logo",
+            "logoCompany": "Jeres firmalogo bruges."
+        },
         "community": {
             "sharedBadge": "Delt",
             "fromCommunityBadge": "Fra CitizenOne-fællesskabet",

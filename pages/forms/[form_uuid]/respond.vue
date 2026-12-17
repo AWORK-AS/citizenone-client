@@ -22,6 +22,9 @@
                     <div class="space-y-3 px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg">
                         <Alert type="danger" :text="state?.error?.message"
                             v-if="state.error?.message && state.error.message.length > 0" />
+                        <!-- Roadmap #408: the form's logo, or the company's. -->
+                        <img v-if="state.form?.data?.display_logo_url" :src="state.form.data.display_logo_url" alt=""
+                            class="h-12 max-w-[200px] object-contain">
                         <h3 class="text-lg font-semibold">
                             {{ state.form?.data?.title }}
                         </h3>
@@ -187,6 +190,8 @@
                             </div>
                         </div>
                     </div>
+                    <FormSignatureBlock v-if="state.form?.data?.signature_enabled" v-model="state.signature"
+                        :prefill="signatureFromUser(userStore.getUser)" :showError="state.signatureError" />
                     <div class="mt-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <FormButton type="button" buttonStyle="cancel" @click="navigateTo('/forms')">
@@ -209,6 +214,8 @@ import { formFieldService } from '@/components/api/user/FormFieldService'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { Error } from '@/types'
+import { useUserStore } from '@/store/user'
+import { appendSignature, emptySignature, signatureFromUser, signatureMissing } from '~/utils/formSignature'
 
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
@@ -232,7 +239,12 @@ const state = reactive({
     error: {} as Error,
     form: [] as any,
     isPageLoading: false,
+    // Roadmap #408
+    signature: emptySignature(),
+    signatureError: false,
 })
+
+const userStore = useUserStore() as any
 
 onMounted(() => {
     fetchForm()
@@ -284,6 +296,11 @@ function onFileChange(fieldIndex: number, event: any) {
 
 async function submitResponse() {
     state.error = {}
+    const signing = !!state.form?.data?.signature_enabled
+    state.signatureError = signatureMissing(signing, state.signature)
+    if (state.signatureError) {
+        return
+    }
     state.isPageLoading = true
     try {
         let params = new FormData()
@@ -304,6 +321,7 @@ async function submitResponse() {
                 params.append(`responses[${fieldUuid}]`, formField.responses)
             }
         })
+        appendSignature(params, signing, state.signature)
         const response = await formFieldService.saveResponses(params)
         if (response.data) {
             successAlert(`${t('alert.success')}!`, `${t('forms.alert.responseSuccessfullySaved')}.`)
