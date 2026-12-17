@@ -157,10 +157,10 @@ function openLocal(medicineUuid: string | null) {
 async function takeOver(identifier: string) {
     busyKey.value = `fmk-${identifier}`
     try {
-        await fMKService.takeOver(citizenUuid, identifier, card.value?.card.version)
+        const taken = await fMKService.takeOver(citizenUuid, identifier, card.value?.card.version)
         await fetchCard(card.value?.negative_consent ?? undefined)
         flash(`fmk-${identifier}`)
-        successAlert(`${t('alert.success')}!`, t('fmk.compare.takenOver'))
+        successAlert(`${t('alert.success')}!`, (taken?.data ?? taken)?.combined ? t('fmk.compare.takenOverCombined') : t('fmk.compare.takenOver'))
     } catch (cause: any) {
         if (cause?.code === 'fmk_card_changed') await cardChanged()
         else errorAlert(`${t('alert.somethingWentWrong')}!`, cause?.message ?? '')
@@ -443,7 +443,7 @@ watch(() => route.query.fmk_login, (status) => {
                 </template>
             </Modal>
 
-            <ModulesUserFmkPrescriptionRequestDialog :show="requestFor !== null" :citizenUuid="citizenUuid" :medication="requestMedication" :cardVersion="card?.card.version" @close="requestFor = null" @sent="prescriptionRequested" @cardChanged="cardChanged" />
+            <ModulesUserFmkPrescriptionRequestDialog :show="requestFor !== null" :citizenUuid="citizenUuid" :medication="requestMedication" :card="card?.card" @close="requestFor = null" @sent="prescriptionRequested" @cardChanged="cardChanged" />
 
             <ModulesUserFmkDoseDispensingCard :show="doseDispensingOpen" :citizenUuid="citizenUuid" :pdfPending="pdfPending" @pdf="openPdf('dosiskort')" @close="doseDispensingOpen = false" />
 

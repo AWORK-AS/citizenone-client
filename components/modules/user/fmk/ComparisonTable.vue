@@ -204,7 +204,12 @@ function rowClass(row: FmkRow): string[] {
                         <span class="rounded-full bg-[#0f4c75] px-1.5 py-px text-[10px] normal-case tracking-normal text-white" translate="no">FMK</span>
                         {{ $t('fmk.compare.fmkColumn') }}
                     </p>
-                    <template v-if="row.fmk">
+                    <!-- GK 10.5: the PN half of a combined dosage, the same FMK medicine as the row above. -->
+                    <p v-if="row.fmk && row.fmk_repeated" class="text-sm text-[#1a2332]">
+                        <span class="font-semibold">{{ row.fmk.drug_name }}</span>
+                        <span class="block text-xs text-[#64748b]">{{ $t('fmk.compare.sameAsAbove') }}</span>
+                    </p>
+                    <template v-else-if="row.fmk">
                         <ModulesUserFmkMedicationSummary :medication="row.fmk" @details="emit('details', row.fmk.identifier)" />
                         <ModulesUserFmkRowActions :row="row" :canEdit="canEdit" :busy="busyKey === row.key"
                             @takeOver="emit('takeOver', $event)" @acknowledge="emit('acknowledge', $event)" @openLocal="emit('openLocal', $event)" @requestPrescription="emit('requestPrescription', $event)" @addToBasket="emit('addToBasket', $event)" />
@@ -245,7 +250,12 @@ function rowClass(row: FmkRow): string[] {
                     <tr v-for="row in visibleRows" :key="row.key" :data-fmk-row="row.key" tabindex="-1"
                         class="align-top focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#2dbab2]">
                         <td class="px-4 py-4 sm:px-6" :class="rowClass(row)">
-                            <template v-if="row.fmk">
+                            <!-- GK 10.5: the PN half of a combined dosage, the same FMK medicine as the row above. -->
+                            <p v-if="row.fmk && row.fmk_repeated" class="text-sm text-[#1a2332]">
+                                <span class="font-semibold">{{ row.fmk.drug_name }}</span>
+                                <span class="block text-xs text-[#64748b]">{{ $t('fmk.compare.sameAsAbove') }}</span>
+                            </p>
+                            <template v-else-if="row.fmk">
                                 <ModulesUserFmkMedicationSummary :medication="row.fmk" @details="emit('details', row.fmk.identifier)" />
                                 <ModulesUserFmkRowActions :row="row" :canEdit="canEdit" :busy="busyKey === row.key"
                                     @takeOver="emit('takeOver', $event)" @acknowledge="emit('acknowledge', $event)" @openLocal="emit('openLocal', $event)" @requestPrescription="emit('requestPrescription', $event)" @addToBasket="emit('addToBasket', $event)" />

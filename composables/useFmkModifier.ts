@@ -17,13 +17,18 @@ export function useFmkModifier() {
         return [o.name, o.identifier && `(${o.identifier})`, o.phone && t('fmk.status.phone', { phone: o.phone })].filter(Boolean).join(' ')
     }
 
-    function by(entry: any): string {
-        const m = fmkModificator(entry?.By)
+    function who(by: any): string {
+        const m = fmkModificator(by)
         const person = m.who && m.authorisation ? t('fmk.status.withAuthorisation', { name: m.who, code: m.authorisation }) : m.who
-        const org = organisationLine(entry?.By?.Organisation ?? entry?.By?.AuthorisedHealthcareProfessional?.Organisation ?? entry?.By?.Other?.Organisation)
-        const who = m.isPatient ? t('fmk.status.byPatient') : [person, org].filter(Boolean).join(', ')
+        const org = organisationLine(by?.Organisation ?? by?.AuthorisedHealthcareProfessional?.Organisation ?? by?.Other?.Organisation)
+        return m.isPatient ? t('fmk.status.byPatient') : [person, org].filter(Boolean).join(', ')
+    }
+
+    function by(entry: any): string {
+        // GK 3.6.1: staff who act for a doctor are shown with the doctor who authorised it.
+        const authorisedBy = who(entry?.By?.AuthorisedBy)
         const when = entry?.DateTime ? formatDateTimeToReadable(fmkText(entry.DateTime) ?? '') : ''
-        return [who, when].filter(Boolean).join(' · ')
+        return [who(entry?.By), authorisedBy && t('fmk.status.authorisedBy', { by: authorisedBy }), when].filter(Boolean).join(' · ')
     }
 
     return { by, organisationLine }

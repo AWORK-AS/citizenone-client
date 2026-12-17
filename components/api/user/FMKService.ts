@@ -1,10 +1,6 @@
 import BaseAPIService from '@/components/api/BaseAPIService'
 
 class FMKService extends BaseAPIService {
-    async getFMK(params: object): Promise<any> {
-        return await this.request(`/user/fmk`, 'GET', params)
-    }
-
     /** The citizen's FMK medicine card lined up with their CitizenOne medicines. */
     /** includeWithdrawn: also withdrawn and expired drug medications (GK 3.9). */
     async getMedicineCard(citizenUuid: string, includeWithdrawn = false): Promise<any> {
