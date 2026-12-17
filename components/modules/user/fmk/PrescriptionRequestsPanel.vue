@@ -13,7 +13,7 @@ import { useAlert } from '@/composables/alert'
  * reason. Unhandled ones can be cancelled. Fetched when staff open it.
  */
 const props = defineProps<{ citizenUuid: string, medications: FmkDrugMedication[], canEdit?: boolean, cardVersion?: string | null }>()
-const emit = defineEmits<{ cardChanged: [] }>()
+const emit = defineEmits<{ cardChanged: [], changed: [] }>()
 
 const { t } = useI18n()
 const { by } = useFmkModifier()
@@ -43,6 +43,7 @@ async function cancel(r: FmkPrescriptionRequest) {
     try {
         await fMKService.cancelPrescriptionRequest(props.citizenUuid, r.identifier, props.cardVersion)
         successAlert(`${t('alert.success')}!`, t('fmk.request.cancelled'))
+        emit('changed')
         await load()
     } catch (cause: any) {
         if (cause?.code === 'fmk_card_changed') emit('cardChanged')

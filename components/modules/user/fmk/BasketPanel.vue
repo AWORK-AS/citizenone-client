@@ -13,7 +13,7 @@ import { useAlert } from '@/composables/alert'
  * has issued it.
  */
 const props = defineProps<{ citizenUuid: string, card: FmkCardSummary, canEdit?: boolean }>()
-const emit = defineEmits<{ cardChanged: [] }>()
+const emit = defineEmits<{ cardChanged: [], ordered: [] }>()
 
 const { t } = useI18n()
 const { successAlert, errorAlert } = useAlert()
@@ -66,6 +66,7 @@ async function order() {
         })
         const result = (response?.data ?? response) as { ordered: string[], waiting: string[] }
         successAlert(`${t('alert.success')}!`, t('fmk.basket.ordered', { drugs: result.ordered.join(', ') }))
+        emit('ordered')
         await load()
     } catch (cause: any) {
         if (cause?.code === 'fmk_card_changed') emit('cardChanged')

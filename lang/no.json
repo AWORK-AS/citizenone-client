@@ -24969,7 +24969,8 @@
         },
         "error": {
             "title": "FMK kunne ikke nås",
-            "showingOlder": "Du ser legemiddelkortet slik det var {time}. Det er kanskje ikke det nyeste."
+            "showingOlder": "Du ser legemiddelkortet slik det var {time}. Det er kanskje ikke det nyeste.",
+            "refusedTitle": "Medisinkortet kan ikke vises"
         },
         "status": {
             "label": "Markeringer på legemiddelkortet",
@@ -25035,6 +25036,7 @@
             "pn": "Ved behov",
             "status": {
                 "same": "Like",
+                "differs": "Avviker",
                 "changed_in_fmk": "Endret i FMK",
                 "only_fmk": "Bare i FMK",
                 "only_local": "Bare i CitizenOne",
@@ -25060,7 +25062,8 @@
                 "strength": "Styrke",
                 "reason": "Behandling mot",
                 "start": "Startdato",
-                "end": "Sluttdato"
+                "end": "Sluttdato",
+                "dosage": "Dosering"
             },
             "noValue": "ingen",
             "inFmk": "i FMK:",
@@ -25086,9 +25089,12 @@
             "jumpPrevious": "Forrige",
             "jumpNext": "Neste",
             "jumpPosition": "{at} av {count}",
-            "showWithdrawn": "Vis seponerte",
+            "showWithdrawn": "Vis seponerte og avsluttede",
             "withdrawnBy": "Seponert i FMK av {by}",
-            "withdrawnHint": "Står legemiddelet fortsatt aktivt i CitizenOne, må du stoppe det her også."
+            "withdrawnHint": "Står legemiddelet fortsatt aktivt i CitizenOne, må du stoppe det her også.",
+            "maxPerDose": "Høyst {amount} per gang",
+            "maxPerDay": "Høyst {amount} per døgn",
+            "lastChanged": "Sist endret: FMK {fmk} · CitizenOne {local}"
         },
         "details": {
             "intro": "Opplysningene om ordinasjonen fra FMK. Koder står i parentes.",
@@ -25196,7 +25202,8 @@
             },
             "asOrdered": "Som forskrevet",
             "packages": "{count} pakning | {count} pakninger",
-            "more": "Det er flere utleveringer i FMK enn det som vises her."
+            "loadMore": "Vis flere",
+            "shownOf": "{shown} av {total} vises"
         },
         "prescription": {
             "valid": "Gyldig",
@@ -25345,6 +25352,19 @@
             "title": "Legemiddelkortet er endret i FMK siden du hentet det.",
             "text": "Ingenting er lagret eller sendt. Legemiddelkortet er hentet på nytt. Se på endringen, og prøv igjen.",
             "dismiss": "Lukk meldingen"
+        },
+        "order": {
+            "title": "Bestilt på apoteket",
+            "badge": "Apotek: {status}",
+            "orderedBy": "Bestilt av {by}",
+            "unknownPharmacy": "Apotek ikke oppgitt",
+            "requestWaiting": "Reseptforespørsel venter på legen",
+            "unavailable": "Bestillinger og reseptforespørsler kunne ikke vises."
+        },
+        "residual": {
+            "show": "Vis restmengde",
+            "left": "Rest: {amount} {unit}",
+            "dispensed": "utlevert {amount} {unit}"
         }
     },
     "givenMedicineExport": {

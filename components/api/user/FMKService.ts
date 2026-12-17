@@ -65,9 +65,24 @@ class FMKService extends BaseAPIService {
         return await this.request('/user/fmk-sundhed-dk', 'POST')
     }
 
-    /** GK 12.6: FMK's PDF print of the card ("læge" or "borger"). */
-    async getMedicineCardPdf(citizenUuid: string, type: 'læge' | 'borger' = 'læge'): Promise<Blob | null> {
-        return await this.requestBlob(`/user/citizens/${citizenUuid}/fmk/medicine-card/pdf${type === 'borger' ? '?type=borger' : ''}`, 'GET')
+    /** GK 3.14.2: orders at the pharmacy, newest first. */
+    async getOrders(citizenUuid: string): Promise<any> {
+        return await this.request(`/user/citizens/${citizenUuid}/fmk/orders`, 'GET')
+    }
+
+    /** GK 13.3.2: the next effectuations after the last one received. */
+    async getMoreEffectuations(citizenUuid: string, fmkDrugMedicationId: string, lastReceived: string, negativeConsent?: 'consent' | 'emergency' | null): Promise<any> {
+        return await this.request(`/user/citizens/${citizenUuid}/fmk/drug-medications/${fmkDrugMedicationId}/effectuations`, 'GET', { last_received: lastReceived, ...(negativeConsent ? { negative_consent: negativeConsent } : {}) })
+    }
+
+    /** GK 6.1.6: dispensed and remaining amount on one prescription. */
+    async getResidualAmount(citizenUuid: string, prescriptionId: string): Promise<any> {
+        return await this.request(`/user/citizens/${citizenUuid}/fmk/prescriptions/${prescriptionId}/residual-amount`, 'GET')
+    }
+
+    /** GK 12.6/7.3.5: FMK's PDF print of the card ("læge" or "borger") or of the dose dispensing card. */
+    async getMedicineCardPdf(citizenUuid: string, type: 'læge' | 'borger' | 'dosiskort' = 'læge'): Promise<Blob | null> {
+        return await this.requestBlob(`/user/citizens/${citizenUuid}/fmk/medicine-card/pdf${type === 'læge' ? '' : `?type=${type}`}`, 'GET')
     }
 
     // cardVersion: the card version staff saw; FMK changes since then are refused with 409 fmk_card_changed (GK 1.5).

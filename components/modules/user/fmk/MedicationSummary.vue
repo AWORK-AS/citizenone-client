@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FmkDrugMedication } from '@/types/fmk'
-import { fmkFollowUp, fmkPrescriptionState, fmkText, fmkToday } from '@/utils/fmk'
+import { fmkFollowUp, fmkOrganisation, fmkPrescriptionState, fmkText, fmkToday } from '@/utils/fmk'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
+import { useFmkPharmacy } from '@/composables/useFmkPharmacy'
 
 /**
  * One drug medication from FMK, as shown in the overview. The markings FMK
@@ -18,6 +19,7 @@ const { formatDateToReadable } = useDatetimeFormatter()
 
 const m = computed(() => props.medication)
 const today = fmkToday()
+const pharmacy = useFmkPharmacy()
 
 const title = computed(() => [m.value.drug_name, m.value.strength, m.value.form].filter(Boolean).join(' '))
 
@@ -70,6 +72,16 @@ const badges = computed<Badge[]>(() => {
     if (med.is_dose_dispensed) {
         list.push({ key: 'dose-dispensed', tone: 'info', text: t('fmk.medication.doseDispensed') })
     }
+    // GK 3.14.1: the doctor has not answered a prescription request yet.
+    if (pharmacy?.requests.value.some(r => r.status === 'unhandled' && r.drug_medication_id === med.identifier)) {
+        list.push({ key: 'requested', tone: 'warning', text: t('fmk.order.requestWaiting') })
+    }
+    // GK 3.14.2 / 16.2.2: ordered at the pharmacy and not dispensed yet.
+    const order = pharmacy?.orders.value.find(o => o.is_open && o.drug_medication_id === med.identifier)
+    if (order) {
+        const name = fmkOrganisation(order.pharmacy).name
+        list.push({ key: 'ordered', tone: 'info', text: [t('fmk.order.badge', { status: order.status ?? '' }), name].filter(Boolean).join(' · ') })
+    }
     // GK 3.16: open prescriptions that can still be dispensed; GK 6.4: future ones stand out.
     const future = (med.prescription_list ?? []).filter(p => fmkPrescriptionState(p, today).future)
     if (future.length) {
@@ -80,7 +92,7 @@ const badges = computed<Badge[]>(() => {
         list.push({ key: 'prescriptions', tone: 'neutral', text: t('fmk.medication.openPrescriptions', { count: med.open_prescriptions }, med.open_prescriptions) })
     }
     if (med.effectuations > 0) {
-        list.push({ key: 'effectuations', tone: 'neutral', text: t('fmk.medication.effectuations', { count: med.effectuations }, med.effectuations) })
+        list.push({ key: 'effectuations', tone: 'neutral', text: t('fmk.medication.effectuations', { count: med.effectuations_total ?? med.effectuations }, med.effectuations_total ?? med.effectuations) })
     }
 
     return list

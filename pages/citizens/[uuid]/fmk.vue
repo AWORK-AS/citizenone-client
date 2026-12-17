@@ -8,6 +8,7 @@ import { useAlert } from '@/composables/alert'
 import { fMKService } from '@/components/api/user/FMKService'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { useFmkModifier } from '@/composables/useFmkModifier'
+import { provideFmkPharmacy } from '@/composables/useFmkPharmacy'
 import { fmkText } from '@/utils/fmk'
 
 /**
@@ -25,7 +26,16 @@ const { t } = useI18n()
 const { formatDateTimeToReadable } = useDatetimeFormatter()
 
 const citizenUuid = route.params.uuid as string
-const { card, pending, error, loginRequired, includeWithdrawn, fetchCard, toggleWithdrawn } = useFmkMedicineCard(citizenUuid)
+const { card, pending, error, refused, loginRequired, includeWithdrawn, fetchCard, toggleWithdrawn } = useFmkMedicineCard(citizenUuid)
+// GK 3.14: what is ordered at the pharmacy and waiting at the doctor, shown on each medicine.
+const pharmacy = provideFmkPharmacy(citizenUuid)
+function loadPharmacy() {
+    return pharmacy.load(card.value?.card.ordered_prescriptions_exist === true || pharmacy.requests.value.length > 0)
+}
+async function refresh() {
+    await fetchCard()
+    if (card.value && !error.value && !loginRequired.value) await loadPharmacy()
+}
 const fmkLogin = useFmkLogin()
 const router = useRouter()
 const { isAtLeast, can } = usePermissions()
@@ -56,7 +66,7 @@ const showIntro = shallowRef(false)
 
 // GK 12.6: FMK's own PDF print, opened in a new tab to view and print.
 const pdfPending = shallowRef(false)
-async function openPdf(type: 'læge' | 'borger') {
+async function openPdf(type: 'læge' | 'borger' | 'dosiskort') {
     // Open the tab while still in the click, so pop-up blockers allow it.
     const tab = window.open('about:blank', '_blank')
     pdfPending.value = true
@@ -131,7 +141,7 @@ async function addToBasket(identifier: string) {
 async function prescriptionRequested() {
     requestFor.value = null
     successAlert(`${t('alert.success')}!`, t('fmk.request.sent'))
-    await requestsPanel.value?.load()
+    await Promise.all([requestsPanel.value?.load(), pharmacy.load(true)])
 }
 async function showPrivate(reason: 'consent' | 'emergency') {
     await fetchCard(reason)
@@ -189,7 +199,7 @@ function login() {
 
 async function chooseRole(key: string) {
     await fmkLogin.chooseRole(key)
-    if (loggedIn.value) await fetchCard()
+    if (loggedIn.value) await refresh()
 }
 
 async function logout() {
@@ -252,7 +262,7 @@ const environmentLabel = computed(() => {
 async function load() {
     await fmkLogin.refresh()
     // With a role still to choose, the card waits until it is chosen.
-    if (!choices.value) await fetchCard()
+    if (!choices.value) await refresh()
 }
 
 onMounted(() => {
@@ -326,7 +336,7 @@ watch(() => route.query.fmk_login, (status) => {
                             <p v-else-if="card && card.environment !== 'sample'" class="mt-2 text-xs text-[#c2410c]">{{ $t('fmk.login.systemCard') }}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
-                            <FormButton buttonStyle="primary" class="rounded-md" :disabled="pending" @click="fetchCard()">
+                            <FormButton buttonStyle="primary" class="rounded-md" :disabled="pending" @click="refresh()">
                                 <Icon :name="pending ? 'ph:spinner' : 'ph:arrows-clockwise'" :class="['size-4', pending && 'motion-safe:animate-spin']" aria-hidden="true" />
                                 {{ pending ? $t('fmk.header.fetching') : $t('fmk.header.refresh') }}
                             </FormButton>
@@ -362,9 +372,9 @@ watch(() => route.query.fmk_login, (status) => {
                 <!-- GK 3.2 / 18.1: FMK could not be reached; say so, keep the last card visibly stale. -->
                 <div v-if="error" role="alert"
                     class="flex items-start gap-3 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">
-                    <Icon name="ph:plugs" class="mt-0.5 size-5 shrink-0 text-[#dc2626]" aria-hidden="true" />
+                    <Icon :name="refused ? 'ph:prohibit' : 'ph:plugs'" class="mt-0.5 size-5 shrink-0 text-[#dc2626]" aria-hidden="true" />
                     <div>
-                        <p class="font-semibold">{{ $t('fmk.error.title') }}</p>
+                        <p class="font-semibold">{{ refused ? $t('fmk.error.refusedTitle') : $t('fmk.error.title') }}</p>
                         <p class="mt-0.5">{{ error }}</p>
                         <p v-if="card" class="mt-1">{{ $t('fmk.error.showingOlder', { time: fetchedAt }) }}</p>
                     </div>
@@ -413,10 +423,14 @@ watch(() => route.query.fmk_login, (status) => {
                         <span>{{ $t(`fmk.consent.shown.${card.negative_consent}`) }}</span>
                     </p>
                     <ModulesUserFmkCardStatus :card="card.card" @showPrivate="consentOpen = true" @showLoose="looseOpen = true" @showDoseDispensing="doseDispensingOpen = true" />
+                    <p v-if="pharmacy.error.value" role="alert"
+                        class="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]">
+                        <strong>{{ $t('fmk.order.unavailable') }}</strong> {{ pharmacy.error.value }}
+                    </p>
                     <ModulesUserFmkComparisonTable :rows="card.rows" :canEdit="canEdit" :busyKey="busyKey" :flashKey="flashKey" :includeWithdrawn="includeWithdrawn" :withdrawnPending="pending" @toggleWithdrawn="toggleWithdrawn" @requestPrescription="requestFor = $event" @addToBasket="addToBasket" @details="detailsFor = $event"
                         @takeOver="takeOver" @acknowledge="acknowledge" @openLocal="openLocal" />
-                    <ModulesUserFmkBasketPanel ref="basketPanel" :citizenUuid="citizenUuid" :card="card.card" :canEdit="canEdit" @cardChanged="cardChanged" />
-                    <ModulesUserFmkPrescriptionRequestsPanel ref="requestsPanel" :citizenUuid="citizenUuid" :medications="card.card.drug_medications" :canEdit="canEdit" :cardVersion="card.card.version" @cardChanged="cardChanged" />
+                    <ModulesUserFmkBasketPanel ref="basketPanel" :citizenUuid="citizenUuid" :card="card.card" :canEdit="canEdit" @cardChanged="cardChanged" @ordered="loadPharmacy" />
+                    <ModulesUserFmkPrescriptionRequestsPanel ref="requestsPanel" :citizenUuid="citizenUuid" :medications="card.card.drug_medications" :canEdit="canEdit" :cardVersion="card.card.version" @cardChanged="cardChanged" @changed="pharmacy.load(true)" />
                 </template>
             </div>
 
@@ -431,7 +445,7 @@ watch(() => route.query.fmk_login, (status) => {
 
             <ModulesUserFmkPrescriptionRequestDialog :show="requestFor !== null" :citizenUuid="citizenUuid" :medication="requestMedication" :cardVersion="card?.card.version" @close="requestFor = null" @sent="prescriptionRequested" @cardChanged="cardChanged" />
 
-            <ModulesUserFmkDoseDispensingCard :show="doseDispensingOpen" :citizenUuid="citizenUuid" @close="doseDispensingOpen = false" />
+            <ModulesUserFmkDoseDispensingCard :show="doseDispensingOpen" :citizenUuid="citizenUuid" :pdfPending="pdfPending" @pdf="openPdf('dosiskort')" @close="doseDispensingOpen = false" />
 
             <ModulesUserFmkNegativeConsentDialog :show="consentOpen" :pending="pending" @close="consentOpen = false" @confirm="showPrivate" />
 
@@ -440,7 +454,7 @@ watch(() => route.query.fmk_login, (status) => {
                 <template #modal-body>
                     <p class="mb-4 text-sm text-[#64748b]">{{ $t('fmk.details.intro') }}</p>
                     <div class="max-h-[65vh] overflow-y-auto pr-2">
-                        <ModulesUserFmkDetailsView v-if="detailsMedication" :medication="detailsMedication" :raw="detailsRaw" :citizenUuid="citizenUuid" />
+                        <ModulesUserFmkDetailsView v-if="detailsMedication" :medication="detailsMedication" :raw="detailsRaw" :citizenUuid="citizenUuid" :negativeConsent="card?.negative_consent ?? null" />
                     </div>
                 </template>
             </Modal>
