@@ -1380,6 +1380,7 @@ const portalAudiences = computed(() => {
             sections: [
                 { key: 'overview', label: 'settings.company.form.portalSectionOverview' },
                 { key: 'duty_schedules', label: 'settings.company.form.portalSectionDutySchedules' },
+                { key: 'calendar', label: 'settings.company.form.portalSectionCalendar' },
                 { key: 'surveys', label: 'settings.company.form.portalSectionSurveys' },
                 { key: 'protocols', label: 'settings.company.form.portalSectionProtocols' },
                 { key: 'messages', label: 'settings.company.form.portalSectionMessages' },
@@ -1423,7 +1424,7 @@ function accessSections(audience: any) {
 const totalSectionCount = computed(() => portalAudiences.value.reduce((total: number, audience: any) => total + accessSections(audience).length, 0))
 
 // Sections that start hidden until an admin turns them on, matching PortalVisibilityService::HIDDEN_UNTIL_ENABLED.
-const HIDDEN_UNTIL_ENABLED: Record<string, string[]> = { patient: ['prescriptions'] }
+const HIDDEN_UNTIL_ENABLED: Record<string, string[]> = { citizen: ['calendar'], patient: ['prescriptions'] }
 
 // An unset section means visible, matching the backend default - except the ones above.
 function isSectionVisible(audience: string, section: string) {

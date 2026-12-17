@@ -1044,3 +1044,21 @@ bundled Chromium (`npx playwright install chromium` once). Self-restoring.
 ```bash
 CO_TOKEN='<token>' CO_TOKEN_LIMITED='<token>' CO_CITIZEN_UUID='<uuid>' npm run test:treatments-roadmap-626
 ```
+
+### `portal-calendar` — Roadmap #379, needs an admin token and a Citizen Access token in one company
+
+The citizen's own calendar in Citizen Access. Off by default (no "Kalender" in
+the menu, API 403); an admin turns "Kalender" on for citizens under Settings ->
+Company -> Portal access; the citizen then sees their own events (on them, owned
+by them, invited to) in day, week and month view, a cancelled one marked, never
+a private one, no create/edit/delete, and the detail without the description
+(which is not in the server's answer either); turned off again, the menu item
+goes. `CO_FIXTURE` is JSON with `admin_token`, `citizen_token`, `employee`,
+`visible` (titles), `hidden` (the private title) and `description`. Saves the
+company settings for real; the fixture that made the data should put the
+company row back afterwards. `CO_SET_CALENDAR` is only for a database that
+refuses every company save because of another pending migration.
+
+```
+CO_FIXTURE='<json>' node tests/e2e/portal-calendar.mjs
+```
