@@ -25539,7 +25539,6 @@
         "terms": "Jeg har lest og aksepterer CitizenOnes",
         "termsLink": "vilkår og betingelser",
         "sendCode": "Send kode til min e-post",
-        "codeHint": "Du bekrefter med en kode vi sender til e-posten din.",
         "codeSent": "Vi har sendt en kode til {email}. Den virker i 15 minutter.",
         "code": "Kode",
         "resendCode": "Send ny kode",
@@ -25596,15 +25595,13 @@
         },
         "mitid": {
             "accept": "Godta med MitID Erhverv",
-            "hint": "Du bekrefter med MitID Erhverv for {company}. Vi sjekker at CVR-nummeret stemmer.",
-            "useCode": "Har du ikke MitID Erhverv? Bekreft med en kode på e-post i stedet",
-            "useMitId": "Bruk MitID Erhverv i stedet",
+            "hint": "Velger du MitID Erhverv, sjekker vi også at CVR-nummeret stemmer med {company}.",
             "accepted": "Tilbudet er godtatt med MitID Erhverv.",
             "confirmed": "Bekreftet med MitID Erhverv for CVR {cvr}",
             "errors": {
-                "customer_offer_mitid_failed": "MitID Erhverv ble ikke fullført. Prøv igjen, eller bekreft med en kode på e-post.",
-                "customer_offer_mitid_cvr_mismatch": "Du logget inn med MitID Erhverv for et annet CVR-nummer enn virksomhetens. Logg inn for riktig virksomhet, eller bekreft med en kode på e-post.",
-                "customer_offer_mitid_unavailable": "Det er ikke mulig å godta med MitID Erhverv akkurat nå. Bekreft med en kode på e-post i stedet.",
+                "customer_offer_mitid_failed": "MitID Erhverv ble ikke fullført. Prøv igjen, eller godta med knappen.",
+                "customer_offer_mitid_cvr_mismatch": "Du logget inn med MitID Erhverv for et annet CVR-nummer enn virksomhetens. Logg inn for riktig virksomhet, eller godta med knappen.",
+                "customer_offer_mitid_unavailable": "Det er ikke mulig å godta med MitID Erhverv akkurat nå. Godta med knappen i stedet.",
                 "customer_offer_changed": "Tilbudet ble endret mens du var hos MitID. Gå gjennom den nye versjonen.",
                 "customer_offer_expired": "Tilbudet er utløpt. Skriv til kontakten din hos CitizenOne.",
                 "customer_offer_closed": "Tilbudet kan ikke lenger godtas."
