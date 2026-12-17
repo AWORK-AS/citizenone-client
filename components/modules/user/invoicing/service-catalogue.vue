@@ -3,6 +3,11 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-gray-500 max-w-2xl">{{ $t('services.help') }}</p>
             <div class="flex items-center gap-2">
+                <FormButton buttonStyle="action" v-if="state.hasPublicRates && hasFetched" @click="importRates"
+                    :disabled="state.isImporting" data-testid="dental-rates-refetch">
+                    <Icon name="ph:download-simple" class="size-4" />
+                    {{ $t('dentalRates.import.button') }}
+                </FormButton>
                 <FormButton buttonStyle="action" @click="state.isManagingCategories = !state.isManagingCategories">
                     <Icon name="ph:folders" class="size-4" />
                     {{ $t('services.categories.title') }}
@@ -15,6 +20,22 @@
         </div>
 
         <Alert type="danger" :text="state.error" v-if="state.error" />
+
+        <!-- Danish dental clinics only: the backend says who the public rates are for. -->
+        <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3"
+            data-testid="dental-rates-import" v-if="state.hasPublicRates && !hasFetched && !state.isPageLoading">
+            <div class="max-w-2xl space-y-1">
+                <h3 class="text-sm font-semibold text-gray-900">{{ $t('dentalRates.import.title') }}</h3>
+                <p class="text-sm text-gray-500">{{ $t('dentalRates.import.text') }}</p>
+            </div>
+            <FormButton buttonStyle="primary" buttonSize="xs" @click="importRates" :disabled="state.isImporting">
+                <Icon name="ph:download-simple" class="size-4" />
+                {{ $t('dentalRates.import.button') }}
+            </FormButton>
+        </div>
+        <div class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-gray-700" v-if="state.keptCodes.length">
+            {{ $t('dentalRates.import.kept', { codes: state.keptCodes.join(', ') }) }}
+        </div>
 
         <div class="bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg p-4 space-y-3" v-if="state.isManagingCategories">
             <h3 class="text-sm font-semibold text-gray-900">{{ $t('services.categories.title') }}</h3>
@@ -53,7 +74,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
                 <div class="space-y-1">
                     <FormLabel for="code" :label="$t('services.form.code')" />
-                    <FormTextField id="code" name="code" v-model="state.form.code"
+                    <FormTextField id="code" name="code" v-model="state.form.code" :disabled="isPublic"
                         :placeholder="$t('services.form.codePlaceholder')" />
                 </div>
                 <div class="space-y-1 sm:col-span-2">
@@ -68,17 +89,17 @@
                 </div>
                 <div class="space-y-1">
                     <FormLabel for="unit_price" :label="priceLabel" />
-                    <FormNumberField name="unit_price" :min="0" v-model="state.form.unit_price"
+                    <FormNumberField name="unit_price" :min="0" v-model="state.form.unit_price" :disabled="hasFixedPrice"
                         :placeholder="priceLabel" />
                 </div>
                 <div class="space-y-1">
                     <FormLabel for="vat_rate" :label="$t('services.form.vatRate')" />
-                    <FormNumberField name="vat_rate" :min="0" v-model="state.form.vat_rate"
+                    <FormNumberField name="vat_rate" :min="0" v-model="state.form.vat_rate" :disabled="isPublic"
                         :placeholder="$t('services.form.vatRate')" />
                 </div>
                 <div class="space-y-1">
                     <FormLabel for="default_subsidy" :label="$t('services.form.subsidy')" />
-                    <FormNumberField name="default_subsidy" :min="0" v-model="state.form.default_subsidy"
+                    <FormNumberField name="default_subsidy" :min="0" v-model="state.form.default_subsidy" :disabled="isPublic"
                         :placeholder="$t('services.form.subsidy')" />
                 </div>
             </div>
@@ -92,7 +113,10 @@
                 <p class="text-xs text-gray-500">{{ $t('services.form.danmarkHelp') }}</p>
             </div>
 
-            <p class="text-xs text-gray-500">{{ $t('services.form.vatHelp') }}</p>
+            <p class="text-xs text-gray-500" v-if="isPublic">
+                {{ hasFixedPrice ? $t('dentalRates.form.fixed') : $t('dentalRates.form.open') }}
+            </p>
+            <p class="text-xs text-gray-500" v-else>{{ $t('services.form.vatHelp') }}</p>
 
             <div class="flex items-center justify-end gap-2">
                 <FormButton buttonStyle="action" buttonSize="xs" @click="state.isEditing = false">
@@ -148,7 +172,11 @@
                             <td class="px-4 py-3 tabular-nums">{{ service.code }}</td>
                             <td class="px-4 py-3">
                                 {{ service.name }}
-                                <span class="text-xs text-gray-400" v-if="!service.is_active">
+                                <button type="button" v-if="needsPrice(service)" @click="startEdit(service)"
+                                    class="ml-1 text-xs font-medium text-amber-700 hover:underline">
+                                    {{ $t('dentalRates.needsPrice') }}
+                                </button>
+                                <span class="text-xs text-gray-400" v-else-if="!service.is_active">
                                     &middot; {{ $t('services.inactive') }}
                                 </span>
                                 <span v-if="hasDanmark && service.danmark_treatment_number"
@@ -156,7 +184,7 @@
                                     "danmark" {{ service.danmark_treatment_number }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-right tabular-nums">{{ formatAmount(service.unit_price) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ needsPrice(service) ? '–' : formatAmount(service.unit_price) }}</td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ service.vat_rate }} %</td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ formatAmount(service.default_subsidy) }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
@@ -232,6 +260,9 @@ const state = reactive({
     editingUuid: null as string | null,
     isEditing: false,
     isManagingCategories: false,
+    hasPublicRates: false,
+    isImporting: false,
+    keptCodes: [] as string[],
     isPageLoading: true,
     isSaving: false,
     error: '',
@@ -242,6 +273,34 @@ const state = reactive({
 const priceLabel = computed(() => props.pricesIncludeVat
     ? t('services.form.unitPriceIncl')
     : t('services.form.unitPrice'))
+
+const editing = computed(() => state.editingUuid
+    ? state.services.find((service: any) => service.uuid === state.editingUuid)
+    : null)
+const isPublic = computed(() => !!editing.value?.public_code)
+const hasFixedPrice = computed(() => !!editing.value?.has_fixed_price)
+const hasFetched = computed(() => state.services.some((service: any) => service.public_code))
+
+// The public list gives the subsidy, but the clinic sets this price itself.
+function needsPrice(service: any): boolean {
+    return !!service.public_code && !service.has_fixed_price && !service.unit_price
+}
+
+async function importRates() {
+    state.error = ''
+    state.isImporting = true
+
+    try {
+        const response = await citizenInvoiceService.importDentalRates()
+        state.keptCodes = response?.data?.kept_codes || []
+        successAlert(`${t('alert.success')}!`, t('dentalRates.import.done', { count: response?.data?.added ?? 0 }))
+        await load()
+    } catch (error: any) {
+        state.error = error?.message || ''
+    } finally {
+        state.isImporting = false
+    }
+}
 
 const categoryOptions = computed(() => state.categories.map((category: any) => ({
     value: category.uuid,
@@ -314,7 +373,7 @@ function startEdit(service: any) {
         code: service.code || '',
         name: service.name,
         service_category_uuid: service.category?.uuid || null,
-        unit_price: String(service.unit_price ?? ''),
+        unit_price: needsPrice(service) ? '' : String(service.unit_price ?? ''),
         vat_rate: String(service.vat_rate ?? 0),
         default_subsidy: service.default_subsidy ? String(service.default_subsidy) : '',
         danmark_treatment_number: service.danmark_treatment_number || null,
@@ -333,6 +392,7 @@ async function load() {
         ])
 
         state.services = services?.data || []
+        state.hasPublicRates = !!services?.meta?.has_public_rates
         state.categories = categories?.data || []
         emit('changed', state.services)
     } catch (error: any) {

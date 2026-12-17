@@ -20682,6 +20682,26 @@
         "seeAll": "Se alle",
         "examinations": "{total} undersøkelser registrert i år, hvorav {reportable} i en rapporteringspliktig årskull."
     },
+    "dentalRates": {
+        "import": {
+            "title": "Hent de offentlige tjenestene",
+            "text": "Vi legger inn tjenestene fra den danske forskriften med nummer, pris og tilskudd, og holder dem oppdatert. Dere skriver bare egne priser der prisen er fri. Gjelder klinikker med ydernummer.",
+            "button": "Hent tjenester",
+            "done": "{count} tjenester er lagt inn",
+            "kept": "Disse numrene hadde dere fra før: {codes}. De er ikke endret. Slett dem og hent på nytt hvis de skal følge de offentlige takstene."
+        },
+        "needsPrice": "Skriv deres pris",
+        "form": {
+            "fixed": "Prisen er fastsatt ved lov og kan ikke endres. Vi oppdaterer den når taksten endres.",
+            "open": "Dere bestemmer prisen. Tilskuddet er fastsatt ved lov. Tjenesten kan ikke brukes før den har en pris."
+        },
+        "reasons": {
+            "age": "Pasienten er under 22 år. Regionen gir ikke tilskudd, så det er ikke regnet med.",
+            "foreign": "Pasienten er fra utlandet. Tilskudd er ikke regnet med. Skriv det selv hvis pasienten har rett til det.",
+            "group": "Pasienten er ikke i sykesikringsgruppe 1 eller 2. Tilskudd er ikke regnet med.",
+            "unknown_age": "Pasientens fødselsdato mangler. Prisene er for voksne fra 26 år."
+        }
+    },
     "services": {
         "title": "Tjenester",
         "help": "Katalogen over hva dere selger, med pris, mva og forventet tilskudd. Fakturalinjer henter prisen herfra.",
