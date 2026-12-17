@@ -82,6 +82,14 @@ class CitizenInvoiceService extends BaseAPIService {
         return await this.request(`/user/services/${uuid}`, 'DELETE')
     }
 
+    async importDentalRates(): Promise<any> {
+        return await this.request(`/user/dental-rates/import`, 'POST')
+    }
+
+    async getDentalRates(citizenUuid: string, params: object): Promise<any> {
+        return await this.request(`/user/citizens/${citizenUuid}/dental-rates`, 'GET', params)
+    }
+
     async getForCitizen(citizenUuid: string): Promise<any> {
         return await this.request(`/user/citizens/${citizenUuid}/invoices`, 'GET')
     }

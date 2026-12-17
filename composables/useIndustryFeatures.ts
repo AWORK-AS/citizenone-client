@@ -24,6 +24,8 @@ const FEATURE_INDUSTRIES: Record<string, string[]> = {
     recalls: ['dental'],
     /** Quoting a price before treatment starts. */
     priceEstimates: ['dental'],
+    /** Public dental rates, and a subsidy that follows the quantity. */
+    publicRates: ['dental'],
     /** The clinic's own overview of the day. */
     clinicOverview: ['dental'],
 }

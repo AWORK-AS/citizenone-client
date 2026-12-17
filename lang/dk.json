@@ -20712,6 +20712,26 @@
         "seeAll": "Se alle",
         "examinations": "{total} undersøgelser registreret i år, heraf {reportable} i en indberetningspligtig årgang."
     },
+    "dentalRates": {
+        "import": {
+            "title": "Hent de offentlige ydelser",
+            "text": "Vi lægger ydelserne fra bekendtgørelsen ind med nummer, pris og tilskud, og holder dem opdateret. I skriver kun jeres egne priser, hvor prisen er fri. Gælder klinikker med ydernummer.",
+            "button": "Hent ydelser",
+            "done": "{count} ydelser er lagt ind",
+            "kept": "Disse numre havde I i forvejen: {codes}. De er ikke ændret. Slet dem og hent igen, hvis de skal følge de offentlige takster."
+        },
+        "needsPrice": "Skriv jeres pris",
+        "form": {
+            "fixed": "Prisen er fastsat i bekendtgørelsen og kan ikke ændres. Vi opdaterer den, når taksten ændrer sig.",
+            "open": "I bestemmer selv prisen. Tilskuddet er fastsat i bekendtgørelsen. Tomt felt betyder, at ydelsen ikke kan bruges endnu."
+        },
+        "reasons": {
+            "age": "Patienten er under 22 år. Regionen giver ikke tilskud, så der er ikke regnet med det.",
+            "foreign": "Patienten er fra udlandet. Tilskud er ikke regnet med. Skriv det selv, hvis patienten har ret til det.",
+            "group": "Patienten er ikke i sygesikringsgruppe 1 eller 2. Tilskud er ikke regnet med.",
+            "unknown_age": "Patientens fødselsdato mangler. Priserne er for voksne fra 26 år."
+        }
+    },
     "services": {
         "title": "Ydelser",
         "help": "Kataloget over hvad I sælger, med pris, moms og forventet tilskud. Fakturalinjer henter deres pris herfra.",

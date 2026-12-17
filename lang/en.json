@@ -20712,6 +20712,26 @@
         "seeAll": "See all",
         "examinations": "{total} examinations recorded this year, {reportable} of them in a reportable cohort."
     },
+    "dentalRates": {
+        "import": {
+            "title": "Add the public services",
+            "text": "We add the services from the Danish executive order with number, price and subsidy, and keep them up to date. You only enter your own prices where the price is free. For clinics with a provider number (ydernummer).",
+            "button": "Add services",
+            "done": "{count} services added",
+            "kept": "You already had these numbers: {codes}. They have not been changed. Delete them and fetch again if they should follow the public rates."
+        },
+        "needsPrice": "Enter your price",
+        "form": {
+            "fixed": "The price is set by law and cannot be changed. We update it when the rate changes.",
+            "open": "You set the price. The subsidy is set by law. The service cannot be used until it has a price."
+        },
+        "reasons": {
+            "age": "The patient is under 22. The region gives no subsidy, so none is included.",
+            "foreign": "The patient is from abroad. No subsidy is included. Enter it yourself if the patient is entitled to it.",
+            "group": "The patient is not in health insurance group 1 or 2. No subsidy is included.",
+            "unknown_age": "The patient has no date of birth. Prices are for adults from 26 years."
+        }
+    },
     "services": {
         "title": "Services",
         "help": "The catalogue of what you sell, with price, VAT and expected subsidy. Invoice lines take their price from here.",

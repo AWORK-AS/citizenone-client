@@ -20627,6 +20627,26 @@
         "seeAll": "Visa alla",
         "examinations": "{total} undersökningar registrerade i år, varav {reportable} i en rapporteringspliktig årskull."
     },
+    "dentalRates": {
+        "import": {
+            "title": "Hämta de offentliga tjänsterna",
+            "text": "Vi lägger in tjänsterna från den danska förordningen med nummer, pris och bidrag, och håller dem uppdaterade. Ni skriver bara era egna priser där priset är fritt. Gäller kliniker med ydernummer.",
+            "button": "Hämta tjänster",
+            "done": "{count} tjänster har lagts in",
+            "kept": "Dessa nummer hade ni redan: {codes}. De har inte ändrats. Ta bort dem och hämta igen om de ska följa de offentliga taxorna."
+        },
+        "needsPrice": "Skriv ert pris",
+        "form": {
+            "fixed": "Priset är fastställt i lag och kan inte ändras. Vi uppdaterar det när taxan ändras.",
+            "open": "Ni bestämmer priset. Bidraget är fastställt i lag. Tjänsten kan inte användas förrän den har ett pris."
+        },
+        "reasons": {
+            "age": "Patienten är under 22 år. Regionen ger inget bidrag, så inget är medräknat.",
+            "foreign": "Patienten är från utlandet. Inget bidrag är medräknat. Skriv det själv om patienten har rätt till det.",
+            "group": "Patienten är inte i sjukförsäkringsgrupp 1 eller 2. Inget bidrag är medräknat.",
+            "unknown_age": "Patientens födelsedatum saknas. Priserna gäller vuxna från 26 år."
+        }
+    },
     "services": {
         "title": "Tjänster",
         "help": "Katalogen över vad ni säljer, med pris, moms och förväntat bidrag. Fakturarader hämtar sitt pris härifrån.",
