@@ -10311,8 +10311,10 @@
         "assessment": "Assessment"
     },
     "journalContents": {
+        "showHelp": "Vis hjelp",
         "slashHint": "Skriv / for å sette inn en fast tekst.",
         "toothChart": {
+            "updateHelp": "Tannen får denne statusen på tannkartet når du lagrer notatet. Fjern haken hvis tannkartet ikke skal endres.",
             "status": "På tannkartet",
             "none": "Oppdaterer ikke tannkartet",
             "statusHelp": "Teksten kan også registrere tannen på tannkartet når notatet lagres. Den må ha feltet for tann.",
@@ -10324,6 +10326,8 @@
             "remove": "Fjern fra tannkartet"
         },
         "priceEstimate": {
+            "addHelp": "Tjenesten legges på et prisoverslag når du lagrer notatet. Prisoverslaget sendes ikke til pasienten av seg selv.",
+            "markDoneHelp": "Pasienten har sagt ja til dette arbeidet. Når du lagrer notatet, markeres det som utført på prisoverslaget med notatets dato.",
             "markDone": "Marker som utført på prisoverslag {number}",
             "done": {
                 "onSave": "Markeres som utført når notatet lagres:",
@@ -10343,6 +10347,8 @@
             "remove": "Fjern fra prisoverslaget"
         },
         "toothFields": {
+            "surfaceHelp": "Skriv bokstavene eller trykk på flatene. MOD betyr mesial, okklusal og distal.",
+            "toothHelp": "Skriv tannens nummer, f.eks. 36. Skriv komma mellom flere tenner.",
             "syntaxHint": "Skriv {tooth} og {surface} der tann og flate skal stå. De fylles ut når teksten settes inn.",
             "addTooth": "Sett inn tann",
             "addSurface": "Sett inn flate",

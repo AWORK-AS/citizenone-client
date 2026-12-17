@@ -10311,8 +10311,10 @@
         "assessment": "Vurdering"
     },
     "journalContents": {
+        "showHelp": "Vis hjælp",
         "slashHint": "Skriv / for at indsætte en fast tekst.",
         "toothChart": {
+            "updateHelp": "Tanden får denne status på tandkortet, når du gemmer notatet. Fjern fluebenet, hvis tandkortet ikke skal ændres.",
             "status": "På tandkortet",
             "none": "Opdaterer ikke tandkortet",
             "statusHelp": "Teksten kan også registrere tanden på tandkortet, når notatet gemmes. Den skal have feltet for tand.",
@@ -10324,6 +10326,8 @@
             "remove": "Fjern fra tandkortet"
         },
         "priceEstimate": {
+            "addHelp": "Ydelsen kommer på et prisoverslag, når du gemmer notatet. Prisoverslaget bliver ikke sendt til patienten af sig selv.",
+            "markDoneHelp": "Patienten har sagt ja til dette arbejde. Når du gemmer notatet, står det som udført på prisoverslaget med notatets dato.",
             "markDone": "Markér som udført på prisoverslag {number}",
             "done": {
                 "onSave": "Markeres som udført, når notatet gemmes:",
@@ -10343,6 +10347,8 @@
             "remove": "Fjern fra prisoverslaget"
         },
         "toothFields": {
+            "surfaceHelp": "Skriv bogstaverne, eller tryk på fladerne. MOD betyder mesial, tyggeflade og distal.",
+            "toothHelp": "Skriv tandens nummer, fx 36. Skriv komma mellem flere tænder.",
             "syntaxHint": "Skriv {tooth} og {surface} der hvor tand og flade skal stå. Man udfylder dem, når teksten indsættes.",
             "addTooth": "Indsæt tand",
             "addSurface": "Indsæt flade",

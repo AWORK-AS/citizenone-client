@@ -30,7 +30,10 @@
                                 v-if="!(state.isTableLoading || (state.journalContents?.data?.length === 0))">
                                 <tr v-for="(journalContent, index) in state.journalContents?.data" :key="index">
                                     <td :width="hasShortcuts ? '35%' : '50%'">
-                                        <span>{{ journalContent?.name }}</span>
+                                        <Tooltip v-if="hasShortcuts" :text="tooltip(journalContent)" position="right" wrap>
+                                            <span>{{ journalContent?.name }}</span>
+                                        </Tooltip>
+                                        <span v-else>{{ journalContent?.name }}</span>
                                     </td>
                                     <td v-if="hasShortcuts" width="15%">
                                         <span v-if="journalContent?.shortcut"
@@ -68,6 +71,7 @@
 import { journalContentService } from '@/components/api/user/JournalContentService'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
+import { useDentalTextTooltip } from '@/composables/useDentalTextTooltip'
 import type { Error } from '@/types'
 
 const runtimeConfig = useRuntimeConfig()
@@ -75,6 +79,7 @@ const { successAlert } = useAlert()
 const { t } = useI18n()
 const { industryHasFeature } = useIndustryFeatures()
 
+const { tooltip } = useDentalTextTooltip()
 const hasShortcuts = computed(() => industryHasFeature('journalShortcuts'))
 const columnHeaders = computed(() => [
     { name: 'journalContents.table.name', isTranslateName: true, sorter: true, key: 'name' },

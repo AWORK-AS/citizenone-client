@@ -12,7 +12,8 @@
                 <p class="text-sm text-gray-600" v-if="lists.length > 0">{{ $t('journalContents.choices.hint') }}</p>
 
                 <div v-if="fields.tooth" class="space-y-1">
-                    <FormLabel for="journal_choice_tooth" :label="$t('journalContents.toothFields.tooth')" />
+                    <FormLabelWithHelp for="journal_choice_tooth" :label="$t('journalContents.toothFields.tooth')"
+                        :help="$t('journalContents.toothFields.toothHelp')" :helpLabel="$t('journalContents.showHelp')" isSkippedByTab />
                     <input id="journal_choice_tooth" v-model="state.tooth" type="text" inputmode="numeric" autocomplete="off"
                         data-testid="journal-choice-tooth" :placeholder="$t('journalContents.toothFields.toothPlaceholder')"
                         class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#174560]">
@@ -21,7 +22,8 @@
                 </div>
 
                 <div v-if="fields.surface" class="space-y-1.5">
-                    <FormLabel for="journal_choice_surface" :label="$t('journalContents.toothFields.surface')" />
+                    <FormLabelWithHelp for="journal_choice_surface" :label="$t('journalContents.toothFields.surface')"
+                        :help="$t('journalContents.toothFields.surfaceHelp')" :helpLabel="$t('journalContents.showHelp')" isSkippedByTab />
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="journal_choice_surface" v-model="state.surface" type="text" autocomplete="off"
                             data-testid="journal-choice-surface" :placeholder="$t('journalContents.toothFields.surfacePlaceholder')"
@@ -49,39 +51,51 @@
                     </select>
                 </div>
 
-                <label v-if="updatesChart" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
-                    <input v-model="state.isOnChart" type="checkbox" data-testid="journal-choice-chart"
-                        class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
-                    <span>
-                        {{ $t('journalContents.toothChart.update') }}:
-                        <strong>{{ $t(`citizens.toothChart.statuses.${props.toothStatus}`) }}</strong>
-                        <span v-if="state.isOnChart && replaced.length > 0" class="block text-xs text-amber-700" data-testid="journal-choice-replaced">
-                            {{ $t('journalContents.toothChart.replaces') }}: {{ replaced.join(', ') }}
+                <div v-if="updatesChart" class="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                    <label class="flex flex-1 cursor-pointer items-start gap-2">
+                        <input v-model="state.isOnChart" type="checkbox" data-testid="journal-choice-chart"
+                            class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
+                        <span>
+                            {{ $t('journalContents.toothChart.update') }}:
+                            <strong>{{ $t(`citizens.toothChart.statuses.${props.toothStatus}`) }}</strong>
+                            <span v-if="state.isOnChart && replaced.length > 0" class="block text-xs text-amber-700" data-testid="journal-choice-replaced">
+                                {{ $t('journalContents.toothChart.replaces') }}: {{ replaced.join(', ') }}
+                            </span>
                         </span>
-                    </span>
-                </label>
+                    </label>
+                    <FormLabelWithHelp label="" :help="$t('journalContents.toothChart.updateHelp')"
+                        :helpLabel="$t('journalContents.showHelp')" isSkippedByTab />
+                </div>
 
                 <!-- Agreed with the patient already: the work is marked done there instead of quoted again. -->
-                <label v-if="agreed.length > 0" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
-                    <input v-model="state.isDone" type="checkbox" data-testid="journal-choice-done"
-                        class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
-                    <span>
-                        {{ $t('journalContents.priceEstimate.markDone', { number: [...new Set(agreed.map((line) => line.estimate_number))].join(', ') }) }}:
-                        <strong>{{ agreed.map((line) => line.fdi_number ? `${line.fdi_number} ${line.name}` : line.name).join(', ') }}</strong>
-                    </span>
-                </label>
-
-                <label v-if="props.service && !(workLines.length > 0 && estimateLines.length === 0)" class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
-                    <input v-model="isOnEstimate" type="checkbox" data-testid="journal-choice-estimate"
-                        class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
-                    <span>
-                        {{ draft ? $t('journalContents.priceEstimate.addTo', { number: draft.estimate_number }) : $t('journalContents.priceEstimate.addToNew') }}:
-                        <strong>{{ props.service.name }}{{ price }}</strong>
-                        <span v-if="already.length > 0" class="block text-xs text-amber-700" data-testid="journal-choice-already">
-                            {{ $t('journalContents.priceEstimate.already', { number: already.join(', ') }) }}
+                <div v-if="agreed.length > 0" class="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                    <label class="flex flex-1 cursor-pointer items-start gap-2">
+                        <input v-model="state.isDone" type="checkbox" data-testid="journal-choice-done"
+                            class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
+                        <span>
+                            {{ $t('journalContents.priceEstimate.markDone', { number: [...new Set(agreed.map((line) => line.estimate_number))].join(', ') }) }}:
+                            <strong>{{ agreed.map((line) => line.fdi_number ? `${line.fdi_number} ${line.name}` : line.name).join(', ') }}</strong>
                         </span>
-                    </span>
-                </label>
+                    </label>
+                    <FormLabelWithHelp label="" :help="$t('journalContents.priceEstimate.markDoneHelp')"
+                        :helpLabel="$t('journalContents.showHelp')" isSkippedByTab />
+                </div>
+
+                <div v-if="props.service && !(workLines.length > 0 && estimateLines.length === 0)" class="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-gray-700">
+                    <label class="flex flex-1 cursor-pointer items-start gap-2">
+                        <input v-model="isOnEstimate" type="checkbox" data-testid="journal-choice-estimate"
+                            class="mt-0.5 size-4 rounded border-gray-300 text-[#174560] focus:ring-[#174560]">
+                        <span>
+                            {{ draft ? $t('journalContents.priceEstimate.addTo', { number: draft.estimate_number }) : $t('journalContents.priceEstimate.addToNew') }}:
+                            <strong>{{ props.service.name }}{{ price }}</strong>
+                            <span v-if="already.length > 0" class="block text-xs text-amber-700" data-testid="journal-choice-already">
+                                {{ $t('journalContents.priceEstimate.already', { number: already.join(', ') }) }}
+                            </span>
+                        </span>
+                    </label>
+                    <FormLabelWithHelp label="" :help="$t('journalContents.priceEstimate.addHelp')"
+                        :helpLabel="$t('journalContents.showHelp')" isSkippedByTab />
+                </div>
 
                 <div class="space-y-1">
                     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t('journalContents.choices.preview') }}</p>
