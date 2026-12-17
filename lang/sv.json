@@ -3822,6 +3822,16 @@
                 "viewInterventionHourLog": "Visa logg över indsatstimer",
                 "work": "Arbetstid"
             },
+            "overview": {
+                "title": "Översikt över timmarna",
+                "byType": "Vad tiden har använts till ({hours} t registrerat)",
+                "againstSchedule": "Schema mot registrerad tid",
+                "planned": "Schema",
+                "registered": "Registrerat",
+                "difference": "Skillnad",
+                "hint": "Minus betyder att färre timmar har registrerats än i schemat. Bara avslutade pass räknas. Körning räknas inte med.",
+                "withoutType": "Utan timtyp"
+            },
             "byType": {
                 "title": "Timmar per typ:"
             },

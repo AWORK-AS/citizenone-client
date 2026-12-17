@@ -128,6 +128,9 @@
                 </div>
                 <ModulesUserCitizenInterventionHoursDistributionPanel v-if="props.isModalOpen && citizenUuid" ref="distributionPanel"
                     :citizenUuid="String(citizenUuid)" />
+                <ModulesUserCitizenInterventionHoursOverviewPanel v-if="props.isModalOpen && citizenUuid" ref="overviewPanel"
+                    :citizenUuid="String(citizenUuid)" :dateStart="state.timeAccountFilter.formDateRange.date_start"
+                    :dateEnd="state.timeAccountFilter.formDateRange.date_end" />
                 <!-- Hours per hour type in the period and filters: the figure a municipality
                      asks for, e.g. contact time (ATA) apart from supervision. -->
                 <div v-if="hoursByType.length" class="mt-4 flex flex-wrap items-center gap-2">
@@ -435,9 +438,11 @@ function closeModal() {
 }
 
 const distributionPanel = ref<{ load: () => void } | null>(null)
+const overviewPanel = ref<{ load: () => void } | null>(null)
 function refreshInterventionHours() {
     fetchInterventionHours()
     distributionPanel.value?.load()
+    overviewPanel.value?.load()
     emit('refreshCitizenDetails')
 }
 

@@ -3822,6 +3822,16 @@
                 "viewInterventionHourLog": "View intervention hour log",
                 "work": "Work"
             },
+            "overview": {
+                "title": "Hours overview",
+                "byType": "What the time was spent on ({hours} h registered)",
+                "againstSchedule": "Duty schedule against registered time",
+                "planned": "Duty schedule",
+                "registered": "Registered",
+                "difference": "Difference",
+                "hint": "Minus means fewer hours were registered than on the duty schedule. Only finished shifts count. Driving is not counted.",
+                "withoutType": "Without hour type"
+            },
             "byType": {
                 "title": "Hours per type:"
             },
