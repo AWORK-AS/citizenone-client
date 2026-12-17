@@ -13,16 +13,11 @@ class CustomerOfferService extends BaseAPIService {
         return await this.request(`/user/offers/${uuid}`, 'GET')
     }
 
-    /** Sends a six-digit code to the signed-in admin's email. */
-    async requestCode(uuid: string): Promise<any> {
-        return await this.request(`/user/offers/${uuid}/code`, 'POST')
-    }
-
-    async accept(uuid: string, params: { version: number; accept_terms: boolean; code: string }): Promise<any> {
+    async accept(uuid: string, params: { version: number; accept_terms: boolean }): Promise<any> {
         return await this.request(`/user/offers/${uuid}/accept`, 'POST', params)
     }
 
-    /** MitID Erhverv instead of the code: answers `{ url }`, the broker's page; it sends the person back to return_path. */
+    /** MitID Erhverv instead of the button: answers `{ url }`, the broker's page; it sends the person back to return_path. */
     async mitid(uuid: string, params: { version: number; accept_terms: boolean; return_path: string }): Promise<any> {
         return await this.request(`/user/offers/${uuid}/mitid`, 'POST', params)
     }

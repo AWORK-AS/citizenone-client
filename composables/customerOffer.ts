@@ -154,11 +154,6 @@ export function daysLeft(expiresAt: string | null | undefined, now: Date = new D
     return Math.max(0, Math.ceil((end - now.getTime()) / 86400000))
 }
 
-/** The accept button: terms ticked and a six-digit code typed. */
-export function canSubmitAcceptance(acceptTerms: boolean, code: unknown): boolean {
-    return acceptTerms === true && typeof code === 'string' && /^\d{6}$/.test(code.trim())
-}
-
 /** Open offers (still to answer) first, newest first within each group. */
 export function sortOffers<T extends { status?: string; sent_at?: string | null }>(offers: T[]): T[] {
     return [...(offers ?? [])].sort((a, b) => {

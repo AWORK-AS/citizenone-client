@@ -7,7 +7,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
     previewOfferPayload,
-    canSubmitAcceptance,
     offerStartBounds,
     daysLeft,
     emailLooksValid,
@@ -76,14 +75,6 @@ test('days left rounds up and stops at 0', () => {
     assert.equal(daysLeft('2026-12-01T00:00:00Z', now), 0)
     assert.equal(daysLeft(null, now), null)
     assert.equal(daysLeft('garbage', now), null)
-})
-
-test('accept needs terms and a six digit code', () => {
-    assert.equal(canSubmitAcceptance(true, '123456'), true)
-    assert.equal(canSubmitAcceptance(true, ' 123456 '), true)
-    assert.equal(canSubmitAcceptance(false, '123456'), false)
-    assert.equal(canSubmitAcceptance(true, '12345'), false)
-    assert.equal(canSubmitAcceptance(true, 123456), false)
 })
 
 test('open offers first, newest first', () => {
