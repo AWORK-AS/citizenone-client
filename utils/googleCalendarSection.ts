@@ -70,3 +70,17 @@ export function isGoogleCalendarConnectedMessage(
     if (!expected || event.origin !== expected) return false
     return isObject(event.data) && event.data.type === 'google-calendar-connected'
 }
+
+/**
+ * How long the window keeps waiting for a sign-in it opened: as long as the
+ * backend's sign-in state lives (10 minutes); after that the callback refuses.
+ */
+export const GOOGLE_SIGN_IN_WAIT_MS = 10 * 60 * 1000
+
+/**
+ * True once a reloaded status shows the sign-in has done its job (the
+ * connection is in place), so the window stops reloading on focus.
+ */
+export function googleSignInSettled(section: GoogleCalendarSection): boolean {
+    return section.view === 'connected'
+}

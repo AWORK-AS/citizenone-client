@@ -9009,6 +9009,7 @@
             "google": {
                 "title": "Google Kalender",
                 "explanation": "Avtalene dine vises i en egen CitizenOne-kalender i Google innen ett minutt. Bare tittel, tidspunkt og en lenke til CitizenOne sendes.",
+                "twoCalendarsNote": "Hvis du også abonnerer på kalender-URL-en over i Google, er abonnementet og denne tilkoblingen to separate kalendere der, så avtalene dine vises to ganger. Skjul den ene av dem i Google.",
                 "connect": "Koble til Google Kalender",
                 "connected": "Koblet til",
                 "connectedAs": "Koblet til som {email}",

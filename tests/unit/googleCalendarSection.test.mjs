@@ -9,6 +9,8 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {
     googleCalendarSection,
+    googleSignInSettled,
+    GOOGLE_SIGN_IN_WAIT_MS,
     apiOrigin,
     isGoogleCalendarConnectedMessage,
 } from '../../utils/googleCalendarSection.ts'
@@ -112,5 +114,18 @@ describe('popup message', () => {
         assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: null }, api), false)
         assert.equal(isGoogleCalendarConnectedMessage(null, api), false)
         assert.equal(isGoogleCalendarConnectedMessage({ origin: 'https://api.example.dk', data: { type: 'google-calendar-connected' } }, undefined), false, 'no API base, trust nothing')
+    })
+})
+
+describe('waiting for the sign-in popup', () => {
+    test('settles once the status shows the connection, not before', () => {
+        assert.equal(googleSignInSettled(googleCalendarSection({ available: true, status: 'connected', google_email: 'a@b.dk' })), true)
+        assert.equal(googleSignInSettled(googleCalendarSection({ available: true, status: 'not_connected' })), false, 'still signing in')
+        assert.equal(googleSignInSettled(googleCalendarSection({ available: true, status: 'needs_reconnect' })), false, 'a reconnect still under way')
+        assert.equal(googleSignInSettled(googleCalendarSection(null)), false)
+    })
+
+    test('waits no longer than the backend sign-in state lives (10 minutes)', () => {
+        assert.equal(GOOGLE_SIGN_IN_WAIT_MS, 600000)
     })
 })

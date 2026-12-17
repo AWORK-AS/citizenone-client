@@ -102,8 +102,11 @@
                                     {{ $t('events.subscribe.google.title') }}
                                 </p>
                             </div>
-                            <p class="text-xs text-gray-600 leading-relaxed mb-3">
+                            <p class="text-xs text-gray-600 leading-relaxed mb-1.5">
                                 {{ $t('events.subscribe.google.explanation') }}
+                            </p>
+                            <p class="text-xs text-gray-500 leading-relaxed mb-3" data-testid="google-calendar-two-calendars-note">
+                                {{ $t('events.subscribe.google.twoCalendarsNote') }}
                             </p>
 
                             <Alert type="danger" :text="state.google.error" v-if="state.google.error" />
@@ -178,7 +181,7 @@
 <script setup lang="ts">
 import { myCalendarService } from '@/components/api/user/MyCalendarService'
 import { googleCalendarService } from '@/components/api/user/GoogleCalendarService'
-import { googleCalendarSection, isGoogleCalendarConnectedMessage, type GoogleCalendarSection } from '@/utils/googleCalendarSection'
+import { GOOGLE_SIGN_IN_WAIT_MS, googleCalendarSection, googleSignInSettled, isGoogleCalendarConnectedMessage, type GoogleCalendarSection } from '@/utils/googleCalendarSection'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
 import { useRuntimeConfig } from '#app'
@@ -294,6 +297,7 @@ async function fetchGoogleStatus() {
 
 let onGoogleMessage: ((event: MessageEvent) => void) | null = null
 let onWindowFocus: (() => void) | null = null
+let stopWaitingTimer: ReturnType<typeof setTimeout> | null = null
 
 async function connectGoogle() {
     state.google.error = ''
@@ -335,19 +339,32 @@ function startWaitingForGoogle() {
     }
 
     // Google's sign-in pages can cut the link back to this window, so the
-    // message may never come. Coming back to this window reloads the status too.
-    onWindowFocus = () => { fetchGoogleStatus() }
+    // message may never come. Coming back to this window reloads the status
+    // too, until it shows the connection.
+    onWindowFocus = async () => {
+        await fetchGoogleStatus()
+        if (googleSignInSettled(googleSection.value)) stopWaitingForGoogle()
+    }
 
     window.addEventListener('message', onGoogleMessage)
     window.addEventListener('focus', onWindowFocus)
+
+    // A sign-in left open longer than its state lives can't connect any more:
+    // stop listening then too, so focus doesn't reload the status for the
+    // rest of the window's life.
+    stopWaitingTimer = setTimeout(stopWaitingForGoogle, GOOGLE_SIGN_IN_WAIT_MS)
 }
 
+// Settled: the popup's message came (connected or failed), the status shows
+// the connection, the window closed, or the sign-in ran out of time.
 function stopWaitingForGoogle() {
     if (typeof window === 'undefined') return
     if (onGoogleMessage) window.removeEventListener('message', onGoogleMessage)
     if (onWindowFocus) window.removeEventListener('focus', onWindowFocus)
+    if (stopWaitingTimer) clearTimeout(stopWaitingTimer)
     onGoogleMessage = null
     onWindowFocus = null
+    stopWaitingTimer = null
 }
 
 async function disconnectGoogle() {

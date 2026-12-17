@@ -169,6 +169,8 @@ try {
         check(`${where}: connect state shows the section`, (await section().getAttribute('data-view').catch(() => null)) === 'connect')
         const connect = section().locator('[data-testid="google-calendar-connect"]')
         check(`${where}: Connect button visible`, await connect.isVisible())
+        check(`${where}: explains that the subscription and the connection are two calendars in Google`,
+            await section().locator('[data-testid="google-calendar-two-calendars-note"]').isVisible())
         await page.screenshot({ path: `${SHOT}/gcal-${where}-02-connect.png` })
 
         const authBefore = stub.authUrlCalls

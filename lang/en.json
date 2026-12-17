@@ -9009,6 +9009,7 @@
             "google": {
                 "title": "Google Calendar",
                 "explanation": "Your events appear in a separate CitizenOne calendar in Google within a minute. Only the title, the time and a link to CitizenOne are sent.",
+                "twoCalendarsNote": "If you also subscribe to the calendar URL above in Google, the subscription and this connection are two separate calendars there, so your events show twice. Hide one of them in Google.",
                 "connect": "Connect Google Calendar",
                 "connected": "Connected",
                 "connectedAs": "Connected as {email}",
