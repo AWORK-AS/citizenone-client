@@ -25250,7 +25250,8 @@
                 "login": "Your FMK sign-in could not be verified. Please try again.",
                 "organisation": "Your MitID Erhverv belongs to another organisation. Sign in with MitID Erhverv for this provider.",
                 "sts": "FMK could not issue your ID card. Please try again shortly."
-            }
+            },
+            "testReason": "Answer from NSP (only shown in test): {reason}"
         },
         "consent": {
             "open": "Show privacy-marked medicine",
