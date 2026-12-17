@@ -501,6 +501,8 @@
         "Contacts": "Kontakter",
         "Duty Schedule": "Schema",
         "View duty schedule": "Visa schema",
+        "Use of force": "Tvångsåtgärder",
+        "Incidents": "Händelserapporter",
         "Invoicing": "Tjänster och fakturering",
         "Employee Group": "Medarbetargrupp",
         "Emails": "@.capitalize:terms.citizens{'s'} e-post",
