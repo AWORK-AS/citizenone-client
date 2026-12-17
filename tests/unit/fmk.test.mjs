@@ -8,7 +8,8 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 
-const { fmkText, fmkModificator, fmkToday } = await import('../../utils/fmk.ts')
+const fmk = await import('../../utils/fmk.ts')
+const { fmkText, fmkModificator, fmkToday } = fmk
 
 describe('fmkText', () => {
     test('plain string', () => assert.equal(fmkText('mod smerter'), 'mod smerter'))
@@ -226,5 +227,64 @@ describe('fmkWithOwnGp', () => {
     test('without a GP the card suggestions are unchanged', () => {
         assert.equal(fmkWithOwnGp(null, fromCard), fromCard)
         assert.equal(fmkWithOwnGp({ yder: null, name: 'X' }, fromCard), fromCard)
+    })
+})
+
+describe('dosage in the comparison (GK 3.1.2)', () => {
+    const { fmkDifferences, fmkLocalDosageText } = fmk
+    const base = { strength: null, indication: null, treatment_start: null, treatment_end: null }
+    const local = { strength: null, treatment_reason: null, start_date: null, end_date: null, dosage: { is_pn: false, frequency: 'everyday', unit: 'Tablet', times: [{ time: '08:00:00', amount: '1' }, { time: '20:00', amount: '0.5' }], max_per_dose: null, max_per_day: null } }
+    const period = { start: '2020-01-01', end: null, short: '2 tabletter morgen', long: null }
+
+    test('a dosage the server calls different is listed with both texts', () => {
+        assert.deepEqual(fmkDifferences({ fmk: { ...base, dosage_periods: [period] }, local, dosage_differs: true }),
+            [{ field: 'dosage', fmk: '2 tabletter morgen', local: '08:00: 1 tablet · 20:00: 0.5 tablet' }])
+    })
+    test('nothing is listed when it is the same or cannot be compared', () => {
+        assert.deepEqual(fmkDifferences({ fmk: { ...base, dosage_periods: [period] }, local, dosage_differs: false }), [])
+        assert.deepEqual(fmkDifferences({ fmk: { ...base, dosage_periods: [period] }, local, dosage_differs: null }), [])
+        assert.deepEqual(fmkDifferences({ fmk: base, local }), [])
+    })
+    test('a row with a difference is not shown as the same and needs action', () => {
+        const row = { status: 'same', fmk: { ...base, dosage_periods: [period] }, local: { ...local, is_draft: false }, dosage_differs: true }
+        assert.equal(fmk.fmkShownStatus(row), 'differs')
+        assert.equal(fmk.fmkNeedsAction(row), true)
+        assert.equal(fmk.fmkShownStatus({ ...row, dosage_differs: false }), 'same')
+        assert.equal(fmk.fmkShownStatus({ ...row, status: 'changed_in_fmk' }), 'changed_in_fmk')
+    })
+    test('no dosage plan gives no text', () => {
+        assert.equal(fmkLocalDosageText(null), null)
+        assert.equal(fmkLocalDosageText({ ...local.dosage, times: [] }), null)
+    })
+})
+
+describe('dosage as a table (GK 5.2.1, 5.4.3)', () => {
+    const dose = (time, quantity, extra = {}) => ({ time, quantity, min: null, max: null, as_needed: false, ...extra })
+
+    test('rows are days with their date, columns are times in the order of the day', () => {
+        const table = fmk.fmkScheduleTable({ start: '2026-11-30', schedule: [
+            { day: 1, doses: [dose('evening', '2'), dose('morning', '1')] },
+            { day: 2, doses: [dose('08:00:00', '1'), dose('morning', '1')] },
+            { day: null, doses: [dose(null, null, { min: '1', max: '2', as_needed: true })] },
+        ] })
+        assert.deepEqual(table.times, ['morning', 'evening', '08:00:00', null])
+        assert.deepEqual(table.rows.map(r => r.date), ['2026-11-30', '2026-12-01', null])
+        assert.deepEqual(table.rows[0].cells.map(c => c.map(d => d.quantity)), [['1'], ['2'], [], []])
+        assert.equal(table.rows[2].cells[3][0].as_needed, true)
+    })
+    test('no schedule gives an empty table', () => assert.deepEqual(fmk.fmkScheduleTable({ start: null }), { times: [], rows: [] }))
+    test('amounts have no trailing zeros and a decimal comma outside English', () => {
+        assert.equal(fmk.fmkAmount('1.50', 'dk'), '1,5')
+        assert.equal(fmk.fmkAmount('2.0', 'sv'), '2')
+        assert.equal(fmk.fmkAmount('1.50', 'en'), '1.5')
+        assert.equal(fmk.fmkAmount(null, 'dk'), '')
+    })
+    test('earlier periods are found, also those without dosage', () => {
+        const p = (start, end, empty = false) => ({ start, end, undetermined: end === null, iteration_days: 1, empty })
+        const periods = [p('2026-10-01', '2026-10-02'), p('2026-10-03', '2026-10-09', true), p('2026-10-10', null), p('2027-01-01', null)]
+        const now = fmk.fmkDosageNow(periods, '2026-12-17')
+        assert.deepEqual(now.earlier, periods.slice(0, 2))
+        assert.deepEqual(now.later, periods.slice(3))
+        assert.deepEqual(fmk.fmkDosageNow(periods.slice(0, 2), '2026-12-17').earlier, periods.slice(0, 2))
     })
 })

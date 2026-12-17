@@ -9,7 +9,8 @@ import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
  * A drug medication's dosage as FMK gives it (GK 5): free text as it is,
  * "Dosering efter skriftlig anvisning", or the structured dosage in FMK's own
  * words. For structured dosages: the current period with its dates, a clear
- * note when there is no current dosage, later periods that can be opened,
+ * note when there is no current dosage, earlier and later periods that can be
+ * opened, each as a table (GK 5.2.1, 5.4.3),
  * and the extra rules for vitamin K antagonists.
  */
 /** expanded: start with the full text and later periods open (details window). */
@@ -26,6 +27,7 @@ const vka = computed(() => (m.value.is_vka ? fmkVkaNotes(periods.value, today, m
 
 const showLong = shallowRef(props.expanded === true)
 const showLater = shallowRef(props.expanded === true)
+const showEarlier = shallowRef(false)
 
 const date = (d: string | null) => (d ? formatDateToReadable(d) : '')
 
@@ -44,6 +46,11 @@ const longText = computed(() => {
     if (!c || c.empty || !c.long) return null
     return c.long.trim() === (c.short ?? '').trim() ? null : c.long
 })
+/** A table says more than the text when there are several days, times or kinds of doses. */
+const hasTable = computed(() => {
+    const schedule = now.value.current?.schedule ?? []
+    return schedule.length > 1 || (schedule[0]?.doses.length ?? 0) > 1
+})
 </script>
 
 <template>
@@ -59,12 +66,13 @@ const longText = computed(() => {
                 <p :class="now.current.empty ? 'italic text-[#64748b]' : ''">{{ periodText(now.current) }}</p>
                 <p v-if="now.current.supplementary" class="text-xs text-[#64748b]">{{ now.current.supplementary }}</p>
                 <p class="text-xs text-[#64748b]">{{ $t('fmk.dosage.dosagePeriod') }}: {{ periodDates(now.current) }}</p>
-                <button v-if="longText" type="button" :aria-expanded="showLong" @click="showLong = !showLong"
+                <button v-if="longText || hasTable" type="button" :aria-expanded="showLong" @click="showLong = !showLong"
                     class="mr-3 mt-1 inline-flex items-center gap-1 rounded text-xs font-semibold text-[#0f4c75] hover:text-[#1b6d8a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2dbab2]">
                     <Icon :name="showLong ? 'ph:caret-up' : 'ph:caret-down'" class="size-3.5" aria-hidden="true" />
                     {{ showLong ? $t('fmk.dosage.hideFull') : $t('fmk.dosage.showFull') }}
                 </button>
                 <p v-if="showLong && longText" class="mt-1 whitespace-pre-line rounded-lg bg-[#f8fafc] px-3 py-2 text-xs text-[#1a2332]">{{ longText }}</p>
+                <ModulesUserFmkDosageSchedule v-if="showLong && !now.current.empty" :period="now.current" :hideRepeats="m.is_vka" :singular="m.dosage_unit_singular" :plural="m.dosage_unit" />
             </template>
             <!-- GK 5.8: no current dosage, say whether it is to come or has ended -->
             <p v-else class="rounded-lg border border-[#fed7aa] bg-[#fff7ed] px-2.5 py-1.5 text-xs font-semibold text-[#c2410c]">
@@ -93,8 +101,25 @@ const longText = computed(() => {
                 <li v-for="p in now.later" :key="`${p.start}-${p.end}`" class="text-xs">
                     <p class="font-semibold text-[#1a2332]">{{ periodDates(p) }}</p>
                     <p :class="p.empty ? 'italic text-[#64748b]' : 'whitespace-pre-line text-[#1a2332]'">{{ p.empty ? $t('fmk.dosage.noDosage') : (p.long ?? p.short) }}</p>
+                    <ModulesUserFmkDosageSchedule v-if="!p.empty" :period="p" :singular="m.dosage_unit_singular" :plural="m.dosage_unit" />
                 </li>
             </ol>
+
+            <!-- GK 5.4.3: earlier periods, also those without dosage -->
+            <template v-if="now.earlier.length">
+                <button type="button" :aria-expanded="showEarlier" @click="showEarlier = !showEarlier"
+                    class="ml-1 mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-semibold text-[#475569] hover:border-[#0f4c75] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2dbab2]">
+                    <Icon name="ph:clock-counter-clockwise" class="size-3.5" aria-hidden="true" />
+                    {{ $t('fmk.dosage.earlierPeriods', { count: now.earlier.length }, now.earlier.length) }}
+                </button>
+                <ol v-if="showEarlier" class="mt-1.5 space-y-1.5 border-l-2 border-[#e2e8f0] pl-3">
+                    <li v-for="p in now.earlier" :key="`${p.start}-${p.end}`" class="text-xs">
+                        <p class="font-semibold text-[#1a2332]">{{ periodDates(p) }}</p>
+                        <p :class="p.empty ? 'italic text-[#64748b]' : 'whitespace-pre-line text-[#1a2332]'">{{ p.empty ? $t('fmk.dosage.noDosage') : (p.long ?? p.short) }}</p>
+                        <ModulesUserFmkDosageSchedule v-if="!p.empty" :period="p" :singular="m.dosage_unit_singular" :plural="m.dosage_unit" />
+                    </li>
+                </ol>
+            </template>
         </template>
 
         <p v-else-if="m.dosage_structures">{{ m.dosage_text?.short ?? m.dosage_text?.long ?? $t('fmk.medication.dosageStructured') }}</p>

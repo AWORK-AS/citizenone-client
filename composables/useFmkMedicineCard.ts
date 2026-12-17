@@ -11,6 +11,8 @@ export function useFmkMedicineCard(citizenUuid: string) {
     const card = shallowRef<FmkMedicineCardResponse | null>(null)
     const pending = shallowRef(false)
     const error = shallowRef<string | null>(null)
+    // GK 18.1.2: FMK answered and said no, as opposed to being down.
+    const refused = shallowRef(false)
     // FMK needs the staff member's own MitID Erhverv login first.
     const loginRequired = shallowRef(false)
     // GK 3.9: withdrawn drug medications only when staff ask for them.
@@ -23,6 +25,7 @@ export function useFmkMedicineCard(citizenUuid: string) {
         const request = ++current
         pending.value = true
         error.value = null
+        refused.value = false
         loginRequired.value = false
         try {
             const response = negativeConsent
@@ -32,7 +35,10 @@ export function useFmkMedicineCard(citizenUuid: string) {
         } catch (cause: any) {
             if (request !== current) return
             if (cause?.code === 'fmk_login_required') loginRequired.value = true
-            else error.value = cause?.message ?? String(cause)
+            else {
+                error.value = cause?.message ?? String(cause)
+                refused.value = cause?.code === 'fmk_refused'
+            }
         } finally {
             if (request === current) pending.value = false
         }
@@ -43,5 +49,5 @@ export function useFmkMedicineCard(citizenUuid: string) {
         await fetchCard()
     }
 
-    return { card, pending, error, loginRequired, includeWithdrawn, fetchCard, toggleWithdrawn }
+    return { card, pending, error, refused, loginRequired, includeWithdrawn, fetchCard, toggleWithdrawn }
 }

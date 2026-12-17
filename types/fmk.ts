@@ -14,7 +14,7 @@ export interface FmkDrugMedication {
     indication_code: string | null
     reported_by: Record<string, any> | null
     modified_nonclinical: Record<string, any> | null
-    reimbursement_clause: FmkRaw | null
+    reimbursement_clause: string | null
     atc_code: string | null
     atc_text: string | null
     form: string | null
@@ -30,6 +30,7 @@ export interface FmkDrugMedication {
     /** FMK's own wording of the whole structured dosage (GK 5). */
     dosage_text: { short: string | null, long: string | null } | null
     dosage_unit: string | null
+    dosage_unit_singular?: string | null
     dosage_periods: FmkDosagePeriod[]
     /** Vitamin K antagonist (warfarin, phenprocoumon): GK 5.2.1. */
     is_vka: boolean
@@ -47,9 +48,40 @@ export interface FmkDrugMedication {
     prescription_list: FmkPrescription[]
     effectuation_list: FmkEffectuation[]
     more_effectuations: boolean
+    /** Where to continue, and how many there are in all (GK 13.3.2). */
+    more_effectuations_from?: string | null
+    effectuations_total?: number | null
     created: Record<string, any> | null
     modified: Record<string, any> | null
 }
+
+/** CitizenOne's own dosage for a medicine. */
+export interface FmkLocalDosage {
+    is_pn: boolean
+    frequency: string | null
+    unit: string | null
+    times: { time: string | null, amount: string | null }[]
+    max_per_dose: string | null
+    max_per_day: string | null
+}
+
+/** An order at the pharmacy (GET .../fmk/orders). */
+export interface FmkPharmacyOrder {
+    identifier: string | null
+    drug_medication_id: string | null
+    prescription_id: string | null
+    /** FMK's own word: Bestilt, Ekspedition påbegyndt, Udført, Dosisdispenseret. */
+    status: string | null
+    is_open: boolean
+    ordered_by: Record<string, any> | null
+    pharmacy: Record<string, any> | null
+    delivery: string[]
+    instructions: string[]
+    effectuation_id: string | null
+}
+
+/** GET .../fmk/prescriptions/{id}/residual-amount. */
+export interface FmkResidualAmount { identifier: string, unit: string | null, effectuated: string | null, residual: string | null }
 
 export interface FmkLocalMedicine {
     uuid: string
@@ -60,6 +92,8 @@ export interface FmkLocalMedicine {
     end_date: string | null
     is_pn_medicine: boolean
     is_draft: boolean
+    dosage?: FmkLocalDosage | null
+    updated_at?: string | null
     fmk_drug_medication_id: string | null
     fmk_drug_medication_version: string | null
 }
@@ -71,6 +105,10 @@ export interface FmkRow {
     fmk: FmkDrugMedication | null
     local: FmkLocalMedicine | null
     status: FmkRowStatus
+    /** null: the two dosages cannot be compared automatically (GK 3.1.2). */
+    dosage_differs?: boolean | null
+    /** The second half of a combined dosage: the same FMK medicine as the row above (GK 10.5). */
+    fmk_repeated?: boolean
 }
 
 export interface FmkCardSummary {
@@ -141,7 +179,12 @@ export interface FmkDosagePeriod {
     long: string | null
     supplementary: string | null
     days: { number: number, doses: unknown[] }[]
+    /** The same as a table: a row per day, day null = any day (GK 5.2.1). */
+    schedule?: { day: number | null, doses: FmkScheduleDose[] }[]
 }
+
+/** time: morning, noon, evening, night, a clock time, or null. Either quantity, or min and max. */
+export interface FmkScheduleDose { time: string | null, quantity: string | null, min: string | null, max: string | null, as_needed: boolean }
 
 /** A dispensing or administration registered on FMK (GK 3.16, 6.2, 13.3). */
 export interface FmkEffectuation {
@@ -235,6 +278,8 @@ export interface FmkPrescriptionRequest {
     package_number: string | null
     package_quantity: number | null
     reiteration: { number: number, interval: number, unit: string | null } | null
+    /** What goes to the pharmacy when the doctor has prescribed (GK 16.1.1). */
+    order?: { pharmacy: Record<string, any> | null, delivery: string[], instructions: string[] } | null
     prescription_id: string | null
     cancelled_by: Record<string, any> | null
     cancellation_reason: string | null

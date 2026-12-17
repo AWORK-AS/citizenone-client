@@ -4,12 +4,14 @@ import type { FmkPrescription } from '@/types/fmk'
 import { fmkPrescriptionState, fmkToday } from '@/utils/fmk'
 import { useFmkModifier } from '@/composables/useFmkModifier'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
+import { useFmkPharmacy } from '@/composables/useFmkPharmacy'
 
 /**
  * Prescriptions with everything GK 6 asks for: status (6.3), validity with
  * future ones standing out (6.4), package, dispensing and iterations,
  * substitution, reimbursement clause, invalidation reason (6.5) and the
- * pharmacy dispensings on each (6.2).
+ * pharmacy dispensings on each (6.2). Orders at the pharmacy (3.14.2) and the
+ * remaining amount (6.1.6) come from their own FMK calls.
  */
 defineProps<{ prescriptions: FmkPrescription[] }>()
 
@@ -17,6 +19,8 @@ const { t } = useI18n()
 const { by } = useFmkModifier()
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 const today = fmkToday()
+const pharmacy = useFmkPharmacy()
+const ordersOn = (p: FmkPrescription) => (pharmacy?.orders.value ?? []).filter(o => o.prescription_id !== null && o.prescription_id === p.identifier)
 
 const date = (d: string | null) => (d ? formatDateToReadable(d) : '')
 /** FMK sends statuses in lower case ("delvist udleveret"). */
@@ -68,6 +72,13 @@ function rows(p: FmkPrescription): { label: string, value: string | null }[] {
                     <dd class="text-[#1a2332]">{{ row.value }}</dd>
                 </div>
             </dl>
+            <div v-if="pharmacy && p.identifier" class="px-4 pb-3 pt-1">
+                <ModulesUserFmkResidualAmount :citizenUuid="pharmacy.citizenUuid" :prescriptionId="p.identifier" />
+            </div>
+            <div v-if="ordersOn(p).length" class="px-4 pb-3 pt-1">
+                <p class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748b]">{{ $t('fmk.order.title') }}</p>
+                <ModulesUserFmkPharmacyOrderList :orders="ordersOn(p)" />
+            </div>
             <div v-if="p.effectuations.length" class="px-4 pb-3 pt-1">
                 <p class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748b]">{{ $t('fmk.prescription.dispensings') }}</p>
                 <ModulesUserFmkEffectuationList :effectuations="p.effectuations" />
