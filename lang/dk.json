@@ -10935,7 +10935,8 @@
                 "inbox": "{count} mails flyttet til Indbakke",
                 "trash": "{count} mails flyttet til Papirkurv",
                 "archive": "{count} mails arkiveret"
-            }
+            },
+            "notMoved": "{count} af mailene kunne ikke flyttes. Listen er hentet igen."
         },
         "backToMail": "Tilbage til mailen"
     },
