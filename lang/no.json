@@ -3229,7 +3229,18 @@
             "uploadFile": "Last opp fil",
             "uploadFileHelp": "Du kan også lagre e-poster fra Outlook her, både mottatte og sendte. Dra e-posten fra Outlook til skrivebordet (eller velg Fil > Lagre som), og last opp filen (.msg eller .eml) her eller dra den inn på siden.",
             "useTemplate": "Bruk mal",
-            "viewDraftFile": "Vis udkastfiler"
+            "viewDraftFile": "Vis udkastfiler",
+            "moveToIntervention": {
+                "action": "Flytt til annen @:terms.citizen{''}",
+                "title": "Flytt mappe til annen @:terms.citizen{''}",
+                "hint": "Mappen {folder} flyttes med alt innhold.",
+                "intervention": "Flytt til",
+                "folder": "Legg i mappe",
+                "topLevel": "Øverste nivå (ingen mappe)",
+                "archived": "arkivert",
+                "move": "Flytt",
+                "moved": "Mappen er flyttet."
+            }
         },
         "editCitizen": "Rediger @.capitalize:terms.citizen{''}",
         "editCitizenForm": "Rediger @:terms.citizen{'skjema'}",
@@ -25763,5 +25774,14 @@
             "failed": "Regningen kunne ikke sendes.",
             "provider": "Ydernummer:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "Fødselsnummeret finnes allerede",
+        "text": "Fødselsnummeret på henvendelsen finnes allerede. Koble henvendelsen til den i stedet for å opprette en dublett.",
+        "link": "Koble til",
+        "archivedNote": "Arkivert – åpnes igjen",
+        "createNew": "Opprett ny likevel",
+        "linked": "Henvendelsen er koblet til.",
+        "inquiryNumber": "Henvendelse nr. {number}"
     }
 }

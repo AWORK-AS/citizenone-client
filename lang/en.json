@@ -3229,7 +3229,18 @@
             "uploadFile": "Upload file",
             "uploadFileHelp": "You can also save emails from Outlook here, both received and sent. Drag the email from Outlook to your desktop (or choose File > Save As), then upload the file (.msg or .eml) here or drag it onto the page.",
             "useTemplate": "Use template",
-            "viewDraftFile": "View draft files"
+            "viewDraftFile": "View draft files",
+            "moveToIntervention": {
+                "action": "Move to another @:terms.citizen{''}",
+                "title": "Move folder to another @:terms.citizen{''}",
+                "hint": "The folder {folder} is moved with everything in it.",
+                "intervention": "Move to",
+                "folder": "Put it in folder",
+                "topLevel": "Top level (no folder)",
+                "archived": "archived",
+                "move": "Move",
+                "moved": "The folder has been moved."
+            }
         },
         "editCitizen": "Edit @:terms.citizen{''}",
         "editCitizenForm": "Edit @:terms.citizen{''} form",
@@ -25848,5 +25859,14 @@
             "failed": "The bill could not be sent.",
             "provider": "Provider number:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "This CPR number already exists",
+        "text": "The CPR number on this inquiry already exists. Link the inquiry to it instead of creating a duplicate.",
+        "link": "Link",
+        "archivedNote": "Archived – will be reopened",
+        "createNew": "Create new anyway",
+        "linked": "The inquiry has been linked.",
+        "inquiryNumber": "Inquiry no. {number}"
     }
 }
