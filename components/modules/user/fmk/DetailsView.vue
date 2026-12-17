@@ -11,7 +11,7 @@ import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
  * the treatment, the full dosage and who created and changed it, with codes
  * next to texts. Every other field FMK sent stays available below (GK 3.5).
  */
-const props = defineProps<{ medication: FmkDrugMedication, raw: unknown, citizenUuid?: string }>()
+const props = defineProps<{ medication: FmkDrugMedication, raw: unknown, citizenUuid?: string, negativeConsent?: 'consent' | 'emergency' | null }>()
 
 const { t } = useI18n()
 const { by } = useFmkModifier()
@@ -19,6 +19,10 @@ const { formatDateToReadable } = useDatetimeFormatter()
 const showRaw = shallowRef(false)
 
 const m = computed(() => props.medication)
+// GK 13.3.2: where the list of effectuations continues in FMK.
+const effectuationSource = computed(() => (props.citizenUuid && m.value.more_effectuations_from
+    ? { citizenUuid: props.citizenUuid, drugMedicationId: m.value.identifier, from: m.value.more_effectuations_from, total: m.value.effectuations_total ?? null, negativeConsent: props.negativeConsent ?? null }
+    : undefined))
 const withCode = (text: string | null, code: string | null) => [text, code && `(${code})`].filter(Boolean).join(' ') || null
 
 interface Row { label: string, value: string | null }
@@ -55,7 +59,7 @@ const sections = computed<Section[]>(() => {
             { label: t('fmk.details.reportedBy'), value: x.reported_by ? by(x.reported_by) : null },
             { label: t('fmk.details.modifiedNonclinical'), value: x.modified_nonclinical ? by(x.modified_nonclinical) : null },
             { label: t('fmk.details.prescriptions'), value: x.prescriptions ? String(x.prescriptions) : null },
-            { label: t('fmk.details.effectuations'), value: x.effectuations ? String(x.effectuations) : null },
+            { label: t('fmk.details.effectuations'), value: x.effectuations ? String(x.effectuations_total ?? x.effectuations) : null },
         ] },
     ].map(s => ({ ...s, rows: s.rows.filter(r => r.value) }))
 })
@@ -86,7 +90,7 @@ const sections = computed<Section[]>(() => {
         <!-- GK 3.16 / 13.3: what was given or dispensed. -->
         <section v-if="medication.effectuation_list?.length" aria-labelledby="fmk-details-effectuations">
             <h3 id="fmk-details-effectuations" class="text-xs font-semibold uppercase tracking-wide text-[#64748b]">{{ $t('fmk.details.sections.effectuations') }}</h3>
-            <div class="mt-2"><ModulesUserFmkEffectuationList :effectuations="medication.effectuation_list" :more="medication.more_effectuations" /></div>
+            <div class="mt-2"><ModulesUserFmkEffectuationList :effectuations="medication.effectuation_list" :source="effectuationSource" /></div>
         </section>
 
         <!-- GK 3.11: every version in FMK. -->

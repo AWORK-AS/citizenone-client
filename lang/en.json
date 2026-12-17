@@ -25060,7 +25060,8 @@
         },
         "error": {
             "title": "FMK could not be reached",
-            "showingOlder": "You are seeing the medication record as it was {time}. It may not be the latest."
+            "showingOlder": "You are seeing the medication record as it was {time}. It may not be the latest.",
+            "refusedTitle": "The medicine card cannot be shown"
         },
         "status": {
             "label": "Markings on the medication record",
@@ -25126,6 +25127,7 @@
             "pn": "PRN",
             "status": {
                 "same": "Same",
+                "differs": "Differs",
                 "changed_in_fmk": "Changed in FMK",
                 "only_fmk": "Only in FMK",
                 "only_local": "Only in CitizenOne",
@@ -25151,7 +25153,8 @@
                 "strength": "Strength",
                 "reason": "Treatment for",
                 "start": "Start date",
-                "end": "End date"
+                "end": "End date",
+                "dosage": "Dosage"
             },
             "noValue": "none",
             "inFmk": "in FMK:",
@@ -25177,9 +25180,12 @@
             "jumpPrevious": "Previous",
             "jumpNext": "Next",
             "jumpPosition": "{at} of {count}",
-            "showWithdrawn": "Show withdrawn",
+            "showWithdrawn": "Show withdrawn and finished",
             "withdrawnBy": "Withdrawn in FMK by {by}",
-            "withdrawnHint": "If the medicine is still active in CitizenOne, stop it here too."
+            "withdrawnHint": "If the medicine is still active in CitizenOne, stop it here too.",
+            "maxPerDose": "At most {amount} per dose",
+            "maxPerDay": "At most {amount} per day",
+            "lastChanged": "Last changed: FMK {fmk} · CitizenOne {local}"
         },
         "details": {
             "intro": "The information about the drug medication from FMK. Codes are in brackets.",
@@ -25287,7 +25293,8 @@
             },
             "asOrdered": "As prescribed",
             "packages": "{count} package | {count} packages",
-            "more": "There are more dispensings in FMK than shown here."
+            "loadMore": "Show more",
+            "shownOf": "{shown} of {total} shown"
         },
         "prescription": {
             "valid": "Valid",
@@ -25436,6 +25443,19 @@
             "title": "The medicine card has changed in FMK since you fetched it.",
             "text": "Nothing was saved or sent. The medicine card has been fetched again. Look at the change and try again.",
             "dismiss": "Close the message"
+        },
+        "order": {
+            "title": "Ordered at the pharmacy",
+            "badge": "Pharmacy: {status}",
+            "orderedBy": "Ordered by {by}",
+            "unknownPharmacy": "Pharmacy not stated",
+            "requestWaiting": "Prescription request awaits the doctor",
+            "unavailable": "Orders and prescription requests could not be shown."
+        },
+        "residual": {
+            "show": "Show remaining amount",
+            "left": "Remaining: {amount} {unit}",
+            "dispensed": "dispensed {amount} {unit}"
         }
     },
     "givenMedicineExport": {

@@ -1,4 +1,4 @@
-import type { FmkRaw } from '@/types/fmk'
+import type { FmkLocalDosage, FmkRaw } from '@/types/fmk'
 
 /** Text of an FMK value that may carry attributes ({ '#text': ..., '@source': ... }). */
 export function fmkText(value: FmkRaw | null | undefined): string | null {
@@ -39,16 +39,25 @@ export function fmkToday(): string {
 }
 
 /**
+ * The status shown on a row. "same" from the server means the same version of
+ * the drug medication; when a field still differs the row must not say "Ens"
+ * (GK 3.1.2).
+ */
+export function fmkShownStatus<S extends string>(row: FmkComparable & { status: S }): S | 'differs' {
+    return row.status === 'same' && fmkDifferences(row).length > 0 ? 'differs' : row.status
+}
+
+/**
  * Whether a row still needs the staff member: FMK and CitizenOne differ, or a
  * medicine taken over from FMK is a draft without a dosage plan.
  */
-export function fmkNeedsAction(row: { status: string, local: { is_draft: boolean } | null }): boolean {
+export function fmkNeedsAction(row: FmkComparable & { status: string, local: { is_draft: boolean } | null }): boolean {
     // Withdrawn in FMK only matters while CitizenOne still has the medicine.
     if (row.status === 'withdrawn_in_fmk') return row.local !== null
-    return row.status !== 'same' || row.local?.is_draft === true
+    return fmkShownStatus(row) !== 'same' || row.local?.is_draft === true
 }
 
-export type FmkDifferenceField = 'strength' | 'reason' | 'start' | 'end'
+export type FmkDifferenceField = 'strength' | 'dosage' | 'reason' | 'start' | 'end'
 
 export interface FmkFieldDifference {
     field: FmkDifferenceField
@@ -56,15 +65,20 @@ export interface FmkFieldDifference {
     local: string | null
 }
 
+/** The parts of a row that the comparison looks at. */
+export interface FmkComparable {
+    fmk: { strength: string | null, indication: string | null, treatment_start: string | null, treatment_end: string | null, dosage_periods?: FmkDosagePeriodText[], dosage_free_text?: string | null } | null
+    local: { strength: string | null, treatment_reason: string | null, start_date: string | null, end_date: string | null, dosage?: FmkLocalDosage | null } | null
+    dosage_differs?: boolean | null
+}
+
 /**
  * The fields where CitizenOne differs from FMK on the same row, so staff see
  * what to correct without comparing both sides themselves. Strength compares
- * the number only (CitizenOne keeps the unit apart); dates as YYYY-MM-DD.
+ * the number only (CitizenOne keeps the unit apart); dates as YYYY-MM-DD. The
+ * server says whether the dosage differs, and only when it can be compared.
  */
-export function fmkDifferences(row: {
-    fmk: { strength: string | null, indication: string | null, treatment_start: string | null, treatment_end: string | null } | null
-    local: { strength: string | null, treatment_reason: string | null, start_date: string | null, end_date: string | null } | null
-}): FmkFieldDifference[] {
+export function fmkDifferences(row: FmkComparable): FmkFieldDifference[] {
     const { fmk, local } = row
     if (!fmk || !local) return []
 
@@ -77,11 +91,27 @@ export function fmkDifferences(row: {
     }
 
     if (fmk.strength && number(fmk.strength) !== number(local.strength)) list.push({ field: 'strength', fmk: fmk.strength, local: local.strength })
+    if (row.dosage_differs) list.push({ field: 'dosage', fmk: fmkCurrentDosageText(fmk), local: fmkLocalDosageText(local.dosage) })
     if (fmk.indication && text(fmk.indication) !== text(local.treatment_reason)) list.push({ field: 'reason', fmk: fmk.indication, local: local.treatment_reason })
     if (fmk.treatment_start && day(fmk.treatment_start) !== day(local.start_date)) list.push({ field: 'start', fmk: day(fmk.treatment_start), local: day(local.start_date) || null })
     if (day(fmk.treatment_end) !== day(local.end_date)) list.push({ field: 'end', fmk: day(fmk.treatment_end) || null, local: day(local.end_date) || null })
 
     return list
+}
+
+interface FmkDosagePeriodText { start: string | null, end: string | null, short: string | null, long: string | null }
+
+/** FMK's own words for the dosage today. */
+function fmkCurrentDosageText(fmk: { dosage_periods?: FmkDosagePeriodText[], dosage_free_text?: string | null }, today = fmkToday()): string | null {
+    const period = (fmk.dosage_periods ?? []).find(p => (p.start ?? '') <= today && (!p.end || p.end >= today))
+    return period?.short ?? period?.long ?? fmk.dosage_free_text ?? null
+}
+
+/** CitizenOne's dosage times on one line: "08:00: 1 tablet · 20:00: 2 tablet". */
+export function fmkLocalDosageText(dosage: FmkLocalDosage | null | undefined): string | null {
+    const unit = dosage?.unit ? ` ${dosage.unit.toLowerCase()}` : ''
+    const times = (dosage?.times ?? []).filter(x => x.amount)
+    return times.map(x => `${x.time ? `${x.time.slice(0, 5)}: ` : ''}${x.amount}${unit}`).join(' · ') || null
 }
 
 export type FmkHistoryField = 'drug' | 'strength' | 'form' | 'dosage' | 'paused'

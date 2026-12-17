@@ -13,8 +13,8 @@ import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
  * current period and the coming ones with roll dates, the deadline for
  * changes and the medicines with name, form, strength and dosage.
  */
-const props = defineProps<{ show: boolean, citizenUuid: string }>()
-const emit = defineEmits<{ close: [] }>()
+const props = defineProps<{ show: boolean, citizenUuid: string, pdfPending?: boolean }>()
+const emit = defineEmits<{ close: [], pdf: [] }>()
 
 const { t } = useI18n()
 const { by, organisationLine } = useFmkModifier()
@@ -72,6 +72,12 @@ const cards = computed(() => data.value?.cards ?? [])
                         <Icon name="ph:pause-circle" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
                         <span><strong>{{ $t('fmk.doseDispensing.onHold') }}</strong> {{ by(data.on_hold.Created ?? data.on_hold) }}</span>
                     </p>
+                    <!-- GK 7.3.5: FMK's own print. -->
+                    <button v-if="cards.length" type="button" :disabled="pdfPending" @click="emit('pdf')"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-semibold text-[#0f4c75] hover:border-[#0f4c75] disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2dbab2]">
+                        <Icon :name="pdfPending ? 'ph:spinner' : 'ph:printer'" :class="['size-4', pdfPending && 'motion-safe:animate-spin']" aria-hidden="true" />
+                        {{ $t('fmk.pdf.print') }}
+                    </button>
                     <p v-if="!cards.length" class="text-sm text-[#64748b]">{{ $t('fmk.doseDispensing.none') }}</p>
 
                     <section v-for="(card, ci) in cards" :key="card.identifier ?? ci" class="space-y-4">

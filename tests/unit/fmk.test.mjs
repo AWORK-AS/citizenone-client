@@ -8,7 +8,8 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 
-const { fmkText, fmkModificator, fmkToday } = await import('../../utils/fmk.ts')
+const fmk = await import('../../utils/fmk.ts')
+const { fmkText, fmkModificator, fmkToday } = fmk
 
 describe('fmkText', () => {
     test('plain string', () => assert.equal(fmkText('mod smerter'), 'mod smerter'))
@@ -226,5 +227,33 @@ describe('fmkWithOwnGp', () => {
     test('without a GP the card suggestions are unchanged', () => {
         assert.equal(fmkWithOwnGp(null, fromCard), fromCard)
         assert.equal(fmkWithOwnGp({ yder: null, name: 'X' }, fromCard), fromCard)
+    })
+})
+
+describe('dosage in the comparison (GK 3.1.2)', () => {
+    const { fmkDifferences, fmkLocalDosageText } = fmk
+    const base = { strength: null, indication: null, treatment_start: null, treatment_end: null }
+    const local = { strength: null, treatment_reason: null, start_date: null, end_date: null, dosage: { is_pn: false, frequency: 'everyday', unit: 'Tablet', times: [{ time: '08:00:00', amount: '1' }, { time: '20:00', amount: '0.5' }], max_per_dose: null, max_per_day: null } }
+    const period = { start: '2020-01-01', end: null, short: '2 tabletter morgen', long: null }
+
+    test('a dosage the server calls different is listed with both texts', () => {
+        assert.deepEqual(fmkDifferences({ fmk: { ...base, dosage_periods: [period] }, local, dosage_differs: true }),
+            [{ field: 'dosage', fmk: '2 tabletter morgen', local: '08:00: 1 tablet · 20:00: 0.5 tablet' }])
+    })
+    test('nothing is listed when it is the same or cannot be compared', () => {
+        assert.deepEqual(fmkDifferences({ fmk: { ...base, dosage_periods: [period] }, local, dosage_differs: false }), [])
+        assert.deepEqual(fmkDifferences({ fmk: { ...base, dosage_periods: [period] }, local, dosage_differs: null }), [])
+        assert.deepEqual(fmkDifferences({ fmk: base, local }), [])
+    })
+    test('a row with a difference is not shown as the same and needs action', () => {
+        const row = { status: 'same', fmk: { ...base, dosage_periods: [period] }, local: { ...local, is_draft: false }, dosage_differs: true }
+        assert.equal(fmk.fmkShownStatus(row), 'differs')
+        assert.equal(fmk.fmkNeedsAction(row), true)
+        assert.equal(fmk.fmkShownStatus({ ...row, dosage_differs: false }), 'same')
+        assert.equal(fmk.fmkShownStatus({ ...row, status: 'changed_in_fmk' }), 'changed_in_fmk')
+    })
+    test('no dosage plan gives no text', () => {
+        assert.equal(fmkLocalDosageText(null), null)
+        assert.equal(fmkLocalDosageText({ ...local.dosage, times: [] }), null)
     })
 })

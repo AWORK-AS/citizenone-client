@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FmkRow } from '@/types/fmk'
-import { fmkDifferences } from '@/utils/fmk'
+import { fmkDifferences, fmkLocalDosageText, fmkText } from '@/utils/fmk'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 
 /**
@@ -14,10 +14,28 @@ const props = defineProps<{ row: FmkRow }>()
 const emit = defineEmits<{ openLocal: [uuid: string] }>()
 
 const { t } = useI18n()
-const { formatDateToReadable } = useDatetimeFormatter()
+const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 
 const local = computed(() => props.row.local)
 const differences = computed(() => fmkDifferences(props.row))
+
+const dosage = computed(() => {
+    const d = local.value?.dosage
+    if (!d) return null
+    const unit = d.unit ? ` ${d.unit.toLowerCase()}` : ''
+    if (d.is_pn) {
+        return [d.max_per_dose && t('fmk.compare.maxPerDose', { amount: `${d.max_per_dose}${unit}` }), d.max_per_day && t('fmk.compare.maxPerDay', { amount: `${d.max_per_day}${unit}` })].filter(Boolean).join(' · ') || null
+    }
+    return fmkLocalDosageText(d)
+})
+
+// GK 3.1.2: which side was changed last.
+const changed = computed(() => {
+    const fmk = props.row.fmk
+    const there = fmkText(fmk?.modified?.DateTime) ?? fmkText(fmk?.created?.DateTime)
+    const here = local.value?.updated_at
+    return there && here ? t('fmk.compare.lastChanged', { fmk: formatDateTimeToReadable(there), local: formatDateTimeToReadable(here) }) : null
+})
 
 const period = computed(() => {
     const l = local.value
@@ -38,6 +56,7 @@ function shown(field: string, value: string | null): string {
         <p class="font-semibold text-[#1a2332]">
             {{ [local.name, local.strength].filter(Boolean).join(' ') || $t('fmk.medication.unnamed') }}
         </p>
+        <p v-if="dosage" class="text-sm text-[#1a2332]">{{ dosage }}</p>
         <p v-if="local.treatment_reason" class="text-sm text-[#64748b]">{{ local.treatment_reason }}</p>
         <p class="text-xs text-[#64748b]">{{ period }}</p>
         <span v-if="local.is_pn_medicine"
@@ -59,6 +78,7 @@ function shown(field: string, value: string | null): string {
                     </dd>
                 </div>
             </dl>
+            <p v-if="changed" class="mt-1 text-[11px] text-[#854d0e]">{{ changed }}</p>
         </div>
 
         <button v-if="local.is_draft" type="button" @click="emit('openLocal', local.uuid)"

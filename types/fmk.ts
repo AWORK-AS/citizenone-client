@@ -47,9 +47,40 @@ export interface FmkDrugMedication {
     prescription_list: FmkPrescription[]
     effectuation_list: FmkEffectuation[]
     more_effectuations: boolean
+    /** Where to continue, and how many there are in all (GK 13.3.2). */
+    more_effectuations_from?: string | null
+    effectuations_total?: number | null
     created: Record<string, any> | null
     modified: Record<string, any> | null
 }
+
+/** CitizenOne's own dosage for a medicine. */
+export interface FmkLocalDosage {
+    is_pn: boolean
+    frequency: string | null
+    unit: string | null
+    times: { time: string | null, amount: string | null }[]
+    max_per_dose: string | null
+    max_per_day: string | null
+}
+
+/** An order at the pharmacy (GET .../fmk/orders). */
+export interface FmkPharmacyOrder {
+    identifier: string | null
+    drug_medication_id: string | null
+    prescription_id: string | null
+    /** FMK's own word: Bestilt, Ekspedition påbegyndt, Udført, Dosisdispenseret. */
+    status: string | null
+    is_open: boolean
+    ordered_by: Record<string, any> | null
+    pharmacy: Record<string, any> | null
+    delivery: string[]
+    instructions: string[]
+    effectuation_id: string | null
+}
+
+/** GET .../fmk/prescriptions/{id}/residual-amount. */
+export interface FmkResidualAmount { identifier: string, unit: string | null, effectuated: string | null, residual: string | null }
 
 export interface FmkLocalMedicine {
     uuid: string
@@ -60,6 +91,8 @@ export interface FmkLocalMedicine {
     end_date: string | null
     is_pn_medicine: boolean
     is_draft: boolean
+    dosage?: FmkLocalDosage | null
+    updated_at?: string | null
     fmk_drug_medication_id: string | null
     fmk_drug_medication_version: string | null
 }
@@ -71,6 +104,8 @@ export interface FmkRow {
     fmk: FmkDrugMedication | null
     local: FmkLocalMedicine | null
     status: FmkRowStatus
+    /** null: the two dosages cannot be compared automatically (GK 3.1.2). */
+    dosage_differs?: boolean | null
 }
 
 export interface FmkCardSummary {
