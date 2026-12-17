@@ -305,16 +305,15 @@ const serviceOptions = computed(() => (props.services || []).map((service: any) 
 })))
 
 // The select says "change" before it updates the model, so the new value is put
-// in place first. Without it the first pick left the price empty and the
-// invoice was saved with the company's VAT rate and no subsidy.
+// in place first. Dental clinics only: for others the form is as it was.
 function pickService(line: any, uuid: any) {
-    line.service_uuid = uuid || null
+    if (isDental.value) line.service_uuid = uuid || null
     applyService(line)
 }
 
 // Waits for the model, so the picker is emptied after it has been filled.
 async function pickTemplate() {
-    await nextTick()
+    if (isDental.value) await nextTick()
     applyTemplate()
 }
 
