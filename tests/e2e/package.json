@@ -5,6 +5,7 @@
   "description": "Standalone browser E2E tests (Playwright + system Chrome). Isolated from the app's dependencies.",
   "scripts": {
     "test:email-templates": "node email-templates.mjs",
+    "test:secure-mail-compose": "node secure-mail-compose.mjs",
     "test:mileage-log": "node mileage-log.mjs",
     "test:new-chat-message-template": "node new-chat-message-template.mjs",
     "test:journal-note-survey": "node journal-note-survey.mjs",
