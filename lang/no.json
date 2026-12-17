@@ -9571,6 +9571,27 @@
         "title": "Skjemafeltkonfigurasjon"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Be om signatur",
+            "settingHint": "Den som fyller ut skjemaet, signerer: navn, telefon, e-post og en signatur tegnet med musen eller en finger. Den kommer med på PDF-en.",
+            "title": "Signatur",
+            "hint": "Signer skjemaet før du lagrer.",
+            "name": "Navn",
+            "phone": "Telefon",
+            "email": "E-post",
+            "drawHere": "Signer her med musen eller fingeren",
+            "clear": "Tøm",
+            "required": "Fyll inn navnet ditt og signer før du lagrer.",
+            "signedBy": "Signert av {name} {date}",
+            "signAgain": "Signer på nytt",
+            "keepSignature": "Behold signaturen",
+            "logo": "Logo",
+            "logoHint": "Vises øverst i skjemaet og på PDF-en. Uten logo brukes firmalogoen deres.",
+            "logoUpload": "Last opp logo",
+            "logoChange": "Bytt logo",
+            "logoRemove": "Fjern logo",
+            "logoCompany": "Firmalogoen deres brukes."
+        },
         "community": {
             "sharedBadge": "Delt",
             "fromCommunityBadge": "Fra CitizenOne-fellesskapet",

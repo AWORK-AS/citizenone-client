@@ -320,6 +320,10 @@
                             </p>
                         </div>
 
+                        <!-- Roadmap #408: the form asks whoever fills it in to sign. -->
+                        <FormSignatureBlock v-if="signatureEnabled" :key="state.signatureKey" v-model="state.signature"
+                            :prefill="signatureFromUser(userStore.getUser)" :existing="existingSignature"
+                            :showError="state.signatureError" />
                         <div class="space-y-1">
                             <div class="w-fit flex items-center cursor-pointer" @click="state.isDraft = !state.isDraft">
                                 <FormCheckbox id="is_draft" :value="state.isDraft" />
@@ -371,6 +375,8 @@ import { tableAnswerPayload } from '@/composables/tableAnswer'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { usePermissions } from '@/composables/usePermissions'
 import type { Error } from '@/types'
+import { useUserStore } from '@/store/user'
+import { appendSignature, emptySignature, signatureFromUser, signatureMissing } from '~/utils/formSignature'
 import { saveAs } from 'file-saver'
 import { useCitizenStore } from '@/store/citizen'
 import { useRecentNotesInsert } from '@/composables/recentNotesInsert'
@@ -417,6 +423,10 @@ const state = reactive({
     form: [] as any,
     isPageLoading: false,
     isDraft: true,
+    // Roadmap #408
+    signature: emptySignature(),
+    signatureError: false,
+    signatureKey: 0,
     useFollowUpReminder: false,
 
     currentStep: 1,
@@ -549,6 +559,10 @@ async function fetchForm() {
             }
 
             state.form = response
+            // Roadmap #408: each report starts unsigned, the signer's details filled in again.
+            state.signature = emptySignature()
+            state.signatureError = false
+            state.signatureKey++
 
             if (state.form?.data?.form_fields && state.status?.field_responses) {
                 restoreResponses(state.form.data.form_fields, state.status.field_responses)
@@ -710,11 +724,29 @@ function onFileChange(fieldIndex: number, event: any) {
 }
 
 
+// Roadmap #408: signing, when the form asks for it.
+const userStore = useUserStore() as any
+const signatureEnabled = computed(() => !!state.form?.data?.signature_enabled)
+const existingSignature = computed(() => state.status?.signature ?? null)
+
+/** Stops a save that still needs a signature, and shows why. */
+function signatureBlocked(): boolean {
+    state.signatureError = signatureMissing(signatureEnabled.value, state.signature, {
+        isDraft: state.isDraft,
+        alreadySigned: !!existingSignature.value,
+    })
+    return state.signatureError
+}
+
 async function submitResponse() {
+    if (signatureBlocked()) {
+        return
+    }
     state.error = {}
     state.isPageLoading = true
     try {
         let params = new FormData()
+        appendSignature(params, signatureEnabled.value, state.signature)
         params.append('form_uuid', state.formStatusTemplate.form_uuid || props.selectedStatus?.form?.uuid || state.form?.data?.uuid)
         params.append(
             'plan_goal_subgoal_uuid',
@@ -786,11 +818,15 @@ async function submitResponse() {
 }
 
 async function submitResponseAndDownloadPDF() {
+    if (signatureBlocked()) {
+        return
+    }
     state.error = {}
     state.isPageLoading = true
 
     try {
         let params = new FormData()
+        appendSignature(params, signatureEnabled.value, state.signature)
         params.append('form_uuid', state.formStatusTemplate.form_uuid || props.selectedStatus?.form?.uuid || state.form?.data?.uuid)
         params.append(
             'plan_goal_subgoal_uuid',

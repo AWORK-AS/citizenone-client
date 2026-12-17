@@ -77,10 +77,12 @@ async function saveForm(formDetails: any) {
             show_citizen_profile_data: formDetails.show_citizen_profile_data,
             citizen_profile_fields: formDetails.citizen_profile_fields,
             share_with_community: formDetails.share_with_community,
+            signature_enabled: formDetails.signature_enabled,
             is_active: true,
         }
         const response = await formService.saveForm(params)
         if (response.data) {
+            await saveLogo(response.data.uuid, formDetails)
             successAlert(`${t('alert.success')}!`, `${t('forms.alert.formSuccessfullyAdded')}.`)
             navigateTo(returnTo
                 ? { path: returnTo, query: { send_form: response.data.uuid } }
@@ -90,5 +92,14 @@ async function saveForm(formDetails: any) {
         state.error = error
     }
     state.isPageLoading = false
-} 
+}
+
+/** Roadmap #408: saves the logo picked in the builder once the form exists. */
+async function saveLogo(uuid: string, formDetails: any) {
+    if (formDetails.logo_file) {
+        await formService.uploadLogo(uuid, formDetails.logo_file)
+    } else if (formDetails.remove_logo) {
+        await formService.removeLogo(uuid)
+    }
+}
 </script>

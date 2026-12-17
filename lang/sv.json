@@ -9571,6 +9571,27 @@
         "title": "Formularfeltkonfiguration"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Be om signatur",
+            "settingHint": "Den som fyller i formuläret signerar: namn, telefon, e-post och en signatur ritad med musen eller ett finger. Den kommer med i PDF:en.",
+            "title": "Signatur",
+            "hint": "Signera formuläret innan du sparar.",
+            "name": "Namn",
+            "phone": "Telefon",
+            "email": "E-post",
+            "drawHere": "Signera här med musen eller fingret",
+            "clear": "Rensa",
+            "required": "Fyll i ditt namn och signera innan du sparar.",
+            "signedBy": "Signerad av {name} {date}",
+            "signAgain": "Signera igen",
+            "keepSignature": "Behåll signaturen",
+            "logo": "Logotyp",
+            "logoHint": "Visas överst i formuläret och i dess PDF. Utan logotyp används er företagslogotyp.",
+            "logoUpload": "Ladda upp logotyp",
+            "logoChange": "Byt logotyp",
+            "logoRemove": "Ta bort logotyp",
+            "logoCompany": "Er företagslogotyp används."
+        },
         "community": {
             "sharedBadge": "Delad",
             "fromCommunityBadge": "Från CitizenOne-gemenskapen",

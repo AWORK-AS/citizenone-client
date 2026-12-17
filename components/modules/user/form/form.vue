@@ -40,6 +40,42 @@
                 <FormTextField id="document_title" name="document_title" :placeholder="$t('forms.documentTitle')"
                     v-model="state.form.document_title" />
             </div>
+
+            <!-- Roadmap #408: the form's own logo, and asking whoever fills it in to sign. -->
+            <div class="rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3" data-testid="form-logo-signature">
+                <div class="space-y-2">
+                    <p class="text-sm font-semibold text-gray-800">{{ $t('forms.signature.logo') }}</p>
+                    <p class="text-xs text-gray-500">{{ $t('forms.signature.logoHint') }}</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <img v-if="logoPreview" :src="logoPreview" alt="" data-testid="form-logo-preview"
+                            class="h-14 max-w-[180px] rounded border border-gray-200 bg-white object-contain p-1">
+                        <label class="inline-flex cursor-pointer items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">
+                            <Icon name="ph:upload-simple" class="size-4" />
+                            {{ hasOwnLogo ? $t('forms.signature.logoChange') : $t('forms.signature.logoUpload') }}
+                            <input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp"
+                                data-testid="form-logo-input" @change="pickLogo">
+                        </label>
+                        <button v-if="hasOwnLogo" type="button" class="text-sm font-medium text-red-600 hover:underline"
+                            data-testid="form-logo-remove" @click="removeLogo">
+                            {{ $t('forms.signature.logoRemove') }}
+                        </button>
+                    </div>
+                    <p v-if="!hasOwnLogo && logoPreview" class="text-xs text-gray-500">
+                        {{ $t('forms.signature.logoCompany') }}
+                    </p>
+                </div>
+                <div class="border-t border-gray-200 pt-3 space-y-1">
+                    <div class="flex items-center gap-x-3">
+                        <FormSwitch :value="state.form.signature_enabled" :label="$t('forms.signature.settingLabel')"
+                            @toggleSwitch="state.form.signature_enabled = !state.form.signature_enabled" />
+                        <label class="text-sm font-semibold text-gray-800 cursor-pointer" data-testid="form-signature-toggle"
+                            @click="state.form.signature_enabled = !state.form.signature_enabled">
+                            {{ $t('forms.signature.settingLabel') }}
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-500">{{ $t('forms.signature.settingHint') }}</p>
+                </div>
+            </div>
             <div v-if="isAdmin" class="flex items-center gap-x-3 pt-2">
                 <FormSwitch :value="state.form.is_follow_up_enabled"
                     @toggleSwitch="state.form.is_follow_up_enabled = !state.form.is_follow_up_enabled" />
@@ -938,7 +974,16 @@ const state = reactive({
         layout_mode: 'classic',
         show_numbering: true,
         share_with_community: false,
+        // Roadmap #408
+        signature_enabled: false,
+        logo_file: null as File | null,
+        remove_logo: false,
     },
+    // Roadmap #408: the form's own logo as saved, the company logo it falls
+    // back to, and a preview of a newly picked one.
+    savedLogoUrl: null as string | null,
+    companyLogoUrl: null as string | null,
+    newLogoPreview: null as string | null,
     showFieldsAdder: true,
     isPreviewing: false,
     addTarget: null as string | null,
@@ -1054,6 +1099,14 @@ watch(() => props.selectedForm, (selectedForm: any) => {
         }
         if (selectedForm.share_with_community !== undefined) {
             state.form.share_with_community = selectedForm.share_with_community
+        }
+        if (selectedForm.signature_enabled !== undefined) {
+            state.form.signature_enabled = !!selectedForm.signature_enabled
+        }
+        if (selectedForm.logo_url !== undefined) {
+            state.savedLogoUrl = selectedForm.logo_url || null
+            // display_logo_url is the form's own logo, or else the company's.
+            state.companyLogoUrl = selectedForm.logo_url ? null : (selectedForm.display_logo_url || null)
         }
     }
 }, { immediate: true })
@@ -1489,6 +1542,48 @@ async function previewDocument() {
     }
     state.isPreviewing = false
 }
+
+const hasOwnLogo = computed(() => !!state.newLogoPreview || (!!state.savedLogoUrl && !state.form.remove_logo))
+
+const logoPreview = computed(() => {
+    if (state.newLogoPreview) {
+        return state.newLogoPreview
+    }
+    if (state.savedLogoUrl && !state.form.remove_logo) {
+        return state.savedLogoUrl
+    }
+    return state.form.remove_logo ? null : state.companyLogoUrl
+})
+
+function pickLogo(event: Event) {
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) {
+        return
+    }
+    if (state.newLogoPreview) {
+        URL.revokeObjectURL(state.newLogoPreview)
+    }
+    state.form.logo_file = file
+    state.form.remove_logo = false
+    state.newLogoPreview = URL.createObjectURL(file)
+    input.value = ''
+}
+
+function removeLogo() {
+    if (state.newLogoPreview) {
+        URL.revokeObjectURL(state.newLogoPreview)
+    }
+    state.newLogoPreview = null
+    state.form.logo_file = null
+    state.form.remove_logo = !!state.savedLogoUrl
+}
+
+onBeforeUnmount(() => {
+    if (state.newLogoPreview) {
+        URL.revokeObjectURL(state.newLogoPreview)
+    }
+})
 
 function submitForm() {
     state.error = {}
