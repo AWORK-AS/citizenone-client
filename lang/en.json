@@ -5870,6 +5870,11 @@
     "contactUs": "Contact us",
     "create": "Create",
     "customPages": {
+        "scoreLevels": {
+            "title": "Score levels (1-5)",
+            "hint": "Your own names for the five levels used in journal notes, plans and goals, treatments and statuses. Leave a field empty to keep the standard label.",
+            "level": "Level {n}"
+        },
         "customPages": "Glossary",
         "editCustomPage": "Edit custom page",
         "wordListSuccessfullySaved": "Word list was successfully saved",
@@ -10935,7 +10940,8 @@
                 "inbox": "{count} mails moved to Inbox",
                 "trash": "{count} mails moved to Trash",
                 "archive": "{count} mails archived"
-            }
+            },
+            "notMoved": "{count} of the mails could not be moved. The list has been reloaded."
         },
         "backToMail": "Back to the mail"
     },
@@ -25054,7 +25060,8 @@
         },
         "error": {
             "title": "FMK could not be reached",
-            "showingOlder": "You are seeing the medication record as it was {time}. It may not be the latest."
+            "showingOlder": "You are seeing the medication record as it was {time}. It may not be the latest.",
+            "refusedTitle": "The medicine card cannot be shown"
         },
         "status": {
             "label": "Markings on the medication record",
@@ -25076,7 +25083,8 @@
             "withAuthorisation": "{name} (auth. {code})",
             "registeredBy": "registered by {by}",
             "admittedTitle": "The citizen is admitted to hospital",
-            "relationTitle": "Linked: {type}"
+            "relationTitle": "Linked: {type}",
+            "authorisedBy": "authorised by {by}"
         },
         "medication": {
             "unnamed": "Unnamed drug",
@@ -25120,6 +25128,7 @@
             "pn": "PRN",
             "status": {
                 "same": "Same",
+                "differs": "Differs",
                 "changed_in_fmk": "Changed in FMK",
                 "only_fmk": "Only in FMK",
                 "only_local": "Only in CitizenOne",
@@ -25145,7 +25154,8 @@
                 "strength": "Strength",
                 "reason": "Treatment for",
                 "start": "Start date",
-                "end": "End date"
+                "end": "End date",
+                "dosage": "Dosage"
             },
             "noValue": "none",
             "inFmk": "in FMK:",
@@ -25171,9 +25181,14 @@
             "jumpPrevious": "Previous",
             "jumpNext": "Next",
             "jumpPosition": "{at} of {count}",
-            "showWithdrawn": "Show withdrawn",
+            "showWithdrawn": "Show withdrawn and finished",
             "withdrawnBy": "Withdrawn in FMK by {by}",
-            "withdrawnHint": "If the medicine is still active in CitizenOne, stop it here too."
+            "withdrawnHint": "If the medicine is still active in CitizenOne, stop it here too.",
+            "maxPerDose": "At most {amount} per dose",
+            "maxPerDay": "At most {amount} per day",
+            "lastChanged": "Last changed: FMK {fmk} · CitizenOne {local}",
+            "sameAsAbove": "The same medicine in FMK as the row above. The dosage is both fixed and as needed.",
+            "takenOverCombined": "The dosage in FMK is both fixed and as needed, so the medicine is taken over as two drafts. Fill in the dosage plan in both before it is given."
         },
         "details": {
             "intro": "The information about the drug medication from FMK. Codes are in brackets.",
@@ -25210,7 +25225,8 @@
             "prescriptions": "Prescriptions",
             "effectuations": "Dispensings",
             "withdrawn": "Withdrawn",
-            "followUp": "Follow-up dates"
+            "followUp": "Follow-up dates",
+            "reimbursementClause": "Conditional reimbursement"
         },
         "open": "Shared Medication Record (FMK)",
         "openShort": "Fetch from FMK",
@@ -25269,7 +25285,8 @@
             "laterPeriods": "{count} later dosage period | {count} later dosage periods",
             "vkaRepeats": "The week schedule repeats",
             "vkaNotSpecifiedAfter": "Note: Dosage after this is not given",
-            "vkaEndPassed": "Dosage end date has passed"
+            "vkaEndPassed": "Dosage end date has passed",
+            "earlierPeriods": "{count} earlier dosage period | {count} earlier dosage periods"
         },
         "effectuation": {
             "methods": {
@@ -25281,7 +25298,8 @@
             },
             "asOrdered": "As prescribed",
             "packages": "{count} package | {count} packages",
-            "more": "There are more dispensings in FMK than shown here."
+            "loadMore": "Show more",
+            "shownOf": "{shown} of {total} shown"
         },
         "prescription": {
             "valid": "Valid",
@@ -25376,7 +25394,10 @@
             "reason": "Reason: {reason}",
             "cancel": "Cancel",
             "cancelled": "The request has been cancelled.",
-            "drugMedication": "Drug medication {id}"
+            "drugMedication": "Drug medication {id}",
+            "orderLegend": "Order",
+            "orderNow": "Also order at the pharmacy when the prescription is issued",
+            "orderedFrom": "Ordered from {pharmacy}"
         },
         "basket": {
             "title": "Order from pharmacy",
@@ -25430,6 +25451,44 @@
             "title": "The medicine card has changed in FMK since you fetched it.",
             "text": "Nothing was saved or sent. The medicine card has been fetched again. Look at the change and try again.",
             "dismiss": "Close the message"
+        },
+        "order": {
+            "title": "Ordered at the pharmacy",
+            "badge": "Pharmacy: {status}",
+            "orderedBy": "Ordered by {by}",
+            "unknownPharmacy": "Pharmacy not stated",
+            "requestWaiting": "Prescription request awaits the doctor",
+            "unavailable": "Orders and prescription requests could not be shown."
+        },
+        "residual": {
+            "show": "Show remaining amount",
+            "left": "Remaining: {amount} {unit}",
+            "dispensed": "dispensed {amount} {unit}"
+        },
+        "localList": {
+            "note": "This list is your own medicine plan in CitizenOne. It does not come from the Shared Medication Record (FMK).",
+            "link": "See the Shared Medication Record",
+            "takenOver": "Taken over from the Shared Medication Record"
+        },
+        "schedule": {
+            "caption": "Dosage schedule",
+            "dayColumn": "Day",
+            "noTime": "No time",
+            "times": {
+                "morning": "Morning",
+                "noon": "Noon",
+                "evening": "Evening",
+                "night": "Night"
+            },
+            "daily": "Every day",
+            "anyDay": "As needed",
+            "day": "Day {number}",
+            "asNeeded": "as needed",
+            "repeatsDaily": "Repeats every day",
+            "repeatsWeekly": "Repeats every week",
+            "repeatsEvery": "Repeats every {count} days",
+            "notRepeated": "Does not repeat",
+            "notRepeatedUntil": "Does not repeat. Ends {date}"
         }
     },
     "givenMedicineExport": {

@@ -1,5 +1,6 @@
 import { useUserStore } from '@/store/user'
 import { terminologyMessages } from '@/composables/useTerminology'
+import { SCORE_LEVEL_FIELDS, captureScoreLevelOriginals, scoreLevelMessages } from '@/utils/scoreLevelTerms'
 
 /**
  * Publishes the company's own citizen and journal words as i18n messages under terms.*.
@@ -23,10 +24,23 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const userStore = useUserStore() as any
 
+    // Roadmap #191: the standard score-level texts, copied before anything is
+    // written over them, so a level without a company name always gets them back.
+    // Read through t() with no fallback: the messages are pre-compiled, and a key
+    // missing in one locale must stay missing rather than be filled from English.
+    const scoreLevelOriginals = captureScoreLevelOriginals(
+        i18n.availableLocales ?? [],
+        (locale: string, path: string) => (i18n.te(path, locale) ? i18n.t(path, {}, { locale, fallbackWarn: false, missingWarn: false }) : undefined),
+    )
+
     const apply = () => {
         const company = userStore.getUser?.company
 
         for (const [locale, messages] of Object.entries(terminologyMessages(company))) {
+            i18n.mergeLocaleMessage(locale, messages)
+        }
+
+        for (const [locale, messages] of Object.entries(scoreLevelMessages(company, scoreLevelOriginals))) {
             i18n.mergeLocaleMessage(locale, messages)
         }
     }
@@ -45,8 +59,13 @@ export default defineNuxtPlugin((nuxtApp) => {
                 company?.term_journals,
                 company?.term_journal,
                 company?.term_journal_notes,
+                ...SCORE_LEVEL_FIELDS.map((field) => company?.[field]),
             ].join(' ')
         },
         apply,
     )
+
+    // The Glossary shows the standard level labels as placeholders, and by then
+    // t() already returns the company's names.
+    return { provide: { scoreLevelOriginals } }
 })
