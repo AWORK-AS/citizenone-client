@@ -25208,7 +25208,8 @@
                 "login": "Innloggingen til FMK kunne ikke bekreftes. Prøv igjen.",
                 "organisation": "Din MitID Erhverv hører til en annen organisasjon. Logg inn med MitID Erhverv for dette tilbudet.",
                 "sts": "FMK kunne ikke utstede ID-kortet ditt. Prøv igjen om litt."
-            }
+            },
+            "testReason": "Svar fra NSP (vises bare i test): {reason}"
         },
         "consent": {
             "open": "Vis privatmerkede legemidler",

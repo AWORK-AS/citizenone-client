@@ -8,6 +8,8 @@ export interface FmkLoginSession {
     role_label: string | null
     expires_at: string | null
     choices: FmkLoginChoice[] | null
+    /** Why NSP refused the last login. Only from the test environments, null in production. */
+    test_error?: string | null
 }
 
 /**
