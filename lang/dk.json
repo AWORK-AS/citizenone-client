@@ -3822,6 +3822,16 @@
                 "viewInterventionHourLog": "Vis log over indsatstimer",
                 "work": "Arbejdstid"
             },
+            "overview": {
+                "title": "Overblik over timerne",
+                "byType": "Hvad tiden er brugt på ({hours} t registreret)",
+                "againstSchedule": "Vagtplan mod registreret tid",
+                "planned": "Vagtplan",
+                "registered": "Registreret",
+                "difference": "Forskel",
+                "hint": "Minus betyder, at der er registreret færre timer end på vagtplanen. Kun vagter, der er slut, tæller med. Kørsel er ikke talt med.",
+                "withoutType": "Uden timetype"
+            },
             "byType": {
                 "title": "Timer pr. type:"
             },
