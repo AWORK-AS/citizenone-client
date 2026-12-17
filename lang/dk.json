@@ -10358,8 +10358,10 @@
         "assessment": "Vurdering"
     },
     "journalContents": {
+        "showHelp": "Vis hjælp",
         "slashHint": "Skriv / for at indsætte en fast tekst.",
         "toothChart": {
+            "updateHelp": "Tanden får denne status på tandkortet, når du gemmer notatet. Fjern fluebenet, hvis tandkortet ikke skal ændres.",
             "status": "På tandkortet",
             "none": "Opdaterer ikke tandkortet",
             "statusHelp": "Teksten kan også registrere tanden på tandkortet, når notatet gemmes. Den skal have feltet for tand.",
@@ -10371,6 +10373,8 @@
             "remove": "Fjern fra tandkortet"
         },
         "priceEstimate": {
+            "addHelp": "Ydelsen kommer på et prisoverslag, når du gemmer notatet. Prisoverslaget bliver ikke sendt til patienten af sig selv.",
+            "markDoneHelp": "Patienten har sagt ja til dette arbejde. Når du gemmer notatet, står det som udført på prisoverslaget med notatets dato.",
             "markDone": "Markér som udført på prisoverslag {number}",
             "done": {
                 "onSave": "Markeres som udført, når notatet gemmes:",
@@ -10390,6 +10394,8 @@
             "remove": "Fjern fra prisoverslaget"
         },
         "toothFields": {
+            "surfaceHelp": "Skriv bogstaverne, eller tryk på fladerne. MOD betyder mesial, tyggeflade og distal.",
+            "toothHelp": "Skriv tandens nummer, fx 36. Skriv komma mellem flere tænder.",
             "syntaxHint": "Skriv {tooth} og {surface} der hvor tand og flade skal stå. Man udfylder dem, når teksten indsættes.",
             "addTooth": "Indsæt tand",
             "addSurface": "Indsæt flade",
@@ -20760,6 +20766,26 @@
         "noPlanned": "Intet planlagt arbejde.",
         "seeAll": "Se alle",
         "examinations": "{total} undersøgelser registreret i år, heraf {reportable} i en indberetningspligtig årgang."
+    },
+    "dentalRates": {
+        "import": {
+            "title": "Hent de offentlige ydelser",
+            "text": "Vi lægger ydelserne fra bekendtgørelsen ind med nummer, pris og tilskud, og holder dem opdateret. I skriver kun jeres egne priser, hvor prisen er fri. Gælder klinikker med ydernummer.",
+            "button": "Hent ydelser",
+            "done": "{count} ydelser er lagt ind",
+            "kept": "Disse numre havde I i forvejen: {codes}. De er ikke ændret. Slet dem og hent igen, hvis de skal følge de offentlige takster."
+        },
+        "needsPrice": "Skriv jeres pris",
+        "form": {
+            "fixed": "Prisen er fastsat i bekendtgørelsen og kan ikke ændres. Vi opdaterer den, når taksten ændrer sig.",
+            "open": "I bestemmer selv prisen. Tilskuddet er fastsat i bekendtgørelsen. Tomt felt betyder, at ydelsen ikke kan bruges endnu."
+        },
+        "reasons": {
+            "age": "Patienten er under 22 år. Regionen giver ikke tilskud, så der er ikke regnet med det.",
+            "foreign": "Patienten er fra udlandet. Tilskud er ikke regnet med. Skriv det selv, hvis patienten har ret til det.",
+            "group": "Patienten er ikke i sygesikringsgruppe 1 eller 2. Tilskud er ikke regnet med.",
+            "unknown_age": "Patientens fødselsdato mangler. Priserne er for voksne fra 26 år."
+        }
     },
     "services": {
         "title": "Ydelser",

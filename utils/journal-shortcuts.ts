@@ -37,9 +37,11 @@ export function useShortcutFeed() {
     return { feed, refresh: () => { texts = null } }
 }
 
-export function renderShortcutItem(item: ShortcutFeedItem): HTMLElement {
+/** `tooltip` says what the text does, for the mouse resting on it. */
+export function renderShortcutItem(item: ShortcutFeedItem, tooltip = ''): HTMLElement {
     const row = document.createElement('span')
     row.classList.add('co-mention-item', 'co-shortcut-item')
+    row.title = tooltip
 
     const name = document.createElement('span')
     name.classList.add('co-mention-item__name')

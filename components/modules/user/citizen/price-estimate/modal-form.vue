@@ -28,6 +28,8 @@
                         </FormButton>
                     </div>
 
+                    <p class="text-xs text-gray-500" data-testid="dental-rate-notice" v-if="rateNotice">{{ rateNotice }}</p>
+
                     <div class="overflow-x-auto">
                         <table class="min-w-full text-sm">
                             <thead>
@@ -60,7 +62,7 @@
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormTextField :id="`code-${index}`" :name="`code-${index}`"
-                                            v-model="line.treatment_code"
+                                            v-model="line.treatment_code" :disabled="!!rateOf(line.service_uuid)"
                                             :placeholder="$t('citizens.priceEstimates.form.code')" />
                                     </td>
                                     <td class="py-1 pr-2">
@@ -70,16 +72,18 @@
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormNumberField :name="`quantity-${index}`" :min="0" v-model="line.quantity"
+                                            @update:modelValue="refreshSubsidy(line)"
                                             :placeholder="$t('citizens.priceEstimates.form.quantity')" />
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormNumberField :name="`unit-price-${index}`" :min="0"
-                                            v-model="line.unit_price"
+                                            v-model="line.unit_price" @update:modelValue="refreshSubsidy(line)"
+                                            :disabled="!!rateOf(line.service_uuid)?.is_fixed"
                                             :placeholder="$t('citizens.priceEstimates.form.unitPrice')" />
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormNumberField :name="`subsidy-${index}`" :min="0"
-                                            v-model="line.subsidy_amount"
+                                            v-model="line.subsidy_amount" @update:modelValue="line.subsidy_each = null"
                                             :placeholder="$t('citizens.priceEstimates.form.subsidy')" />
                                     </td>
                                     <td class="py-1 pr-2 text-right tabular-nums pt-3">
@@ -136,6 +140,7 @@
 <script setup lang="ts">
 import { priceEstimateService } from '@/components/api/user/PriceEstimateService'
 import { citizenInvoiceService } from '@/components/api/user/CitizenInvoiceService'
+import { fillDentalLine, refreshSubsidy, subsidyEachOf } from '@/composables/dentalLineRates'
 import { useUserStore } from '@/store/user'
 import { useI18n } from 'vue-i18n'
 
@@ -149,6 +154,9 @@ const props = defineProps<{
 const emit = defineEmits<{ (event: 'saved'): void; (event: 'close'): void }>()
 
 const { t, locale } = useI18n()
+const { load: loadRates, rateOf, reason } = useDentalRates()
+
+const rateNotice = computed(() => reason.value ? t(`dentalRates.reasons.${reason.value}`) : '')
 const userStore = useUserStore() as any
 
 const state = reactive({
@@ -167,7 +175,7 @@ function emptyForm() {
 }
 
 function newLine() {
-    return { tooth_uuid: null, service_uuid: null, treatment_code: '', description: '', quantity: '1', unit_price: '', subsidy_amount: '' }
+    return { tooth_uuid: null, service_uuid: null, treatment_code: '', description: '', quantity: '1', unit_price: '', subsidy_amount: '', subsidy_each: null as number | null }
 }
 
 // The service catalogue belongs to the invoicing app. A clinic without it types
@@ -204,15 +212,27 @@ async function loadServices() {
  */
 function pickService(line: any, uuid: any) {
     line.service_uuid = uuid || null
+    line.subsidy_each = null
 
     const service = services.value.find((entry: any) => entry.uuid === uuid)
 
     if (!service) return
 
-    line.treatment_code = service.code || ''
+    const rate = rateOf(uuid)
+    line.treatment_code = rate?.code || service.code || ''
     line.description = service.name || ''
-    line.unit_price = String(service.unit_price ?? '')
-    line.subsidy_amount = String(service.default_subsidy ?? '')
+    fillDentalLine(line, service, rate)
+}
+
+// What a saved line costs is not changed by opening it, only whether its
+// subsidy goes on following the quantity.
+async function followSavedLines() {
+    await Promise.all([hasCatalogue.value ? null : loadServices(), userStore.getUser?.has_invoice_app ? loadRates(props.citizenUuid) : null])
+
+    for (const line of state.form.lines) {
+        const service = services.value.find((entry: any) => entry.uuid === line.service_uuid)
+        if (service && line.subsidy_each == null) line.subsidy_each = subsidyEachOf(line, service, rateOf(line.service_uuid))
+    }
 }
 
 const toothOptions = computed(() => (props.teeth || []).map((tooth: any) => ({
@@ -297,7 +317,7 @@ watch(() => [props.isModalOpen, props.estimate], () => {
     if (!props.isModalOpen) return
 
     state.error = ''
-    if (!hasCatalogue.value) loadServices()
+    followSavedLines()
 
     if (!props.estimate) {
         state.form = emptyForm()
@@ -317,6 +337,7 @@ watch(() => [props.isModalOpen, props.estimate], () => {
             quantity: String(line.quantity ?? 1),
             unit_price: String(line.unit_price ?? ''),
             subsidy_amount: String(line.subsidy_amount ?? ''),
+            subsidy_each: null,
         })),
     }
 
