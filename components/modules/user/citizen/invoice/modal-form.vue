@@ -30,7 +30,7 @@
                         <div class="flex items-center gap-2">
                             <div class="w-56" v-if="templateOptions.length">
                                 <FormSelect id="template" :options="templateOptions" v-model="state.templateUuid"
-                                    @change="applyTemplate" :placeholder="$t('invoiceTemplates.use')" />
+                                    @change="pickTemplate" :placeholder="$t('invoiceTemplates.use')" />
                             </div>
                             <FormButton buttonStyle="action" buttonSize="xs" @click="addLine">
                                 <Icon name="ph:plus" class="size-4" />
@@ -42,6 +42,8 @@
                     <p class="text-xs text-gray-500" v-if="!props.services.length">
                         {{ $t('citizens.invoices.form.noServices') }}
                     </p>
+
+                    <p class="text-xs text-gray-500" data-testid="dental-rate-notice" v-if="rateNotice">{{ rateNotice }}</p>
 
                     <div class="overflow-x-auto">
                         <table class="min-w-full text-sm">
@@ -61,7 +63,7 @@
                                 <tr v-for="(line, index) in state.form.lines" :key="index" class="align-top">
                                     <td class="py-1 pr-2">
                                         <FormSelect :id="`service-${index}`" :options="serviceOptions"
-                                            v-model="line.service_uuid" @change="applyService(line)"
+                                            v-model="line.service_uuid" @change="(uuid: any) => pickService(line, uuid)"
                                             :placeholder="$t('citizens.invoices.form.freeLine')" />
                                     </td>
                                     <td class="py-1 pr-2">
@@ -71,11 +73,13 @@
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormNumberField :name="`quantity-${index}`" :min="0" v-model="line.quantity"
+                                            @update:modelValue="refreshSubsidy(line)"
                                             :placeholder="$t('citizens.invoices.form.quantity')" />
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormNumberField :name="`unit-price-${index}`" :min="0"
-                                            v-model="line.unit_price"
+                                            v-model="line.unit_price" @update:modelValue="refreshSubsidy(line)"
+                                            :disabled="!!rateOf(line.service_uuid)?.is_fixed"
                                             :placeholder="$t('citizens.invoices.form.unitPrice')" />
                                     </td>
                                     <td class="py-1 pr-2">
@@ -84,7 +88,7 @@
                                     </td>
                                     <td class="py-1 pr-2">
                                         <FormNumberField :name="`subsidy-${index}`" :min="0"
-                                            v-model="line.subsidy_amount"
+                                            v-model="line.subsidy_amount" @update:modelValue="line.subsidy_each = null"
                                             :placeholder="$t('citizens.invoices.form.subsidy')" />
                                     </td>
                                     <td class="py-1 pr-2 pt-3 text-right tabular-nums">
@@ -146,6 +150,7 @@
 import { citizenInvoiceService } from '@/components/api/user/CitizenInvoiceService'
 import { citizenService } from '@/components/api/user/CitizenService'
 import { createCitizenSearch } from '@/composables/citizenPicker'
+import { fillDentalLine, refreshSubsidy } from '@/composables/dentalLineRates'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
@@ -160,6 +165,9 @@ const props = defineProps<{
 const emit = defineEmits<{ (event: 'saved'): void; (event: 'close'): void }>()
 
 const { t, locale } = useI18n()
+const { isDental, load: loadRates, rateOf, reason } = useDentalRates()
+
+const rateNotice = computed(() => reason.value ? t(`dentalRates.reasons.${reason.value}`) : '')
 
 const state = reactive({
     form: emptyForm(),
@@ -186,7 +194,7 @@ function applyTemplate() {
     const lines = (template.lines || []).map((line: any) => {
         const service = (props.services || []).find((item: any) => item.uuid === line.service_uuid)
 
-        return {
+        const filled = {
             service_uuid: line.service_uuid || null,
             description: line.description || service?.name || '',
             quantity: String(line.quantity ?? 1),
@@ -195,7 +203,24 @@ function applyTemplate() {
             subsidy_amount: line.subsidy_amount !== null && line.subsidy_amount !== undefined
                 ? String(line.subsidy_amount)
                 : (service?.default_subsidy ? String(service.default_subsidy) : ''),
+            subsidy_each: null as number | null,
         }
+
+        // A price or subsidy written in a dental clinic's template is kept, unless the law sets the price.
+        if (isDental.value && service) {
+            const own = { ...filled }
+            fillDentalLine(filled, service, rateOf(service.uuid))
+            if (line.unit_price != null && !rateOf(service.uuid)?.is_fixed) {
+                filled.unit_price = own.unit_price
+                refreshSubsidy(filled)
+            }
+            if (line.subsidy_amount != null) {
+                filled.subsidy_amount = own.subsidy_amount
+                filled.subsidy_each = null
+            }
+        }
+
+        return filled
     })
 
     if (!lines.length) return
@@ -253,6 +278,7 @@ function newLine() {
         // it with whatever the catalogue says.
         vat_rate: String(props.settings?.default_vat_rate ?? 0),
         subsidy_amount: '',
+        subsidy_each: null as number | null,
     }
 }
 
@@ -278,10 +304,25 @@ const serviceOptions = computed(() => (props.services || []).map((service: any) 
     label: [service.category?.name, service.code, service.name].filter(Boolean).join(' · '),
 })))
 
+// The select says "change" before it updates the model, so the new value is put
+// in place first. Dental clinics only: for others the form is as it was.
+function pickService(line: any, uuid: any) {
+    if (isDental.value) line.service_uuid = uuid || null
+    applyService(line)
+}
+
+// Waits for the model, so the picker is emptied after it has been filled.
+async function pickTemplate() {
+    if (isDental.value) await nextTick()
+    applyTemplate()
+}
+
 // Picking a service fills the line with what the catalogue says, and the price
 // can still be corrected on the spot.
 function applyService(line: any) {
     const service = (props.services || []).find((item: any) => item.uuid === line.service_uuid)
+
+    line.subsidy_each = null
 
     if (!service) return
 
@@ -289,7 +330,36 @@ function applyService(line: any) {
     line.unit_price = String(service.unit_price ?? '')
     line.vat_rate = String(service.vat_rate ?? 0)
     line.subsidy_amount = service.default_subsidy ? String(service.default_subsidy) : ''
+
+    if (isDental.value) fillDentalLine(line, service, rateOf(service.uuid))
 }
+
+// The rates follow the patient and the day. Lines on a public service are
+// filled again, others stay as they are.
+watch(() => [props.isModalOpen, props.citizenUuid || state.citizenUuid, state.form.issued_at], async ([isOpen, citizenUuid, date]) => {
+    if (!isOpen || !isDental.value) return
+
+    await loadRates(citizenUuid as string, date as string)
+
+    for (const line of state.form.lines) {
+        const rate = rateOf(line.service_uuid)
+        const service = (props.services || []).find((item: any) => item.uuid === line.service_uuid)
+
+        if (!rate || !service) continue
+
+        // What was typed stays: an open price, or a subsidy of their own.
+        const own = { price: line.unit_price, subsidy: line.subsidy_amount, isTyped: line.subsidy_each == null }
+        fillDentalLine(line, service, rate)
+        if (!service.has_fixed_price && own.price) {
+            line.unit_price = own.price
+            refreshSubsidy(line)
+        }
+        if (own.isTyped) {
+            line.subsidy_amount = own.subsidy
+            line.subsidy_each = null
+        }
+    }
+}, { immediate: true })
 
 function lineTotal(line: any): number {
     const net = netOf(line)
