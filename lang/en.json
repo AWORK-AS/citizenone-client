@@ -5870,6 +5870,11 @@
     "contactUs": "Contact us",
     "create": "Create",
     "customPages": {
+        "scoreLevels": {
+            "title": "Score levels (1-5)",
+            "hint": "Your own names for the five levels used in journal notes, plans and goals, treatments and statuses. Leave a field empty to keep the standard label.",
+            "level": "Level {n}"
+        },
         "customPages": "Glossary",
         "editCustomPage": "Edit custom page",
         "wordListSuccessfullySaved": "Word list was successfully saved",
