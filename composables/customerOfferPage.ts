@@ -1,6 +1,6 @@
 /**
- * Tilbud i CitizenOne for a signed-in Admin: one offer, its messages, the
- * code, accept, decline, receipt and the card payment that follows a card
+ * Tilbud i CitizenOne for a signed-in Admin: one offer, its messages,
+ * accept, decline, receipt and the card payment that follows a card
  * company's acceptance. Shared by the offer inside the app (/offers/{uuid})
  * and the focused page a new customer lands on (/offers/start).
  */
@@ -26,7 +26,6 @@ export function useCustomerOfferPage() {
         saving: false,
         posting: false,
         error: '',
-        codeSentTo: '',
     })
 
     const { payment, startPayment } = useOfferCardPayment({
@@ -71,15 +70,9 @@ export function useCustomerOfferPage() {
         }
     }
 
-    async function requestCode() {
-        if (await act(() => customerOfferService.requestCode(uuid.value))) {
-            state.codeSentTo = state.offer?.viewer?.email ?? ''
-        }
-    }
-
-    async function accept(payload: { code: string; acceptTerms: boolean; version: number }) {
+    async function accept(payload: { acceptTerms: boolean; version: number }) {
         const response = await act(
-            () => customerOfferService.accept(uuid.value, { version: payload.version, accept_terms: payload.acceptTerms, code: payload.code }),
+            () => customerOfferService.accept(uuid.value, { version: payload.version, accept_terms: payload.acceptTerms }),
             t('offers.acceptedToast'),
         )
         if (response?.data) state.offer = response.data
@@ -124,5 +117,5 @@ export function useCustomerOfferPage() {
         await act(async () => downloadBlob(await customerOfferService.receipt(uuid.value), `citizenone-tilbud-${uuid.value.slice(0, 8)}.pdf`))
     }
 
-    return { uuid, view, state, payment, startPayment, load, requestCode, accept, startMitId, afterMitId, decline, postMessage, receipt }
+    return { uuid, view, state, payment, startPayment, load, accept, startMitId, afterMitId, decline, postMessage, receipt }
 }

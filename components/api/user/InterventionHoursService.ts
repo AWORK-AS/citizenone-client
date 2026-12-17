@@ -52,6 +52,11 @@ class InterventionHoursService extends BaseAPIService {
         return await this.request(`/user/citizen-care-hours/${citizenUuid}/contribution-margin`, 'GET', params)
     }
 
+    // Registered hours per type, and per employee against their shifts.
+    async getOverview(citizenUuid: any, params: object): Promise<any> {
+        return await this.request(`/user/citizen-care-hours/${citizenUuid}/overview`, 'GET', params)
+    }
+
     // Hours migrated from the previous system, per month and hour type. Admins only.
     async getHistory(citizenUuid: any): Promise<any> {
         return await this.request(`/user/citizen-care-hours/${citizenUuid}/history`, 'GET')

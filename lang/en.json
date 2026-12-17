@@ -3229,7 +3229,18 @@
             "uploadFile": "Upload file",
             "uploadFileHelp": "You can also save emails from Outlook here, both received and sent. Drag the email from Outlook to your desktop (or choose File > Save As), then upload the file (.msg or .eml) here or drag it onto the page.",
             "useTemplate": "Use template",
-            "viewDraftFile": "View draft files"
+            "viewDraftFile": "View draft files",
+            "moveToIntervention": {
+                "action": "Move to another @:terms.citizen{''}",
+                "title": "Move folder to another @:terms.citizen{''}",
+                "hint": "The folder {folder} is moved with everything in it.",
+                "intervention": "Move to",
+                "folder": "Put it in folder",
+                "topLevel": "Top level (no folder)",
+                "archived": "archived",
+                "move": "Move",
+                "moved": "The folder has been moved."
+            }
         },
         "editCitizen": "Edit @:terms.citizen{''}",
         "editCitizenForm": "Edit @:terms.citizen{''} form",
@@ -3821,6 +3832,16 @@
                 "type": "Type",
                 "viewInterventionHourLog": "View intervention hour log",
                 "work": "Work"
+            },
+            "overview": {
+                "title": "Hours overview",
+                "byType": "What the time was spent on ({hours} h registered)",
+                "againstSchedule": "Duty schedule against registered time",
+                "planned": "Duty schedule",
+                "registered": "Registered",
+                "difference": "Difference",
+                "hint": "Minus means fewer hours were registered than on the duty schedule. Only finished shifts count. Driving is not counted.",
+                "withoutType": "Without hour type"
             },
             "byType": {
                 "title": "Hours per type:"
@@ -9576,6 +9597,27 @@
         "title": "Form Field Configuration"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Ask for a signature",
+            "settingHint": "Whoever fills in the form signs it: name, phone, email and a signature drawn with the mouse or a finger. It is printed on the PDF.",
+            "title": "Signature",
+            "hint": "Sign the form before you save it.",
+            "name": "Name",
+            "phone": "Phone",
+            "email": "Email",
+            "drawHere": "Sign here with your mouse or finger",
+            "clear": "Clear",
+            "required": "Fill in your name and sign before you save.",
+            "signedBy": "Signed by {name} on {date}",
+            "signAgain": "Sign again",
+            "keepSignature": "Keep the signature",
+            "logo": "Logo",
+            "logoHint": "Shown at the top of the form and on its PDF. Without one, your company logo is used.",
+            "logoUpload": "Upload logo",
+            "logoChange": "Change logo",
+            "logoRemove": "Remove logo",
+            "logoCompany": "Your company logo is used."
+        },
         "community": {
             "sharedBadge": "Shared",
             "fromCommunityBadge": "From CitizenOne community",
@@ -13590,6 +13632,7 @@
                 "portalPreviewMessagesCitizen": "Conversations with the staff",
                 "portalPreviewOverview": "Daily overview with the notice board",
                 "portalPreviewDutySchedules": "The shifts planned for them",
+                "portalPreviewCalendarCitizen": "Their own appointments, without descriptions or internal notes",
                 "portalPreviewSurveys": "Surveys assigned to them",
                 "portalPreviewProtocols": "Their own check-in and check-out",
                 "portalNeverDrafts": "Draft journal notes",
@@ -25250,7 +25293,8 @@
                 "login": "Your FMK sign-in could not be verified. Please try again.",
                 "organisation": "Your MitID Erhverv belongs to another organisation. Sign in with MitID Erhverv for this provider.",
                 "sts": "FMK could not issue your ID card. Please try again shortly."
-            }
+            },
+            "testReason": "Answer from NSP (only shown in test): {reason}"
         },
         "consent": {
             "open": "Show privacy-marked medicine",
@@ -25624,7 +25668,6 @@
         "terms": "I have read and accept CitizenOne's",
         "termsLink": "terms and conditions",
         "sendCode": "Send code to my email",
-        "codeHint": "You confirm with a code we send to your email.",
         "codeSent": "We sent a code to {email}. It works for 15 minutes.",
         "code": "Code",
         "resendCode": "Send a new code",
@@ -25681,15 +25724,13 @@
         },
         "mitid": {
             "accept": "Accept with MitID Erhverv",
-            "hint": "You confirm with MitID Erhverv for {company}. We check that the CVR number matches.",
-            "useCode": "No MitID Erhverv? Confirm with a code by email instead",
-            "useMitId": "Use MitID Erhverv instead",
+            "hint": "If you choose MitID Erhverv, we also check that the CVR number matches {company}.",
             "accepted": "The offer is accepted with MitID Erhverv.",
             "confirmed": "Confirmed with MitID Erhverv for CVR {cvr}",
             "errors": {
-                "customer_offer_mitid_failed": "MitID Erhverv was not completed. Try again, or confirm with a code by email.",
-                "customer_offer_mitid_cvr_mismatch": "You signed in with MitID Erhverv for another CVR number than the company's. Sign in for the right company, or confirm with a code by email.",
-                "customer_offer_mitid_unavailable": "Accepting with MitID Erhverv is not possible right now. Confirm with a code by email instead.",
+                "customer_offer_mitid_failed": "MitID Erhverv was not completed. Try again, or accept with the button.",
+                "customer_offer_mitid_cvr_mismatch": "You signed in with MitID Erhverv for another CVR number than the company's. Sign in for the right company, or accept with the button.",
+                "customer_offer_mitid_unavailable": "Accepting with MitID Erhverv is not possible right now. Accept with the button instead.",
                 "customer_offer_changed": "The offer changed while you were at MitID. Review the new version.",
                 "customer_offer_expired": "The offer has expired. Write to your contact at CitizenOne.",
                 "customer_offer_closed": "The offer can no longer be accepted."
@@ -25848,5 +25889,14 @@
             "failed": "The bill could not be sent.",
             "provider": "Provider number:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "This CPR number already exists",
+        "text": "The CPR number on this inquiry already exists. Link the inquiry to it instead of creating a duplicate.",
+        "link": "Link",
+        "archivedNote": "Archived – will be reopened",
+        "createNew": "Create new anyway",
+        "linked": "The inquiry has been linked.",
+        "inquiryNumber": "Inquiry no. {number}"
     }
 }

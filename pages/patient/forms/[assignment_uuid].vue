@@ -24,6 +24,9 @@
 
                     <div v-else-if="state.assignment?.form" class="max-w-3xl space-y-5">
                         <div class="space-y-3 px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg">
+                            <!-- Roadmap #408: the form's logo, or the clinic's. -->
+                            <img v-if="state.assignment?.form?.logo_url" :src="state.assignment.form.logo_url" alt=""
+                                data-testid="patient-form-logo" class="h-12 max-w-[200px] object-contain">
                             <p class="text-sm" v-if="state.assignment?.form?.description"
                                 v-html="state.assignment.form.description"></p>
                             <p class="text-xs text-gray-500">{{ $t('patient.forms.journalNotice') }}</p>
@@ -31,6 +34,8 @@
                                 <ModulesSharedSurveyFill ref="formFill" :questions="questions" :answers="state.answers" />
                             </div>
                         </div>
+                        <FormSignatureBlock v-if="state.assignment?.form?.signature_enabled" v-model="state.signature"
+                            :prefill="signatureFromUser(userStore.getUser)" :showError="state.signatureError" />
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <FormButton type="button" buttonStyle="cancel" @click="navigateTo('/patient/forms')">
                                 {{ $t('cancel') }}
@@ -52,6 +57,8 @@ import { patientFormService } from '@/components/api/patient/FormService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
+import { useUserStore } from '@/store/user'
+import { emptySignature, signatureForJson, signatureFromUser, signatureMissing } from '~/utils/formSignature'
 
 const runtimeConfig = useRuntimeConfig()
 const { successAlert } = useAlert()
@@ -66,7 +73,12 @@ const state = reactive({
     isSubmitting: false,
     assignment: null as any,
     answers: {} as any,
+    // Roadmap #408
+    signature: emptySignature(),
+    signatureError: false,
 })
+
+const userStore = useUserStore() as any
 
 // The fill component was written for surveys, which carry the definition under `question`. A
 // form field carries the same shape under `field`, so it is handed over in that shape rather
@@ -100,9 +112,18 @@ async function submitForm() {
         return
     }
 
+    const signing = !!state.assignment?.form?.signature_enabled
+    state.signatureError = signatureMissing(signing, state.signature)
+    if (state.signatureError) {
+        state.error = { message: t('forms.signature.required') } as any
+
+        return
+    }
+
     state.isSubmitting = true
     try {
-        const response = await patientFormService.submitForm(assignmentUuid, { answers: state.answers })
+        const signature = signatureForJson(signing, state.signature)
+        const response = await patientFormService.submitForm(assignmentUuid, signature ? { answers: state.answers, signature } : { answers: state.answers })
         if (response?.data) {
             successAlert(`${t('alert.success')}!`, `${t('patient.forms.returned')}.`)
             navigateTo('/patient/forms')

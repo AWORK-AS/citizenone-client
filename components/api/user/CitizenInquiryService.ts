@@ -51,8 +51,15 @@ class CitizenInquiryService extends BaseAPIService {
         return await this.request(`/user/citizen-inquiries/${inquiryUuid}`, 'DELETE')
     }
 
-    async convertInquiry(inquiryUuid: any): Promise<any> {
-        return await this.request(`/user/citizen-inquiries/${inquiryUuid}/convert-inquiry`, 'POST')
+    // AW-2026-12233: { citizen_uuid } joins an indsats with the same CPR, { create_new: true } makes a new one
+    // anyway. Without either, a 409 lists the indsatser that already have the CPR.
+    async convertInquiry(inquiryUuid: any, params: object = {}): Promise<any> {
+        return await this.request(`/user/citizen-inquiries/${inquiryUuid}/convert-inquiry`, 'POST', params)
+    }
+
+    // The inquiries an indsats came from (AW-2026-12233); only for those with the Inquiries page.
+    async getInquiriesForCitizen(citizenUuid: string): Promise<any> {
+        return await this.request(`/user/citizen-inquiries/for-citizen/${citizenUuid}`, 'GET')
     }
 
     // Won cases that were converted but nobody has been put on yet.

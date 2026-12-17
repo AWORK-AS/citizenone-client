@@ -54,9 +54,9 @@
 
                     <ModulesOfferView ref="view" :offer="state.offer" :messages="state.messages"
                         :intro="$t(state.offer.status === 'awaiting_payment' ? 'offers.start.introPay' : 'offers.start.intro', { seller: state.offer.seller?.name || 'CitizenOne' })"
-                        :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
+                        :busy="state.saving" :posting="state.posting"
                         :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
-                        @requestCode="requestCode" @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt"
+                        @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt"
                         @pay="startPayment" />
                 </template>
             </LoadingSpinner>
@@ -102,7 +102,7 @@ watchEffect(() => {
     if (code) locale.value = code
 })
 
-const { view, state, payment, startPayment, load, requestCode, accept, startMitId, afterMitId, decline, postMessage, receipt } = useCustomerOfferPage()
+const { view, state, payment, startPayment, load, accept, startMitId, afterMitId, decline, postMessage, receipt } = useCustomerOfferPage()
 
 // Accepted and, for a card company, paid: nothing left to do here.
 const done = computed(() => ['accepted', 'scheduled'].includes(state.offer?.status))

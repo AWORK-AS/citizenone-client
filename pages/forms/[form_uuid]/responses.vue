@@ -58,6 +58,26 @@
                         </div>
                     </div>
                 </div>
+                <!-- Roadmap #408: who signed the responses, when the form asks for a signature. -->
+                <div v-if="state.signatures.length > 0"
+                    class="max-w-5xl mx-auto mt-5 space-y-3 px-4 py-6 sm:p-8 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg"
+                    data-testid="form-signatures">
+                    <div class="flex items-center gap-x-2">
+                        <Icon name="ph:signature" class="size-5 text-primary" />
+                        <h3 class="text-lg font-semibold">{{ $t('forms.signature.title') }}</h3>
+                    </div>
+                    <div v-for="signature in state.signatures" :key="signature.uuid"
+                        class="flex flex-wrap items-center gap-4 rounded-md border border-gray-200 bg-gray-50 p-4">
+                        <img v-if="signature.image" :src="signature.image" alt=""
+                            class="h-20 w-60 rounded border border-gray-200 bg-white object-contain p-1">
+                        <div class="text-sm text-gray-700 space-y-0.5">
+                            <p class="font-semibold text-gray-900">{{ signature.name }}</p>
+                            <p v-if="signature.phone">{{ $t('forms.signature.phone') }}: {{ signature.phone }}</p>
+                            <p v-if="signature.email">{{ $t('forms.signature.email') }}: {{ signature.email }}</p>
+                            <p class="text-gray-500">{{ formatSignedAt(signature.signed_at) }}</p>
+                        </div>
+                    </div>
+                </div>
                 <ModulesUserFormModalResponses :isModalOpen="state.modal.showResponsesOpen"
                     :selectedFormField="state.selectedFormField" :selectedFormFieldIndex="state.selectedFormFieldIndex"
                     @close="state.modal.showResponsesOpen = false" />
@@ -95,6 +115,8 @@ const state = reactive({
     },
     selectedFormField: [] as any,
     selectedFormFieldIndex: 0,
+    // Roadmap #408
+    signatures: [] as any[],
 })
 
 onMounted(() => {
@@ -109,10 +131,20 @@ async function fetchForm() {
         if (response) {
             state.form = response
         }
+        // Roadmap #408: only a form that asks for a signature has any.
+        if (response?.data?.signature_enabled) {
+            const signatures = await formService.getSignatures(String(formUuid))
+            state.signatures = signatures?.data ?? []
+        }
     } catch (error: any) {
         state.error = error
     }
     state.isPageLoading = false
+}
+
+function formatSignedAt(value: string) {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
 }
 
 function viewResponses(fieldIndex: number, formField: object) {

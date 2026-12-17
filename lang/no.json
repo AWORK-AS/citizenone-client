@@ -3229,7 +3229,18 @@
             "uploadFile": "Last opp fil",
             "uploadFileHelp": "Du kan også lagre e-poster fra Outlook her, både mottatte og sendte. Dra e-posten fra Outlook til skrivebordet (eller velg Fil > Lagre som), og last opp filen (.msg eller .eml) her eller dra den inn på siden.",
             "useTemplate": "Bruk mal",
-            "viewDraftFile": "Vis udkastfiler"
+            "viewDraftFile": "Vis udkastfiler",
+            "moveToIntervention": {
+                "action": "Flytt til annen @:terms.citizen{''}",
+                "title": "Flytt mappe til annen @:terms.citizen{''}",
+                "hint": "Mappen {folder} flyttes med alt innhold.",
+                "intervention": "Flytt til",
+                "folder": "Legg i mappe",
+                "topLevel": "Øverste nivå (ingen mappe)",
+                "archived": "arkivert",
+                "move": "Flytt",
+                "moved": "Mappen er flyttet."
+            }
         },
         "editCitizen": "Rediger @.capitalize:terms.citizen{''}",
         "editCitizenForm": "Rediger @:terms.citizen{'skjema'}",
@@ -3821,6 +3832,16 @@
                 "type": "Type",
                 "viewInterventionHourLog": "Vis logg over innsatstimer",
                 "work": "Arbeidstid"
+            },
+            "overview": {
+                "title": "Oversikt over timene",
+                "byType": "Hva tiden er brukt på ({hours} t registrert)",
+                "againstSchedule": "Vaktplan mot registrert tid",
+                "planned": "Vaktplan",
+                "registered": "Registrert",
+                "difference": "Forskjell",
+                "hint": "Minus betyr at det er registrert færre timer enn på vaktplanen. Bare vakter som er ferdige, teller med. Kjøring er ikke medregnet.",
+                "withoutType": "Uten timetype"
             },
             "byType": {
                 "title": "Timer per type:"
@@ -9576,6 +9597,27 @@
         "title": "Skjemafeltkonfigurasjon"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Be om signatur",
+            "settingHint": "Den som fyller ut skjemaet, signerer: navn, telefon, e-post og en signatur tegnet med musen eller en finger. Den kommer med på PDF-en.",
+            "title": "Signatur",
+            "hint": "Signer skjemaet før du lagrer.",
+            "name": "Navn",
+            "phone": "Telefon",
+            "email": "E-post",
+            "drawHere": "Signer her med musen eller fingeren",
+            "clear": "Tøm",
+            "required": "Fyll inn navnet ditt og signer før du lagrer.",
+            "signedBy": "Signert av {name} {date}",
+            "signAgain": "Signer på nytt",
+            "keepSignature": "Behold signaturen",
+            "logo": "Logo",
+            "logoHint": "Vises øverst i skjemaet og på PDF-en. Uten logo brukes firmalogoen deres.",
+            "logoUpload": "Last opp logo",
+            "logoChange": "Bytt logo",
+            "logoRemove": "Fjern logo",
+            "logoCompany": "Firmalogoen deres brukes."
+        },
         "community": {
             "sharedBadge": "Delt",
             "fromCommunityBadge": "Fra CitizenOne-fellesskapet",
@@ -13585,6 +13627,7 @@
                 "portalPreviewMessagesCitizen": "Samtaler med personalet",
                 "portalPreviewOverview": "Daglig oversikt med oppslagstavlen",
                 "portalPreviewDutySchedules": "Vaktene som er planlagt for dem",
+                "portalPreviewCalendarCitizen": "Sine egne avtaler, uten beskrivelser og interne notater",
                 "portalPreviewSurveys": "Spørreskjemaer som er tildelt dem",
                 "portalPreviewProtocols": "Deres egen inn- og utsjekking",
                 "portalNeverDrafts": "Journalnotater som er kladder",
@@ -25165,7 +25208,8 @@
                 "login": "Innloggingen til FMK kunne ikke bekreftes. Prøv igjen.",
                 "organisation": "Din MitID Erhverv hører til en annen organisasjon. Logg inn med MitID Erhverv for dette tilbudet.",
                 "sts": "FMK kunne ikke utstede ID-kortet ditt. Prøv igjen om litt."
-            }
+            },
+            "testReason": "Svar fra NSP (vises bare i test): {reason}"
         },
         "consent": {
             "open": "Vis privatmerkede legemidler",
@@ -25539,7 +25583,6 @@
         "terms": "Jeg har lest og aksepterer CitizenOnes",
         "termsLink": "vilkår og betingelser",
         "sendCode": "Send kode til min e-post",
-        "codeHint": "Du bekrefter med en kode vi sender til e-posten din.",
         "codeSent": "Vi har sendt en kode til {email}. Den virker i 15 minutter.",
         "code": "Kode",
         "resendCode": "Send ny kode",
@@ -25596,15 +25639,13 @@
         },
         "mitid": {
             "accept": "Godta med MitID Erhverv",
-            "hint": "Du bekrefter med MitID Erhverv for {company}. Vi sjekker at CVR-nummeret stemmer.",
-            "useCode": "Har du ikke MitID Erhverv? Bekreft med en kode på e-post i stedet",
-            "useMitId": "Bruk MitID Erhverv i stedet",
+            "hint": "Velger du MitID Erhverv, sjekker vi også at CVR-nummeret stemmer med {company}.",
             "accepted": "Tilbudet er godtatt med MitID Erhverv.",
             "confirmed": "Bekreftet med MitID Erhverv for CVR {cvr}",
             "errors": {
-                "customer_offer_mitid_failed": "MitID Erhverv ble ikke fullført. Prøv igjen, eller bekreft med en kode på e-post.",
-                "customer_offer_mitid_cvr_mismatch": "Du logget inn med MitID Erhverv for et annet CVR-nummer enn virksomhetens. Logg inn for riktig virksomhet, eller bekreft med en kode på e-post.",
-                "customer_offer_mitid_unavailable": "Det er ikke mulig å godta med MitID Erhverv akkurat nå. Bekreft med en kode på e-post i stedet.",
+                "customer_offer_mitid_failed": "MitID Erhverv ble ikke fullført. Prøv igjen, eller godta med knappen.",
+                "customer_offer_mitid_cvr_mismatch": "Du logget inn med MitID Erhverv for et annet CVR-nummer enn virksomhetens. Logg inn for riktig virksomhet, eller godta med knappen.",
+                "customer_offer_mitid_unavailable": "Det er ikke mulig å godta med MitID Erhverv akkurat nå. Godta med knappen i stedet.",
                 "customer_offer_changed": "Tilbudet ble endret mens du var hos MitID. Gå gjennom den nye versjonen.",
                 "customer_offer_expired": "Tilbudet er utløpt. Skriv til kontakten din hos CitizenOne.",
                 "customer_offer_closed": "Tilbudet kan ikke lenger godtas."
@@ -25763,5 +25804,14 @@
             "failed": "Regningen kunne ikke sendes.",
             "provider": "Ydernummer:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "Fødselsnummeret finnes allerede",
+        "text": "Fødselsnummeret på henvendelsen finnes allerede. Koble henvendelsen til den i stedet for å opprette en dublett.",
+        "link": "Koble til",
+        "archivedNote": "Arkivert – åpnes igjen",
+        "createNew": "Opprett ny likevel",
+        "linked": "Henvendelsen er koblet til.",
+        "inquiryNumber": "Henvendelse nr. {number}"
     }
 }

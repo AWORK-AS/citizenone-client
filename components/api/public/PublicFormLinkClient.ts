@@ -24,8 +24,9 @@ export class PublicFormLinkClient {
         return this.request(`/public/forms/${encodeURIComponent(this.token)}/unlock`, 'POST', { birthday })
     }
 
-    async submit(birthday: string, answers: object): Promise<any> {
-        return this.request(`/public/forms/${encodeURIComponent(this.token)}/submit`, 'PUT', { birthday, answers })
+    /** Roadmap #408: `signature` only when the form asks for one. */
+    async submit(birthday: string, answers: object, signature?: object): Promise<any> {
+        return this.request(`/public/forms/${encodeURIComponent(this.token)}/submit`, 'PUT', signature ? { birthday, answers, signature } : { birthday, answers })
     }
 
     private async request(path: string, method: string = 'GET', body?: object): Promise<any> {

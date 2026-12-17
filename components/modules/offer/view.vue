@@ -182,50 +182,24 @@
                 </span>
             </label>
 
-            <!-- MitID Erhverv when it is set up; the code by email stays as the way around it -->
-            <p v-if="mitIdMode" class="text-[12px] text-ink-muted" data-testid="offer-mitid-hint">
-                {{ $t('offers.mitid.hint', { company: offer.company?.name || '' }) }}
-            </p>
-
-            <template v-if="needsCode && !mitIdMode">
-                <div v-if="!codeSentTo" class="flex flex-wrap items-center gap-3">
-                    <FormButton buttonStyle="action" :disabled="busy" @click="emit('requestCode')" data-testid="offer-request-code">
-                        <Icon name="ph:envelope-simple" class="h-4 w-4" aria-hidden="true" />
-                        {{ $t('offers.sendCode') }}
-                    </FormButton>
-                    <span class="text-[12px] text-ink-muted">{{ $t('offers.codeHint') }}</span>
-                </div>
-                <div v-else class="space-y-2">
-                    <p class="text-[12px] text-ink-muted">{{ $t('offers.codeSent', { email: codeSentTo }) }}</p>
-                    <div class="flex flex-wrap items-end gap-3">
-                        <div class="w-40">
-                            <FormLabel for="offer_code" :label="$t('offers.code')" />
-                            <input id="offer_code" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
-                                class="w-full text-sm tracking-widest border border-line rounded-lg px-2 py-1.5 bg-white text-ink outline-none focus:border-accent"
-                                data-testid="offer-code" />
-                        </div>
-                        <FormButton buttonStyle="link" :disabled="busy" @click="emit('requestCode')">{{ $t('offers.resendCode') }}</FormButton>
-                    </div>
-                </div>
-            </template>
-
+            <!-- One button; MitID Erhverv beside it when it is set up -->
             <div class="flex flex-wrap gap-2 pt-1">
-                <FormButton v-if="mitIdMode" buttonStyle="primary" :disabled="!acceptTerms || busy"
+                <FormButton buttonStyle="primary" :disabled="!acceptTerms || busy" @click="accept" data-testid="offer-accept-button">
+                    <Icon name="ph:check-circle" class="h-4 w-4" aria-hidden="true" />
+                    {{ $t('offers.accept') }}
+                </FormButton>
+                <FormButton v-if="offer.mitid" buttonStyle="action" :disabled="!acceptTerms || busy"
                     @click="emit('mitid', { acceptTerms, version: Number(offer.version) })" data-testid="offer-mitid">
                     <Icon name="ph:identification-card" class="h-4 w-4" aria-hidden="true" />
                     {{ $t('offers.mitid.accept') }}
-                </FormButton>
-                <FormButton v-else buttonStyle="primary" :disabled="!ready || busy" @click="accept" data-testid="offer-accept-button">
-                    <Icon name="ph:check-circle" class="h-4 w-4" aria-hidden="true" />
-                    {{ $t('offers.accept') }}
                 </FormButton>
                 <FormButton v-if="!declining" buttonStyle="link" :disabled="busy" @click="declining = true" data-testid="offer-decline-open">
                     {{ $t('offers.decline') }}
                 </FormButton>
             </div>
-            <FormButton v-if="offer.mitid" buttonStyle="link" class="text-[12px] !whitespace-normal text-left" @click="useCode = !useCode" data-testid="offer-mitid-switch">
-                {{ useCode ? $t('offers.mitid.useMitId') : $t('offers.mitid.useCode') }}
-            </FormButton>
+            <p v-if="offer.mitid" class="text-[12px] text-ink-muted" data-testid="offer-mitid-hint">
+                {{ $t('offers.mitid.hint', { company: offer.company?.name || '' }) }}
+            </p>
 
             <div v-if="declining" class="pt-3 border-t border-line space-y-2">
                 <FormLabel for="offer_decline_reason" :label="$t('offers.declineReason')" />
@@ -276,13 +250,13 @@
 <script setup lang="ts">
 /**
  * One offer as the customer sees it: from whom, what, at which price, and the
- * way to accept, decline or ask. Used both by an Admin signed in (/offers/:uuid,
- * code by email at acceptance) and by the authorised signatory's link
- * (/tilbud/:token, already verified by code), so it only shows and emits.
+ * way to accept, decline or ask. Used both by an Admin signed in (/offers/:uuid)
+ * and by the authorised signatory's link (/tilbud/:token, opened with a code by
+ * email), so it only shows and emits.
  */
 import { useAmountFormatter } from '@/composables/amountFormatter'
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
-import { canSubmitAcceptance, daysLeft, offerStatusKey, offerStatusVariant } from '@/composables/customerOffer'
+import { daysLeft, offerStatusKey, offerStatusVariant } from '@/composables/customerOffer'
 import { useI18n } from 'vue-i18n'
 import { OFFER_TESTIMONIALS_LOCALE } from '@/composables/offerTestimonials'
 
@@ -291,9 +265,6 @@ const props = withDefaults(defineProps<{
     messages: any[]
     /** A line for the reader under the offer's title, e.g. how to go about it. */
     intro?: string
-    /** An Admin confirms with a code at acceptance; the signatory did so on opening. */
-    needsCode?: boolean
-    codeSentTo?: string
     busy?: boolean
     posting?: boolean
     /** The card payment: Nexi's checkout is open in #offer-pay-checkout, or starting, or failed. */
@@ -307,8 +278,6 @@ const props = withDefaults(defineProps<{
 }>(), {
     preview: false,
     dock: 'lg',
-    needsCode: true,
-    codeSentTo: '',
     busy: false,
     posting: false,
     paymentOpen: false,
@@ -317,9 +286,8 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-    (event: 'requestCode'): void
-    (event: 'accept', payload: { code: string; acceptTerms: boolean; version: number }): void
-    /** Accept with MitID Erhverv instead of the code: the page goes to the broker. */
+    (event: 'accept', payload: { acceptTerms: boolean; version: number }): void
+    /** Accept with MitID Erhverv instead: the page goes to the broker. */
     (event: 'mitid', payload: { acceptTerms: boolean; version: number }): void
     (event: 'decline', reason: string | null): void
     (event: 'send', body: string): void
@@ -333,10 +301,6 @@ const { formatDateToReadable } = useDatetimeFormatter()
 
 const thread = ref<{ clear: () => void; focus: () => void } | null>(null)
 const acceptTerms = ref(false)
-/** MitID Erhverv is the way to accept when it is set up, unless the person chose the code by email. */
-const useCode = ref(false)
-const mitIdMode = computed(() => !!props.offer?.mitid && !useCode.value)
-const code = ref('')
 const declining = ref(false)
 const declineReason = ref('')
 
@@ -376,8 +340,6 @@ function goTo(action: 'accept' | 'pay') {
 }
 
 
-const ready = computed(() => props.needsCode ? canSubmitAcceptance(acceptTerms.value, code.value) : acceptTerms.value)
-
 const dkk = (value: unknown) => formatAmount(Number(value ?? 0), 'DKK')
 
 /** Card right after accepting, or an invoice (Enterprise), as the offer says. */
@@ -394,8 +356,8 @@ const formatDate = (value?: string | null) => value ? formatDateToReadable(value
 const percent = (value: unknown) => String(Number(value ?? 0)).replace('.', ',')
 
 function accept() {
-    if (!ready.value) return
-    emit('accept', { code: code.value.trim(), acceptTerms: acceptTerms.value, version: Number(props.offer.version) })
+    if (!acceptTerms.value) return
+    emit('accept', { acceptTerms: acceptTerms.value, version: Number(props.offer.version) })
 }
 
 /** The parent clears the message box once it is saved. */

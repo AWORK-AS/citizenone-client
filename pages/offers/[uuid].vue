@@ -17,9 +17,9 @@
                     <Alert v-if="state.error" type="danger" :text="state.error" />
 
                     <ModulesOfferView v-if="state.offer" ref="view" dock="xl" :offer="state.offer" :messages="state.messages"
-                        :codeSentTo="state.codeSentTo" :busy="state.saving" :posting="state.posting"
+                        :busy="state.saving" :posting="state.posting"
                         :paymentOpen="payment.open" :paymentBusy="payment.busy" :paymentError="payment.error"
-                        @requestCode="requestCode" @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt"
+                        @accept="accept" @mitid="startMitId" @decline="decline" @send="postMessage" @receipt="receipt"
                         @pay="startPayment" />
                 </LoadingSpinner>
             </div>
@@ -41,7 +41,7 @@ definePageMeta({ middleware: 'require-admin' })
 const runtimeConfig = useRuntimeConfig()
 const route = useRoute()
 
-const { view, state, payment, startPayment, load, requestCode, accept, startMitId, afterMitId, decline, postMessage, receipt } = useCustomerOfferPage()
+const { view, state, payment, startPayment, load, accept, startMitId, afterMitId, decline, postMessage, receipt } = useCustomerOfferPage()
 
 const breadcrumbLinks = [
     { name: 'offers.title', translate: true, href: '/offers' },

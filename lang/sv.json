@@ -3229,7 +3229,18 @@
             "uploadFile": "Upload fil",
             "uploadFileHelp": "Du kan också spara mejl från Outlook här, både mottagna och skickade. Dra mejlet från Outlook till skrivbordet (eller välj Arkiv > Spara som) och ladda upp filen (.msg eller .eml) här eller dra in den på sidan.",
             "useTemplate": "Använd mall",
-            "viewDraftFile": "Visa udkastfiler"
+            "viewDraftFile": "Visa udkastfiler",
+            "moveToIntervention": {
+                "action": "Flytta till annan @:terms.citizen{''}",
+                "title": "Flytta mapp till annan @:terms.citizen{''}",
+                "hint": "Mappen {folder} flyttas med allt innehåll.",
+                "intervention": "Flytta till",
+                "folder": "Lägg i mapp",
+                "topLevel": "Översta nivån (ingen mapp)",
+                "archived": "arkiverad",
+                "move": "Flytta",
+                "moved": "Mappen har flyttats."
+            }
         },
         "editCitizen": "Redigera @.capitalize:terms.citizen{''}",
         "editCitizenForm": "Redigera borgerformular",
@@ -3821,6 +3832,16 @@
                 "type": "Typ",
                 "viewInterventionHourLog": "Visa logg över indsatstimer",
                 "work": "Arbetstid"
+            },
+            "overview": {
+                "title": "Översikt över timmarna",
+                "byType": "Vad tiden har använts till ({hours} t registrerat)",
+                "againstSchedule": "Schema mot registrerad tid",
+                "planned": "Schema",
+                "registered": "Registrerat",
+                "difference": "Skillnad",
+                "hint": "Minus betyder att färre timmar har registrerats än i schemat. Bara avslutade pass räknas. Körning räknas inte med.",
+                "withoutType": "Utan timtyp"
             },
             "byType": {
                 "title": "Timmar per typ:"
@@ -9576,6 +9597,27 @@
         "title": "Formularfeltkonfiguration"
     },
     "forms": {
+        "signature": {
+            "settingLabel": "Be om signatur",
+            "settingHint": "Den som fyller i formuläret signerar: namn, telefon, e-post och en signatur ritad med musen eller ett finger. Den kommer med i PDF:en.",
+            "title": "Signatur",
+            "hint": "Signera formuläret innan du sparar.",
+            "name": "Namn",
+            "phone": "Telefon",
+            "email": "E-post",
+            "drawHere": "Signera här med musen eller fingret",
+            "clear": "Rensa",
+            "required": "Fyll i ditt namn och signera innan du sparar.",
+            "signedBy": "Signerad av {name} {date}",
+            "signAgain": "Signera igen",
+            "keepSignature": "Behåll signaturen",
+            "logo": "Logotyp",
+            "logoHint": "Visas överst i formuläret och i dess PDF. Utan logotyp används er företagslogotyp.",
+            "logoUpload": "Ladda upp logotyp",
+            "logoChange": "Byt logotyp",
+            "logoRemove": "Ta bort logotyp",
+            "logoCompany": "Er företagslogotyp används."
+        },
         "community": {
             "sharedBadge": "Delad",
             "fromCommunityBadge": "Från CitizenOne-gemenskapen",
@@ -13585,6 +13627,7 @@
                 "portalPreviewMessagesCitizen": "Samtal med personalen",
                 "portalPreviewOverview": "Daglig översikt med anslagstavlan",
                 "portalPreviewDutySchedules": "De skift som planerats för dem",
+                "portalPreviewCalendarCitizen": "Sina egna bokningar, utan beskrivningar och interna anteckningar",
                 "portalPreviewSurveys": "Frågeformulär som tilldelats dem",
                 "portalPreviewProtocols": "Deras egen in- och utcheckning",
                 "portalNeverDrafts": "Journalanteckningar som är utkast",
@@ -25165,7 +25208,8 @@
                 "login": "Inloggningen till FMK kunde inte bekräftas. Försök igen.",
                 "organisation": "Ditt MitID Erhverv hör till en annan organisation. Logga in med MitID Erhverv för den här verksamheten.",
                 "sts": "FMK kunde inte utfärda ditt ID-kort. Försök igen om en stund."
-            }
+            },
+            "testReason": "Svar från NSP (visas bara i test): {reason}"
         },
         "consent": {
             "open": "Visa privatmarkerade läkemedel",
@@ -25539,7 +25583,6 @@
         "terms": "Jag har läst och accepterar CitizenOnes",
         "termsLink": "villkor",
         "sendCode": "Skicka kod till min e-post",
-        "codeHint": "Du bekräftar med en kod som vi skickar till din e-post.",
         "codeSent": "Vi har skickat en kod till {email}. Den gäller i 15 minuter.",
         "code": "Kod",
         "resendCode": "Skicka ny kod",
@@ -25596,15 +25639,13 @@
         },
         "mitid": {
             "accept": "Acceptera med MitID Erhverv",
-            "hint": "Du bekräftar med MitID Erhverv för {company}. Vi kontrollerar att CVR-numret stämmer.",
-            "useCode": "Har du inte MitID Erhverv? Bekräfta med en kod via mejl i stället",
-            "useMitId": "Använd MitID Erhverv i stället",
+            "hint": "Väljer du MitID Erhverv kontrollerar vi också att CVR-numret stämmer med {company}.",
             "accepted": "Erbjudandet är accepterat med MitID Erhverv.",
             "confirmed": "Bekräftat med MitID Erhverv för CVR {cvr}",
             "errors": {
-                "customer_offer_mitid_failed": "MitID Erhverv slutfördes inte. Försök igen, eller bekräfta med en kod via mejl.",
-                "customer_offer_mitid_cvr_mismatch": "Du loggade in med MitID Erhverv för ett annat CVR-nummer än företagets. Logga in för rätt företag, eller bekräfta med en kod via mejl.",
-                "customer_offer_mitid_unavailable": "Det går inte att acceptera med MitID Erhverv just nu. Bekräfta med en kod via mejl i stället.",
+                "customer_offer_mitid_failed": "MitID Erhverv slutfördes inte. Försök igen, eller acceptera med knappen.",
+                "customer_offer_mitid_cvr_mismatch": "Du loggade in med MitID Erhverv för ett annat CVR-nummer än företagets. Logga in för rätt företag, eller acceptera med knappen.",
+                "customer_offer_mitid_unavailable": "Det går inte att acceptera med MitID Erhverv just nu. Acceptera med knappen i stället.",
                 "customer_offer_changed": "Erbjudandet ändrades medan du var hos MitID. Gå igenom den nya versionen.",
                 "customer_offer_expired": "Erbjudandet har gått ut. Skriv till din kontakt på CitizenOne.",
                 "customer_offer_closed": "Erbjudandet kan inte längre accepteras."
@@ -25763,5 +25804,14 @@
             "failed": "Räkningen kunde inte skickas.",
             "provider": "Ydernummer:"
         }
+    },
+    "inquiryCaseLink": {
+        "title": "Personnumret finns redan",
+        "text": "Personnumret på förfrågan finns redan. Koppla förfrågan till den i stället för att skapa en dubblett.",
+        "link": "Koppla",
+        "archivedNote": "Arkiverad – öppnas igen",
+        "createNew": "Skapa ny ändå",
+        "linked": "Förfrågan har kopplats.",
+        "inquiryNumber": "Förfrågan nr {number}"
     }
 }

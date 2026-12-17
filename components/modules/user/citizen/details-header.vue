@@ -167,6 +167,14 @@
                                                 {{ $t('citizens.table.caseNumber') }}: {{ state.selectedCitizen.data.case_number }}
                                             </p>
                                         </Tooltip>
+                                        <!-- AW-2026-12233: back to the inquiries this intervention came from,
+                                             for those with the Inquiries page only. -->
+                                        <NuxtLink v-for="inquiry in state.linkedInquiries" :key="inquiry.uuid"
+                                            :to="`/inquiries/${inquiry.uuid}`"
+                                            class="inline-flex items-center gap-1 text-sm text-primary hover:underline tabular-nums">
+                                            <Icon name="ph:tray" class="size-4" aria-hidden="true" />
+                                            {{ $t('inquiryCaseLink.inquiryNumber', { number: inquiry.inquiry_number }) }}
+                                        </NuxtLink>
                                         <!-- Roadmap #643: journal number, who pays and the risk
                                              profile on every patient tab. Left out on the tooth
                                              chart, whose own strip already shows them. -->
@@ -536,6 +544,8 @@ import { showAttentionNote } from '@/utils/citizenNoteAttention'
 import { dentalRiskColor, hasDentalFacts, payerSummary } from '@/utils/dentalPatientFacts'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
+import { canOpenPage } from '@/composables/pageAccess'
+import { citizenInquiryService } from '@/components/api/user/CitizenInquiryService'
 
 const router = useRouter()
 const { formatDateToReadable } = useDatetimeFormatter()
@@ -628,7 +638,20 @@ const state = reactive({
     isTimelineLoading: false,
     arrivalDistance: 0,
     workingMinutes: 0,
+    linkedInquiries: [] as any[],
 })
+
+// AW-2026-12233: the inquiries this intervention was made from. Consultants and others without
+// the Inquiries page never ask, and the API refuses them anyway.
+async function fetchLinkedInquiries() {
+    if (!citizenUuid || !canOpenPage(userStore.getUser, 'Inquiries', 'inquiry_pipeline_enabled')) return
+    try {
+        const response = await citizenInquiryService.getInquiriesForCitizen(citizenUuid)
+        state.linkedInquiries = (response?.data ?? []).filter((inquiry: any) => inquiry.inquiry_number)
+    } catch {
+        state.linkedInquiries = []
+    }
+}
 // Patient portal status, shown as a chip on the header for clinics that run it.
 const hasPatientPortal = computed(() => !!userStore.getUser?.has_patient_app)
 const hasPortalAccess = computed(() => !!state.selectedCitizen?.data?.has_system_access)
@@ -750,6 +773,7 @@ const canEditCitizen = computed(() => userStore.getUser?.roles?.[0]?.name === 'A
     || !!userStore.user?.permissions?.find((p: any) => p.name === 'update_citizen'))
 
 onMounted(() => {
+    fetchLinkedInquiries()
     fetchCitizen()
     fetchCitizenFormFields()
     fetchFollowUpReminderCount()
