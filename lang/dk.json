@@ -5870,6 +5870,11 @@
     "contactUs": "Kontakt os",
     "create": "Opret",
     "customPages": {
+        "scoreLevels": {
+            "title": "Scoretrin (1-5)",
+            "hint": "Jeres egne navne for de fem trin, der bruges i journalnotater, planer og mål, behandlinger og statusser. Lad et felt stå tomt for at beholde standardteksten.",
+            "level": "Trin {n}"
+        },
         "customPages": "Ordliste",
         "editCustomPage": "Rediger brugerdefineret side",
         "wordListSuccessfullySaved": "Ordlisten blev gemt",
@@ -10935,7 +10940,8 @@
                 "inbox": "{count} mails flyttet til Indbakke",
                 "trash": "{count} mails flyttet til Papirkurv",
                 "archive": "{count} mails arkiveret"
-            }
+            },
+            "notMoved": "{count} af mailene kunne ikke flyttes. Listen er hentet igen."
         },
         "backToMail": "Tilbage til mailen"
     },
@@ -25074,7 +25080,8 @@
         },
         "error": {
             "title": "FMK kunne ikke nås",
-            "showingOlder": "Du ser medicinkortet, som det var {time}. Det er muligvis ikke det nyeste."
+            "showingOlder": "Du ser medicinkortet, som det var {time}. Det er muligvis ikke det nyeste.",
+            "refusedTitle": "Medicinkortet kan ikke vises"
         },
         "status": {
             "label": "Markeringer på medicinkortet",
@@ -25096,7 +25103,8 @@
             "withAuthorisation": "{name} (aut. {code})",
             "registeredBy": "registreret af {by}",
             "admittedTitle": "Borgeren er indlagt",
-            "relationTitle": "Tilknyttet: {type}"
+            "relationTitle": "Tilknyttet: {type}",
+            "authorisedBy": "autoriseret af {by}"
         },
         "medication": {
             "unnamed": "Lægemiddel uden navn",
@@ -25140,6 +25148,7 @@
             "pn": "PN",
             "status": {
                 "same": "Ens",
+                "differs": "Afviger",
                 "changed_in_fmk": "Ændret i FMK",
                 "only_fmk": "Kun i FMK",
                 "only_local": "Kun i CitizenOne",
@@ -25165,7 +25174,8 @@
                 "strength": "Styrke",
                 "reason": "Behandling mod",
                 "start": "Startdato",
-                "end": "Slutdato"
+                "end": "Slutdato",
+                "dosage": "Dosering"
             },
             "noValue": "ingen",
             "inFmk": "i FMK:",
@@ -25191,9 +25201,14 @@
             "jumpPrevious": "Forrige",
             "jumpNext": "Næste",
             "jumpPosition": "{at} af {count}",
-            "showWithdrawn": "Vis seponerede",
+            "showWithdrawn": "Vis seponerede og afsluttede",
             "withdrawnBy": "Seponeret i FMK af {by}",
-            "withdrawnHint": "Står medicinen stadig aktiv i CitizenOne, så stop den her også."
+            "withdrawnHint": "Står medicinen stadig aktiv i CitizenOne, så stop den her også.",
+            "maxPerDose": "Højst {amount} pr. gang",
+            "maxPerDay": "Højst {amount} pr. døgn",
+            "lastChanged": "Sidst ændret: FMK {fmk} · CitizenOne {local}",
+            "sameAsAbove": "Samme ordination i FMK som linjen ovenfor. Doseringen er både fast og efter behov.",
+            "takenOverCombined": "Doseringen i FMK er både fast og efter behov. Medicinen er derfor overtaget som to kladder. Udfyld doseringsplanen i begge, før den gives."
         },
         "details": {
             "intro": "Oplysningerne om ordinationen fra FMK. Koder står i parentes.",
@@ -25230,7 +25245,8 @@
             "prescriptions": "Recepter",
             "effectuations": "Udleveringer",
             "withdrawn": "Seponeret",
-            "followUp": "Kontroldatoer"
+            "followUp": "Kontroldatoer",
+            "reimbursementClause": "Klausuleret tilskud"
         },
         "open": "Fælles Medicinkort (FMK)",
         "openShort": "Hent fra FMK",
@@ -25289,7 +25305,8 @@
             "laterPeriods": "{count} senere doseringsperiode | {count} senere doseringsperioder",
             "vkaRepeats": "Ugeskemaet gentages",
             "vkaNotSpecifiedAfter": "Bemærk: Dosering herefter er ikke angivet",
-            "vkaEndPassed": "Doseringsslutdato er passeret"
+            "vkaEndPassed": "Doseringsslutdato er passeret",
+            "earlierPeriods": "{count} tidligere doseringsperiode | {count} tidligere doseringsperioder"
         },
         "effectuation": {
             "methods": {
@@ -25301,7 +25318,8 @@
             },
             "asOrdered": "Som ordineret",
             "packages": "{count} pakning | {count} pakninger",
-            "more": "Der er flere udleveringer i FMK, end der vises her."
+            "loadMore": "Vis flere",
+            "shownOf": "{shown} af {total} vises"
         },
         "prescription": {
             "valid": "Gyldig",
@@ -25396,7 +25414,10 @@
             "reason": "Årsag: {reason}",
             "cancel": "Fortryd",
             "cancelled": "Anmodningen er fortrudt.",
-            "drugMedication": "Ordination {id}"
+            "drugMedication": "Ordination {id}",
+            "orderLegend": "Bestilling",
+            "orderNow": "Bestil også på apoteket, når recepten er udstedt",
+            "orderedFrom": "Bestilles på {pharmacy}"
         },
         "basket": {
             "title": "Bestil fra apotek",
@@ -25450,6 +25471,44 @@
             "title": "Medicinkortet er ændret i FMK, siden du hentede det.",
             "text": "Intet er gemt eller sendt. Medicinkortet er hentet igen. Se ændringen, og prøv igen.",
             "dismiss": "Luk beskeden"
+        },
+        "order": {
+            "title": "Bestilt på apoteket",
+            "badge": "Apotek: {status}",
+            "orderedBy": "Bestilt af {by}",
+            "unknownPharmacy": "Apotek ikke angivet",
+            "requestWaiting": "Receptanmodning afventer lægen",
+            "unavailable": "Bestillinger og receptanmodninger kunne ikke vises."
+        },
+        "residual": {
+            "show": "Vis restmængde",
+            "left": "Rest: {amount} {unit}",
+            "dispensed": "udleveret {amount} {unit}"
+        },
+        "localList": {
+            "note": "Listen er jeres egen medicinplan i CitizenOne. Den er ikke hentet fra Fælles Medicinkort.",
+            "link": "Se Fælles Medicinkort",
+            "takenOver": "Overtaget fra Fælles Medicinkort"
+        },
+        "schedule": {
+            "caption": "Doseringsskema",
+            "dayColumn": "Dag",
+            "noTime": "Uden tidspunkt",
+            "times": {
+                "morning": "Morgen",
+                "noon": "Middag",
+                "evening": "Aften",
+                "night": "Nat"
+            },
+            "daily": "Hver dag",
+            "anyDay": "Efter behov",
+            "day": "Dag {number}",
+            "asNeeded": "efter behov",
+            "repeatsDaily": "Gentages hver dag",
+            "repeatsWeekly": "Gentages hver uge",
+            "repeatsEvery": "Gentages hver {count}. dag",
+            "notRepeated": "Gentages ikke",
+            "notRepeatedUntil": "Gentages ikke. Slutter {date}"
         }
     },
     "givenMedicineExport": {

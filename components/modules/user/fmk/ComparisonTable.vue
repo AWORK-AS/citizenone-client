@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import type { FmkRow, FmkRowStatus } from '@/types/fmk'
-import { fmkNeedsAction } from '@/utils/fmk'
+import { fmkNeedsAction, fmkShownStatus } from '@/utils/fmk'
 
 /**
  * FMK and CitizenOne side by side (FMK certification GK 3.1): FMK on the
@@ -16,22 +16,24 @@ import { fmkNeedsAction } from '@/utils/fmk'
 const props = defineProps<{ rows: FmkRow[], canEdit?: boolean, busyKey?: string | null, flashKey?: string | null, includeWithdrawn?: boolean, withdrawnPending?: boolean }>()
 const emit = defineEmits<{ details: [identifier: string], takeOver: [identifier: string], acknowledge: [identifier: string], openLocal: [uuid: string | null], toggleWithdrawn: [], requestPrescription: [identifier: string], addToBasket: [identifier: string] }>()
 
-type Filter = 'action' | 'all' | 'draft' | FmkRowStatus
+type ShownStatus = FmkRowStatus | 'differs'
+type Filter = 'action' | 'all' | 'draft' | ShownStatus
 
-const statusMeta: Record<FmkRowStatus, { icon: string, chip: string, bar: string, dot: string }> = {
+const statusMeta: Record<ShownStatus, { icon: string, chip: string, bar: string, dot: string }> = {
     changed_in_fmk: { icon: 'ph:arrows-clockwise', chip: 'bg-[#fefce8] text-[#854d0e] border-[#fde68a]', bar: 'border-l-[#eab308]', dot: 'bg-[#eab308]' },
+    differs: { icon: 'ph:not-equals', chip: 'bg-[#fefce8] text-[#854d0e] border-[#fde68a]', bar: 'border-l-[#eab308]', dot: 'bg-[#eab308]' },
     only_fmk: { icon: 'ph:arrow-left', chip: 'bg-[#eef4f9] text-[#0f4c75] border-[#bcd3e4]', bar: 'border-l-[#0f4c75]', dot: 'bg-[#0f4c75]' },
     withdrawn_in_fmk: { icon: 'ph:prohibit', chip: 'bg-[#f1f5f9] text-[#334155] border-[#cbd5e1]', bar: 'border-l-[#475569]', dot: 'bg-[#475569]' },
     missing_in_fmk: { icon: 'ph:warning', chip: 'bg-[#fef2f2] text-[#b91c1c] border-[#fecaca]', bar: 'border-l-[#dc2626]', dot: 'bg-[#dc2626]' },
     only_local: { icon: 'ph:arrow-right', chip: 'bg-[#f8fafc] text-[#475569] border-[#e2e8f0]', bar: 'border-l-[#94a3b8]', dot: 'bg-[#94a3b8]' },
     same: { icon: 'ph:check', chip: 'bg-[#f0faf9] text-[#1b6d8a] border-[#2dbab2]/40', bar: 'border-l-transparent', dot: 'bg-[#2dbab2]' },
 }
-const statusOrder = Object.keys(statusMeta) as FmkRowStatus[]
+const statusOrder = Object.keys(statusMeta) as ShownStatus[]
 
 const actionCount = computed(() => props.rows.filter(fmkNeedsAction).length)
 const draftCount = computed(() => props.rows.filter(r => r.local?.is_draft).length)
 const counts = computed(() => statusOrder
-    .map(status => ({ status, count: props.rows.filter(r => r.status === status).length }))
+    .map(status => ({ status, count: props.rows.filter(r => fmkShownStatus(r) === status).length }))
     .filter(c => c.count > 0))
 
 // Start where the work is; "Alle" is one click away.
@@ -42,7 +44,7 @@ const visibleRows = computed(() => {
     if (f === 'all') return props.rows
     if (f === 'action') return props.rows.filter(fmkNeedsAction)
     if (f === 'draft') return props.rows.filter(r => r.local?.is_draft)
-    return props.rows.filter(r => r.status === f)
+    return props.rows.filter(r => fmkShownStatus(r) === f)
 })
 
 // Turning on withdrawn ones shows them: they rarely need action, so "Kræver
@@ -88,7 +90,7 @@ function glowing(row: FmkRow): boolean {
 }
 
 function rowClass(row: FmkRow): string[] {
-    return ['border-l-4', statusMeta[row.status].bar, glowing(row) ? 'fmk-flash' : '']
+    return ['border-l-4', statusMeta[fmkShownStatus(row)].bar, glowing(row) ? 'fmk-flash' : '']
 }
 </script>
 
@@ -193,16 +195,21 @@ function rowClass(row: FmkRow): string[] {
         <TransitionGroup v-if="visibleRows.length" tag="ul" name="fmk-row" class="divide-y divide-[#e2e8f0] md:hidden">
             <li v-for="row in visibleRows" :key="row.key" :data-fmk-row="row.key" tabindex="-1"
                 class="space-y-3 px-4 py-4 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#2dbab2]" :class="rowClass(row)">
-                <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold" :class="statusMeta[row.status].chip">
-                    <Icon :name="statusMeta[row.status].icon" class="size-3.5" aria-hidden="true" />
-                    {{ $t(`fmk.compare.status.${row.status}`) }}
+                <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold" :class="statusMeta[fmkShownStatus(row)].chip">
+                    <Icon :name="statusMeta[fmkShownStatus(row)].icon" class="size-3.5" aria-hidden="true" />
+                    {{ $t(`fmk.compare.status.${fmkShownStatus(row)}`) }}
                 </span>
                 <div>
                     <p class="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748b]">
                         <span class="rounded-full bg-[#0f4c75] px-1.5 py-px text-[10px] normal-case tracking-normal text-white" translate="no">FMK</span>
                         {{ $t('fmk.compare.fmkColumn') }}
                     </p>
-                    <template v-if="row.fmk">
+                    <!-- GK 10.5: the PN half of a combined dosage, the same FMK medicine as the row above. -->
+                    <p v-if="row.fmk && row.fmk_repeated" class="text-sm text-[#1a2332]">
+                        <span class="font-semibold">{{ row.fmk.drug_name }}</span>
+                        <span class="block text-xs text-[#64748b]">{{ $t('fmk.compare.sameAsAbove') }}</span>
+                    </p>
+                    <template v-else-if="row.fmk">
                         <ModulesUserFmkMedicationSummary :medication="row.fmk" @details="emit('details', row.fmk.identifier)" />
                         <ModulesUserFmkRowActions :row="row" :canEdit="canEdit" :busy="busyKey === row.key"
                             @takeOver="emit('takeOver', $event)" @acknowledge="emit('acknowledge', $event)" @openLocal="emit('openLocal', $event)" @requestPrescription="emit('requestPrescription', $event)" @addToBasket="emit('addToBasket', $event)" />
@@ -243,7 +250,12 @@ function rowClass(row: FmkRow): string[] {
                     <tr v-for="row in visibleRows" :key="row.key" :data-fmk-row="row.key" tabindex="-1"
                         class="align-top focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#2dbab2]">
                         <td class="px-4 py-4 sm:px-6" :class="rowClass(row)">
-                            <template v-if="row.fmk">
+                            <!-- GK 10.5: the PN half of a combined dosage, the same FMK medicine as the row above. -->
+                            <p v-if="row.fmk && row.fmk_repeated" class="text-sm text-[#1a2332]">
+                                <span class="font-semibold">{{ row.fmk.drug_name }}</span>
+                                <span class="block text-xs text-[#64748b]">{{ $t('fmk.compare.sameAsAbove') }}</span>
+                            </p>
+                            <template v-else-if="row.fmk">
                                 <ModulesUserFmkMedicationSummary :medication="row.fmk" @details="emit('details', row.fmk.identifier)" />
                                 <ModulesUserFmkRowActions :row="row" :canEdit="canEdit" :busy="busyKey === row.key"
                                     @takeOver="emit('takeOver', $event)" @acknowledge="emit('acknowledge', $event)" @openLocal="emit('openLocal', $event)" @requestPrescription="emit('requestPrescription', $event)" @addToBasket="emit('addToBasket', $event)" />
@@ -255,9 +267,9 @@ function rowClass(row: FmkRow): string[] {
                         </td>
                         <td class="px-2 py-4 text-center" :class="glowing(row) ? 'fmk-flash' : ''">
                             <span class="inline-flex flex-col items-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-semibold leading-tight"
-                                :class="statusMeta[row.status].chip">
-                                <Icon :name="statusMeta[row.status].icon" class="size-4" aria-hidden="true" />
-                                {{ $t(`fmk.compare.status.${row.status}`) }}
+                                :class="statusMeta[fmkShownStatus(row)].chip">
+                                <Icon :name="statusMeta[fmkShownStatus(row)].icon" class="size-4" aria-hidden="true" />
+                                {{ $t(`fmk.compare.status.${fmkShownStatus(row)}`) }}
                             </span>
                         </td>
                         <td class="px-4 py-4 sm:px-6" :class="glowing(row) ? 'fmk-flash' : ''">

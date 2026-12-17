@@ -332,6 +332,7 @@ import { fileHelper } from '@/composables/fileHelper'
 import { groupMailsByDay } from '@/composables/useMailDayGroups'
 import { mailPreview } from '@/composables/useMailPreview'
 import type { Error } from '@/types'
+import { notMovedCount } from '@/utils/mailMoveOutcome'
 
 const compose = useMailCompose()
 const { successAlert } = useAlert()
@@ -613,6 +614,14 @@ async function moveMany(emails: any[], to: 'inbox' | 'trash' | 'archive') {
         const response = await mailSMTPService.moveMails(ids, { from: props.folder, to })
         const moved = (response?.data?.moved ?? []) as { id: string, new_id: string | null }[]
         const newIds = moved.map((m) => m.new_id).filter(Boolean) as string[]
+        // Only the mails that did move come back; any others (already gone, or
+        // refused by the mail server) were taken off the list above, so say so and
+        // read the folder again to bring them back.
+        const notMoved = notMovedCount(ids, moved)
+        if (notMoved > 0) {
+            state.error = { message: t('mail.select.notMoved', { count: notMoved }) } as any
+            fetchEmails(1)
+        }
         showUndo(emails.length === 1 ? t(`mail.folders.movedTo.${to}`) : t(`mail.select.movedMany.${to}`, { count: moved.length || emails.length }),
             newIds, to, newIds.length > 0)
     } catch (error: any) {

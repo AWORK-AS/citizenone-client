@@ -305,15 +305,16 @@ const serviceOptions = computed(() => (props.services || []).map((service: any) 
 })))
 
 // The select says "change" before it updates the model, so the new value is put
-// in place first. Only for dental clinics so far: for others the fields stay
-// empty on the first pick, as they did, until that is fixed for everyone.
+// in place first. Without it the first pick left the price empty and the
+// invoice was saved with the company's VAT rate and no subsidy.
 function pickService(line: any, uuid: any) {
-    if (isDental.value) line.service_uuid = uuid || null
+    line.service_uuid = uuid || null
     applyService(line)
 }
 
-function pickTemplate(uuid: any) {
-    if (isDental.value) state.templateUuid = uuid || null
+// Waits for the model, so the picker is emptied after it has been filled.
+async function pickTemplate() {
+    await nextTick()
     applyTemplate()
 }
 

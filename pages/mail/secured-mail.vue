@@ -62,7 +62,11 @@
                                             @switched="fetchEmailConfiguration" />
                                     </template>
                                 </ModulesUserMailSidebar>
-                                <div class="grow flex items-center justify-center" v-if="state.loading.isEmailsLoading">
+                                <!-- "Send e-mail" in the folder column opens the form here, as in the inbox. -->
+                                <div class="grow flex flex-col min-w-0 bg-white" v-if="compose.state.value.isOpen">
+                                    <ModulesUserMailComposePane @refreshSentEmails="refreshSecuredMails" />
+                                </div>
+                                <div class="grow flex items-center justify-center" v-else-if="state.loading.isEmailsLoading">
                                     <span class="text-lg">
                                         {{ t('mail.loading.loadingYourEmails') }}
                                     </span>
@@ -352,6 +356,7 @@ import { useI18n } from "vue-i18n"
 import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { fileHelper } from '@/composables/fileHelper'
 import type { Error } from '@/types'
+import { useMailCompose } from '@/composables/useMailCompose'
 
 const runtimeConfig = useRuntimeConfig()
 const userStore = useUserStore() as any
@@ -359,6 +364,7 @@ const { formatDateTimeToReadable } = useDatetimeFormatter()
 const { isImage, isExcel, isPdf, isPpt, isWord } = fileHelper()
 const { errorAlert } = useAlert()
 const { t } = useI18n()
+const compose = useMailCompose()
 
 const state = reactive({
     error: {} as Error,
@@ -435,6 +441,12 @@ async function fetchEmailConfiguration() {
     finally {
         state.loading.isEmailConfigurationLoading = false
     }
+}
+
+// A mail just sent is a secure mail too, so the list is loaded again from the top.
+function refreshSecuredMails() {
+    state.emails = []
+    fetchEmails(1)
 }
 
 async function fetchEmails(pageNumber: number) {

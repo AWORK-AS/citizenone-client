@@ -13,7 +13,7 @@ import { useAlert } from '@/composables/alert'
  * reason. Unhandled ones can be cancelled. Fetched when staff open it.
  */
 const props = defineProps<{ citizenUuid: string, medications: FmkDrugMedication[], canEdit?: boolean, cardVersion?: string | null }>()
-const emit = defineEmits<{ cardChanged: [] }>()
+const emit = defineEmits<{ cardChanged: [], changed: [] }>()
 
 const { t } = useI18n()
 const { by } = useFmkModifier()
@@ -43,6 +43,7 @@ async function cancel(r: FmkPrescriptionRequest) {
     try {
         await fMKService.cancelPrescriptionRequest(props.citizenUuid, r.identifier, props.cardVersion)
         successAlert(`${t('alert.success')}!`, t('fmk.request.cancelled'))
+        emit('changed')
         await load()
     } catch (cause: any) {
         if (cause?.code === 'fmk_card_changed') emit('cardChanged')
@@ -89,6 +90,7 @@ defineExpose({ load })
                     </p>
                     <p class="text-xs text-[#64748b]">{{ $t('fmk.request.sentTo', { to: receivers(r) }) }}<template v-if="r.created"> · {{ by(r.created) }}</template></p>
                     <p v-if="r.package_quantity" class="text-xs text-[#64748b]">{{ $t('fmk.request.asked', { quantity: r.package_quantity, number: r.package_number }) }}<template v-if="r.reiteration"> · {{ $t('fmk.prescription.reiterated', { number: r.reiteration.number, interval: r.reiteration.interval, unit: r.reiteration.unit ?? '' }) }}</template></p>
+                    <p v-if="r.order" class="text-xs text-[#64748b]">{{ $t('fmk.request.orderedFrom', { pharmacy: fmkOrganisation(r.order.pharmacy).name ?? '–' }) }}<template v-if="r.order.delivery.length"> · {{ r.order.delivery.join(', ') }}</template></p>
                     <p v-if="r.status === 'cancelled' && r.cancellation_reason" class="mt-1 text-xs font-semibold text-[#b91c1c]">{{ $t('fmk.request.reason', { reason: r.cancellation_reason }) }}<template v-if="r.cancelled_by"> · {{ by(r.cancelled_by) }}</template></p>
                 </div>
                 <button v-if="canEdit && r.status === 'unhandled'" type="button" :disabled="busy === r.identifier" @click="cancel(r)"
