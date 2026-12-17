@@ -5870,6 +5870,11 @@
     "contactUs": "Kontakt os",
     "create": "Opret",
     "customPages": {
+        "scoreLevels": {
+            "title": "Scoretrin (1-5)",
+            "hint": "Jeres egne navne for de fem trin, der bruges i journalnotater, planer og mål, behandlinger og statusser. Lad et felt stå tomt for at beholde standardteksten.",
+            "level": "Trin {n}"
+        },
         "customPages": "Ordliste",
         "editCustomPage": "Rediger brugerdefineret side",
         "wordListSuccessfullySaved": "Ordlisten blev gemt",

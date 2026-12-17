@@ -5870,6 +5870,11 @@
     "contactUs": "Kontakt oss",
     "create": "Skapa",
     "customPages": {
+        "scoreLevels": {
+            "title": "Poängnivåer (1-5)",
+            "hint": "Era egna namn på de fem nivåerna som används i journalanteckningar, planer och mål, behandlingar och statusar. Lämna ett fält tomt för att behålla standardtexten.",
+            "level": "Nivå {n}"
+        },
         "customPages": "Ordliste",
         "editCustomPage": "Redigera brugerdefineret sida",
         "wordListSuccessfullySaved": "Ordlistan sparades",

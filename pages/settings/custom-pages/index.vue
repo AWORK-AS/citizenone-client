@@ -94,6 +94,18 @@
                             v-model="terms.term_citizens_definite" />
                     </div>
                 </div>
+                <!-- Roadmap #191: the company's own names for the 1-5 score levels. Empty = the standard label. -->
+                <div class="border-t border-gray-100 pt-4" data-testid="score-level-terms">
+                    <h3 class="text-sm font-semibold text-gray-700">{{ $t('customPages.scoreLevels.title') }}</h3>
+                    <p class="text-xs text-gray-500 mt-1">{{ $t('customPages.scoreLevels.hint') }}</p>
+                    <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div v-for="(field, index) in SCORE_LEVEL_FIELDS" :key="field" class="space-y-1">
+                            <FormLabel :for="field" :label="$t('customPages.scoreLevels.level', { n: index + 1 })" />
+                            <FormTextField :id="field" :name="field"
+                                :placeholder="standardScoreLabel(index + 1)" v-model="terms[field]" />
+                        </div>
+                    </div>
+                </div>
                 <div class="flex justify-end">
                     <FormButton type="button" buttonStyle="primary" :disabled="terms.saving" @click="saveTerms">
                         {{ $t('save') }}
@@ -148,11 +160,20 @@ import { useUserStore } from '@/store/user'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
 import type { Error } from '@/types'
+import { SCORE_LEVEL_FIELDS, SCORE_LEVEL_KEYS } from '@/utils/scoreLevelTerms'
+import type { ScoreLevelOriginals } from '@/utils/scoreLevelTerms'
 
 const runtimeConfig = useRuntimeConfig()
 const userStore = useUserStore() as any
 const { successAlert } = useAlert()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+// Roadmap #191
+const scoreLevelOriginals = (useNuxtApp() as any).$scoreLevelOriginals as ScoreLevelOriginals | undefined
+// The standard label in the reader's language, as the placeholder: t() already gives the company's name.
+function standardScoreLabel(score: number): string {
+    return scoreLevelOriginals?.[String(locale.value)]?.[`plansandgoals.table.expectedLevels.${SCORE_LEVEL_KEYS[score - 1]}`] ?? ''
+}
 
 // Journal terminology overrides (moved here from company settings).
 const terms = reactive({
@@ -171,6 +192,11 @@ const terms = reactive({
     term_citizen_definite: '',
     term_citizens: '',
     term_citizens_definite: '',
+    term_score_1: '',
+    term_score_2: '',
+    term_score_3: '',
+    term_score_4: '',
+    term_score_5: '',
     saving: false,
 })
 
@@ -191,6 +217,7 @@ function loadTerms() {
     terms.term_citizen_definite = company?.term_citizen_definite ?? ''
     terms.term_citizens = company?.term_citizens ?? ''
     terms.term_citizens_definite = company?.term_citizens_definite ?? ''
+    for (const field of SCORE_LEVEL_FIELDS) terms[field] = company?.[field] ?? ''
 }
 
 // The layout's own fetchUser() (GET /user) runs unawaited on mount, so on a
@@ -218,6 +245,11 @@ async function saveTerms() {
             term_citizen_definite: terms.term_citizen_definite,
             term_citizens: terms.term_citizens,
             term_citizens_definite: terms.term_citizens_definite,
+            term_score_1: terms.term_score_1,
+            term_score_2: terms.term_score_2,
+            term_score_3: terms.term_score_3,
+            term_score_4: terms.term_score_4,
+            term_score_5: terms.term_score_5,
         }
         const response = await userService.updateCompanyTerminology(params)
         if (response?.data) {
