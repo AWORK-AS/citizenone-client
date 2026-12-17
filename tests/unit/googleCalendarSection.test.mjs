@@ -44,6 +44,19 @@ describe('google calendar section', () => {
             googleCalendarSection({ available: true, status: 'needs_reconnect', google_email: 'anna@gmail.com' }),
             { view: 'reconnect', email: 'anna@gmail.com' },
         )
+        assert.deepEqual(
+            googleCalendarSection({ available: true, status: 'needs_reconnect', google_email: null }),
+            { view: 'reconnect', email: null },
+            'the warning shows without a known email too',
+        )
+        assert.deepEqual(
+            googleCalendarSection({ data: { available: true, status: 'needs_reconnect', google_email: 'anna@gmail.com' } }),
+            { view: 'reconnect', email: 'anna@gmail.com' },
+        )
+    })
+
+    test('a reconnect the company has switched off since hides it', () => {
+        assert.deepEqual(googleCalendarSection({ available: false, status: 'needs_reconnect', google_email: 'anna@gmail.com' }), { view: 'hidden' })
     })
 
     test('reads the response inside a data envelope too', () => {

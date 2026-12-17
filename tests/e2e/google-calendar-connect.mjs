@@ -1,5 +1,5 @@
 /**
- * Browser E2E for Roadmap #655, ticket 01: the "Google Calendar" section in the
+ * Browser E2E for Roadmap #655, tickets 01 and 06: the "Google Calendar" section in the
  * "Subscribe to calendar" window (components/modules/user/my-calendar/modal-subscribe.vue).
  *
  * The three new endpoints are stubbed with route interception, so no Google
@@ -20,7 +20,9 @@
  *    the window shows "Connected as <email>" and a success toast.
  * 3. Connected: Disconnect asks for confirmation; Cancel sends nothing; confirming
  *    sends one POST to disconnect and the window shows Connect again.
- * 4. Reconnect: needs_reconnect shows the warning and a Reconnect button.
+ * 4. Reconnect (ticket 06): needs_reconnect shows the warning, a Reconnect button
+ *    and Disconnect; Reconnect opens the sign-in popup, and when the popup reports
+ *    success the window reloads the status and shows "Connected as <email>".
  * 5. The duty-schedule variant (Settings, Profile) never asks for the status
  *    and never shows the section.
  *
@@ -204,8 +206,21 @@ try {
         stub.status = { code: 200, body: NEEDS_RECONNECT }
         await openWindow(subscribeButton())
         check(`${where}: needs_reconnect shows the warning`, await section().getByText('Your access to Google has stopped').isVisible().catch(() => false))
-        check(`${where}: needs_reconnect shows Reconnect`, await section().locator('[data-testid="google-calendar-reconnect"]').isVisible().catch(() => false))
+        const reconnect = section().locator('[data-testid="google-calendar-reconnect"]')
+        check(`${where}: needs_reconnect shows Reconnect`, await reconnect.isVisible().catch(() => false))
+        check(`${where}: needs_reconnect still offers Disconnect`, await section().getByRole('button', { name: 'Disconnect' }).isVisible().catch(() => false))
         await page.screenshot({ path: `${SHOT}/gcal-${where}-05-reconnect.png` })
+
+        // 5) Reconnect opens the sign-in popup; after success the window reloads the status to connected.
+        const authBeforeReconnect = stub.authUrlCalls
+        const [reconnectPopup] = await Promise.all([page.waitForEvent('popup', { timeout: 10000 }), reconnect.click()])
+        await reconnectPopup.waitForEvent('close', { timeout: 15000 }).catch(() => {})
+        check(`${where}: Reconnect asks for the sign-in URL once`, stub.authUrlCalls === authBeforeReconnect + 1)
+        await page.waitForFunction(() => document.querySelector('[data-testid="google-calendar-section"]')?.getAttribute('data-view') === 'connected', null, { timeout: 10000 }).catch(() => {})
+        check(`${where}: after reconnecting the window shows connected (status reloaded)`, (await section().getAttribute('data-view').catch(() => null)) === 'connected')
+        check(`${where}: after reconnecting the warning is gone`, (await section().getByText('Your access to Google has stopped').count()) === 0)
+        check(`${where}: after reconnecting the account is shown`, await section().getByText(`Connected as ${EMAIL}`).isVisible().catch(() => false))
+        await page.screenshot({ path: `${SHOT}/gcal-${where}-06-reconnected.png` })
         await closeWindow()
     }
 
@@ -219,7 +234,7 @@ try {
         await page.getByRole('button', { name: 'Subscribe', exact: true }).waitFor({ state: 'visible', timeout: TIMEOUT })
     }, () => page.getByRole('button', { name: 'Subscribe', exact: true }))
 
-    // 5) The duty-schedule variant never shows the section.
+    // 6) The duty-schedule variant never shows the section.
     console.log('\nsettings/profile (duty schedule)')
     stub.status = { code: 200, body: CONNECTED }
     const callsBefore = stub.statusCalls
@@ -235,7 +250,7 @@ try {
         check('duty schedule: the window opened', await dialog().isVisible().catch(() => false))
         check('duty schedule: status is not requested', stub.statusCalls === callsBefore)
         check('duty schedule: no Google section', (await section().count()) === 0)
-        await page.screenshot({ path: `${SHOT}/gcal-profile-06-duty-schedule.png` })
+        await page.screenshot({ path: `${SHOT}/gcal-profile-07-duty-schedule.png` })
     } else {
         check('duty schedule: "Subscribe to my shifts" found on Settings, Profile', false, 'open it by hand and confirm there is no Google section')
     }
