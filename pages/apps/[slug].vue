@@ -10,8 +10,6 @@
                 <Breadcrumb :links="breadcrumbLinks" />
             </template>
 
-            <template #header>{{ app?.name || $t('apps.apps') }}</template>
-
             <LoadingSpinner :isActive="state.isLoading">
                 <Alert type="danger" :text="state.error?.message"
                     v-if="state.error?.message && state.error.message.length > 0" />
