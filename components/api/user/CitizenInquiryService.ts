@@ -57,6 +57,11 @@ class CitizenInquiryService extends BaseAPIService {
         return await this.request(`/user/citizen-inquiries/${inquiryUuid}/convert-inquiry`, 'POST', params)
     }
 
+    // Admins release an inquiry linked to the wrong intervention, so it can be converted again (AW-2026-12233).
+    async unlinkCitizen(inquiryUuid: string): Promise<any> {
+        return await this.request(`/user/citizen-inquiries/${inquiryUuid}/unlink-citizen`, 'PUT')
+    }
+
     // The inquiries an indsats came from (AW-2026-12233); only for those with the Inquiries page.
     async getInquiriesForCitizen(citizenUuid: string): Promise<any> {
         return await this.request(`/user/citizen-inquiries/for-citizen/${citizenUuid}`, 'GET')

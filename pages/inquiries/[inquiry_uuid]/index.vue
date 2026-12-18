@@ -61,6 +61,12 @@
                             <Icon name="ph:check" class="size-4" />
                             {{ tt('inquiries.table.status.convertedAsCitizen') }}
                         </span>
+                        <!-- AW-2026-12233: an admin releases an inquiry linked to the wrong intervention. -->
+                        <FormButton v-if="state.inquiry?.citizen_id && isAtLeast('Admin')" type="button" buttonStyle="cancel"
+                            :disabled="state.isUnlinking" @click="state.isUnlinkOpen = true">
+                            <Icon name="ph:link-break" class="size-4" />
+                            {{ $t('inquiryCaseLink.unlink') }}
+                        </FormButton>
                     </div>
                 </div>
 
@@ -256,6 +262,10 @@
                 @close="state.isExistingCitizenOpen = false"
                 @link="(uuid: string) => convert({ citizen_uuid: uuid })"
                 @createNew="convert({ create_new: true })" />
+            <DialogConfirmation :isModalOpen="state.isUnlinkOpen" :title="$t('inquiryCaseLink.unlinkTitle')"
+                :message="$t('inquiryCaseLink.unlinkText', { name: linkedCitizenName })"
+                :confirmLabel="$t('inquiryCaseLink.unlink')"
+                @close="state.isUnlinkOpen = false" @confirm="unlink()" />
         </NuxtLayout>
     </div>
 </template>
@@ -301,6 +311,8 @@ const state = reactive({
     isExistingCitizenOpen: false,
     existingCitizens: [] as any[],
     isConverting: false,
+    isUnlinkOpen: false,
+    isUnlinking: false,
     isEditOpen: false,
     isLostOpen: false,
     pendingLostSlug: '' as string,
@@ -501,5 +513,26 @@ async function convert(params: { citizen_uuid?: string, create_new?: boolean } =
         }
     }
     state.isConverting = false
+}
+
+// The intervention the inquiry is on, as the unlink dialog names it.
+const linkedCitizenName = computed(() => {
+    const citizen = state.inquiry?.citizen
+    const name = [citizen?.firstname, citizen?.lastname].filter(Boolean).join(' ')
+
+    return citizen?.case_number ? `${name} (${citizen.case_number})` : name
+})
+
+// AW-2026-12233: nothing is removed from the intervention it leaves; the dialog says so.
+async function unlink() {
+    state.isUnlinking = true
+    try {
+        await citizenInquiryService.unlinkCitizen(inquiryUuid)
+        await fetchAll()
+        successAlert(`${t('alert.success')}!`, t('inquiryCaseLink.unlinked'))
+    } catch (error: any) {
+        errorAlert(t('alert.warning'), error?.message ?? t('alert.somethingWentWrong'))
+    }
+    state.isUnlinking = false
 }
 </script>

@@ -25882,12 +25882,16 @@
         }
     },
     "inquiryCaseLink": {
-        "title": "Fødselsnummeret finnes allerede",
-        "text": "Fødselsnummeret på henvendelsen finnes allerede. Koble henvendelsen til den i stedet for å opprette en dublett.",
-        "link": "Koble til",
+        "title": "Eksisterende @:terms.citizen{''} funnet",
+        "text": "Fødselsnummeret på henvendelsen finnes allerede på en eksisterende @:terms.citizen{''}. Vil dere koble henvendelsen til den eksisterende @:terms.citizen{''} i stedet for å opprette en ny? Velg \"Opprett ny likevel\" hvis henvendelsen skal være en egen @:terms.citizen{''}.",
+        "link": "Koble til eksisterende @:terms.citizen{''}",
         "archivedNote": "Arkivert – åpnes igjen",
         "createNew": "Opprett ny likevel",
-        "linked": "Henvendelsen er koblet til.",
-        "inquiryNumber": "Henvendelse nr. {number}"
+        "linked": "Henvendelsen er koblet til den eksisterende @:terms.citizen{''}.",
+        "inquiryNumber": "Henvendelse nr. {number}",
+        "unlink": "Fjern kobling",
+        "unlinkTitle": "Fjern kobling",
+        "unlinkText": "Henvendelsen frigjøres fra {name}, slik at den kan konverteres igjen. Notater, dokumenter og parter som ble kopiert ved koblingen, blir ikke fjernet fra {name}. Gå gjennom dem og slett det som ikke hører til.",
+        "unlinked": "Koblingen er fjernet. Henvendelsen kan nå konverteres igjen."
     }
 }
