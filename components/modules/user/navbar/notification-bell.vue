@@ -212,6 +212,8 @@ const MEDICATION_TYPES = [
 function getCategory(type: string): string {
     if (!type) return 'other'
     if (type.toLowerCase().includes('customeroffer')) return 'customer_offer'
+    // FMK ordered, paid or ready: the link says where (invoices, guide, app page).
+    if (type.toLowerCase().includes('fmksetup')) return 'fmk_setup'
     // FindSocialeTilbud.dk connected or ended the company's connection from its
     // own side (FstConnectedFromFstNotification, FstDisconnectedFromFstNotification).
     // Disconnected first, so the check never depends on substring order.
@@ -280,6 +282,7 @@ const categoryStyles: Record<string, { bg: string; icon: string; color: string }
     reminder: { bg: 'bg-primary/10', icon: 'ph:alarm', color: 'text-primary' },
     plan_goal: { bg: 'bg-secondary/10', icon: 'ph:target', color: 'text-secondary' },
     customer_offer: { bg: 'bg-secondary/10', icon: 'ph:handshake', color: 'text-secondary' },
+    fmk_setup: { bg: 'bg-secondary/10', icon: 'ph:pill', color: 'text-secondary' },
     fst_connected: { bg: 'bg-secondary/10', icon: 'ph:plugs-connected', color: 'text-secondary' },
     fst_disconnected: { bg: 'bg-accent-orange/10', icon: 'ph:plugs', color: 'text-accent-orange' },
     other: { bg: 'bg-gray-100', icon: 'ph:dots-three', color: 'text-gray-500' },
@@ -556,8 +559,9 @@ async function handleNotifClick(notif: any) {
         navigateTo(offerUuid ? `/offers/${offerUuid}` : '/offers')
         return
     }
-    // FindSocialeTilbud.dk connected or ended the connection: to its settings page.
-    if (['fst_connected', 'fst_disconnected'].includes(getCategory(notif.type))) {
+    // FMK ordered, paid or ready, or FindSocialeTilbud.dk connected or ended the
+    // connection: to the page the notification links to.
+    if (['fmk_setup', 'fst_connected', 'fst_disconnected'].includes(getCategory(notif.type))) {
         if (!notif.read_at) {
             try {
                 await notificationService.markSystemNotificationAsRead(notif.id)
@@ -569,7 +573,7 @@ async function handleNotifClick(notif: any) {
             }
         }
         state.isOpen = false
-        navigateTo(notif.data?.content?.link ?? '/settings/fst')
+        navigateTo(notif.data?.content?.link ?? (getCategory(notif.type) === 'fmk_setup' ? '/settings/fmk-setup' : '/settings/fst'))
         return
     }
     // Roadmap #201: a new bulletin board post opens the board.

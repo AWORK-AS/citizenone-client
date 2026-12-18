@@ -1366,21 +1366,10 @@
         "authorizationDenied": "Authorization was denied",
         "buyMoreLicenses": "Buy more licenses",
         "fmkOrder": {
-            "setupName": "FMK setup",
-            "payNow": "Setup, one time",
-            "invoiceFee": "Invoice fee",
-            "cardFee": "Service fee",
-            "orderAndPay": "Order and pay",
-            "orderByInvoice": "Order by invoice",
-            "ordering": "Ordering ...",
-            "orderNote": "You pay for the setup now. The price per staff member only starts once FMK is set up and ready for you. We cannot promise a date.",
-            "orderedTitle": "FMK is ordered",
-            "orderedBody": "We are setting up FMK. Follow the guide to get your part done.",
-            "awaitingBody": "Pay the invoice for the setup, and the guide opens.",
             "openGuide": "Open the guide",
             "payInvoice": "Go to invoices",
-            "adminCanOrder": "Your administrator can order FMK for the company.",
-            "failed": "FMK could not be ordered. Please try again."
+            "awaitingBody": "Pay the invoice, and the guide opens.",
+            "byOffer": "You pay by invoice. Contact us and we will send you an offer for FMK with setup and licences."
         },
         "categories": {
             "all": "All apps",
@@ -14589,9 +14578,9 @@
         },
         "fmkSetup": {
             "title": "Get started with FMK",
-            "intro": "This is what you need to do while we set up FMK. We will write when FMK is ready, and only then do you pay per staff member.",
-            "payFirst": "FMK is ordered. Pay the invoice for the setup, and the guide opens here.",
-            "notOrdered": "The guide opens once you have ordered FMK.",
+            "intro": "Here is what you need to do so your staff can use FMK.",
+            "payFirst": "FMK is ordered. Pay the invoice, and the guide opens here.",
+            "notOrdered": "The guide opens once you have bought FMK.",
             "seeApp": "See the FMK app",
             "question": "Will staff without their own authorisation use FMK?",
             "questionHint": "For example social educators. Do not count nurses and others with their own Danish health authorisation. SEB, the healthcare user administration, finds their authorisation itself.",
@@ -14621,10 +14610,7 @@
             },
             "waitToSend": "Please wait before sending the form. We will write when you can send it.",
             "doneTitle": "Your part is done",
-            "doneBody": "We will write when FMK is ready. Then you choose how many staff members should have access.",
-            "liveTitle": "FMK is ready",
-            "liveBody": "Choose how many staff members should have access.",
-            "chooseLicences": "Choose licences"
+            "doneBody": "If you buy more licences later, remember to give new staff without authorisation access in SEB."
         },
         "webreq": {
             "title": "WebReq",
@@ -16259,6 +16245,7 @@
                 "allCollecting": "Every agreement is collecting"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Growth",
                 "overview": "Overview",
                 "report": "Report",
@@ -16390,6 +16377,7 @@
                 "kindPlan": "Plan",
                 "kindAddOn": "Add-on",
                 "kindApp": "App",
+                "kindOneTime": "One-time purchase",
                 "kindOther": "Other",
                 "filterProduct": "Product: {name}",
                 "allTypes": "All types",
@@ -16831,8 +16819,7 @@
             "announcements": "Messages",
             "today": "Today",
             "meetings": "Meetings",
-            "offers": "Offers",
-            "fmk": "FMK"
+            "offers": "Offers"
         },
         "teamRoles": {
             "pageTitle": "Roles",
@@ -25864,7 +25851,8 @@
         },
         "writeToMe": "Write to me",
         "goToAccept": "Go to accept",
-        "goToPay": "Go to payment"
+        "goToPay": "Go to payment",
+        "fmkSetup": "FMK setup, one time"
     },
     "treatmentsOverview": {
         "pageTitle": "Treatments",
