@@ -69,6 +69,13 @@ async function load() {
     try {
         const response = await fMKService.getSettings()
         fill((response?.data ?? response) as Settings)
+        // Ordered but not bought yet: the setup guide is what there is to do.
+        if (!loaded.value?.app_active) {
+            const setup = await fMKService.getSetup().catch(() => null)
+            if (['ordered', 'awaiting_payment'].includes(setup?.data?.status)) {
+                await navigateTo('/settings/fmk-setup', { replace: true })
+            }
+        }
     } catch (cause: any) {
         error.value = cause?.message ?? String(cause)
     } finally {

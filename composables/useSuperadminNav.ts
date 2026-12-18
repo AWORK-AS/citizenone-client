@@ -51,6 +51,7 @@ export const superadminNav: SuperadminNavGroups = {
         { name: 'Offers', label: 'superadmin.sidebar.offers', href: '/superadmin/offers', icon: 'ph:paper-plane-tilt', permission: 'view_financials', badge: 'offerMessages', routes: ['superadmin-offers'] },
         { name: 'Meetings', label: 'superadmin.sidebar.meetings', href: '/superadmin/meetings', icon: 'ph:video-camera', permission: null, routes: ['superadmin-meetings', 'superadmin-meetings-uuid'] },
         { name: 'Nps', label: 'superadmin.sidebar.nps', href: '/superadmin/nps', icon: 'ph:smiley', permission: 'view_companies', routes: ['superadmin-nps'] },
+        { name: 'Fmk', label: 'superadmin.sidebar.fmk', href: '/superadmin/fmk', icon: 'ph:pill', permission: 'view_companies', routes: ['superadmin-fmk'] },
         { name: 'SupportAccess', label: 'superadmin.sidebar.supportAccess', href: '/superadmin/support-access', icon: 'ph:lock-key', permission: 'impersonate_users', routes: ['superadmin-support-access'] },
     ],
     okonomi: [

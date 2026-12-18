@@ -109,6 +109,15 @@ class FMKService extends BaseAPIService {
         return await this.request(`/user/fmk-login/session/role`, 'POST', { key })
     }
 
+    // "Get started with FMK": the setup guide for the company's admins.
+    async getSetup(): Promise<any> {
+        return await this.request(`/user/fmk-setup`, 'GET')
+    }
+
+    async saveSetup(answers: object): Promise<any> {
+        return await this.request(`/user/fmk-setup`, 'PUT', answers)
+    }
+
     async getSettings(): Promise<any> {
         return await this.request(`/user/fmk-settings`, 'GET')
     }

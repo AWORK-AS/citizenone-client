@@ -1366,11 +1366,19 @@
         "authorizationDenied": "Autorisation blev afvist",
         "buyMoreLicenses": "Køb flere licenser",
         "fmkOrder": {
-            "order": "Bestil FMK",
+            "setupName": "Opsætning af FMK",
+            "payNow": "Opsætning, én gang",
+            "invoiceFee": "Fakturagebyr",
+            "cardFee": "Servicegebyr",
+            "orderAndPay": "Bestil og betal",
+            "orderByInvoice": "Bestil på faktura",
             "ordering": "Bestiller ...",
-            "orderNote": "I betaler først, når FMK er sat op og klar til jer.",
+            "orderNote": "I betaler opsætningen nu. Betalingen pr. medarbejder begynder først, når FMK er sat op og klar til jer. Vi kan ikke love en dato.",
             "orderedTitle": "FMK er bestilt",
-            "orderedBody": "Tak for jeres bestilling. Vi klargør og opsætter jeres FMK-integration. Vi kontakter jer, når den er klar.",
+            "orderedBody": "Vi er ved at sætte FMK op. Følg guiden, så er jeres del på plads.",
+            "awaitingBody": "Betal fakturaen for opsætningen, så åbner guiden.",
+            "openGuide": "Åbn guiden",
+            "payInvoice": "Gå til fakturaer",
             "adminCanOrder": "Jeres administrator kan bestille FMK til virksomheden.",
             "failed": "FMK kunne ikke bestilles. Prøv igen."
         },
@@ -14579,6 +14587,45 @@
             "emailPlaceholder": "fx medicin{'@'}jeres-tilbud.dk",
             "idMissing": "Der mangler et CVR-nummer, en SOR-kode eller et ydernummer. Uden det kan FMK ikke bruges."
         },
+        "fmkSetup": {
+            "title": "Kom i gang med FMK",
+            "intro": "Her er det, I skal gøre, mens vi sætter FMK op. Vi skriver, når FMK er klar, og først derefter betaler I pr. medarbejder.",
+            "payFirst": "FMK er bestilt. Betal fakturaen for opsætningen, så åbner guiden her.",
+            "notOrdered": "Guiden åbner, når I har bestilt FMK.",
+            "seeApp": "Se FMK-appen",
+            "question": "Skal medarbejdere uden egen autorisation bruge FMK?",
+            "questionHint": "Det kan fx være pædagoger. Sygeplejersker og andre med egen autorisation skal ikke tælles med. SEB, sundhedsvæsenets brugerstyring, finder selv deres autorisation.",
+            "yes": "Ja, vi har medarbejdere uden autorisation",
+            "no": "Nej, alle har deres egen autorisation",
+            "formTitle": "Blanketten til SEB",
+            "formHint": "Medarbejdere uden autorisation får deres rolle i SEB. Derfor skal jeres virksomhed oprettes der med en blanket.",
+            "getForm": "Hent blanketten hos Digital Sundhed Danmark",
+            "readGuide": "Læs, hvordan I udfylder den",
+            "steps": {
+                "administrator_ready": {
+                    "title": "Vælg en brugeradministrator",
+                    "body": "Det er den medarbejder, der skal give jeres kolleger adgang i SEB. Find medarbejderens RID-nummer i MitID Erhverv."
+                },
+                "form_ready": {
+                    "title": "Udfyld blanketten og skriv under",
+                    "body": "Den sikkerhedsansvarlige hos jer skriver under. Gem blanketten hos jer selv."
+                },
+                "form_sent": {
+                    "title": "Send blanketten til SEB",
+                    "body": "Send den til servicedesk{'@'}sundhedsdata.dk."
+                },
+                "seb_created": {
+                    "title": "SEB har oprettet jer",
+                    "body": "Jeres brugeradministrator kan nu give kollegerne adgang i SEB."
+                }
+            },
+            "waitToSend": "Vent med at sende blanketten. Vi skriver, når I må sende den.",
+            "doneTitle": "Jeres del er på plads",
+            "doneBody": "Vi skriver til jer, når FMK er klar. Så vælger I, hvor mange medarbejdere der skal have adgang.",
+            "liveTitle": "FMK er klar",
+            "liveBody": "Vælg, hvor mange medarbejdere der skal have adgang.",
+            "chooseLicences": "Vælg licenser"
+        },
         "webreq": {
             "title": "WebReq",
             "subtitle": "Bestil laboratorieprøver i WebReq fra borgeren i CitizenOne, og hold styr på de svar, I venter på.",
@@ -16784,7 +16831,8 @@
             "announcements": "Beskeder",
             "today": "I dag",
             "meetings": "Møder",
-            "offers": "Tilbud"
+            "offers": "Tilbud",
+            "fmk": "FMK"
         },
         "teamRoles": {
             "pageTitle": "Roller",
