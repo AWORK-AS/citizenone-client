@@ -49,10 +49,9 @@ export function useAppActivation(options: { checkoutContainerId: string, onTrial
             return
         }
 
-        // FMK's one-time setup is bought before its licences, on its own page.
-        // The list may not carry fmk_status, so anything short of 'live' goes
-        // there; the page itself asks with isFmkSetup.
-        if (app?.generic_name === 'fmk' && app?.fmk_status !== 'live' && !app?.user_activated && !app?.isFmkSetup) {
+        // FMK is bought on its own page, which knows whether the setup is paid
+        // and whether the company pays by invoice (then a seller sends an offer).
+        if (app?.generic_name === 'fmk' && !app?.fmk_setup) {
             navigateTo('/apps/fmk')
 
             return
@@ -130,7 +129,7 @@ export function useAppActivation(options: { checkoutContainerId: string, onTrial
         }
 
         mountCheckout(response?.paymentId, (result: any) => {
-            navigateTo(`/apps/purchased-successfully?paymentId=${result?.paymentId}&category=${app?.category?.slug ?? ''}&exclude=${app?.uuid ?? ''}${app?.isFmkSetup ? '&next=fmk-setup' : ''}`)
+            navigateTo(`/apps/purchased-successfully?paymentId=${result?.paymentId}&category=${app?.category?.slug ?? ''}&exclude=${app?.uuid ?? ''}${app?.generic_name === 'fmk' ? '&next=fmk-setup' : ''}`)
         })
     }
 

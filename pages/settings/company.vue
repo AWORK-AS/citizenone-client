@@ -833,6 +833,29 @@
                                 </div>
                                 <p class="text-xs text-gray-500">{{ tt('treatmentPhotosSettings.enableHint') }}</p>
                             </div>
+                            <!-- Roadmap #252: the forecast beside each day in the calendar and duty schedule. -->
+                            <div class="space-y-1" data-testid="weather-settings">
+                                <div class="flex items-center gap-x-2">
+                                    <FormSwitch :value="state.formCompany.weather_enabled"
+                                        @toggleSwitch="state.formCompany.weather_enabled = !state.formCompany.weather_enabled" :label="$t('weatherForecast.settingsEnable')" />
+                                    <p>{{ $t('weatherForecast.settingsEnable') }}</p>
+                                </div>
+                                <p class="text-xs text-gray-500">{{ $t('weatherForecast.settingsHint') }}</p>
+                                <div v-if="state.formCompany.weather_enabled" class="mt-2 max-w-xl space-y-1">
+                                    <p class="text-sm font-medium text-gray-900">{{ $t('weatherForecast.place') }}</p>
+                                    <p class="text-xs text-gray-500">{{ $t('weatherForecast.placeHint') }}</p>
+                                    <FormAddressAutocomplete id="company-weather-place" name="company-weather-place"
+                                        :modelValue="state.formCompany.weather_place ?? ''"
+                                        :coords="state.formCompany.weather_latitude !== null ? { lat: state.formCompany.weather_latitude, lng: state.formCompany.weather_longitude } : null"
+                                        :showConfirmation="true"
+                                        @update:modelValue="(value: string) => state.formCompany.weather_place = value"
+                                        @select="(place: any) => { state.formCompany.weather_latitude = place.lat; state.formCompany.weather_longitude = place.lng }"
+                                        @clear="state.formCompany.weather_latitude = null; state.formCompany.weather_longitude = null" />
+                                    <p v-if="state.formCompany.weather_latitude === null" class="text-xs text-amber-700">
+                                        {{ $t('weatherForecast.placeMissing') }}
+                                    </p>
+                                </div>
+                            </div>
                             <div class="space-y-1 flex items-center gap-x-2">
                                 <FormSwitch :value="state.formCompany.quick_risk_assessment_enabled"
                                     @toggleSwitch="state.formCompany.quick_risk_assessment_enabled = !state.formCompany.quick_risk_assessment_enabled" :label="$t('settings.company.form.quickRiskAssessment')" />
@@ -1319,6 +1342,8 @@ import { useCompanyStore } from '@/store/company'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
+import { clearWeatherCache } from '@/composables/useWeather'
+import { weatherPlaceParams } from '@/utils/weather'
 
 const isDesktopApp = useIsDesktopApp()
 
@@ -1565,7 +1590,7 @@ function toggleMatchDocument(type: string) {
 
 const CERTIFICATE_SKIP_STATUSES = ['permanent', 'temporary', 'substitute', 'consultant', 'hourly']
 
-const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.care_hours_delete_disabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.auto_ai_for_new_employees, state.formCompany.assign_citizens_include_archived])
+const otherSwitches = computed(() => [state.formCompany.quick_risk_assessment_enabled, state.formCompany.one_journal_note_per_day_enabled, state.formCompany.register_transport_enabled, state.formCompany.social_og_boligstyrelsen, state.formCompany.missing_note_reminder_enabled, state.formCompany.booking_note_notifications_enabled, state.formCompany.certificate_reminder_all_recipients_enabled, state.formCompany.calendar_done_creates_care_hours_enabled, state.formCompany.care_hour_payroll_lock_enabled, state.formCompany.citizen_calendar_shift_enabled, state.formCompany.hide_citizen_rates_from_staff_enabled, state.formCompany.requests_to_manager_enabled, state.formCompany.match_includes_do_not_contact, state.formCompany.patient_forms_tab_hidden, state.formCompany.care_hour_types_enabled, state.formCompany.care_hours_delete_disabled, state.formCompany.contact_weekly_hours_enabled, state.formCompany.registration_mileage_requires_transport_enabled, state.formCompany.registration_mileage_per_indsats_enabled, state.formCompany.expense_citizen_required_enabled, state.formCompany.epikrise_enabled, state.formCompany.treatment_photos_enabled, state.formCompany.weather_enabled, state.formCompany.auto_ai_for_new_employees, state.formCompany.assign_citizens_include_archived])
 const otherCount = computed(() => otherSwitches.value.filter(Boolean).length)
 // Out of every switch counted above plus the two note switches (was a fixed 9).
 const otherTotal = computed(() => otherSwitches.value.length + 2)
@@ -1622,6 +1647,10 @@ const state = reactive({
         discharge_notification_days: 30,
         epikrise_enabled: false,
         treatment_photos_enabled: false,
+        weather_enabled: false,
+        weather_place: '' as string,
+        weather_latitude: null as number | null,
+        weather_longitude: null as number | null,
         missing_note_reminder_enabled: false,
         booking_note_notifications_enabled: false,
         calendar_note_required_enabled: false,
@@ -1856,6 +1885,10 @@ watch(() => userStore.getUser, (newValue: any) => {
             discharge_notification_days: newValue?.company?.discharge_notification_days ?? 30,
             epikrise_enabled: newValue?.company?.epikrise_enabled === true,
             treatment_photos_enabled: newValue?.company?.treatment_photos_enabled === true,
+            weather_enabled: newValue?.company?.weather_enabled === true,
+            weather_place: newValue?.company?.weather_place ?? '',
+            weather_latitude: newValue?.company?.weather_latitude ?? null,
+            weather_longitude: newValue?.company?.weather_longitude ?? null,
             missing_note_reminder_enabled: newValue?.company?.missing_note_reminder_enabled === true,
             booking_note_notifications_enabled: newValue?.company?.booking_note_notifications_enabled === true,
             calendar_note_required_enabled: newValue?.company?.calendar_note_required_enabled === true,
@@ -2172,6 +2205,9 @@ async function submitForm() {
                 discharge_notification_days: Number(state.formCompany.discharge_notification_days) || 30,
                 epikrise_enabled: state.formCompany.epikrise_enabled,
                 treatment_photos_enabled: state.formCompany.treatment_photos_enabled,
+                // Roadmap #252: a place only counts with a point picked from the list.
+                weather_enabled: state.formCompany.weather_enabled,
+                ...weatherPlaceParams(state.formCompany),
                 missing_note_reminder_enabled: state.formCompany.missing_note_reminder_enabled,
                 booking_note_notifications_enabled: state.formCompany.booking_note_notifications_enabled,
                 calendar_note_required_enabled: state.formCompany.calendar_note_required_enabled,
@@ -2264,6 +2300,7 @@ async function submitForm() {
                     currentUser.company = { ...currentUser.company, ...response.data }
                     userStore.setUser(currentUser)
                 }
+                clearWeatherCache()
                 await saveUseOfForceChoice()
                 // After the company is stored, so its fresh roles are the ones kept.
                 await saveDisplayRoles()

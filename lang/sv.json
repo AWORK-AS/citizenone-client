@@ -868,7 +868,11 @@
                 "absenceSuccessfullyUpdated": "Frånvaro uppdaterad",
                 "newAbsenceSuccessfullySaved": "Nytt frånvaro sparad"
             },
-            "name": "Namn"
+            "name": "Namn",
+            "timeSpanOptional": "Tidsperiod (valfritt)",
+            "from": "Från",
+            "to": "Till",
+            "endAfterStart": "Sluttiden måste vara efter starttiden."
         },
         "markAsAbsent": "Markera som frånvarande",
         "newAbsence": "Nytt frånvaro",
@@ -884,7 +888,9 @@
                 "deleteAbsenceConfirmation": "Är du säker på att du vill radera detta frånvaro"
             },
             "name": "Namn"
-        }
+        },
+        "addAnotherAbsence": "Lägg till ytterligare frånvaro",
+        "removeAbsence": "Ta bort denna frånvaro"
     },
     "attendance": {
         "absenceReason": "Frånvaroorsak",
@@ -1366,21 +1372,10 @@
         "authorizationDenied": "Auktorisation har avvisats",
         "buyMoreLicenses": "Köp fler licenser",
         "fmkOrder": {
-            "setupName": "Installation av FMK",
-            "payNow": "Installation, en gång",
-            "invoiceFee": "Fakturaavgift",
-            "cardFee": "Serviceavgift",
-            "orderAndPay": "Beställ och betala",
-            "orderByInvoice": "Beställ mot faktura",
-            "ordering": "Beställer ...",
-            "orderNote": "Ni betalar installationen nu. Priset per medarbetare börjar först när FMK är installerat och klart för er. Vi kan inte lova ett datum.",
-            "orderedTitle": "FMK är beställt",
-            "orderedBody": "Vi håller på att installera FMK. Följ guiden så är er del klar.",
-            "awaitingBody": "Betala fakturan för installationen, så öppnas guiden.",
             "openGuide": "Öppna guiden",
             "payInvoice": "Gå till fakturor",
-            "adminCanOrder": "Er administratör kan beställa FMK till företaget.",
-            "failed": "FMK kunde inte beställas. Försök igen."
+            "awaitingBody": "Betala fakturan, så öppnas guiden.",
+            "byOffer": "Ni betalar mot faktura. Kontakta oss så skickar vi en offert på FMK med installation och licenser."
         },
         "categories": {
             "all": "Alla appar",
@@ -4350,7 +4345,10 @@
                     "F",
                     "L",
                     "S"
-                ]
+                ],
+                "pausedMedicines": "Pausad",
+                "pausedUntil": "Pausad till {date}",
+                "pausedNoNextPeriod": "Pausad – ingen ny behandlingsperiod"
             },
             "relevantHelpLinksForWorkingWithMedicine": {
                 "hereYouWillFindRelevantLinks": "Här finder du relevanta länkar, där kan hjälpa dig i ditt arbete med medicin",
@@ -14584,9 +14582,9 @@
         },
         "fmkSetup": {
             "title": "Kom i gång med FMK",
-            "intro": "Det här ska ni göra medan vi installerar FMK. Vi skriver när FMK är klart, och först då betalar ni per medarbetare.",
-            "payFirst": "FMK är beställt. Betala fakturan för installationen, så öppnas guiden här.",
-            "notOrdered": "Guiden öppnas när ni har beställt FMK.",
+            "intro": "Här är det ni behöver göra så att era medarbetare kan använda FMK.",
+            "payFirst": "FMK är beställt. Betala fakturan, så öppnas guiden här.",
+            "notOrdered": "Guiden öppnas när ni har köpt FMK.",
             "seeApp": "Se FMK-appen",
             "question": "Ska medarbetare utan egen legitimation använda FMK?",
             "questionHint": "Det kan till exempel vara socialpedagoger. Räkna inte med sjuksköterskor och andra med egen dansk legitimation. SEB, den danska vårdens användaradministration, hittar själv deras legitimation.",
@@ -14616,10 +14614,7 @@
             },
             "waitToSend": "Vänta med att skicka blanketten. Vi skriver när ni får skicka den.",
             "doneTitle": "Er del är klar",
-            "doneBody": "Vi skriver till er när FMK är klart. Då väljer ni hur många medarbetare som ska ha åtkomst.",
-            "liveTitle": "FMK är klart",
-            "liveBody": "Välj hur många medarbetare som ska ha åtkomst.",
-            "chooseLicences": "Välj licenser"
+            "doneBody": "Köper ni fler licenser senare, kom ihåg att ge nya medarbetare utan legitimation åtkomst i SEB."
         },
         "webreq": {
             "title": "WebReq",
@@ -16251,6 +16246,7 @@
                 "allCollecting": "Alla avtal debiteras"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Tillväxt",
                 "overview": "Översikt",
                 "report": "Rapport",
@@ -16382,6 +16378,7 @@
                 "kindPlan": "Paket",
                 "kindAddOn": "Tillägg",
                 "kindApp": "App",
+                "kindOneTime": "Engångsköp",
                 "kindOther": "Övrigt",
                 "filterProduct": "Produkt: {name}",
                 "allTypes": "Alla typer",
@@ -16821,8 +16818,7 @@
             "announcements": "Meddelanden",
             "today": "Idag",
             "meetings": "Möten",
-            "offers": "Offerter",
-            "fmk": "FMK"
+            "offers": "Offerter"
         },
         "emailTemplates": {
             "title": "E-postmallar",
@@ -25779,7 +25775,8 @@
         },
         "writeToMe": "Skriv till mig",
         "goToAccept": "Gå till godkännande",
-        "goToPay": "Gå till betalning"
+        "goToPay": "Gå till betalning",
+        "fmkSetup": "Installation av FMK, en gång"
     },
     "treatmentsOverview": {
         "pageTitle": "Behandlingar",
@@ -25889,5 +25886,30 @@
         "createNew": "Skapa ny ändå",
         "linked": "Förfrågan har kopplats.",
         "inquiryNumber": "Förfrågan nr {number}"
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Åska",
+            "snow": "Snö",
+            "sleet": "Snöblandat regn",
+            "rain": "Regn",
+            "fog": "Dimma",
+            "cloudy": "Mulet",
+            "partlycloudy": "Halvklart",
+            "clear": "Klart",
+            "unknown": "Väder"
+        },
+        "wind": "vind {speed} m/s",
+        "rain": "{mm} mm nederbörd",
+        "hourlyTitle": "Vädret under dagen",
+        "credit": "Väderdata: MET Norway",
+        "settingsTitle": "Väderprognos i kalender och schema",
+        "settingsEnable": "Visa prognosen vid varje dag i kalendern och schemat",
+        "settingsHint": "Visar ikon och högsta/lägsta temperatur för ungefär de kommande 9 dagarna. Välj platsen vädret gäller.",
+        "place": "Plats för vädret",
+        "placeHint": "Välj en adress. Avdelningar kan ha en egen plats.",
+        "placeMissing": "Välj en plats, annars visas inget väder.",
+        "departmentPlace": "Plats för vädret (valfritt)",
+        "departmentPlaceHint": "Tomt = företagets plats används."
     }
 }

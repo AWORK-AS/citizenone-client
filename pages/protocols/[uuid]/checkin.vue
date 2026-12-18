@@ -89,7 +89,9 @@
                                     <span v-else-if="participant.status === 'absent'"
                                         class="text-[#CC3B2D] font-medium">
                                         ✗ {{ $t('protocols.table.status.absent') }}
-                                        <span v-if="participant.absence?.name"> — {{ participant.absence.name }}</span>
+                                        <!-- Roadmap #200: every absence of the day, with its time span. -->
+                                        <span v-if="participant.absences?.length"> — {{ absencesLabel(participant) }}</span>
+                                        <span v-else-if="participant.absence?.name"> — {{ participant.absence.name }}</span>
                                     </span>
                                     <span v-else class="text-[#8891A4]">{{ $t('attendance.notRegistered') }}</span>
                                 </p>
@@ -237,7 +239,7 @@ async function markAttended(participant: any) {
         await citizenProtocolService.checkInCitizen(participant.uuid, params)
         const idx = state.participants.findIndex(p => p.uuid === participant.uuid)
         if (idx !== -1) {
-            state.participants[idx] = { ...state.participants[idx], status: 'attended', absence: null }
+            state.participants[idx] = { ...state.participants[idx], status: 'attended', absence: null, absences: [] }
         }
     } catch (error: any) {
         state.error = error
@@ -259,6 +261,8 @@ async function confirmAbsent(formData: any) {
             status: 'absent'
         } as any
         if (formData?.absence) params.absence_uuid = formData.absence
+        if (formData?.start_time) params.start_time = formData.start_time
+        if (formData?.end_time) params.end_time = formData.end_time
         await citizenProtocolService.checkOutCitizen(state.selectedParticipant.uuid, params)
         await fetchParticipants()
     } catch (error: any) {
@@ -266,5 +270,18 @@ async function confirmAbsent(formData: any) {
     }
     state.loadingUuid = null
     state.selectedParticipant = null
+}
+
+// "Doctor (09:00–11:00), Sick" for a day with several absences.
+function absencesLabel(participant: any) {
+    return (participant.absences ?? [])
+        .map((registration: any) => {
+            const name = registration?.absence?.name ?? ''
+            const span = registration?.start_time || registration?.end_time
+                ? ` (${registration.start_time ?? ''}–${registration.end_time ?? ''})`
+                : ''
+            return `${name}${span}`
+        })
+        .join(', ')
 }
 </script>

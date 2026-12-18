@@ -46,7 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import { weatherCurve, weatherIcon, type WeatherHour } from '@/composables/infoScreen'
+import { weatherCurve, type WeatherHour } from '@/composables/infoScreen'
+import { weatherIcon } from '@/utils/weather'
 
 const props = defineProps<{
     weather: { now: { temperature: number; symbol: string | null }; hours: WeatherHour[] }

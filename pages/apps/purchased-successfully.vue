@@ -61,6 +61,7 @@
 import { appService } from '@/components/api/user/AppService'
 import { useAppTours } from '@/composables/useAppTours'
 import { userService } from '@/components/api/user/UserService'
+import { fmkGuideAfterPurchase } from '@/composables/fmkSetup'
 import { useUserStore } from '@/store/user'
 import type { Error } from '@/types'
 
@@ -137,8 +138,8 @@ async function validateSubscription() {
         await appService.validatePurchase(paymentId)
         await refreshUser()
 
-        // FMK's setup is paid: the guide is the next thing to do.
-        if (router?.currentRoute?.value?.query?.next === 'fmk-setup') {
+        // FMK bought: the guide is the next thing to do, for an administrator.
+        if (fmkGuideAfterPurchase(router?.currentRoute?.value?.query?.next, (useUserStore() as any).getUser?.roles)) {
             await navigateTo('/settings/fmk-setup')
 
             return

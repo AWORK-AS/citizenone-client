@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import { departmentService } from '@/components/api/user/DepartmentService'
+import { weatherPlaceParams } from '@/utils/weather'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { Error } from '@/types'
@@ -86,6 +87,9 @@ async function fetchDepartment() {
                 city: response?.data?.city ?? '',
                 phone: response?.data?.phone ?? '',
                 minimum_staff_count: response?.data?.minimum_staff_count ?? '',
+                weather_place: response?.data?.weather_place ?? '',
+                weather_latitude: response?.data?.weather_latitude ?? null,
+                weather_longitude: response?.data?.weather_longitude ?? null,
             }
             response?.data?.shifts?.forEach((shift: any) => {
                 state.formDepartment.shift_type_uuid.push(shift.uuid)
@@ -110,6 +114,8 @@ async function updateDepartment(departmentDetails: any) {
             city: departmentDetails.city || null,
             phone: departmentDetails.phone || null,
             minimum_staff_count: departmentDetails.minimum_staff_count || null,
+            // Roadmap #252: a place only counts with a point picked from the list.
+            ...weatherPlaceParams(departmentDetails),
         }
         const response = await departmentService.updateDepartment(departmentUuid, params)
         if (response.data) {

@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import { departmentService } from '@/components/api/user/DepartmentService'
+import { weatherPlaceParams } from '@/utils/weather'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { Error } from '@/types'
@@ -78,6 +79,8 @@ async function saveDepartment(departmentDetails: any) {
             city: departmentDetails.city || null,
             phone: departmentDetails.phone || null,
             minimum_staff_count: departmentDetails.minimum_staff_count || null,
+            // Roadmap #252: a place only counts with a point picked from the list.
+            ...weatherPlaceParams(departmentDetails),
         }
         const response = await departmentService.saveDepartment(params)
         if (response.data) {

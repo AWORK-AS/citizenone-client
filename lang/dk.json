@@ -868,7 +868,11 @@
                 "absenceSuccessfullyUpdated": "Fravær opdateret med succes",
                 "newAbsenceSuccessfullySaved": "Nyt fravær gemt med succes"
             },
-            "name": "Navn"
+            "name": "Navn",
+            "timeSpanOptional": "Tidsrum (valgfrit)",
+            "from": "Fra",
+            "to": "Til",
+            "endAfterStart": "Sluttidspunktet skal være efter starttidspunktet."
         },
         "markAsAbsent": "Markér som fraværende",
         "newAbsence": "Nyt fravær",
@@ -884,7 +888,9 @@
                 "deleteAbsenceConfirmation": "Er du sikker på, at du vil slette dette fravær"
             },
             "name": "Navn"
-        }
+        },
+        "addAnotherAbsence": "Tilføj endnu et fravær",
+        "removeAbsence": "Fjern dette fravær"
     },
     "attendance": {
         "absenceReason": "Fraværsårsag",
@@ -1366,21 +1372,10 @@
         "authorizationDenied": "Autorisation blev afvist",
         "buyMoreLicenses": "Køb flere licenser",
         "fmkOrder": {
-            "setupName": "Opsætning af FMK",
-            "payNow": "Opsætning, én gang",
-            "invoiceFee": "Fakturagebyr",
-            "cardFee": "Servicegebyr",
-            "orderAndPay": "Bestil og betal",
-            "orderByInvoice": "Bestil på faktura",
-            "ordering": "Bestiller ...",
-            "orderNote": "I betaler opsætningen nu. Betalingen pr. medarbejder begynder først, når FMK er sat op og klar til jer. Vi kan ikke love en dato.",
-            "orderedTitle": "FMK er bestilt",
-            "orderedBody": "Vi er ved at sætte FMK op. Følg guiden, så er jeres del på plads.",
-            "awaitingBody": "Betal fakturaen for opsætningen, så åbner guiden.",
             "openGuide": "Åbn guiden",
             "payInvoice": "Gå til fakturaer",
-            "adminCanOrder": "Jeres administrator kan bestille FMK til virksomheden.",
-            "failed": "FMK kunne ikke bestilles. Prøv igen."
+            "awaitingBody": "Betal fakturaen, så åbner guiden.",
+            "byOffer": "I betaler på faktura. Kontakt os, så sender vi et tilbud på FMK med opsætning og licenser."
         },
         "categories": {
             "all": "Alle apps",
@@ -4350,7 +4345,10 @@
                     "F",
                     "L",
                     "S"
-                ]
+                ],
+                "pausedMedicines": "På pause",
+                "pausedUntil": "På pause til {date}",
+                "pausedNoNextPeriod": "På pause – ingen ny behandlingsperiode"
             },
             "relevantHelpLinksForWorkingWithMedicine": {
                 "hereYouWillFindRelevantLinks": "Her finder du relevante links, der kan hjælpe dig i dit arbejde med medicin",
@@ -14589,9 +14587,9 @@
         },
         "fmkSetup": {
             "title": "Kom i gang med FMK",
-            "intro": "Her er det, I skal gøre, mens vi sætter FMK op. Vi skriver, når FMK er klar, og først derefter betaler I pr. medarbejder.",
-            "payFirst": "FMK er bestilt. Betal fakturaen for opsætningen, så åbner guiden her.",
-            "notOrdered": "Guiden åbner, når I har bestilt FMK.",
+            "intro": "Her er det, I skal gøre, så jeres medarbejdere kan bruge FMK.",
+            "payFirst": "FMK er bestilt. Betal fakturaen, så åbner guiden her.",
+            "notOrdered": "Guiden åbner, når I har købt FMK.",
             "seeApp": "Se FMK-appen",
             "question": "Skal medarbejdere uden egen autorisation bruge FMK?",
             "questionHint": "Det kan fx være pædagoger. Sygeplejersker og andre med egen autorisation skal ikke tælles med. SEB, sundhedsvæsenets brugerstyring, finder selv deres autorisation.",
@@ -14621,10 +14619,7 @@
             },
             "waitToSend": "Vent med at sende blanketten. Vi skriver, når I må sende den.",
             "doneTitle": "Jeres del er på plads",
-            "doneBody": "Vi skriver til jer, når FMK er klar. Så vælger I, hvor mange medarbejdere der skal have adgang.",
-            "liveTitle": "FMK er klar",
-            "liveBody": "Vælg, hvor mange medarbejdere der skal have adgang.",
-            "chooseLicences": "Vælg licenser"
+            "doneBody": "Køber I flere licenser senere, så husk at give nye medarbejdere uden autorisation adgang i SEB."
         },
         "webreq": {
             "title": "WebReq",
@@ -16259,6 +16254,7 @@
                 "allCollecting": "Alle aftaler opkræves"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Vækst",
                 "overview": "Overblik",
                 "report": "Rapport",
@@ -16390,6 +16386,7 @@
                 "kindPlan": "Pakke",
                 "kindAddOn": "Tilkøb",
                 "kindApp": "App",
+                "kindOneTime": "Engangskøb",
                 "kindOther": "Andet",
                 "filterProduct": "Produkt: {name}",
                 "allTypes": "Alle typer",
@@ -16831,8 +16828,7 @@
             "announcements": "Beskeder",
             "today": "I dag",
             "meetings": "Møder",
-            "offers": "Tilbud",
-            "fmk": "FMK"
+            "offers": "Tilbud"
         },
         "teamRoles": {
             "pageTitle": "Roller",
@@ -25864,7 +25860,8 @@
         },
         "writeToMe": "Skriv til mig",
         "goToAccept": "Gå til accept",
-        "goToPay": "Gå til betaling"
+        "goToPay": "Gå til betaling",
+        "fmkSetup": "Opsætning af FMK, én gang"
     },
     "treatmentsOverview": {
         "pageTitle": "Behandlinger",
@@ -25974,5 +25971,30 @@
         "createNew": "Opret ny alligevel",
         "linked": "Henvendelsen er tilknyttet.",
         "inquiryNumber": "Henvendelse nr. {number}"
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Torden",
+            "snow": "Sne",
+            "sleet": "Slud",
+            "rain": "Regn",
+            "fog": "Tåge",
+            "cloudy": "Overskyet",
+            "partlycloudy": "Delvis skyet",
+            "clear": "Klart",
+            "unknown": "Vejr"
+        },
+        "wind": "vind {speed} m/s",
+        "rain": "{mm} mm nedbør",
+        "hourlyTitle": "Vejret i løbet af dagen",
+        "credit": "Vejrdata: MET Norway",
+        "settingsTitle": "Vejrudsigt i kalender og vagtplan",
+        "settingsEnable": "Vis vejrudsigten ved hver dag i kalenderen og vagtplanen",
+        "settingsHint": "Viser ikon og højeste/laveste temperatur for de næste ca. 9 dage. Vælg det sted, vejret skal gælde for.",
+        "place": "Sted for vejret",
+        "placeHint": "Vælg en adresse. Afdelinger kan have deres eget sted.",
+        "placeMissing": "Vælg et sted, ellers vises der ikke noget vejr.",
+        "departmentPlace": "Sted for vejret (valgfrit)",
+        "departmentPlaceHint": "Tom = virksomhedens sted bruges."
     }
 }

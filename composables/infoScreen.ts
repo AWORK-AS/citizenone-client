@@ -83,21 +83,7 @@ export function timelinePercent(minutes: number, range: { start: number; end: nu
     return Math.min(100, Math.max(0, percent))
 }
 
-/** MET Norway symbol codes (e.g. "partlycloudy_day") to Phosphor icons. */
-export function weatherIcon(symbol: string | null | undefined): string {
-    if (!symbol) return 'ph:thermometer-simple'
-    const night = symbol.endsWith('_night') || symbol.endsWith('_polartwilight')
-    const base = symbol.replace(/_(day|night|polartwilight)$/, '')
-    if (base.includes('thunder')) return 'ph:cloud-lightning'
-    if (base.includes('snow')) return 'ph:snowflake'
-    if (base.includes('sleet')) return 'ph:cloud-snow'
-    if (base.includes('rain')) return 'ph:cloud-rain'
-    if (base === 'fog') return 'ph:cloud-fog'
-    if (base === 'cloudy') return 'ph:cloud'
-    if (base === 'partlycloudy' || base === 'fair') return night ? 'ph:cloud-moon' : 'ph:cloud-sun'
-    if (base === 'clearsky') return night ? 'ph:moon-stars' : 'ph:sun'
-    return 'ph:cloud'
-}
+// weatherIcon moved to utils/weather.ts (shared with the calendar, Roadmap #252).
 
 export interface WeatherHour {
     time: string
