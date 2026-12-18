@@ -296,6 +296,11 @@
                                         <dt class="text-xs text-slate-500">{{ term('caseworker', $t('citizens.form.primaryCaseworker')) }}</dt>
                                         <dd class="mt-0.5 text-sm text-slate-800">{{ primaryCaseworkerName }}</dd>
                                     </div>
+                                    <!-- Paragraf / indsatstype, when the company shows it under "Borgerens visning". -->
+                                    <div v-if="interventionTypeLabel && showsCitizenField('Intervention type')" data-testid="citizen-intervention-type">
+                                        <dt class="text-xs text-slate-500">{{ $t('citizens.form.interventionType') }}</dt>
+                                        <dd class="mt-0.5 text-sm text-slate-800">{{ interventionTypeLabel }}</dd>
+                                    </div>
                                     <div v-if="state.selectedCitizen?.data?.date_admitted && hasDateAdmittedAccess()">
                                         <dt class="text-xs text-slate-500">{{ $t('citizens.form.dateAdmitted') }}</dt>
                                         <dd class="mt-0.5 text-sm text-slate-800">{{ formatDateToReadable(state.selectedCitizen?.data?.date_admitted) }}</dd>
@@ -596,6 +601,12 @@ watch(noteContentRef, (el) => {
     }
 }, { flush: 'post' })
 onBeforeUnmount(() => noteResizeObserver?.disconnect())
+
+// The citizen's paragraph / intervention type, as the citizen list shows it.
+const interventionTypeLabel = computed(() => {
+    const section = state.selectedCitizen?.data?.section
+    return section?.label || section?.name || ''
+})
 
 const DETAILS_KEY = 'citizenHeader.showDetails'
 
