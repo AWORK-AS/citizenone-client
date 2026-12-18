@@ -13,16 +13,15 @@ const onlySeb = ref(false)
 
 const STATUS: Record<string, string> = {
     awaiting_payment: 'Venter på betaling',
-    ordered: 'Under opsætning',
-    live: 'Klar',
+    ordered: 'Købt'
 }
 
 const shown = computed(() => onlySeb.value ? rows.value.filter((row) => row.needs_seb_form) : rows.value)
 const tiles = computed(() => [
-    { label: 'Har bestilt', value: rows.value.length },
+    { label: 'Har købt', value: rows.value.filter((row) => row.status === 'ordered').length },
     { label: 'Skal oprettes i SEB', value: rows.value.filter((row) => row.needs_seb_form === true).length },
     { label: 'Har ikke svaret', value: rows.value.filter((row) => row.needs_seb_form === null && row.status !== 'awaiting_payment').length },
-    { label: 'Klar', value: rows.value.filter((row) => row.status === 'live').length },
+    { label: 'Venter på betaling', value: rows.value.filter((row) => row.status === 'awaiting_payment').length },
 ])
 
 function formatDate(iso: string | null): string {
@@ -49,7 +48,7 @@ onMounted(async () => {
 
             <div class="space-y-5 p-1">
                 <ModulesSuperadminDashboardTab />
-                <ModulesSuperadminPageHeader title="FMK" subtitle="Kunder, der har bestilt FMK, og hvor langt de er med opsætningen." />
+                <ModulesSuperadminPageHeader title="FMK" subtitle="Kunder, der har købt FMK, og hvor langt de er med guiden." />
                 <Alert v-if="error" type="danger" :text="error" />
 
                 <LoadingSpinner :isActive="loading">
@@ -74,7 +73,7 @@ onMounted(async () => {
                                     <th class="px-4 py-3 font-medium">CVR</th>
                                     <th class="px-4 py-3 font-medium">Status</th>
                                     <th class="px-4 py-3 font-medium">SEB</th>
-                                    <th class="px-4 py-3 font-medium">Bestilt</th>
+                                    <th class="px-4 py-3 font-medium">Købt</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line">

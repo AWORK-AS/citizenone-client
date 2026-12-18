@@ -4,7 +4,7 @@
  * authorisation will use FMK; SEB finds an authorisation by itself at sign-in.
  */
 export type FmkSetupState = {
-    status: 'none' | 'awaiting_payment' | 'ordered' | 'live'
+    status: 'none' | 'awaiting_payment' | 'ordered'
     needs_seb_form: boolean | null
     form_open: boolean
     administrator_ready_at: string | null

@@ -1366,21 +1366,10 @@
         "authorizationDenied": "Auktorisation har avvisats",
         "buyMoreLicenses": "Köp fler licenser",
         "fmkOrder": {
-            "setupName": "Installation av FMK",
-            "payNow": "Installation, en gång",
-            "invoiceFee": "Fakturaavgift",
-            "cardFee": "Serviceavgift",
-            "orderAndPay": "Beställ och betala",
-            "orderByInvoice": "Beställ mot faktura",
-            "ordering": "Beställer ...",
-            "orderNote": "Ni betalar installationen nu. Priset per medarbetare börjar först när FMK är installerat och klart för er. Vi kan inte lova ett datum.",
-            "orderedTitle": "FMK är beställt",
-            "orderedBody": "Vi håller på att installera FMK. Följ guiden så är er del klar.",
-            "awaitingBody": "Betala fakturan för installationen, så öppnas guiden.",
             "openGuide": "Öppna guiden",
             "payInvoice": "Gå till fakturor",
-            "adminCanOrder": "Er administratör kan beställa FMK till företaget.",
-            "failed": "FMK kunde inte beställas. Försök igen."
+            "awaitingBody": "Betala fakturan, så öppnas guiden.",
+            "byOffer": "Ni betalar mot faktura. Kontakta oss så skickar vi en offert på FMK med installation och licenser."
         },
         "categories": {
             "all": "Alla appar",
@@ -14584,9 +14573,9 @@
         },
         "fmkSetup": {
             "title": "Kom i gång med FMK",
-            "intro": "Det här ska ni göra medan vi installerar FMK. Vi skriver när FMK är klart, och först då betalar ni per medarbetare.",
-            "payFirst": "FMK är beställt. Betala fakturan för installationen, så öppnas guiden här.",
-            "notOrdered": "Guiden öppnas när ni har beställt FMK.",
+            "intro": "Här är det ni behöver göra så att era medarbetare kan använda FMK.",
+            "payFirst": "FMK är beställt. Betala fakturan, så öppnas guiden här.",
+            "notOrdered": "Guiden öppnas när ni har köpt FMK.",
             "seeApp": "Se FMK-appen",
             "question": "Ska medarbetare utan egen legitimation använda FMK?",
             "questionHint": "Det kan till exempel vara socialpedagoger. Räkna inte med sjuksköterskor och andra med egen dansk legitimation. SEB, den danska vårdens användaradministration, hittar själv deras legitimation.",
@@ -14616,10 +14605,7 @@
             },
             "waitToSend": "Vänta med att skicka blanketten. Vi skriver när ni får skicka den.",
             "doneTitle": "Er del är klar",
-            "doneBody": "Vi skriver till er när FMK är klart. Då väljer ni hur många medarbetare som ska ha åtkomst.",
-            "liveTitle": "FMK är klart",
-            "liveBody": "Välj hur många medarbetare som ska ha åtkomst.",
-            "chooseLicences": "Välj licenser"
+            "doneBody": "Köper ni fler licenser senare, kom ihåg att ge nya medarbetare utan legitimation åtkomst i SEB."
         },
         "webreq": {
             "title": "WebReq",
@@ -25780,7 +25766,8 @@
         },
         "writeToMe": "Skriv till mig",
         "goToAccept": "Gå till godkännande",
-        "goToPay": "Gå till betalning"
+        "goToPay": "Gå till betalning",
+        "fmkSetup": "Installation av FMK, en gång"
     },
     "treatmentsOverview": {
         "pageTitle": "Behandlingar",
