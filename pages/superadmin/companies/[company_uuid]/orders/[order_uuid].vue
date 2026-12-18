@@ -227,6 +227,10 @@
                                             <span class="text-ink-body">{{ $t('superadmin.companyOrders.planCredit') }}</span>
                                             <span class="tabular-nums">−{{ dkk(order.quote.plan_credit) }}</span>
                                         </li>
+                                        <li v-if="order.quote.setup > 0" class="flex justify-between gap-3" data-testid="order-fmk-setup">
+                                            <span class="text-ink-body">{{ $t('offers.fmkSetup') }}</span>
+                                            <span class="tabular-nums">{{ dkk(order.quote.setup) }}</span>
+                                        </li>
                                         <li v-if="order.quote.fee > 0" class="flex justify-between gap-3">
                                             <span class="text-ink-body">{{ $t(order.offer_setup?.pays_by_card ? 'superadmin.companies.licenseOverview.grant.billingBox.cardFee' : 'superadmin.companies.licenseOverview.grant.billingBox.fee') }}</span>
                                             <span class="tabular-nums">{{ dkk(order.quote.fee) }}</span>

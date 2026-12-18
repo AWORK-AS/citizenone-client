@@ -10,8 +10,6 @@
                 <Breadcrumb :links="breadcrumbLinks" />
             </template>
 
-            <template #header>{{ app?.name || $t('apps.apps') }}</template>
-
             <LoadingSpinner :isActive="state.isLoading">
                 <Alert type="danger" :text="state.error?.message"
                     v-if="state.error?.message && state.error.message.length > 0" />
@@ -79,44 +77,18 @@
                                 v-if="app.url_field" @click="openPartner(app.url_field)">
                                 {{ $t('apps.goToPartner') }}
                             </FormButton>
-                            <!-- FMK in two parts: the one-time setup is bought first and opens the
-                                 guide; the licences are bought once a superadmin marks it live. -->
-                            <template v-else-if="fmkPending">
-                                <div v-if="app.fmk_status === 'ordered' || app.fmk_status === 'awaiting_payment'" role="status"
-                                    class="space-y-1 rounded-xl border border-[#2dbab2] bg-[#f0faf9] p-3 text-sm">
-                                    <p class="font-semibold text-primary">{{ $t('apps.fmkOrder.orderedTitle') }}</p>
+                            <!-- FMK is bought like any app, setup included. An invoice customer gets
+                                 an offer from a seller; a seller's card order waits for its payment. -->
+                            <template v-else-if="fmkWaitsForSeller">
+                                <div role="status" class="space-y-1 rounded-xl border border-[#2dbab2] bg-[#f0faf9] p-3 text-sm">
                                     <p class="text-gray-700">
-                                        {{ app.fmk_status === 'ordered' ? $t('apps.fmkOrder.orderedBody') : $t('apps.fmkOrder.awaitingBody') }}
+                                        {{ app.fmk_status === 'awaiting_payment' ? $t('apps.fmkOrder.awaitingBody') : $t('apps.fmkOrder.byOffer') }}
                                     </p>
                                 </div>
-                                <FormButton v-if="isFmkAdmin && app.fmk_status === 'ordered'" type="button" buttonStyle="primary"
-                                    class="w-full justify-center" @click="navigateTo('/settings/fmk-setup')">
-                                    {{ $t('apps.fmkOrder.openGuide') }}
-                                </FormButton>
-                                <FormButton v-else-if="isAdmin && app.fmk_status === 'awaiting_payment'" type="button" buttonStyle="primary"
+                                <FormButton v-if="isAdmin && app.fmk_status === 'awaiting_payment'" type="button" buttonStyle="primary"
                                     class="w-full justify-center" @click="navigateTo('/settings/invoices')">
                                     {{ $t('apps.fmkOrder.payInvoice') }}
                                 </FormButton>
-                                <template v-else-if="isAdmin && fmkSetup && app.fmk_status === 'none'">
-                                    <dl class="space-y-1 border-t border-gray-100 pt-3 text-sm">
-                                        <div class="flex justify-between gap-3">
-                                            <dt class="text-gray-600">{{ $t('apps.fmkOrder.payNow') }}</dt>
-                                            <dd class="whitespace-nowrap font-semibold tabular-nums text-muted-800">{{ formatAmount(fmkSetup.price) }}</dd>
-                                        </div>
-                                        <div v-if="fmkSetup.fee" class="flex justify-between gap-3 text-xs text-gray-500">
-                                            <dt>{{ fmkSetup.pays_by_invoice ? $t('apps.fmkOrder.invoiceFee') : $t('apps.fmkOrder.cardFee') }}</dt>
-                                            <dd class="tabular-nums">{{ formatAmount(fmkSetup.fee) }}</dd>
-                                        </div>
-                                    </dl>
-                                    <FormButton type="button" buttonStyle="app-order-now" class="w-full justify-center"
-                                        :disabled="fmkOrder.isBusy || activation.isBusy" @click="buyFmkSetup()">
-                                        {{ fmkOrder.isBusy ? $t('apps.fmkOrder.ordering')
-                                            : fmkSetup.pays_by_invoice ? $t('apps.fmkOrder.orderByInvoice') : $t('apps.fmkOrder.orderAndPay') }}
-                                    </FormButton>
-                                    <p class="text-xs text-gray-500">{{ $t('apps.fmkOrder.orderNote') }}</p>
-                                </template>
-                                <p v-else-if="app.fmk_status === 'none'" class="text-sm text-gray-600">{{ $t('apps.fmkOrder.adminCanOrder') }}</p>
-                                <p v-if="fmkOrder.error" class="text-xs text-red-600" role="alert">{{ fmkOrder.error }}</p>
                             </template>
                             <template v-else-if="app.user_activated && destination">
                                 <FormButton type="button" buttonStyle="primary" class="w-full justify-center"
@@ -150,9 +122,14 @@
                                 {{ app.is_one_time_fee ? $t('apps.orderNow') : $t('apps.activate') }}
                             </FormButton>
 
+                            <!-- FMK bought: its setup guide, also after buying more licences. -->
+                            <FormButton v-if="app.generic_name === 'fmk' && app.fmk_status === 'ordered' && isFmkAdmin" type="button"
+                                buttonStyle="action" class="w-full justify-center" @click="navigateTo('/settings/fmk-setup')">
+                                {{ $t('apps.fmkOrder.openGuide') }}
+                            </FormButton>
                             <!-- Free trial. The card is saved through the same checkout a purchase
                                  uses; nothing is charged until the trial ends. -->
-                            <div v-if="!fmkPending && (app.trial_enabled || trial?.source === 'superadmin') && trial" id="app-trial-offer"
+                            <div v-if="!fmkWaitsForSeller && (app.trial_enabled || trial?.source === 'superadmin') && trial" id="app-trial-offer"
                                 class="space-y-2 border-t border-gray-100 pt-3 transition-shadow duration-700"
                                 :class="highlightTrial ? 'rounded-lg ring-2 ring-tertiary ring-offset-4' : ''">
                                 <template v-if="trial.available && isAdmin">
@@ -444,49 +421,15 @@ const suggestionPriceText = computed(() => {
     const unit = price.value.unit ? `/${String(price.value.unit).toLowerCase()}` : ''
     return `${formatAmount(price.value.discountedAmount)}${unit} ${t('excludeVat')}`
 })
-// FMK before it is live for the company: only the setup is for sale (see the backend's FmkOrderService).
-const fmkPending = computed(() => state.app?.generic_name === 'fmk'
-    && state.app?.fmk_status !== 'live' && !state.app?.user_activated)
-const fmkSetup = computed(() => state.app?.fmk_setup ?? null)
+// FMK not bought in the store: an invoice customer gets an offer from a seller,
+// and a seller's card order waits for its payment (backend FmkOrderService).
+const fmkWaitsForSeller = computed(() => state.app?.generic_name === 'fmk' && !state.app?.user_activated
+    && (state.app?.fmk_status === 'awaiting_payment' || !!state.app?.fmk_setup?.pays_by_invoice))
 // The guide is for administrators; a role that may only buy licences cannot open it.
 const isFmkAdmin = computed(() => !!userStore.getUser?.roles?.some((role: any) => role.name === 'Admin'))
-const fmkOrder = reactive({ isBusy: false, error: '' })
-
-// The setup goes through the same dialog (terms) as any purchase, as a
-// one-time product without licences.
-function buyFmkSetup() {
-    fmkOrder.error = ''
-    requestActivation({
-        ...state.app,
-        name: t('apps.fmkOrder.setupName'),
-        price: fmkSetup.value?.price,
-        is_one_time_fee: true,
-        is_quantifiable: false,
-        assisted_setup_price: null,
-        isFmkSetup: true,
-    })
-}
 
 async function confirmActivation(form: any) {
-    if (activation.selectedApp?.isFmkSetup && fmkSetup.value?.pays_by_invoice) {
-        await orderFmk()
-
-        return
-    }
     await activate(form)
-}
-
-async function orderFmk() {
-    fmkOrder.error = ''
-    fmkOrder.isBusy = true
-    try {
-        const response = await appService.orderFmk()
-        if (state.app) state.app.fmk_status = response?.data?.fmk_status ?? 'ordered'
-        if (isFmkAdmin.value) await navigateTo('/settings/fmk-setup')
-    } catch (error: any) {
-        fmkOrder.error = error?.message || t('apps.fmkOrder.failed')
-    }
-    fmkOrder.isBusy = false
 }
 const trial = computed(() => state.app?.trial ?? null)
 // Who asked, from the backend (purchasers only). An older backend sends nothing and the line stays away.

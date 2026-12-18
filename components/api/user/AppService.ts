@@ -49,13 +49,6 @@ class AppService extends BaseAPIService {
         return await this.request(`/user/apps/${appUuid}/trial/cancel`, 'DELETE')
     }
 
-    // A company that pays by invoice orders FMK's setup; others pay it by card
-    // through activateApp.
-    // Returns { data: { fmk_status } }.
-    async orderFmk(): Promise<any> {
-        return await this.request(`/user/apps/fmk/order`, 'POST')
-    }
-
     async getCategories(): Promise<any> {
         return await this.request(`/user/app-categories`, 'GET')
     }
