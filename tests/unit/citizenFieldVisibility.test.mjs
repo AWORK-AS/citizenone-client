@@ -40,4 +40,11 @@ describe('a company that has chosen its fields', () => {
         const company = { citizen_displays: shown('Phone'), citizen_display_roles: { Phone: ['7'] } }
         assert.equal(mayRoleSeeCitizenField(user(company, [7]), false, 'Phone'), true)
     })
+
+    test('shows the intervention type only when the company chose it (AW-2026-12231)', () => {
+        const staff = user({ citizen_displays: shown('Intervention type') }, [3])
+        assert.equal(showsCitizenFieldFor(staff, false, 'Intervention type'), true)
+        assert.equal(showsCitizenFieldFor(user({ citizen_displays: shown('Phone') }, [3]), false, 'Intervention type'), false)
+        assert.equal(showsCitizenFieldFor(user({}, [3]), false, 'Intervention type'), false)
+    })
 })
