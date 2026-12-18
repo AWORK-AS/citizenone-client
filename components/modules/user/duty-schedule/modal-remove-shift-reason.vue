@@ -1,6 +1,7 @@
 <template>
     <div>
-        <Modal size="xs" :title="$t('dutySchedules.removeSchedule.reason.title')" :show="props.isModalOpen"
+        <!-- allowOverflow: the reassign step is short, so the employee list was clipped behind the dialog edge. -->
+        <Modal size="xs" allowOverflow :title="$t('dutySchedules.removeSchedule.reason.title')" :show="props.isModalOpen"
             @close="closeModal">
             <template #modal-body>
                 <div v-if="state.step === 'choose'">
