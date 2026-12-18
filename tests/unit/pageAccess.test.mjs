@@ -17,7 +17,7 @@
  */
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { canOpenPage, companyHasModule, userHasPage } from '../../composables/pageAccess.ts'
+import { canOpenPage, canReportIncidents, canReportUseOfForce, companyHasModule, userHasPage } from '../../composables/pageAccess.ts'
 
 const user = (modulePages, pages, company = {}) => ({
     company: { module_pages: modulePages, ...company },
@@ -109,5 +109,40 @@ describe('sidebar module gating', () => {
         assert.equal(economyNavVisible(user([], ['Management & Economy'])), true)
         assert.equal(economyNavVisible(user(['Calendar'], ['Economy'])), false)
         assert.equal(economyNavVisible(user(['Billing'], ['Economy'])), true)
+    })
+})
+
+describe('reports on the citizen (Roadmap #199)', () => {
+    test('each report follows its own role page', () => {
+        const both = user(undefined, ['Use of force', 'Incidents'])
+        assert.equal(canReportUseOfForce(both), true)
+        assert.equal(canReportIncidents(both), true)
+
+        const incidentsOnly = user(undefined, ['Incidents'])
+        assert.equal(canReportUseOfForce(incidentsOnly), false)
+        assert.equal(canReportIncidents(incidentsOnly), true)
+
+        const neither = user(undefined, ['Journals'])
+        assert.equal(canReportUseOfForce(neither), false)
+        assert.equal(canReportIncidents(neither), false)
+    })
+
+    test('they are rights, not modules: a restricted module list does not hide them', () => {
+        const restricted = user(['Journals'], ['Use of force', 'Incidents'])
+        assert.equal(canReportUseOfForce(restricted), true)
+        assert.equal(canReportIncidents(restricted), true)
+    })
+
+    test('use of force still needs the company to report it', () => {
+        const off = user(undefined, ['Use of force'], { onboarding_preferences: { modules: { useOfForce: false } } })
+        assert.equal(canReportUseOfForce(off), false)
+
+        const dental = { ...user(undefined, ['Use of force']), industry: 'Dentists and dental hygienists' }
+        assert.equal(canReportUseOfForce(dental), false)
+    })
+
+    test('no user is no access', () => {
+        assert.equal(canReportUseOfForce(null), false)
+        assert.equal(canReportIncidents(undefined), false)
     })
 })

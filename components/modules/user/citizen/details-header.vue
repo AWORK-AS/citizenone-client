@@ -240,9 +240,9 @@
                                                 </PopoverPanel>
                                             </Popover>
                                         </div>
-                                        <div v-if="$route.name === 'citizens-uuid-journals'" class="flex justify-end px-4 pt-2">
+                                        <div v-if="$route.name === 'citizens-uuid-journals' && (showUseOfForce || showIncidents)" class="flex justify-end px-4 pt-2">
                                             <ModulesUserCitizenReportMenu :selectedCitizen="state.selectedCitizen"
-                                                :showUseOfForce="showUseOfForce"
+                                                :showUseOfForce="showUseOfForce" :showIncidents="showIncidents"
                                                 @help="state.modal.isViewRelevantHelpLinksOpen = true" />
                                         </div>
                                     </div>
@@ -544,7 +544,7 @@ import { showAttentionNote } from '@/utils/citizenNoteAttention'
 import { dentalRiskColor, hasDentalFacts, payerSummary } from '@/utils/dentalPatientFacts'
 import { useI18n } from "vue-i18n"
 import type { Error } from '@/types'
-import { canOpenPage } from '@/composables/pageAccess'
+import { canOpenPage, canReportIncidents, canReportUseOfForce } from '@/composables/pageAccess'
 import { citizenInquiryService } from '@/components/api/user/CitizenInquiryService'
 
 const router = useRouter()
@@ -985,9 +985,10 @@ function toggleDetails() {
     }
 }
 
-// Same gate the use-of-force box had beside the header.
-const showUseOfForce = computed(() => userStore?.getUser?.industry !== 'Dentists and dental hygienists'
-    && userStore?.getUser?.company?.onboarding_preferences?.modules?.useOfForce !== false)
+// The company's use-of-force choice plus, as for incidents, the role's page
+// (Roadmap #199: hidden per role under Settings -> Roles -> Page access).
+const showUseOfForce = computed(() => canReportUseOfForce(userStore?.getUser))
+const showIncidents = computed(() => canReportIncidents(userStore?.getUser))
 
 function toggleTimeline() {
     state.showTimeline = !state.showTimeline

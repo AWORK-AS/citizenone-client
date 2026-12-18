@@ -501,6 +501,8 @@
         "Contacts": "Contacts",
         "Duty Schedule": "Duty schedule",
         "View duty schedule": "View duty schedule",
+        "Use of force": "Use of force",
+        "Incidents": "Incident reports",
         "Invoicing": "Services and invoicing",
         "Employee Group": "Employee group",
         "Emails": "@.capitalize:terms.citizen{''} emails",

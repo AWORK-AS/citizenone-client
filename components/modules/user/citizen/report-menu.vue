@@ -35,7 +35,7 @@
                         </button>
                     </MenuItem>
                 </div>
-                <div class="px-1 py-1">
+                <div class="px-1 py-1" v-if="showIncidents">
                     <MenuItem v-slot="{ active }">
                         <button type="button" @click="incidentsRef?.openReport()"
                             :class="[active && 'bg-gray-100', 'flex w-full items-center gap-2 rounded-md px-2 py-2.5 text-sm']">
@@ -65,13 +65,15 @@
     </Menu>
     <ModulesUserCitizenUseOfForceHeader v-if="showUseOfForce" ref="useOfForceRef" headless
         :selectedCitizen="selectedCitizen" />
-    <ModulesUserCitizenIncidentsHeader ref="incidentsRef" headless />
+    <ModulesUserCitizenIncidentsHeader v-if="showIncidents" ref="incidentsRef" headless />
 </template>
 
 <script setup lang="ts">
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue'
 
-const props = defineProps<{ selectedCitizen?: any, showUseOfForce?: boolean }>()
+// Roadmap #199: each half follows its role page; the parent leaves the menu out
+// when neither is granted.
+const props = defineProps<{ selectedCitizen?: any, showUseOfForce?: boolean, showIncidents?: boolean }>()
 const emit = defineEmits<{ (e: 'help'): void }>()
 
 const useOfForceRef = ref<any>(null)

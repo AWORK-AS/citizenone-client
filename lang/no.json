@@ -501,6 +501,8 @@
         "Contacts": "Kontakter",
         "Duty Schedule": "Vaktplan",
         "View duty schedule": "Se vaktplan",
+        "Use of force": "Maktbruk",
+        "Incidents": "Hendelsesrapporter",
         "Invoicing": "Tjenester og fakturering",
         "Employee Group": "Medarbeidergruppe",
         "Emails": "@.capitalize:terms.citizens{'s'} e-poster",
