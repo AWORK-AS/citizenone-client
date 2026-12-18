@@ -868,7 +868,11 @@
                 "absenceSuccessfullyUpdated": "Frånvaro uppdaterad",
                 "newAbsenceSuccessfullySaved": "Nytt frånvaro sparad"
             },
-            "name": "Namn"
+            "name": "Namn",
+            "timeSpanOptional": "Tidsperiod (valfritt)",
+            "from": "Från",
+            "to": "Till",
+            "endAfterStart": "Sluttiden måste vara efter starttiden."
         },
         "markAsAbsent": "Markera som frånvarande",
         "newAbsence": "Nytt frånvaro",
@@ -884,7 +888,9 @@
                 "deleteAbsenceConfirmation": "Är du säker på att du vill radera detta frånvaro"
             },
             "name": "Namn"
-        }
+        },
+        "addAnotherAbsence": "Lägg till ytterligare frånvaro",
+        "removeAbsence": "Ta bort denna frånvaro"
     },
     "attendance": {
         "absenceReason": "Frånvaroorsak",
@@ -4339,7 +4345,10 @@
                     "F",
                     "L",
                     "S"
-                ]
+                ],
+                "pausedMedicines": "Pausad",
+                "pausedUntil": "Pausad till {date}",
+                "pausedNoNextPeriod": "Pausad – ingen ny behandlingsperiod"
             },
             "relevantHelpLinksForWorkingWithMedicine": {
                 "hereYouWillFindRelevantLinks": "Här finder du relevanta länkar, där kan hjälpa dig i ditt arbete med medicin",
@@ -25870,12 +25879,41 @@
         }
     },
     "inquiryCaseLink": {
-        "title": "Personnumret finns redan",
-        "text": "Personnumret på förfrågan finns redan. Koppla förfrågan till den i stället för att skapa en dubblett.",
-        "link": "Koppla",
+        "title": "Befintlig @:terms.citizen{''} hittades",
+        "text": "Personnumret på förfrågan finns redan på en befintlig @:terms.citizen{''}. Vill ni koppla förfrågan till den befintliga @:terms.citizen{''} i stället för att skapa en ny? Välj \"Skapa ny ändå\" om förfrågan ska vara en egen @:terms.citizen{''}.",
+        "link": "Koppla till befintlig @:terms.citizen{''}",
         "archivedNote": "Arkiverad – öppnas igen",
         "createNew": "Skapa ny ändå",
-        "linked": "Förfrågan har kopplats.",
-        "inquiryNumber": "Förfrågan nr {number}"
+        "linked": "Förfrågan har kopplats till den befintliga @:terms.citizen{''}.",
+        "inquiryNumber": "Förfrågan nr {number}",
+        "unlink": "Ta bort koppling",
+        "unlinkTitle": "Ta bort koppling",
+        "unlinkText": "Förfrågan frigörs från {name} så att den kan konverteras igen. Anteckningar, dokument och parter som kopierades vid kopplingen tas inte bort från {name}. Gå igenom dem och radera det som inte hör dit.",
+        "unlinked": "Kopplingen har tagits bort. Förfrågan kan nu konverteras igen."
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Åska",
+            "snow": "Snö",
+            "sleet": "Snöblandat regn",
+            "rain": "Regn",
+            "fog": "Dimma",
+            "cloudy": "Mulet",
+            "partlycloudy": "Halvklart",
+            "clear": "Klart",
+            "unknown": "Väder"
+        },
+        "wind": "vind {speed} m/s",
+        "rain": "{mm} mm nederbörd",
+        "hourlyTitle": "Vädret under dagen",
+        "credit": "Väderdata: MET Norway",
+        "settingsTitle": "Väderprognos i kalender och schema",
+        "settingsEnable": "Visa prognosen vid varje dag i kalendern och schemat",
+        "settingsHint": "Visar ikon och högsta/lägsta temperatur för ungefär de kommande 9 dagarna. Välj platsen vädret gäller.",
+        "place": "Plats för vädret",
+        "placeHint": "Välj en adress. Avdelningar kan ha en egen plats.",
+        "placeMissing": "Välj en plats, annars visas inget väder.",
+        "departmentPlace": "Plats för vädret (valfritt)",
+        "departmentPlaceHint": "Tomt = företagets plats används."
     }
 }

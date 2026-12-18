@@ -142,7 +142,7 @@
                                         </div>
                                     </div>
                                     <div v-for="day in weekDays" :key="day.date"
-                                        class="flex items-center justify-center py-4 border-0.5">
+                                        class="flex flex-col items-center justify-center gap-y-0.5 py-4 border-0.5">
                                         <span class="flex gap-x-1 text-sm">
                                             <span v-if="day.longName === 'Mon'">
                                                 {{ $t('calendar.week.short.Monday') }}
@@ -169,6 +169,9 @@
                                                 {{ day.date }}
                                             </span>
                                         </span>
+                                        <!-- Roadmap #252: the day's forecast (the company's place), when turned on. -->
+                                        <ModulesUserWeatherDayBadge v-if="dutyWeather[day.fullDate.format('YYYY-MM-DD')]"
+                                            :day="dutyWeather[day.fullDate.format('YYYY-MM-DD')]" compact />
                                     </div>
                                 </div>
 
@@ -475,6 +478,7 @@ import { useUserStore } from '@/store/user'
 import { usePermissions } from '@/composables/usePermissions'
 import { useNumberFormatter } from '@/composables/numberFormatter'
 import { useI18n } from "vue-i18n"
+import { useDailyWeather } from '@/composables/useWeather'
 import type { Error } from '@/types'
 import { publishedVersionsService } from '~/components/api/user/PublishedVersionsService'
 
@@ -803,6 +807,13 @@ const weekDays = computed(() => {
         }
     })
 })
+
+// Roadmap #252: the forecast for the shown week, for the company's place.
+const { byDate: dutyWeather } = useDailyWeather(() => ({
+    start: weekDays.value[0].fullDate.format('YYYY-MM-DD'),
+    end: weekDays.value[6].fullDate.format('YYYY-MM-DD'),
+    departmentUuid: '',
+}))
 
 function hasConflict(week: any) {
     const hasConflict = week?.shifts?.some((shift: any) => shift.is_conflict === true)

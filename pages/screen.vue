@@ -237,7 +237,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/store/user'
-import { activityIcon, activityStates, isNightTime, staffInitials, msUntilNextReload, reminderShowing, upcomingReminder, weatherIcon } from '@/composables/infoScreen'
+import { activityIcon, activityStates, isNightTime, staffInitials, msUntilNextReload, reminderShowing, upcomingReminder } from '@/composables/infoScreen'
+import { weatherIcon } from '@/utils/weather'
 import { infoScreenService } from '@/components/api/user/InfoScreenService'
 import DayTimeline from '@/components/modules/info-screen/day-timeline.vue'
 import WeatherCard from '@/components/modules/info-screen/weather-card.vue'
