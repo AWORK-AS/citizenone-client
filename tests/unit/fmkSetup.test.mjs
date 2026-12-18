@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { FMK_STEPS, fmkCustomerDone, fmkHelpUrl, fmkMailedText, fmkProgressText, fmkStepLocked } from '../../composables/fmkSetup.ts'
+import { FMK_STEPS, fmkCustomerDone, fmkGuideAfterPurchase, fmkHelpUrl, fmkMailedText, fmkProgressText, fmkStepLocked } from '../../composables/fmkSetup.ts'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const at = '2026-12-17T16:00:00+01:00'
@@ -67,4 +67,12 @@ test('the seller sees which mail went out, when and to whom', () => {
 
     const nobody = fmkMailedText({ customer_mailed_at: '2026-12-18T09:02:00+00:00', customer_mailed_kind: 'pay', customer_mailed_to: [] })
     assert.equal(nobody.warning, true)
+})
+
+test('after buying FMK only an administrator is sent to the guide', () => {
+    assert.equal(fmkGuideAfterPurchase('fmk-setup', [{ name: 'Admin' }]), true)
+    assert.equal(fmkGuideAfterPurchase('fmk-setup', [{ name: 'Leder' }]), false)
+    assert.equal(fmkGuideAfterPurchase('fmk-setup', null), false)
+    assert.equal(fmkGuideAfterPurchase(undefined, [{ name: 'Admin' }]), false)
+    assert.equal(fmkGuideAfterPurchase(['fmk-setup'], [{ name: 'Admin' }]), false)
 })

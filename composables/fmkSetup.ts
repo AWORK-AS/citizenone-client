@@ -87,3 +87,12 @@ export function fmkMailedText(fmk: FmkCustomerMail | null | undefined): { text: 
     const kind = MAIL_KIND[fmk.customer_mailed_kind ?? ''] ?? 'Mail'
     return { text: `${kind} sendt ${date} kl. ${time} til ${to.join(', ')}`, warning: false }
 }
+
+/**
+ * After a purchase: FMK was bought (next=fmk-setup) and the buyer is an
+ * administrator, who may open the guide. Someone who may only buy licences
+ * stays on the receipt; the admins get the guide by mail.
+ */
+export function fmkGuideAfterPurchase(next: unknown, roles: { name?: string }[] | null | undefined): boolean {
+    return next === 'fmk-setup' && !!roles?.some((role) => role?.name === 'Admin')
+}

@@ -60,6 +60,8 @@
 <script setup lang="ts">
 import { appService } from '@/components/api/user/AppService'
 import { useAppTours } from '@/composables/useAppTours'
+import { fmkGuideAfterPurchase } from '@/composables/fmkSetup'
+import { useUserStore } from '@/store/user'
 import type { Error } from '@/types'
 
 const runtimeConfig = useRuntimeConfig()
@@ -123,8 +125,8 @@ async function validateSubscription() {
     try {
         await appService.validatePurchase(paymentId)
 
-        // FMK's setup is paid: the guide is the next thing to do.
-        if (router?.currentRoute?.value?.query?.next === 'fmk-setup') {
+        // FMK bought: the guide is the next thing to do, for an administrator.
+        if (fmkGuideAfterPurchase(router?.currentRoute?.value?.query?.next, (useUserStore() as any).getUser?.roles)) {
             await navigateTo('/settings/fmk-setup')
 
             return
