@@ -63,9 +63,9 @@
                             </div>
                         </div>
 
-                        <!-- FMK is ordered before it works: each company needs its own setup
-                             with Sundhedsdatastyrelsen. "FMK klar" lets the customer buy it and
-                             mails the company's admins. -->
+                        <!-- FMK: the setup is sold first ("Bestil FMK" raises its invoice) and the
+                             customer follows the guide. "FMK klar" lets the customer buy licences
+                             and mails the company's admins. -->
                         <div class="bg-white rounded-xl border border-gray-200 p-6">
                             <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                                 <div>
@@ -76,19 +76,39 @@
                                     <p v-else-if="state.fmk?.status === 'ordered'" class="text-sm text-gray-600 mt-1">
                                         Bestilt {{ formatDate(state.fmk.ordered_at) }}<template v-if="state.fmk.ordered_by"> af {{ state.fmk.ordered_by }}</template>
                                     </p>
+                                    <p v-else-if="state.fmk?.status === 'awaiting_payment'" class="text-sm text-gray-600 mt-1">
+                                        Bestilt. Venter på, at kunden betaler opsætningen<template v-if="state.fmk.setup_invoice_number"> (faktura {{ state.fmk.setup_invoice_number }})</template>
+                                    </p>
                                     <p v-else class="text-sm text-gray-400 mt-1">Ikke bestilt</p>
+                                    <p v-if="['ordered', 'live'].includes(state.fmk?.status)" class="text-sm text-gray-600 mt-1">
+                                        {{ fmkProgressText(state.fmk) }}
+                                    </p>
+                                    <p v-if="state.fmk?.status === 'ordered' && !state.fmk.setup_charged" class="text-sm text-gray-600 mt-1">
+                                        Ældre bestilling: kunden betaler opsætningen sammen med de første licenser.
+                                    </p>
                                 </div>
-                                <FormButton v-if="state.fmk && state.fmk.status !== 'live' && can('manage_companies')"
-                                    type="button" buttonStyle="primary" class="flex-shrink-0"
-                                    :disabled="state.isMarkingFmkLive" @click="state.modal.isFmkLiveOpen = true">
-                                    FMK klar
-                                </FormButton>
+                                <div class="flex flex-shrink-0 flex-wrap gap-2">
+                                    <FormButton v-if="canOrderFmk" type="button" buttonStyle="action"
+                                        :disabled="state.isOrderingFmk" @click="state.modal.isFmkOrderOpen = true">
+                                        {{ state.fmk.status === 'live' ? 'Fakturér opsætning' : 'Bestil FMK' }}
+                                    </FormButton>
+                                    <FormButton v-if="state.fmk && state.fmk.status !== 'live' && can('manage_companies')"
+                                        type="button" buttonStyle="primary"
+                                        :disabled="state.isMarkingFmkLive" @click="state.modal.isFmkLiveOpen = true">
+                                        FMK klar
+                                    </FormButton>
+                                </div>
                             </div>
                         </div>
 
+                        <DialogConfirmation :isModalOpen="state.modal.isFmkOrderOpen"
+                            title="Bestil FMK"
+                            :message="fmkOrderMessage"
+                            @close="state.modal.isFmkOrderOpen = false" @confirm="orderFmkSetup" />
+
                         <DialogConfirmation :isModalOpen="state.modal.isFmkLiveOpen"
                             title="FMK klar"
-                            message="Er FMK-integrationen sat op og testet for denne virksomhed? Kunden kan derefter købe FMK, og virksomhedens administratorer får en mail om, at FMK er klar."
+                            message="Er FMK-integrationen sat op og testet for denne virksomhed? Kunden kan derefter købe licenser til FMK, og virksomhedens administratorer får en mail om, at FMK er klar."
                             @close="state.modal.isFmkLiveOpen = false" @confirm="markFmkLive" />
 
                         <DialogConfirmation :isModalOpen="state.modal.isApplyDefaultsOpen"
@@ -249,6 +269,7 @@
 
 <script setup lang="ts">
 import { companyService } from '@/components/api/superadmin/CompanyService'
+import { fmkProgressText } from '@/composables/fmkSetup'
 import { licenseService } from '@/components/api/superadmin/LicenseService'
 import { industryService } from '@/components/api/superadmin/IndustryService'
 import { useAmountFormatter } from '@/composables/amountFormatter'
@@ -278,9 +299,10 @@ const state = reactive({
     company: null as any,
     industryDefaults: null as any,
     isApplyingDefaults: false,
-    modal: { isApplyDefaultsOpen: false, isFmkLiveOpen: false },
+    modal: { isApplyDefaultsOpen: false, isFmkLiveOpen: false, isFmkOrderOpen: false },
     fmk: null as null | { status: 'none' | 'ordered' | 'live', ordered_at: string | null, ordered_by: string | null, live_at: string | null },
     isMarkingFmkLive: false,
+    isOrderingFmk: false,
     subscription: null as any,
     licensesCount: null as any,
     apps: [] as any[],
@@ -343,6 +365,30 @@ async function fetchFmkStatus() {
     } catch (_) {
         state.fmk = null
     }
+}
+
+// Nothing is invoiced yet, and it is not an older order (those pay with the first licences).
+const canOrderFmk = computed(() => !!state.fmk && !state.fmk.setup_charged
+    && ['none', 'live'].includes(state.fmk.status) && can('manage_licenses'))
+
+const fmkOrderMessage = computed(() => state.fmk?.pays_by_invoice
+    ? 'Kunden faktureres for opsætningen af FMK med det samme: opsætningsprisen plus fakturagebyr og moms. Administratorerne får en mail med guiden. Licenserne pr. medarbejder købes først, når FMK er klar.'
+    : 'Kunden betaler med kort. Der oprettes en ubetalt faktura for opsætningen, og administratorerne får en mail om at betale den. Guiden åbner, når den er betalt. Licenserne pr. medarbejder købes først, når FMK er klar.')
+
+async function orderFmkSetup() {
+    state.modal.isFmkOrderOpen = false
+    state.error = {}
+    state.isOrderingFmk = true
+    try {
+        const response = await companyService.orderFmkSetup(companyUuid)
+        if (response?.data) {
+            state.fmk = response.data
+            successAlert(`${t('alert.success')}!`, 'FMK er bestilt, og administratorerne har fået en mail')
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isOrderingFmk = false
 }
 
 async function markFmkLive() {

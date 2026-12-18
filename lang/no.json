@@ -501,6 +501,8 @@
         "Contacts": "Kontakter",
         "Duty Schedule": "Vaktplan",
         "View duty schedule": "Se vaktplan",
+        "Use of force": "Maktbruk",
+        "Incidents": "Hendelsesrapporter",
         "Invoicing": "Tjenester og fakturering",
         "Employee Group": "Medarbeidergruppe",
         "Emails": "@.capitalize:terms.citizens{'s'} e-poster",
@@ -1364,11 +1366,19 @@
         "authorizationDenied": "Autorisation ble avvist",
         "buyMoreLicenses": "Kjøp flere lisenser",
         "fmkOrder": {
-            "order": "Bestill FMK",
+            "setupName": "Oppsett av FMK",
+            "payNow": "Oppsett, én gang",
+            "invoiceFee": "Fakturagebyr",
+            "cardFee": "Servicegebyr",
+            "orderAndPay": "Bestill og betal",
+            "orderByInvoice": "Bestill på faktura",
             "ordering": "Bestiller ...",
-            "orderNote": "Dere betaler først når FMK er satt opp og klart for dere.",
+            "orderNote": "Dere betaler oppsettet nå. Prisen per ansatt begynner først når FMK er satt opp og klart for dere. Vi kan ikke love en dato.",
             "orderedTitle": "FMK er bestilt",
-            "orderedBody": "Takk for bestillingen. Vi klargjør og setter opp FMK-integrasjonen deres. Vi kontakter dere når den er klar.",
+            "orderedBody": "Vi setter opp FMK. Følg guiden, så er deres del på plass.",
+            "awaitingBody": "Betal fakturaen for oppsettet, så åpnes guiden.",
+            "openGuide": "Åpne guiden",
+            "payInvoice": "Gå til fakturaer",
             "adminCanOrder": "Administratoren deres kan bestille FMK til virksomheten.",
             "failed": "FMK kunne ikke bestilles. Prøv igjen."
         },
@@ -14572,6 +14582,45 @@
             "emailPlaceholder": "f.eks. medisin{'@'}tilbudet.dk",
             "idMissing": "Det mangler et CVR-nummer, en SOR-kode eller et ydernummer. Uten det kan FMK ikke brukes."
         },
+        "fmkSetup": {
+            "title": "Kom i gang med FMK",
+            "intro": "Dette skal dere gjøre mens vi setter opp FMK. Vi skriver når FMK er klart, og først da betaler dere per ansatt.",
+            "payFirst": "FMK er bestilt. Betal fakturaen for oppsettet, så åpnes guiden her.",
+            "notOrdered": "Guiden åpnes når dere har bestilt FMK.",
+            "seeApp": "Se FMK-appen",
+            "question": "Skal ansatte uten egen autorisasjon bruke FMK?",
+            "questionHint": "Det kan for eksempel være miljøterapeuter. Ikke regn med sykepleiere og andre med egen dansk autorisasjon. SEB, det danske helsevesenets brukerstyring, finner selv autorisasjonen deres.",
+            "yes": "Ja, vi har ansatte uten autorisasjon",
+            "no": "Nei, alle har egen autorisasjon",
+            "formTitle": "Skjemaet til SEB",
+            "formHint": "Ansatte uten autorisasjon får rollen sin i SEB. Derfor må virksomheten deres opprettes der med et skjema.",
+            "getForm": "Hent skjemaet hos Digital Sundhed Danmark",
+            "readGuide": "Les hvordan dere fyller det ut",
+            "steps": {
+                "administrator_ready": {
+                    "title": "Velg en brukeradministrator",
+                    "body": "Det er den ansatte som skal gi kollegene tilgang i SEB. Finn RID-nummeret til den ansatte i MitID Erhverv."
+                },
+                "form_ready": {
+                    "title": "Fyll ut og signer skjemaet",
+                    "body": "Den sikkerhetsansvarlige hos dere signerer. Ta vare på skjemaet selv."
+                },
+                "form_sent": {
+                    "title": "Send skjemaet til SEB",
+                    "body": "Send det til servicedesk{'@'}sundhedsdata.dk."
+                },
+                "seb_created": {
+                    "title": "SEB har opprettet dere",
+                    "body": "Brukeradministratoren deres kan nå gi kollegene tilgang i SEB."
+                }
+            },
+            "waitToSend": "Vent med å sende skjemaet. Vi skriver når dere kan sende det.",
+            "doneTitle": "Deres del er på plass",
+            "doneBody": "Vi skriver til dere når FMK er klart. Da velger dere hvor mange ansatte som skal ha tilgang.",
+            "liveTitle": "FMK er klart",
+            "liveBody": "Velg hvor mange ansatte som skal ha tilgang.",
+            "chooseLicences": "Velg lisenser"
+        },
         "webreq": {
             "title": "WebReq",
             "subtitle": "Bestill laboratorieprøver i WebReq fra innbyggeren i CitizenOne, og hold oversikt over svarene dere venter på.",
@@ -16772,7 +16821,8 @@
             "announcements": "Meldinger",
             "today": "I dag",
             "meetings": "Møter",
-            "offers": "Tilbud"
+            "offers": "Tilbud",
+            "fmk": "FMK"
         },
         "emailTemplates": {
             "title": "E-postmaler",

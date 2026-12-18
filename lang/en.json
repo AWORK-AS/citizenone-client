@@ -501,6 +501,8 @@
         "Contacts": "Contacts",
         "Duty Schedule": "Duty schedule",
         "View duty schedule": "View duty schedule",
+        "Use of force": "Use of force",
+        "Incidents": "Incident reports",
         "Invoicing": "Services and invoicing",
         "Employee Group": "Employee group",
         "Emails": "@.capitalize:terms.citizen{''} emails",
@@ -1364,11 +1366,19 @@
         "authorizationDenied": "Authorization was denied",
         "buyMoreLicenses": "Buy more licenses",
         "fmkOrder": {
-            "order": "Order FMK",
+            "setupName": "FMK setup",
+            "payNow": "Setup, one time",
+            "invoiceFee": "Invoice fee",
+            "cardFee": "Service fee",
+            "orderAndPay": "Order and pay",
+            "orderByInvoice": "Order by invoice",
             "ordering": "Ordering ...",
-            "orderNote": "You only pay once FMK is set up and ready for you.",
+            "orderNote": "You pay for the setup now. The price per staff member only starts once FMK is set up and ready for you. We cannot promise a date.",
             "orderedTitle": "FMK is ordered",
-            "orderedBody": "Thank you for your order. We are preparing and setting up your FMK integration. We will contact you when it is ready.",
+            "orderedBody": "We are setting up FMK. Follow the guide to get your part done.",
+            "awaitingBody": "Pay the invoice for the setup, and the guide opens.",
+            "openGuide": "Open the guide",
+            "payInvoice": "Go to invoices",
             "adminCanOrder": "Your administrator can order FMK for the company.",
             "failed": "FMK could not be ordered. Please try again."
         },
@@ -14577,6 +14587,45 @@
             "emailPlaceholder": "e.g. medicine{'@'}your-provider.dk",
             "idMissing": "A CVR number, SOR code or yder number is missing. FMK cannot be used without it."
         },
+        "fmkSetup": {
+            "title": "Get started with FMK",
+            "intro": "This is what you need to do while we set up FMK. We will write when FMK is ready, and only then do you pay per staff member.",
+            "payFirst": "FMK is ordered. Pay the invoice for the setup, and the guide opens here.",
+            "notOrdered": "The guide opens once you have ordered FMK.",
+            "seeApp": "See the FMK app",
+            "question": "Will staff without their own authorisation use FMK?",
+            "questionHint": "For example social educators. Do not count nurses and others with their own Danish health authorisation. SEB, the healthcare user administration, finds their authorisation itself.",
+            "yes": "Yes, we have staff without an authorisation",
+            "no": "No, everyone has their own authorisation",
+            "formTitle": "The form for SEB",
+            "formHint": "Staff without an authorisation get their role in SEB. Your company therefore has to be set up there with a form.",
+            "getForm": "Get the form from Digital Sundhed Danmark",
+            "readGuide": "Read how to fill it in",
+            "steps": {
+                "administrator_ready": {
+                    "title": "Choose a user administrator",
+                    "body": "This is the staff member who will give your colleagues access in SEB. Find their RID number in MitID Erhverv."
+                },
+                "form_ready": {
+                    "title": "Fill in and sign the form",
+                    "body": "The person responsible for security signs it. Keep the form yourselves."
+                },
+                "form_sent": {
+                    "title": "Send the form to SEB",
+                    "body": "Send it to servicedesk{'@'}sundhedsdata.dk."
+                },
+                "seb_created": {
+                    "title": "SEB has set you up",
+                    "body": "Your user administrator can now give colleagues access in SEB."
+                }
+            },
+            "waitToSend": "Please wait before sending the form. We will write when you can send it.",
+            "doneTitle": "Your part is done",
+            "doneBody": "We will write when FMK is ready. Then you choose how many staff members should have access.",
+            "liveTitle": "FMK is ready",
+            "liveBody": "Choose how many staff members should have access.",
+            "chooseLicences": "Choose licences"
+        },
         "webreq": {
             "title": "WebReq",
             "subtitle": "Order lab tests in WebReq from the citizen in CitizenOne, and keep track of the results you are waiting for.",
@@ -16782,7 +16831,8 @@
             "announcements": "Messages",
             "today": "Today",
             "meetings": "Meetings",
-            "offers": "Offers"
+            "offers": "Offers",
+            "fmk": "FMK"
         },
         "teamRoles": {
             "pageTitle": "Roles",

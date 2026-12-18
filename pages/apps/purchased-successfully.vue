@@ -89,6 +89,7 @@ const state = reactive({
 const appSetupRoutes: Record<string, string> = {
     'surveys': '/surveys',
     'invoicing': '/invoicing',
+    'fmk': '/settings/fmk',
 }
 
 const { getTour } = useAppTours()
@@ -121,6 +122,13 @@ async function validateSubscription() {
     state.isPageLoading = true
     try {
         await appService.validatePurchase(paymentId)
+
+        // FMK's setup is paid: the guide is the next thing to do.
+        if (router?.currentRoute?.value?.query?.next === 'fmk-setup') {
+            await navigateTo('/settings/fmk-setup')
+
+            return
+        }
     } catch (error: any) {
         state.error = error
         if (error?.message === 'Payment is invalid.') {
