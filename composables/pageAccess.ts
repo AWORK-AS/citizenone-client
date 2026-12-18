@@ -76,3 +76,27 @@ export function economyNavVisible(user: any): boolean {
 
     return hasOverview || hasEmploymentEconomy
 }
+
+/**
+ * Roadmap #199: the two reports on the citizen are role pages, so an admin can
+ * hide them from chosen employees under Settings -> Roles -> Page access. They
+ * are rights inside the citizen, not company modules (the server lists them in
+ * `Page::PERMISSION_ONLY`), so only the role's page is checked here. The API
+ * enforces the same pages (`page:Use of force`, `page:Incidents`).
+ */
+export const USE_OF_FORCE_PAGE = 'Use of force'
+export const INCIDENTS_PAGE = 'Incidents'
+
+/**
+ * Use of force also needs the company to report it at all: the "Use of force
+ * in the journal" module choice, and not a dental practice.
+ */
+export function canReportUseOfForce(user: any): boolean {
+    return user?.industry !== 'Dentists and dental hygienists'
+        && user?.company?.onboarding_preferences?.modules?.useOfForce !== false
+        && userHasPage(user?.pages, USE_OF_FORCE_PAGE)
+}
+
+export function canReportIncidents(user: any): boolean {
+    return userHasPage(user?.pages, INCIDENTS_PAGE)
+}
