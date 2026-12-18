@@ -57,3 +57,33 @@ export function fmkProgressText(setup: FmkSetupState): string {
 
     return 'Blanket til SEB: skal bruges, ikke udfyldt endnu'
 }
+
+/** The last FMK mail to the customer's admins, as the superadmin API gives it. */
+export type FmkCustomerMail = {
+    customer_mailed_at?: string | null
+    customer_mailed_kind?: string | null
+    customer_mailed_to?: string[] | null
+}
+
+const MAIL_KIND: Record<string, string> = {
+    pay: 'Mail om at betale opsætningen',
+    guide: 'Mail med guiden',
+    ready: 'Mail om at FMK er klar',
+}
+
+/**
+ * For the seller (superadmin, Danish only): which mail went out, when and to
+ * whom. `warning` when no admin had an e-mail, so nobody was told.
+ */
+export function fmkMailedText(fmk: FmkCustomerMail | null | undefined): { text: string, warning: boolean } | null {
+    if (!fmk?.customer_mailed_at) return null
+    const to = fmk.customer_mailed_to ?? []
+    if (!to.length) {
+        return { text: 'Ingen mail sendt: kunden har ingen administrator med en e-mailadresse.', warning: true }
+    }
+    const at = new Date(fmk.customer_mailed_at)
+    const date = at.toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Copenhagen' })
+    const time = at.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen' })
+    const kind = MAIL_KIND[fmk.customer_mailed_kind ?? ''] ?? 'Mail'
+    return { text: `${kind} sendt ${date} kl. ${time} til ${to.join(', ')}`, warning: false }
+}

@@ -48,6 +48,7 @@ onMounted(async () => {
             <template #header>FMK</template>
 
             <div class="space-y-5 p-1">
+                <ModulesSuperadminDashboardTab />
                 <ModulesSuperadminPageHeader title="FMK" subtitle="Kunder, der har bestilt FMK, og hvor langt de er med opsætningen." />
                 <Alert v-if="error" type="danger" :text="error" />
 

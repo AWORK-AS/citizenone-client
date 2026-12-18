@@ -16251,6 +16251,7 @@
                 "allCollecting": "Alle avtaler blir krevd inn"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Vekst",
                 "overview": "Oversikt",
                 "report": "Rapport",
@@ -16382,6 +16383,7 @@
                 "kindPlan": "Pakke",
                 "kindAddOn": "Tillegg",
                 "kindApp": "App",
+                "kindOneTime": "Engangskjøp",
                 "kindOther": "Annet",
                 "filterProduct": "Produkt: {name}",
                 "allTypes": "Alle typer",
@@ -16821,8 +16823,7 @@
             "announcements": "Meldinger",
             "today": "I dag",
             "meetings": "Møter",
-            "offers": "Tilbud",
-            "fmk": "FMK"
+            "offers": "Tilbud"
         },
         "emailTemplates": {
             "title": "E-postmaler",

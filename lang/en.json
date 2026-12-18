@@ -16259,6 +16259,7 @@
                 "allCollecting": "Every agreement is collecting"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Growth",
                 "overview": "Overview",
                 "report": "Report",
@@ -16390,6 +16391,7 @@
                 "kindPlan": "Plan",
                 "kindAddOn": "Add-on",
                 "kindApp": "App",
+                "kindOneTime": "One-time purchase",
                 "kindOther": "Other",
                 "filterProduct": "Product: {name}",
                 "allTypes": "All types",
@@ -16831,8 +16833,7 @@
             "announcements": "Messages",
             "today": "Today",
             "meetings": "Meetings",
-            "offers": "Offers",
-            "fmk": "FMK"
+            "offers": "Offers"
         },
         "teamRoles": {
             "pageTitle": "Roles",
