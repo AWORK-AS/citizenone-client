@@ -551,6 +551,9 @@
                                                 class="capitalize inline-block text-amber-700 bg-amber-100 ring-1 ring-amber-300 text-[9px] font-semibold px-2 py-0.5 rounded-full leading-none mt-0.5 truncate max-w-full">
                                                 {{ getHoliday(day) }}
                                             </span>
+                                            <!-- Roadmap #252: the day's forecast, when the company turned it on. -->
+                                            <ModulesUserWeatherDayBadge v-if="dutyWeather[moment(day).format('YYYY-MM-DD')]"
+                                                :day="dutyWeather[moment(day).format('YYYY-MM-DD')]" compact />
                                         </div>
                                         <!-- Task #6: the load of the day -->
                                         <div class="mt-1 px-1" @click.stop>
@@ -589,6 +592,9 @@
                                                 class="capitalize inline-block text-amber-700 bg-amber-100 ring-1 ring-amber-300 text-[9px] font-semibold px-2 py-0.5 rounded-full leading-none mt-0.5 truncate max-w-full">
                                                 {{ getHoliday(day) }}
                                             </span>
+                                            <!-- Roadmap #252: the day's forecast, when the company turned it on. -->
+                                            <ModulesUserWeatherDayBadge v-if="dutyWeather[moment(day).format('YYYY-MM-DD')]"
+                                                :day="dutyWeather[moment(day).format('YYYY-MM-DD')]" compact />
                                         </div>
                                     </template>
                                 </div>
@@ -1086,6 +1092,8 @@ import { useScheduleLock } from '@/composables/useScheduleLock'
 import { calculateWeeklyNormHours } from '@/composables/normHours'
 import { employeeJobTitles, resolveFirstShiftDate } from '@/utils/scheduleSort'
 import { useI18n } from 'vue-i18n'
+import { useDailyWeather } from '@/composables/useWeather'
+import { dutyWeatherDepartment } from '@/utils/weather'
 import { useScheduleCopyAnnounce } from '@/composables/useScheduleCopyAnnounce'
 import { addCopyError, addCopyResult, emptyCopyTotals, type CopyScope, type CopyTotals } from '@/utils/scheduleCopyResult'
 import type { Error } from '@/types'
@@ -1274,6 +1282,14 @@ onMounted(() => {
         teleportReady.value = document.getElementById("schedule-date-picker-target") ? true : false
     })
 })
+
+// Roadmap #252: the forecast for the shown month (only the next ~9 days can have one). One
+// department chosen in the filter uses its place (if it has one); otherwise the company's place.
+const { byDate: dutyWeather } = useDailyWeather(() => ({
+    start: moment(currentDate.value).startOf('month').format('YYYY-MM-DD'),
+    end: moment(currentDate.value).endOf('month').format('YYYY-MM-DD'),
+    departmentUuid: dutyWeatherDepartment(state.filter.department_uuids),
+}))
 
 // ============================================================
 // NEW: Weekly grid computation

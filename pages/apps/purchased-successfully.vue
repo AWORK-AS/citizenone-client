@@ -60,6 +60,7 @@
 <script setup lang="ts">
 import { appService } from '@/components/api/user/AppService'
 import { useAppTours } from '@/composables/useAppTours'
+import { userService } from '@/components/api/user/UserService'
 import { fmkGuideAfterPurchase } from '@/composables/fmkSetup'
 import { useUserStore } from '@/store/user'
 import type { Error } from '@/types'
@@ -95,6 +96,17 @@ const appSetupRoutes: Record<string, string> = {
 }
 
 const { getTour } = useAppTours()
+const userStore = useUserStore() as any
+
+// The user's app flags (e.g. has_booking_app_access, which shows the calendar's Bookings tab and the
+// Colleagues page's "Give booking access") are read at sign-in. Re-read them now the app is on, so
+// it shows at once instead of only after signing out and in again.
+async function refreshUser() {
+    try {
+        const response = await userService.getUser()
+        if (response?.data) userStore.setUser(response.data)
+    } catch (_) { /* the next sign-in picks it up */ }
+}
 
 const setupRoute = ref('')
 
@@ -124,6 +136,7 @@ async function validateSubscription() {
     state.isPageLoading = true
     try {
         await appService.validatePurchase(paymentId)
+        await refreshUser()
 
         // FMK bought: the guide is the next thing to do, for an administrator.
         if (fmkGuideAfterPurchase(router?.currentRoute?.value?.query?.next, (useUserStore() as any).getUser?.roles)) {

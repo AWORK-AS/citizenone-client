@@ -287,6 +287,7 @@ import { useUserStore } from '@/store/user'
 import { useI18n } from 'vue-i18n'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
 import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
+import { useDailyWeather } from '@/composables/useWeather'
 
 const { t } = useI18n()
 const DOW: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }
@@ -418,6 +419,14 @@ function isOverdue(event: any) {
 
 const weekCount = computed(() => eventsByDay.value.reduce((sum: number, day: any) => sum + day.length, 0))
 
+// Roadmap #252: the forecast for the shown week (the user's own department's place, else the company's).
+// Never in the read-only citizen/patient calendars.
+const { byDate: weatherByDate } = useDailyWeather(() => ({
+    start: weekDays.value.length ? moment(weekDays.value[0].fullDate).format('YYYY-MM-DD') : '',
+    end: weekDays.value.length ? moment(weekDays.value[weekDays.value.length - 1].fullDate).format('YYYY-MM-DD') : '',
+    active: !props.readOnly,
+}))
+
 const timeGridDays = computed(() => weekDays.value.map((d: any, i: number) => ({
     date: moment(d.fullDate).format('YYYY-MM-DD'),
     fullDate: d.fullDate,
@@ -426,6 +435,7 @@ const timeGridDays = computed(() => weekDays.value.map((d: any, i: number) => ({
     dayNumber: d.date,
     events: (eventsByDay.value[i] || []).filter((e: any) => !e.is_shift),
     birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), d.fullDate),
+    weather: weatherByDate.value[moment(d.fullDate).format('YYYY-MM-DD')] ?? null,
 })))
 
 function setSelectedDay(day: any) {

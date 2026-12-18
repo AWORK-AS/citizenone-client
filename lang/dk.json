@@ -868,7 +868,11 @@
                 "absenceSuccessfullyUpdated": "Fravær opdateret med succes",
                 "newAbsenceSuccessfullySaved": "Nyt fravær gemt med succes"
             },
-            "name": "Navn"
+            "name": "Navn",
+            "timeSpanOptional": "Tidsrum (valgfrit)",
+            "from": "Fra",
+            "to": "Til",
+            "endAfterStart": "Sluttidspunktet skal være efter starttidspunktet."
         },
         "markAsAbsent": "Markér som fraværende",
         "newAbsence": "Nyt fravær",
@@ -884,7 +888,9 @@
                 "deleteAbsenceConfirmation": "Er du sikker på, at du vil slette dette fravær"
             },
             "name": "Navn"
-        }
+        },
+        "addAnotherAbsence": "Tilføj endnu et fravær",
+        "removeAbsence": "Fjern dette fravær"
     },
     "attendance": {
         "absenceReason": "Fraværsårsag",
@@ -4339,7 +4345,10 @@
                     "F",
                     "L",
                     "S"
-                ]
+                ],
+                "pausedMedicines": "På pause",
+                "pausedUntil": "På pause til {date}",
+                "pausedNoNextPeriod": "På pause – ingen ny behandlingsperiode"
             },
             "relevantHelpLinksForWorkingWithMedicine": {
                 "hereYouWillFindRelevantLinks": "Her finder du relevante links, der kan hjælpe dig i dit arbejde med medicin",
@@ -25955,12 +25964,41 @@
         }
     },
     "inquiryCaseLink": {
-        "title": "CPR-nummeret findes allerede",
-        "text": "CPR-nummeret på henvendelsen findes allerede. Tilknyt henvendelsen i stedet for at oprette en dublet.",
-        "link": "Tilknyt",
+        "title": "Eksisterende @:terms.citizen{''} fundet",
+        "text": "CPR-nummeret på henvendelsen findes allerede på en eksisterende @:terms.citizen{''}. Vil I tilknytte henvendelsen til den eksisterende @:terms.citizen{''} i stedet for at oprette en ny? Vælg \"Opret ny alligevel\", hvis henvendelsen skal være en selvstændig @:terms.citizen{''}.",
+        "link": "Tilknyt til eksisterende @:terms.citizen{''}",
         "archivedNote": "Arkiveret – genåbnes",
         "createNew": "Opret ny alligevel",
-        "linked": "Henvendelsen er tilknyttet.",
-        "inquiryNumber": "Henvendelse nr. {number}"
+        "linked": "Henvendelsen er tilknyttet den eksisterende @:terms.citizen{''}.",
+        "inquiryNumber": "Henvendelse nr. {number}",
+        "unlink": "Ophæv tilknytning",
+        "unlinkTitle": "Ophæv tilknytning",
+        "unlinkText": "Henvendelsen frigøres fra {name}, så den kan konverteres igen. Noter, dokumenter og parter, der blev kopieret ved tilknytningen, bliver ikke fjernet fra {name}. Gennemgå dem, og slet det, der ikke hører til.",
+        "unlinked": "Tilknytningen er ophævet. Henvendelsen kan nu konverteres igen."
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Torden",
+            "snow": "Sne",
+            "sleet": "Slud",
+            "rain": "Regn",
+            "fog": "Tåge",
+            "cloudy": "Overskyet",
+            "partlycloudy": "Delvis skyet",
+            "clear": "Klart",
+            "unknown": "Vejr"
+        },
+        "wind": "vind {speed} m/s",
+        "rain": "{mm} mm nedbør",
+        "hourlyTitle": "Vejret i løbet af dagen",
+        "credit": "Vejrdata: MET Norway",
+        "settingsTitle": "Vejrudsigt i kalender og vagtplan",
+        "settingsEnable": "Vis vejrudsigten ved hver dag i kalenderen og vagtplanen",
+        "settingsHint": "Viser ikon og højeste/laveste temperatur for de næste ca. 9 dage. Vælg det sted, vejret skal gælde for.",
+        "place": "Sted for vejret",
+        "placeHint": "Vælg en adresse. Afdelinger kan have deres eget sted.",
+        "placeMissing": "Vælg et sted, ellers vises der ikke noget vejr.",
+        "departmentPlace": "Sted for vejret (valgfrit)",
+        "departmentPlaceHint": "Tom = virksomhedens sted bruges."
     }
 }

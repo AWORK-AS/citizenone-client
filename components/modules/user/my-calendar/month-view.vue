@@ -146,6 +146,8 @@
                                     :title="$t('calendar.weekNumber', { week: isoWeekOf(day.date) })">
                                     {{ $t('calendar.weekShort', { week: isoWeekOf(day.date) }) }}
                                 </span>
+                                <!-- Roadmap #252: the day's forecast, when the company turned it on. -->
+                                <ModulesUserWeatherDayBadge v-if="weatherByDate[day.date]" :day="weatherByDate[day.date]" compact class="ml-auto mr-1" />
                                 <Icon name="ph:plus"
                                     class="h-3.5 w-3.5 text-gray-300 opacity-0 transition-opacity group-hover/day:opacity-100" />
                             </div>
@@ -607,6 +609,7 @@ import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { canManageEvent } from '@/composables/calendarOwnership'
 import { birthdaysByDay, birthdaysOf } from '@/utils/calendarBirthdays'
+import { useDailyWeather } from '@/composables/useWeather'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 // Roadmap #307: the birthdays by day ('YYYY-MM-DD'), like day.holidays.
@@ -642,6 +645,14 @@ const state = reactive({
     selectedDate: moment().format('YYYY-MM-DD'),
     selectedSchedule: {} as any,
 })
+
+// Roadmap #252: the forecast for the shown days (only the next ~9 days can have one).
+// Never in the read-only citizen/patient calendars.
+const { byDate: weatherByDate } = useDailyWeather(() => ({
+    start: state.days[0]?.date ?? '',
+    end: state.days[state.days.length - 1]?.date ?? '',
+    active: !props.readOnly,
+}))
 
 watch(() => props.myCalendarEvents, (newValue: any) => {
     if (newValue != null) {

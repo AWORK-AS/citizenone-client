@@ -54,6 +54,19 @@
                     <FormError :error="props?.error?.errors?.phone?.[0]" />
                 </div>
             </div>
+            <!-- Roadmap #252: a department can have its own place for the forecast. -->
+            <div class="space-y-1" v-if="userStore.getUser?.company?.weather_enabled === true" data-testid="department-weather-place">
+                <FormLabel for="department-weather-place" :label="$t('weatherForecast.departmentPlace')" />
+                <FormAddressAutocomplete id="department-weather-place" name="department-weather-place"
+                    :modelValue="state.formDepartment.weather_place ?? ''"
+                    :coords="state.formDepartment.weather_latitude !== null ? { lat: state.formDepartment.weather_latitude, lng: state.formDepartment.weather_longitude } : null"
+                    :showConfirmation="true"
+                    @update:modelValue="(value: string) => state.formDepartment.weather_place = value"
+                    @select="(place: any) => { state.formDepartment.weather_latitude = place.lat; state.formDepartment.weather_longitude = place.lng }"
+                    @clear="state.formDepartment.weather_latitude = null; state.formDepartment.weather_longitude = null" />
+                <p class="text-xs text-gray-400">{{ $t('weatherForecast.departmentPlaceHint') }}</p>
+                <FormError :error="props?.error?.errors?.weather_place?.[0] ?? props?.error?.errors?.weather_latitude?.[0]" />
+            </div>
             <div class="space-y-1" v-if="userStore.getUser?.is_extended_duty_schedule_active">
                 <FormLabel for="minimum_staff_count" :label="$t('departments.form.minimumStaffCount')" />
                 <FormNumberField id="minimum_staff_count" name="minimum_staff_count" :min="0"
@@ -124,6 +137,9 @@ const state = reactive({
         city: '',
         phone: '',
         minimum_staff_count: '',
+        weather_place: '',
+        weather_latitude: null,
+        weather_longitude: null,
     } as any,
     options: {
         shifts: [] as any,
@@ -141,6 +157,9 @@ watch(() => props.selectedDepartment, (newValue: any) => {
             city: newValue.city ?? '',
             phone: newValue.phone ?? '',
             minimum_staff_count: newValue.minimum_staff_count ?? '',
+            weather_place: newValue.weather_place ?? '',
+            weather_latitude: newValue.weather_latitude ?? null,
+            weather_longitude: newValue.weather_longitude ?? null,
         }
     }
 })
