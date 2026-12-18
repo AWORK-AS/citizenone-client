@@ -868,7 +868,11 @@
                 "absenceSuccessfullyUpdated": "Fravær oppdatert vellykket",
                 "newAbsenceSuccessfullySaved": "Nytt fravær lagret vellykket"
             },
-            "name": "Navn"
+            "name": "Navn",
+            "timeSpanOptional": "Tidsrom (valgfritt)",
+            "from": "Fra",
+            "to": "Til",
+            "endAfterStart": "Sluttidspunktet må være etter starttidspunktet."
         },
         "markAsAbsent": "Markér som fraværende",
         "newAbsence": "Nytt fravær",
@@ -884,7 +888,9 @@
                 "deleteAbsenceConfirmation": "Er du sikker på at du vil slette dette fravær"
             },
             "name": "Navn"
-        }
+        },
+        "addAnotherAbsence": "Legg til enda et fravær",
+        "removeAbsence": "Fjern dette fraværet"
     },
     "attendance": {
         "absenceReason": "Fraværsgrunn",
