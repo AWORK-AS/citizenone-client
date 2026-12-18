@@ -25879,13 +25879,17 @@
         }
     },
     "inquiryCaseLink": {
-        "title": "Personnumret finns redan",
-        "text": "Personnumret på förfrågan finns redan. Koppla förfrågan till den i stället för att skapa en dubblett.",
-        "link": "Koppla",
+        "title": "Befintlig @:terms.citizen{''} hittades",
+        "text": "Personnumret på förfrågan finns redan på en befintlig @:terms.citizen{''}. Vill ni koppla förfrågan till den befintliga @:terms.citizen{''} i stället för att skapa en ny? Välj \"Skapa ny ändå\" om förfrågan ska vara en egen @:terms.citizen{''}.",
+        "link": "Koppla till befintlig @:terms.citizen{''}",
         "archivedNote": "Arkiverad – öppnas igen",
         "createNew": "Skapa ny ändå",
-        "linked": "Förfrågan har kopplats.",
-        "inquiryNumber": "Förfrågan nr {number}"
+        "linked": "Förfrågan har kopplats till den befintliga @:terms.citizen{''}.",
+        "inquiryNumber": "Förfrågan nr {number}",
+        "unlink": "Ta bort koppling",
+        "unlinkTitle": "Ta bort koppling",
+        "unlinkText": "Förfrågan frigörs från {name} så att den kan konverteras igen. Anteckningar, dokument och parter som kopierades vid kopplingen tas inte bort från {name}. Gå igenom dem och radera det som inte hör dit.",
+        "unlinked": "Kopplingen har tagits bort. Förfrågan kan nu konverteras igen."
     },
     "weatherForecast": {
         "kind": {

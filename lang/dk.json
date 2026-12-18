@@ -25964,13 +25964,17 @@
         }
     },
     "inquiryCaseLink": {
-        "title": "CPR-nummeret findes allerede",
-        "text": "CPR-nummeret på henvendelsen findes allerede. Tilknyt henvendelsen i stedet for at oprette en dublet.",
-        "link": "Tilknyt",
+        "title": "Eksisterende @:terms.citizen{''} fundet",
+        "text": "CPR-nummeret på henvendelsen findes allerede på en eksisterende @:terms.citizen{''}. Vil I tilknytte henvendelsen til den eksisterende @:terms.citizen{''} i stedet for at oprette en ny? Vælg \"Opret ny alligevel\", hvis henvendelsen skal være en selvstændig @:terms.citizen{''}.",
+        "link": "Tilknyt til eksisterende @:terms.citizen{''}",
         "archivedNote": "Arkiveret – genåbnes",
         "createNew": "Opret ny alligevel",
-        "linked": "Henvendelsen er tilknyttet.",
-        "inquiryNumber": "Henvendelse nr. {number}"
+        "linked": "Henvendelsen er tilknyttet den eksisterende @:terms.citizen{''}.",
+        "inquiryNumber": "Henvendelse nr. {number}",
+        "unlink": "Ophæv tilknytning",
+        "unlinkTitle": "Ophæv tilknytning",
+        "unlinkText": "Henvendelsen frigøres fra {name}, så den kan konverteres igen. Noter, dokumenter og parter, der blev kopieret ved tilknytningen, bliver ikke fjernet fra {name}. Gennemgå dem, og slet det, der ikke hører til.",
+        "unlinked": "Tilknytningen er ophævet. Henvendelsen kan nu konverteres igen."
     },
     "weatherForecast": {
         "kind": {

@@ -25964,13 +25964,17 @@
         }
     },
     "inquiryCaseLink": {
-        "title": "This CPR number already exists",
-        "text": "The CPR number on this inquiry already exists. Link the inquiry to it instead of creating a duplicate.",
-        "link": "Link",
+        "title": "Existing @:terms.citizen{''} found",
+        "text": "The CPR number on this inquiry already exists on an existing @:terms.citizen{''}. Do you want to link the inquiry to the existing @:terms.citizen{''} instead of creating a new one? Choose \"Create new anyway\" if the inquiry should be a separate @:terms.citizen{''}.",
+        "link": "Link to existing @:terms.citizen{''}",
         "archivedNote": "Archived – will be reopened",
         "createNew": "Create new anyway",
-        "linked": "The inquiry has been linked.",
-        "inquiryNumber": "Inquiry no. {number}"
+        "linked": "The inquiry has been linked to the existing @:terms.citizen{''}.",
+        "inquiryNumber": "Inquiry no. {number}",
+        "unlink": "Unlink",
+        "unlinkTitle": "Unlink inquiry",
+        "unlinkText": "The inquiry is released from {name} so it can be converted again. Notes, documents and parties that were copied when it was linked are not removed from {name}. Review them and delete what does not belong.",
+        "unlinked": "The inquiry has been unlinked and can now be converted again."
     },
     "weatherForecast": {
         "kind": {
