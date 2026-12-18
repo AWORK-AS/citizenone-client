@@ -868,7 +868,11 @@
                 "absenceSuccessfullyUpdated": "Frånvaro uppdaterad",
                 "newAbsenceSuccessfullySaved": "Nytt frånvaro sparad"
             },
-            "name": "Namn"
+            "name": "Namn",
+            "timeSpanOptional": "Tidsperiod (valfritt)",
+            "from": "Från",
+            "to": "Till",
+            "endAfterStart": "Sluttiden måste vara efter starttiden."
         },
         "markAsAbsent": "Markera som frånvarande",
         "newAbsence": "Nytt frånvaro",
@@ -884,7 +888,9 @@
                 "deleteAbsenceConfirmation": "Är du säker på att du vill radera detta frånvaro"
             },
             "name": "Namn"
-        }
+        },
+        "addAnotherAbsence": "Lägg till ytterligare frånvaro",
+        "removeAbsence": "Ta bort denna frånvaro"
     },
     "attendance": {
         "absenceReason": "Frånvaroorsak",

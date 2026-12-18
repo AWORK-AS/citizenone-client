@@ -9,6 +9,15 @@ class CitizenProtocolService extends BaseAPIService {
         return await this.request(`/user/citizen-protocols/${citizenProtocolUuid}`, 'PUT', params)
     }
 
+    // Roadmap #200: one more absence on the same day's entry.
+    async addCitizenProtocolAbsence(citizenProtocolUuid: string, params: object): Promise<any> {
+        return await this.request(`/user/citizen-protocols/${citizenProtocolUuid}/absences`, 'POST', params)
+    }
+
+    async removeCitizenProtocolAbsence(citizenProtocolUuid: string, absenceUuid: string): Promise<any> {
+        return await this.request(`/user/citizen-protocols/${citizenProtocolUuid}/absences/${absenceUuid}`, 'DELETE')
+    }
+
     async deleteCitizenProtocol(citizenProtocolUuid: any): Promise<any> {
         return await this.request(`/user/citizen-protocols/${citizenProtocolUuid}`, 'DELETE')
     }

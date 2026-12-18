@@ -56,8 +56,32 @@
                                     </span>
                                 </td>
                                 <td width="25%">
+                                    <!-- Roadmap #200: a day can hold several absences, each removable on its own. -->
+                                    <div v-if="citizenProtocol?.status === 'absent' && citizenProtocol?.absences?.length"
+                                        class="flex flex-col gap-1">
+                                        <Badge v-for="registration in citizenProtocol.absences" :key="registration.uuid"
+                                            type="inactive" class="w-fit" data-testid="protocol-absence">
+                                            <p class="text-xs flex items-center gap-1">
+                                                <span>
+                                                    {{ $t('protocols.table.status.absent') }}
+                                                    <span v-if="registration?.absence?.name">
+                                                        - {{ registration.absence.name }}
+                                                    </span>
+                                                    <span v-if="absenceTimeLabel(registration)" class="tabular-nums">
+                                                        ({{ absenceTimeLabel(registration) }})
+                                                    </span>
+                                                </span>
+                                                <button type="button" :aria-label="$t('absences.removeAbsence')"
+                                                    :title="$t('absences.removeAbsence')"
+                                                    class="rounded-full p-0.5 hover:bg-gray-200 hover:text-red-600"
+                                                    @click="removeAbsence(citizenProtocol, registration)">
+                                                    <Icon name="ph:x" class="size-3" />
+                                                </button>
+                                            </p>
+                                        </Badge>
+                                    </div>
                                     <Badge :type="citizenProtocol?.status === 'attended' ? 'primary' : 'inactive'"
-                                        class="w-fit" v-if="citizenProtocol?.status">
+                                        class="w-fit" v-else-if="citizenProtocol?.status">
                                         <p class="text-xs">
                                             <span v-if="citizenProtocol?.status === 'attended'">
                                                 {{ $t('protocols.table.status.attended') }}
@@ -83,9 +107,19 @@
                                         </Tooltip>
                                         <Tooltip :text="$t('protocols.table.actions.markCitizenAsAbent')"
                                             position="left" @click="confirmMarkAsAbsent(citizenProtocol)"
-                                            v-if="disableIfFutureDate(citizenProtocol)">
+                                            v-if="disableIfFutureDate(citizenProtocol) && citizenProtocol?.status !== 'absent'">
                                             <FormButton :aria-label="$t('protocols.table.actions.markCitizenAsAbent')" type="button" buttonStyle="warning">
                                                 <Icon name="material-symbols:event-busy-outline" class="size-4" />
+                                            </FormButton>
+                                        </Tooltip>
+                                        <!-- Roadmap #200: an absent day can get another absence, e.g. doctor then sick. -->
+                                        <Tooltip :text="$t('absences.addAnotherAbsence')"
+                                            position="left" @click="confirmAddAbsence(citizenProtocol)"
+                                            v-if="disableIfFutureDate(citizenProtocol) && citizenProtocol?.status === 'absent'">
+                                            <FormButton :aria-label="$t('absences.addAnotherAbsence')" type="button" buttonStyle="warning"
+                                                data-testid="add-another-absence">
+                                                <Icon name="material-symbols:event-busy-outline" class="size-4" />
+                                                <Icon name="ph:plus" class="size-3" />
                                             </FormButton>
                                         </Tooltip>
                                         <Tooltip :text="$t('protocols.table.actions.removeCitizenForThisDate')"
@@ -104,6 +138,7 @@
                 </template>
             </div>
             <ModulesUserAbsenceModalAbsent :isModalOpen="state.modal.isMarkAsAbsentOpen"
+                :title="state.isAddingAbsence ? $t('absences.addAnotherAbsence') : undefined"
                 @close="state.modal.isMarkAsAbsentOpen = false" @markAsAbsent="markAsAbsent" />
             <DialogConfirmation :isModalOpen="state.modal.isRemoveCitizenProtocolOpen"
                 :message="$t('protocols.table.confirmation.deleteConfirmation') + '?'"
@@ -154,6 +189,7 @@ const state = reactive({
         isRemoveCitizenProtocolOpen: false,
     },
     selectedCitizenProtocol: [] as any,
+    isAddingAbsence: false,
     selectedProtocol: [] as any,
     searchFilter: [],
     sortData: {
@@ -283,11 +319,15 @@ async function markAsAbsent(citizenProtocolDetails: any) {
     state.isTableLoading = true
     try {
         const citizenProtocolUuid = state.selectedCitizenProtocol?.uuid
-        const params = {
+        const params: Record<string, string> = {
             absence_uuid: citizenProtocolDetails.absence,
-            status: 'absent',
         }
-        const response = await citizenProtocolService.updateCitizenProtocol(citizenProtocolUuid, params)
+        if (citizenProtocolDetails.start_time) params.start_time = citizenProtocolDetails.start_time
+        if (citizenProtocolDetails.end_time) params.end_time = citizenProtocolDetails.end_time
+        // Roadmap #200: an absent day gets one more absence; otherwise the day is marked absent.
+        const response = state.isAddingAbsence
+            ? await citizenProtocolService.addCitizenProtocolAbsence(citizenProtocolUuid, params)
+            : await citizenProtocolService.updateCitizenProtocol(citizenProtocolUuid, { ...params, status: 'absent' })
         if (response?.data) {
             fetchCitizenProtocols()
             state.modal.isMarkAsAbsentOpen = false
@@ -317,7 +357,36 @@ async function markAsPresent(citizenProtocolUuid: string) {
 
 function confirmMarkAsAbsent(citizenProtocol: any) {
     state.selectedCitizenProtocol = citizenProtocol
+    state.isAddingAbsence = false
     state.modal.isMarkAsAbsentOpen = true
+}
+
+function confirmAddAbsence(citizenProtocol: any) {
+    state.selectedCitizenProtocol = citizenProtocol
+    state.isAddingAbsence = true
+    state.modal.isMarkAsAbsentOpen = true
+}
+
+async function removeAbsence(citizenProtocol: any, registration: any) {
+    state.error = {}
+    state.isTableLoading = true
+    try {
+        const response = await citizenProtocolService.removeCitizenProtocolAbsence(citizenProtocol.uuid, registration.uuid)
+        if (response?.data) {
+            fetchCitizenProtocols()
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isTableLoading = false
+}
+
+// "09:00–11:00" for an absence covering part of the day.
+function absenceTimeLabel(registration: any) {
+    const start = registration?.start_time
+    const end = registration?.end_time
+    if (!start && !end) return ''
+    return `${start ?? ''}–${end ?? ''}`
 }
 
 function confirmRemoving(citizenProtocol: any) {
