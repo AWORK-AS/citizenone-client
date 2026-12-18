@@ -27,6 +27,7 @@ interface Settings {
     company: { name: string, cvr: string | null }
     app_active: boolean
     role_options: string[]
+    assistant_roles?: string[]
 }
 
 const loaded = shallowRef<Settings | null>(null)
@@ -128,6 +129,17 @@ onMounted(load)
                         </FormButton>
                     </div>
 
+                    <!-- Bought: the guide stays one click away, also when more licences are bought later. -->
+                    <NuxtLink v-if="loaded?.app_active" to="/settings/fmk-setup" data-testid="fmk-open-guide"
+                        class="flex items-center gap-3 rounded-xl border border-[#e2e8f0] bg-white p-4 hover:border-[#2dbab2]">
+                        <Icon name="ph:list-checks" class="size-5 flex-none text-[#0f4c75]" aria-hidden="true" />
+                        <span class="flex-1">
+                            <span class="block text-sm font-semibold text-[#1a2332]">{{ $t('settings.fmkSetup.title') }}</span>
+                            <span class="block text-sm text-[#64748b]">{{ $t('settings.fmk.guideLink') }}</span>
+                        </span>
+                        <Icon name="ph:caret-right" class="size-4 text-[#64748b]" aria-hidden="true" />
+                    </NuxtLink>
+
                     <form v-else-if="loaded" class="space-y-5" @submit.prevent="save">
                         <!-- How FMK sees us -->
                         <section class="space-y-4 rounded-xl border border-[#e2e8f0] bg-white p-5">
@@ -219,7 +231,7 @@ onMounted(load)
 
                     <!-- Who may use FMK (one licence per staff member). Kept outside the
                          v-if/v-else-if chain above. -->
-                    <ModulesUserFmkLicencePanel v-if="loaded && loaded.app_active" />
+                    <ModulesUserFmkLicencePanel v-if="loaded && loaded.app_active" :assistant-roles="loaded.assistant_roles ?? []" />
                 </div>
             </LoadingSpinner>
         </NuxtLayout>
