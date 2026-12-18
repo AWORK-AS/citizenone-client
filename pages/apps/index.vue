@@ -228,8 +228,10 @@ const featuredApp = computed(() =>
     state.apps.find((app: any) => app?.is_popular) ?? state.apps.find((app: any) => app?.is_recommended) ?? null
 )
 
+// Everything marked as news, the big card included: a new app that is also the
+// most popular one is still new, and leaving it out made the list look old.
 const newApps = computed(() =>
-    state.apps.filter((app: any) => app?.is_news && app?.uuid !== featuredApp.value?.uuid).slice(0, 4)
+    state.apps.filter((app: any) => app?.is_news).slice(0, 4)
 )
 
 const featuredBackground = computed(() =>
