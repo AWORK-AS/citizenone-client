@@ -4339,7 +4339,10 @@
                     "F",
                     "L",
                     "S"
-                ]
+                ],
+                "pausedMedicines": "På pause",
+                "pausedUntil": "På pause til {date}",
+                "pausedNoNextPeriod": "På pause – ingen ny behandlingsperiode"
             },
             "relevantHelpLinksForWorkingWithMedicine": {
                 "hereYouWillFindRelevantLinks": "Her finder du relevante links, der kan hjelpe dig i dit arbeide med medisin",

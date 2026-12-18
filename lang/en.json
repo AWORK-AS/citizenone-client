@@ -4339,7 +4339,10 @@
                     "F",
                     "S",
                     "S"
-                ]
+                ],
+                "pausedMedicines": "On pause",
+                "pausedUntil": "On pause until {date}",
+                "pausedNoNextPeriod": "On pause – no new treatment period"
             },
             "relevantHelpLinksForWorkingWithMedicine": {
                 "hereYouWillFindRelevantLinks": "Here you will find relevant links that can help you in your work with medicine",
