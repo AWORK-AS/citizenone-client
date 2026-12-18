@@ -28,6 +28,13 @@ const tabs = computed(() => [
         href: '/superadmin/customer-health',
         routeNames: ['superadmin-customer-health'],
     }] : []),
+    // FMK: hvem har bestilt, og hvem skal oprettes i SEB. Samme rettighed som Kunder.
+    ...(can('view_companies') ? [{
+        name: 'superadmin.dashboard.tabs.fmk',
+        isTranslateName: true,
+        href: '/superadmin/fmk',
+        routeNames: ['superadmin-fmk'],
+    }] : []),
     // Rapporten ligger nu bag samme rettighed som Ledelse. Den viser kundetilgang
     // og -afgang måned for måned og hvor meget af forretningen der er aftalt -
     // forretningens tilstand, ikke drift.

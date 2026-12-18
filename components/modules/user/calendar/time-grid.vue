@@ -14,6 +14,8 @@
                         : 'flex h-8 w-8 items-center justify-center text-sm font-semibold text-gray-800'">
                         {{ day.dayNumber }}
                     </span>
+                    <!-- Roadmap #252: the forecast for the day, when the company turned it on. -->
+                    <ModulesUserWeatherDayBadge v-if="day.weather" :day="day.weather" compact />
                 </div>
             </div>
         </div>
@@ -139,7 +141,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import moment from 'moment'
 
 const props = defineProps({
-    // Each day: { date:'YYYY-MM-DD', fullDate, isToday, weekdayLabel, dayNumber, events:[raw...], birthdays?:[...] }
+    // Each day: { date:'YYYY-MM-DD', fullDate, isToday, weekdayLabel, dayNumber, events:[raw...], birthdays?:[...], weather?:DailyWeather }
     days: { type: Array as any, required: true },
     showHeader: { type: Boolean, default: true },
     // Show the "note missing" badge on citizen bookings (my calendar only).

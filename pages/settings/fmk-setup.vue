@@ -25,7 +25,7 @@ const loading = shallowRef(true)
 const saving = shallowRef<string | null>(null)
 const error = shallowRef<string | null>(null)
 
-const isOpen = computed(() => ['ordered', 'live'].includes(setup.value?.status ?? ''))
+const isOpen = computed(() => setup.value?.status === 'ordered')
 const isDone = computed(() => !!setup.value && fmkCustomerDone(setup.value))
 
 async function load() {
@@ -87,15 +87,6 @@ onMounted(load)
                     <template v-else-if="setup">
                         <p class="text-sm text-[#64748b]">{{ $t('settings.fmkSetup.intro') }}</p>
 
-                        <div v-if="setup.status === 'live'" role="status"
-                            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2dbab2] bg-[#f0faf9] p-5">
-                            <div>
-                                <p class="font-semibold text-[#1a2332]">{{ $t('settings.fmkSetup.liveTitle') }}</p>
-                                <p class="mt-1 text-sm text-[#1a2332]">{{ $t('settings.fmkSetup.liveBody') }}</p>
-                            </div>
-                            <FormButton buttonStyle="primary" @click="navigateTo('/apps/fmk')">{{ $t('settings.fmkSetup.chooseLicences') }}</FormButton>
-                        </div>
-
                         <!-- 1: is the form needed at all? -->
                         <section class="rounded-xl border border-[#e2e8f0] bg-white p-5">
                             <fieldset :disabled="!!saving">
@@ -147,7 +138,7 @@ onMounted(load)
                             </ol>
                         </section>
 
-                        <div v-if="isDone && setup.status !== 'live'" role="status" class="rounded-xl border border-[#2dbab2] bg-[#f0faf9] p-5 text-sm text-[#1a2332]">
+                        <div v-if="isDone" role="status" class="rounded-xl border border-[#2dbab2] bg-[#f0faf9] p-5 text-sm text-[#1a2332]">
                             <p class="font-semibold">{{ $t('settings.fmkSetup.doneTitle') }}</p>
                             <p class="mt-1">{{ $t('settings.fmkSetup.doneBody') }}</p>
                         </div>

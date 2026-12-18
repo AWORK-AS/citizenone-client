@@ -635,6 +635,67 @@
                             </div>
                         </div>
 
+                        <!-- On pause: between two treatment periods today (e.g. a pill's 7-day break).
+                             Not due, so not in the round above, but still the citizen's medicine
+                             (AW-2026-12288). -->
+                        <div v-if="pausedMedicines.length > 0" class="border-t border-dashed border-gray-200"
+                            data-testid="paused-medicines">
+                            <button type="button"
+                                class="w-full flex items-center justify-between px-5 py-2.5 bg-gray-50 hover:bg-gray-100 text-sm"
+                                :aria-expanded="state.pausedExpanded"
+                                @click="state.pausedExpanded = !state.pausedExpanded">
+                                <div class="flex items-center gap-2 text-gray-500 font-medium">
+                                    <Icon name="ph:pause-circle" class="size-4" />
+                                    {{ $t('citizens.medicineJournals.page.pausedMedicines') }} —
+                                    {{ pausedMedicines.length }}
+                                    {{ $t('citizens.medicineJournals.table.medicine').toLowerCase() }}
+                                </div>
+                                <Icon :name="state.pausedExpanded ? 'ph:caret-up' : 'ph:caret-down'"
+                                    class="size-4 text-gray-400" />
+                            </button>
+                            <div v-if="state.pausedExpanded">
+                                <div v-for="medicine in pausedMedicines" :key="medicine.uuid" :data-uuid="medicine.uuid"
+                                    class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 border-t border-gray-100">
+                                    <div class="flex-1 min-w-40">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">{{ getMedicineName(medicine) }}</p>
+                                            <ModulesUserFmkFromFmkBadge v-if="medicine.is_from_fmk" />
+                                        </div>
+                                        <p class="text-xs text-gray-500">
+                                            {{ medicine?.medicine?.ingredients }}
+                                            <span v-if="medicine?.strength">· {{ medicine.strength }}</span>
+                                        </p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                                        <Icon name="ph:pause" class="size-3" aria-hidden="true" />
+                                        <template v-if="medicine.pause?.until">
+                                            {{ $t('citizens.medicineJournals.page.pausedUntil', { date: formatDateToReadable(medicine.pause.until) }) }}
+                                        </template>
+                                        <template v-else>
+                                            {{ $t('citizens.medicineJournals.page.pausedNoNextPeriod') }}
+                                        </template>
+                                    </span>
+                                    <div class="flex items-center gap-0.5 shrink-0">
+                                        <Tooltip :text="$t('citizens.medicineJournals.table.actions.view')">
+                                            <button :aria-label="$t('citizens.medicineJournals.table.actions.view')" type="button"
+                                                class="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600"
+                                                @click="viewMedicine(medicine)">
+                                                <Icon name="ph:eye" class="size-4" />
+                                            </button>
+                                        </Tooltip>
+                                        <Tooltip v-if="medicine?.is_editable && (isAtLeast('Admin') || can('update_citizen_medicine'))"
+                                            :text="$t('citizens.medicineJournals.table.actions.edit')">
+                                            <button :aria-label="$t('citizens.medicineJournals.table.actions.edit')" type="button"
+                                                class="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600"
+                                                @click="editMedicine(medicine)">
+                                                <Icon name="ph:pencil-simple" class="size-4" />
+                                            </button>
+                                        </Tooltip>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- PN section -->
                         <div v-if="shownPnMedicines.length > 0" class="border-t border-dashed border-gray-200">
                             <button type="button"
@@ -1463,6 +1524,7 @@ const state = reactive({
     selectedMedicine: {} as any,
     sortData: { sortField: '', sortOrder: '' },
     pnExpanded: true,
+    pausedExpanded: true,
     preselectedDate: null as string | null,
     preselectedTime: null as string | null,
     missedWarning: null as any,
@@ -1677,6 +1739,12 @@ function isMedicineActiveOnDate(medicine: any, dateStr: string): boolean {
 const allMedicines = computed(() => state.medicines?.data ?? [])
 const regularMedicines = computed(() => allMedicines.value.filter((m: any) => !m.is_pn_medicine))
 const pnMedicines = computed(() => allMedicines.value.filter((m: any) => m.is_pn_medicine))
+// Between two treatment periods today: not due, so left out of the round, but
+// listed as paused so staff can still see it (AW-2026-12288).
+const pausedMedicines = computed(() => {
+    const today = moment().format('YYYY-MM-DD')
+    return regularMedicines.value.filter((m: any) => m?.pause && !isMedicineActiveOnDate(m, today))
+})
 
 // ─── Roadmap #610: time-of-day filter ──────────────────────────
 // Combines with the status filter and the filter modal: it narrows which

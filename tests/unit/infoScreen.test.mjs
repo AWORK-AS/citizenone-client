@@ -7,10 +7,11 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-    activityStates, pollShares, timelinePercent, timelineRange, toMinutes, weatherCurve, weatherIcon,
+    activityStates, pollShares, timelinePercent, timelineRange, toMinutes, weatherCurve,
     ACTIVITY_ICONS, activityIcon, isNightTime, isOffline, msUntilNextReload, copyDayProgram,
     upcomingReminder, reminderShowing, staffInitials, moodShares,
 } from '../../composables/infoScreen.ts'
+import { weatherIcon } from '../../utils/weather.ts'
 
 const program = [
     { time: '14:00', title: 'Værksted' },

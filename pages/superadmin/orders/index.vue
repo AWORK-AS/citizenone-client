@@ -383,6 +383,7 @@ function kindLabel(kind: string) {
         plan: t('superadmin.orders.report.kindPlan'),
         add_on: t('superadmin.orders.report.kindAddOn'),
         app: t('superadmin.orders.report.kindApp'),
+        fmk_setup: t('superadmin.orders.report.kindOneTime'),
     }[kind] ?? t('superadmin.orders.report.kindOther')
 }
 

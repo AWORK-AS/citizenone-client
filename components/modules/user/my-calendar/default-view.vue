@@ -115,7 +115,10 @@
                             {{ state.filteredCalendarEvents.length === 1 ? $t('calendar.view.oneEvent') : $t('calendar.view.eventsCount', { count: state.filteredCalendarEvents.length }) }}
                         </span>
                     </div>
+                    <!-- Roadmap #252: the day's forecast, when the company turned it on. -->
+                    <ModulesUserWeatherDayBadge v-if="dayWeather" :day="dayWeather" />
                 </div>
+                <ModulesUserWeatherHourlyStrip :hours="weatherHours" />
 
                 <TimeGrid :days="dayGridDays" :showHeader="false" :noteNudge="!props.readOnly"
                     :statusActions="!props.readOnly" @markStatus="markEventAsStatus"
@@ -139,6 +142,7 @@ import { canManageEvent } from '@/composables/calendarOwnership'
 import { useUserStore } from '@/store/user'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
 import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
+import { useDailyWeather, useHourlyWeather } from '@/composables/useWeather'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 const dayGridDays = computed(() => [{
@@ -181,6 +185,13 @@ const state = reactive({
     selectedDate: moment().format('YYYY-MM-DD'),
     selectedSchedule: {} as any,
 })
+
+// Roadmap #252: the forecast for the chosen day (the user's own department's place, else the
+// company's). Never in the read-only citizen/patient calendars.
+const weatherDate = computed(() => moment(state.selectedDate).format('YYYY-MM-DD'))
+const { byDate: weatherByDate } = useDailyWeather(() => ({ start: weatherDate.value, end: weatherDate.value, active: !props.readOnly }))
+const { hours: weatherHours } = useHourlyWeather(() => ({ date: weatherDate.value, active: !props.readOnly }))
+const dayWeather = computed(() => weatherByDate.value[weatherDate.value] ?? null)
 
 watch(() => props.myCalendarEvents, (myCalendarEvents: any) => {
     if (myCalendarEvents) {

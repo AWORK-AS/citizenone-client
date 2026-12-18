@@ -1,6 +1,6 @@
 <template>
     <div>
-        <Modal size="sm" :title="$t('absences.markAsAbsent')" :show="props.isModalOpen" @close="closeModal">
+        <Modal size="sm" :title="props.title || $t('absences.markAsAbsent')" :show="props.isModalOpen" @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
                     <form @submit.prevent="submitForm()" id="formAbsence">
@@ -18,6 +18,18 @@
                                 v-model="state.formAbsence.absence" />
                             <FormError :error="v$?.formAbsence?.absence?.$errors[0]?.$message.toString()" />
                             <FormError :error="state?.error?.errors?.absence?.[0]" />
+                        </div>
+                        <!-- Roadmap #200: an absence may cover only part of the day. -->
+                        <div class="space-y-1 mt-4">
+                            <FormLabel for="absence_start_time" :label="$t('absences.form.timeSpanOptional')" />
+                            <div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-center">
+                                <FormTimeField id="absence_start_time" name="absence_start_time"
+                                    v-model:value="state.formAbsence.start_time" :placeholder="$t('absences.form.from')" />
+                                <span class="text-gray-400">&ndash;</span>
+                                <FormTimeField id="absence_end_time" name="absence_end_time"
+                                    v-model:value="state.formAbsence.end_time" :placeholder="$t('absences.form.to')" />
+                            </div>
+                            <FormError :error="timeSpanError" />
                         </div>
                         <div class="mt-6">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -52,6 +64,10 @@ const props = defineProps({
         type: Boolean,
         required: true,
     },
+    title: {
+        type: String,
+        required: false,
+    },
 })
 const emit = defineEmits(['close', 'refreshAbsences', 'markAsAbsent'])
 
@@ -59,6 +75,8 @@ const state = reactive({
     error: {} as Error,
     formAbsence: {
         absence: '',
+        start_time: '',
+        end_time: '',
     },
     isPageLoading: false,
     modal: {
@@ -91,6 +109,15 @@ const rules = computed(() => {
 
 const v$ = useVuelidate(rules, state)
 
+// The server checks the same; checking here saves a round trip.
+const timeSpanError = computed(() => {
+    const { start_time, end_time } = state.formAbsence
+    if (start_time && end_time && end_time <= start_time) {
+        return t('absences.form.endAfterStart')
+    }
+    return ''
+})
+
 async function fetchAbsences() {
     state.error = {}
     state.isPageLoading = true
@@ -115,9 +142,11 @@ async function fetchAbsences() {
 function submitForm() {
     state.error = {}
     v$.value.$validate()
-    if (!v$.value.$error) {
-        emit('markAsAbsent', state.formAbsence)
+    if (!v$.value.$error && !timeSpanError.value) {
+        emit('markAsAbsent', { ...state.formAbsence })
         state.formAbsence.absence = ''
+        state.formAbsence.start_time = ''
+        state.formAbsence.end_time = ''
         v$.value.$reset()
     }
 }
