@@ -222,6 +222,9 @@
                                             </span>
                                         </span>
                                     </Tooltip>
+                                    <!-- Roadmap #252: the day's forecast, when the company turned it on. -->
+                                    <ModulesUserWeatherDayBadge v-if="dutyWeather[day.fullDate.format('YYYY-MM-DD')]"
+                                        :day="dutyWeather[day.fullDate.format('YYYY-MM-DD')]" compact />
                                     <Tooltip :text="$t('dutySchedules.viewActivityLogForDay')" position="right"
                                         class="!absolute top-1 left-1">
                                         <button :aria-label="$t('dutySchedules.viewActivityLogForDay')" type="button"
@@ -284,6 +287,9 @@
                                             {{ day.date }}
                                         </span>
                                     </span>
+                                    <!-- Roadmap #252: the day's forecast, when the company turned it on. -->
+                                    <ModulesUserWeatherDayBadge v-if="dutyWeather[day.fullDate.format('YYYY-MM-DD')]"
+                                        :day="dutyWeather[day.fullDate.format('YYYY-MM-DD')]" compact />
                                     <Tooltip :text="$t('dutySchedules.viewActivityLogForDay')" position="right"
                                         class="!absolute top-1 left-1">
                                         <button :aria-label="$t('dutySchedules.viewActivityLogForDay')" type="button"
@@ -1663,6 +1669,8 @@ import { useScheduleLock } from '@/composables/useScheduleLock'
 import { calculateWeeklyNormHours } from '@/composables/normHours'
 import { employeeJobTitles, resolveFirstShiftDate } from '@/utils/scheduleSort'
 import { useI18n } from "vue-i18n"
+import { useDailyWeather } from '@/composables/useWeather'
+import { dutyWeatherDepartment } from '@/utils/weather'
 import { useAlert } from '@/composables/alert'
 import { useScheduleCopyAnnounce } from '@/composables/useScheduleCopyAnnounce'
 import { addCopyResult, emptyCopyTotals } from '@/utils/scheduleCopyResult'
@@ -2701,6 +2709,14 @@ const weekDays = computed(() => {
         }
     })
 })
+
+// Roadmap #252: the forecast for the shown week. One department chosen in the filter uses its
+// place (if it has one); otherwise the company's place.
+const { byDate: dutyWeather } = useDailyWeather(() => ({
+    start: weekDays.value[0].fullDate.format('YYYY-MM-DD'),
+    end: weekDays.value[6].fullDate.format('YYYY-MM-DD'),
+    departmentUuid: dutyWeatherDepartment(state.filter.department_uuids),
+}))
 
 function isPastWeek() {
     return moment(currentDate.value).format('YYYY-MM-DD') < moment().format('YYYY-MM-DD')

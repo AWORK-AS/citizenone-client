@@ -25974,5 +25974,30 @@
         "createNew": "Opret ny alligevel",
         "linked": "Henvendelsen er tilknyttet.",
         "inquiryNumber": "Henvendelse nr. {number}"
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Torden",
+            "snow": "Sne",
+            "sleet": "Slud",
+            "rain": "Regn",
+            "fog": "Tåge",
+            "cloudy": "Overskyet",
+            "partlycloudy": "Delvis skyet",
+            "clear": "Klart",
+            "unknown": "Vejr"
+        },
+        "wind": "vind {speed} m/s",
+        "rain": "{mm} mm nedbør",
+        "hourlyTitle": "Vejret i løbet af dagen",
+        "credit": "Vejrdata: MET Norway",
+        "settingsTitle": "Vejrudsigt i kalender og vagtplan",
+        "settingsEnable": "Vis vejrudsigten ved hver dag i kalenderen og vagtplanen",
+        "settingsHint": "Viser ikon og højeste/laveste temperatur for de næste ca. 9 dage. Vælg det sted, vejret skal gælde for.",
+        "place": "Sted for vejret",
+        "placeHint": "Vælg en adresse. Afdelinger kan have deres eget sted.",
+        "placeMissing": "Vælg et sted, ellers vises der ikke noget vejr.",
+        "departmentPlace": "Sted for vejret (valgfrit)",
+        "departmentPlaceHint": "Tom = virksomhedens sted bruges."
     }
 }

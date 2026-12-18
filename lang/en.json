@@ -25974,5 +25974,30 @@
         "createNew": "Create new anyway",
         "linked": "The inquiry has been linked.",
         "inquiryNumber": "Inquiry no. {number}"
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Thunder",
+            "snow": "Snow",
+            "sleet": "Sleet",
+            "rain": "Rain",
+            "fog": "Fog",
+            "cloudy": "Cloudy",
+            "partlycloudy": "Partly cloudy",
+            "clear": "Clear",
+            "unknown": "Weather"
+        },
+        "wind": "wind {speed} m/s",
+        "rain": "{mm} mm rain",
+        "hourlyTitle": "Weather during the day",
+        "credit": "Weather data: MET Norway",
+        "settingsTitle": "Weather forecast in calendar and duty schedule",
+        "settingsEnable": "Show the forecast beside each day in the calendar and duty schedule",
+        "settingsHint": "Shows an icon and the highest/lowest temperature for about the next 9 days. Pick the place the weather is for.",
+        "place": "Place for the weather",
+        "placeHint": "Pick an address. Departments can have their own place.",
+        "placeMissing": "Pick a place, otherwise no weather is shown.",
+        "departmentPlace": "Place for the weather (optional)",
+        "departmentPlaceHint": "Empty = the company's place is used."
     }
 }

@@ -25889,5 +25889,30 @@
         "createNew": "Skapa ny ändå",
         "linked": "Förfrågan har kopplats.",
         "inquiryNumber": "Förfrågan nr {number}"
+    },
+    "weatherForecast": {
+        "kind": {
+            "thunder": "Åska",
+            "snow": "Snö",
+            "sleet": "Snöblandat regn",
+            "rain": "Regn",
+            "fog": "Dimma",
+            "cloudy": "Mulet",
+            "partlycloudy": "Halvklart",
+            "clear": "Klart",
+            "unknown": "Väder"
+        },
+        "wind": "vind {speed} m/s",
+        "rain": "{mm} mm nederbörd",
+        "hourlyTitle": "Vädret under dagen",
+        "credit": "Väderdata: MET Norway",
+        "settingsTitle": "Väderprognos i kalender och schema",
+        "settingsEnable": "Visa prognosen vid varje dag i kalendern och schemat",
+        "settingsHint": "Visar ikon och högsta/lägsta temperatur för ungefär de kommande 9 dagarna. Välj platsen vädret gäller.",
+        "place": "Plats för vädret",
+        "placeHint": "Välj en adress. Avdelningar kan ha en egen plats.",
+        "placeMissing": "Välj en plats, annars visas inget väder.",
+        "departmentPlace": "Plats för vädret (valfritt)",
+        "departmentPlaceHint": "Tomt = företagets plats används."
     }
 }

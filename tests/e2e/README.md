@@ -1062,3 +1062,22 @@ refuses every company save because of another pending migration.
 ```
 CO_FIXTURE='<json>' node tests/e2e/portal-calendar.mjs
 ```
+
+### `weather-forecast` — Roadmap #252, needs an admin token in a company with the weather on
+
+The forecast beside each day in the calendar and the duty schedule. The
+calendar asks for the user's own department (no `department_uuid`) and shows a
+badge in the day view (with the 06-22 hours), on each covered day of the week
+and month views, never for past days; the duty schedule asks for the company's
+place (`department_uuid=`) when no single department is chosen; the department
+form shows its own place; turned off in Settings -> Company and saved, the
+calendar asks for nothing and the API answers `enabled: false`. The forecast
+answers are faked in the browser, so nothing asks MET Norway. `CO_FIXTURE` is
+JSON with `admin_token`, `department_uuid`, `department_place` and
+`company_place`. Saves the company settings for real; the fixture that made the
+data should put the company row back afterwards. `CO_SET_WEATHER` is only for a
+database that refuses every company save because of another pending migration.
+
+```
+CO_FIXTURE='<json>' node tests/e2e/weather-forecast.mjs
+```
