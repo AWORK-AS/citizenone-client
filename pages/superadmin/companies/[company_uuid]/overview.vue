@@ -86,7 +86,20 @@
                                 <Icon :name="fmkMailed.warning ? 'ph:warning' : 'ph:envelope-simple'" class="mt-0.5 h-4 w-4 flex-none" />
                                 <span>{{ fmkMailed.text }}</span>
                             </p>
+                            <div v-if="canMailFmk" class="mt-4">
+                                <FormButton type="button" variant="outline" :disabled="state.isMailingFmk"
+                                    data-testid="fmk-mail-again" @click="state.modal.isMailFmkOpen = true">
+                                    {{ state.fmk?.customer_mailed_at ? 'Send mailen igen' : 'Send mail til kunden' }}
+                                </FormButton>
+                            </div>
                         </div>
+
+                        <DialogConfirmation :isModalOpen="state.modal.isMailFmkOpen"
+                            :title="state.fmk?.status === 'ordered' ? 'Send guiden til kunden' : 'Send betalingsmail til kunden'"
+                            :message="state.fmk?.status === 'ordered'
+                                ? 'Alle administratorer hos kunden får en mail og en notifikation om at logge ind og følge guiden til FMK.'
+                                : 'Alle administratorer hos kunden får en mail og en notifikation om at betale fakturaen. Derefter åbner guiden.'"
+                            @close="state.modal.isMailFmkOpen = false" @confirm="mailFmkAgain" />
 
                         <DialogConfirmation :isModalOpen="state.modal.isApplyDefaultsOpen"
                             title="Anvend branchens standard"
@@ -276,7 +289,8 @@ const state = reactive({
     company: null as any,
     industryDefaults: null as any,
     isApplyingDefaults: false,
-    modal: { isApplyDefaultsOpen: false },
+    modal: { isApplyDefaultsOpen: false, isMailFmkOpen: false },
+    isMailingFmk: false,
     fmk: null as null | Record<string, any>,
     subscription: null as any,
     licensesCount: null as any,
@@ -344,6 +358,26 @@ async function fetchFmkStatus() {
 
 // Nothing is invoiced yet, and it is not an older order (those pay with the first licences).
 const fmkMailed = computed(() => fmkMailedText(state.fmk as any))
+
+// A seller sends the last mail again: the guide once bought, the invoice while it waits.
+const canMailFmk = computed(() => can('manage_companies')
+    && ['ordered', 'awaiting_payment'].includes(state.fmk?.status))
+
+async function mailFmkAgain() {
+    state.modal.isMailFmkOpen = false
+    state.error = {}
+    state.isMailingFmk = true
+    try {
+        const response = await companyService.mailFmk(companyUuid)
+        if (response?.data) {
+            state.fmk = response.data
+            successAlert(`${t('alert.success')}!`, 'Mailen er sendt')
+        }
+    } catch (error: any) {
+        state.error = error
+    }
+    state.isMailingFmk = false
+}
 
 
 function confirmApplyDefaults() {

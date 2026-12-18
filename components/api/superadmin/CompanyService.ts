@@ -42,6 +42,11 @@ class CompanyService extends BaseAPIService {
         return await this.request(`/superadmin/companies/${companyUuid}/fmk-status`, 'GET')
     }
 
+    // Sends the last FMK mail again to every admin; answers the new status.
+    async mailFmk(companyUuid: any): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/fmk-mail`, 'POST')
+    }
+
     async getInvoicesPerCompany(companyUuid: any, params: object): Promise<any> {
         return await this.request(`/superadmin/companies/${companyUuid}/invoices`, 'GET', params)
     }
