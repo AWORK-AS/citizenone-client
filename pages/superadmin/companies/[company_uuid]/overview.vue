@@ -86,6 +86,11 @@
                                     <p v-if="state.fmk?.status === 'ordered' && !state.fmk.setup_charged" class="text-sm text-gray-600 mt-1">
                                         Ældre bestilling: kunden betaler opsætningen sammen med de første licenser.
                                     </p>
+                                    <p v-if="fmkMailed" class="mt-1 flex items-start gap-1.5 text-sm"
+                                        :class="fmkMailed.warning ? 'text-amber-700' : 'text-gray-600'">
+                                        <Icon :name="fmkMailed.warning ? 'ph:warning' : 'ph:envelope-simple'" class="mt-0.5 h-4 w-4 flex-none" />
+                                        <span>{{ fmkMailed.text }}</span>
+                                    </p>
                                 </div>
                                 <div class="flex flex-shrink-0 flex-wrap gap-2">
                                     <FormButton v-if="canOrderFmk" type="button" buttonStyle="action"
@@ -269,7 +274,7 @@
 
 <script setup lang="ts">
 import { companyService } from '@/components/api/superadmin/CompanyService'
-import { fmkProgressText } from '@/composables/fmkSetup'
+import { fmkMailedText, fmkProgressText } from '@/composables/fmkSetup'
 import { licenseService } from '@/components/api/superadmin/LicenseService'
 import { industryService } from '@/components/api/superadmin/IndustryService'
 import { useAmountFormatter } from '@/composables/amountFormatter'
@@ -368,6 +373,8 @@ async function fetchFmkStatus() {
 }
 
 // Nothing is invoiced yet, and it is not an older order (those pay with the first licences).
+const fmkMailed = computed(() => fmkMailedText(state.fmk as any))
+
 const canOrderFmk = computed(() => !!state.fmk && !state.fmk.setup_charged
     && ['none', 'live'].includes(state.fmk.status) && can('manage_licenses'))
 
@@ -383,7 +390,10 @@ async function orderFmkSetup() {
         const response = await companyService.orderFmkSetup(companyUuid)
         if (response?.data) {
             state.fmk = response.data
-            successAlert(`${t('alert.success')}!`, 'FMK er bestilt, og administratorerne har fået en mail')
+            const mailed = response.data.customer_mailed_to ?? []
+            successAlert(`${t('alert.success')}!`, mailed.length
+                ? `FMK er bestilt. Mail sendt til ${mailed.join(', ')}`
+                : 'FMK er bestilt, men kunden har ingen administrator med en e-mailadresse. Kontakt kunden.')
         }
     } catch (error: any) {
         state.error = error

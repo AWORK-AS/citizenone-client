@@ -16249,6 +16249,7 @@
                 "allCollecting": "Alla avtal debiteras"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Tillväxt",
                 "overview": "Översikt",
                 "report": "Rapport",
@@ -16380,6 +16381,7 @@
                 "kindPlan": "Paket",
                 "kindAddOn": "Tillägg",
                 "kindApp": "App",
+                "kindOneTime": "Engångsköp",
                 "kindOther": "Övrigt",
                 "filterProduct": "Produkt: {name}",
                 "allTypes": "Alla typer",
@@ -16819,8 +16821,7 @@
             "announcements": "Meddelanden",
             "today": "Idag",
             "meetings": "Möten",
-            "offers": "Offerter",
-            "fmk": "FMK"
+            "offers": "Offerter"
         },
         "emailTemplates": {
             "title": "E-postmallar",

@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { FMK_STEPS, fmkCustomerDone, fmkHelpUrl, fmkProgressText, fmkStepLocked } from '../../composables/fmkSetup.ts'
+import { FMK_STEPS, fmkCustomerDone, fmkHelpUrl, fmkMailedText, fmkProgressText, fmkStepLocked } from '../../composables/fmkSetup.ts'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const at = '2026-12-17T16:00:00+01:00'
@@ -55,4 +55,16 @@ test('every language has the guide, and the help article in its own language', (
     for (const step of FMK_STEPS) assert.ok(langs.dk.settings.fmkSetup.steps[step].title)
     // A bare @ is a link in vue-i18n and breaks the text.
     assert.ok(!/[^']@[^']/.test(JSON.stringify(langs.dk.settings.fmkSetup)))
+})
+
+test('the seller sees which mail went out, when and to whom', () => {
+    assert.equal(fmkMailedText(null), null)
+    assert.equal(fmkMailedText({ customer_mailed_at: null }), null)
+
+    const sent = fmkMailedText({ customer_mailed_at: '2026-12-18T09:02:00+00:00', customer_mailed_kind: 'guide', customer_mailed_to: ['a@example.com', 'b@example.com'] })
+    assert.equal(sent.warning, false)
+    assert.match(sent.text, /^Mail med guiden sendt 18\. december 2026 kl\. 10[.:]02 til a@example\.com, b@example\.com$/)
+
+    const nobody = fmkMailedText({ customer_mailed_at: '2026-12-18T09:02:00+00:00', customer_mailed_kind: 'pay', customer_mailed_to: [] })
+    assert.equal(nobody.warning, true)
 })

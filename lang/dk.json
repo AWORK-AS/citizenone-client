@@ -16257,6 +16257,7 @@
                 "allCollecting": "Alle aftaler opkræves"
             },
             "tabs": {
+                "fmk": "FMK",
                 "funnel": "Vækst",
                 "overview": "Overblik",
                 "report": "Rapport",
@@ -16388,6 +16389,7 @@
                 "kindPlan": "Pakke",
                 "kindAddOn": "Tilkøb",
                 "kindApp": "App",
+                "kindOneTime": "Engangskøb",
                 "kindOther": "Andet",
                 "filterProduct": "Produkt: {name}",
                 "allTypes": "Alle typer",
@@ -16829,8 +16831,7 @@
             "announcements": "Beskeder",
             "today": "I dag",
             "meetings": "Møder",
-            "offers": "Tilbud",
-            "fmk": "FMK"
+            "offers": "Tilbud"
         },
         "teamRoles": {
             "pageTitle": "Roller",
