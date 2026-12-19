@@ -252,7 +252,8 @@ function emptyPrice(): any {
         supervision_price_per_week: '',
         room_price_per_session: '',
         reporting_price_per_report: '',
-        weeks_per_month: '4.33',
+        // 52 weeks / 12 months; 4.33 made every monthly price slightly low.
+        weeks_per_month: '4.333333',
     }
 }
 
