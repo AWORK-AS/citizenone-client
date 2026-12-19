@@ -56,6 +56,7 @@
     "test:roadmap-working-hidden-when-released": "node roadmap-working-hidden-when-released.mjs",
     "test:roadmap-wishes-bulk": "node roadmap-wishes-bulk.mjs",
     "test:roadmap-wish-badge": "node roadmap-wish-badge.mjs",
+    "test:inquiry-weeks-per-month-decimals": "node inquiry-weeks-per-month-decimals.mjs",
     "test:records-export": "node records-export.mjs",
     "test:journal-list": "node journal-list.mjs",
     "test:linked-chat": "node linked-chat.mjs",
