@@ -26000,5 +26000,12 @@
         "placeMissing": "Vælg et sted, ellers vises der ikke noget vejr.",
         "departmentPlace": "Sted for vejret (valgfrit)",
         "departmentPlaceHint": "Tom = virksomhedens sted bruges."
+    },
+    "openInApp": {
+        "title": "Åbn i CitizenOne-appen",
+        "body": "Denne QR-kode åbner borgerens medicinkort i CitizenOne-appen.",
+        "openButton": "Åbn i CitizenOne-appen",
+        "notInstalled": "Har du ikke appen? Hent den her:",
+        "continueInBrowser": "Fortsæt i browseren"
     }
 }
