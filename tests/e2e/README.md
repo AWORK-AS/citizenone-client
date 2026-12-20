@@ -1081,3 +1081,20 @@ database that refuses every company save because of another pending migration.
 ```
 CO_FIXTURE='<json>' node tests/e2e/weather-forecast.mjs
 ```
+
+### `open-shift-recipient-count` — Roadmap #251, needs an admin token in a company with known employees
+
+"Notifikation sendes til X medarbejdere" in the open-shift form ("Udbyd nye
+vagter"). With the planner not counted: nothing chosen is the whole company,
+then department A, "For alle medarbejdere" off ("Ingen får besked", in amber),
+job title Sygeplejerske, then the Diabetes specialty ("1 medarbejder"). Checks
+that the question sends `department_uuid[]`, `job_title_uuid[]` and
+`job_specialty_uuid[]` as lists, and that the draft schedule adds "(når
+vagtplanen offentliggøres)". Never saves an open shift, so nobody is notified.
+The company must have: admin in "Afdeling A251"; nurses (Sygeplejerske251) Nora
+and Dina (Diabetes251) and pedagogue Per in A; nurse Bente in "Afdeling B251";
+nurse Nanna without a department.
+
+```
+CO_TOKEN='<token>' node tests/e2e/open-shift-recipient-count.mjs
+```

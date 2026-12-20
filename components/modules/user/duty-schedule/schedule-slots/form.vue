@@ -107,6 +107,14 @@
                     <FormError :error="props?.error?.errors?.note?.[0]" />
                 </div>
             </div>
+            <p v-if="props.notifyWhen && recipientCountKey(state.recipientCount)"
+                data-testid="open-shift-recipient-count" :data-count="state.recipientCount"
+                class="mt-4 text-sm" :class="state.recipientCount === 0 ? 'text-amber-700' : 'text-gray-600'">
+                {{ $t(`dutySchedules.scheduleSlots.form.${recipientCountKey(state.recipientCount)}`, { count: state.recipientCount }) }}
+                <template v-if="props.notifyWhen === 'publish' && state.recipientCount !== 0">
+                    {{ $t('dutySchedules.scheduleSlots.form.notifyWhenPublished') }}
+                </template>
+            </p>
             <div class="mt-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <FormButton type="button" buttonStyle="cancel" @click="closeModal" :disabled="props.isModalLoading">
@@ -138,6 +146,9 @@ import { jobTitleService } from '@/components/api/user/JobTitleService'
 import { jobSpecialtyService } from '@/components/api/user/JobSpecialtyService'
 import { shiftService } from '@/components/api/user/ShiftService'
 import { scheduleTagService } from '@/components/api/user/ScheduleTagService'
+import { scheduleSlotService } from '@/components/api/user/ScheduleSlotService'
+import { recipientCountQuery, recipientCountKey } from '@/utils/openShiftRecipients'
+import { useLatestRequest, useWorkingTimeCheckDebounce } from '@/composables/workingTimeCheckDebounce'
 import { citizenService } from '@/components/api/user/CitizenService'
 import { useCustomPagesStore } from '@/store/custom-pages'
 import { useDepartmentStore } from '@/store/department'
@@ -146,6 +157,7 @@ import { required, helpers } from '@vuelidate/validators'
 import { useI18n } from "vue-i18n"
 import { useAlert } from '@/composables/alert'
 import type { Error } from '@/types'
+import type { PropType } from 'vue'
 
 const { isAtLeast } = usePermissions()
 
@@ -170,6 +182,12 @@ const props = defineProps({
         type: Boolean,
         required: true,
     },
+    // Roadmap #251: when the employees who may take the shift are told about it -
+    // 'save' (a new open shift) or 'publish' (a draft one). Not set: no line.
+    notifyWhen: {
+        type: String as PropType<'save' | 'publish'>,
+        required: false,
+    },
 })
 const emit = defineEmits(['isPageLoading', 'submitForm', 'closeModal'])
 const { errorAlert } = useAlert()
@@ -180,6 +198,7 @@ const departmentStore = useDepartmentStore()
 
 const state = reactive({
     error: {} as Error,
+    recipientCount: null as number | null,
     formScheduleSlot: {
         date_time_start: props.selectedScheduleSlot?.date_time_start,
         date_time_end: props.selectedScheduleSlot?.date_time_end,
@@ -381,6 +400,34 @@ async function fetchAllScheduleTags() {
     } catch (error: any) { state.error = error }
     emit('isPageLoading', false)
 }
+
+// Roadmap #251: "Notification will be sent to X employees". Asked again a moment
+// after the departments, "For all employees", job titles or specialties change;
+// an answer to an older choice is dropped.
+const recipientRequest = useLatestRequest()
+const { schedule: scheduleRecipientCount } = useWorkingTimeCheckDebounce(fetchRecipientCount)
+
+async function fetchRecipientCount() {
+    const isLatest = recipientRequest.start()
+    try {
+        const response = await scheduleSlotService.getRecipientCount(recipientCountQuery(state.formScheduleSlot))
+        if (isLatest()) state.recipientCount = typeof response?.count === 'number' ? response.count : null
+    } catch {
+        // The line is a hint: without an answer it is simply not shown.
+        if (isLatest()) state.recipientCount = null
+    }
+}
+
+watch(() => [
+    state.formScheduleSlot.department_uuid,
+    state.formScheduleSlot.is_free_for_all,
+    state.formScheduleSlot.job_title_uuid,
+    state.formScheduleSlot.job_specialty_uuid,
+], () => {
+    if (props.notifyWhen) scheduleRecipientCount()
+}, { deep: true, immediate: true })
+
+onBeforeUnmount(() => recipientRequest.drop())
 
 const rules = computed(() => {
     return {

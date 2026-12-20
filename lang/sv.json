@@ -7095,7 +7095,11 @@
                 "numberOfShifts": "Antal pass",
                 "shiftType": "Passtyp",
                 "status": "Status",
-                "workingHours": "Arbejdstimer"
+                "workingHours": "Arbejdstimer",
+                "notifyEmployees": "Avisering skickas till {count} medarbetare",
+                "notifyOneEmployee": "Avisering skickas till 1 medarbetare",
+                "notifyNobody": "Ingen får besked: ingen medarbetare kan ta detta pass",
+                "notifyWhenPublished": "(när schemat publiceras)"
             },
             "numberOfShifts": "Antal pass",
             "offerNewTime": "Udbyd nya pass",

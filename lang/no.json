@@ -7095,7 +7095,11 @@
                 "numberOfShifts": "Antall vakter",
                 "shiftType": "Vakttype",
                 "status": "Status",
-                "workingHours": "Arbeidstimer"
+                "workingHours": "Arbeidstimer",
+                "notifyEmployees": "Varsel sendes til {count} ansatte",
+                "notifyOneEmployee": "Varsel sendes til 1 ansatt",
+                "notifyNobody": "Ingen får beskjed: ingen ansatte kan ta denne vakten",
+                "notifyWhenPublished": "(når vaktplanen publiseres)"
             },
             "numberOfShifts": "Antall vakter",
             "offerNewTime": "Udbyd nye vakter",

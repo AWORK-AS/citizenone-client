@@ -7150,7 +7150,11 @@
                 "numberOfShifts": "Number of shifts",
                 "shiftType": "Shift type",
                 "status": "Status",
-                "workingHours": "Working hours"
+                "workingHours": "Working hours",
+                "notifyEmployees": "Notification will be sent to {count} employees",
+                "notifyOneEmployee": "Notification will be sent to 1 employee",
+                "notifyNobody": "Nobody will be notified: no employee can take this shift",
+                "notifyWhenPublished": "(when the schedule is published)"
             },
             "numberOfShifts": "Number of shifts",
             "offerNewTime": "Offer new time",
