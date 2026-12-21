@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Standalone browser E2E tests (Playwright + system Chrome). Isolated from the app's dependencies.",
   "scripts": {
+    "test:new-chat-search-all-departments": "node new-chat-search-all-departments.mjs",
     "test:email-templates": "node email-templates.mjs",
     "test:secure-mail-compose": "node secure-mail-compose.mjs",
     "test:mileage-log": "node mileage-log.mjs",
