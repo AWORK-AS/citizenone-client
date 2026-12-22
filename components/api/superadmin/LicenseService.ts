@@ -110,6 +110,26 @@ class LicenseService extends BaseAPIService {
         return await this.request(`/superadmin/companies/${companyUuid}/licenses/${licenseUuid}/term`, 'PATCH', params)
     }
 
+    // Roadmap #308: administrative start/end date and "paid via invoice" mark.
+    // Record-only (no invoice or access change); only keys sent are changed,
+    // null clears a date.
+    async updateSubscriptionDates(
+        companyUuid: string,
+        licenseUuid: string,
+        params: { starts_at?: string | null; ends_at?: string | null; paid_via_invoice?: boolean },
+    ): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/licenses/${licenseUuid}/dates`, 'PATCH', params)
+    }
+
+    // Bulk variant for the Apps screen: every seat of that app for the company.
+    async updateApplicationSeatsDates(
+        companyUuid: string,
+        applicationUuid: string,
+        params: { starts_at?: string | null; ends_at?: string | null; paid_via_invoice?: boolean },
+    ): Promise<any> {
+        return await this.request(`/superadmin/companies/${companyUuid}/apps/${applicationUuid}/dates`, 'PATCH', params)
+    }
+
     /**
      * Registrér eller fortryd en opsigelse. Begge datoer tomme = ingen opsigelse.
      */

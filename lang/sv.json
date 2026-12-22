@@ -16100,7 +16100,22 @@
                 "unknown": "Okänd"
             },
             "economicCustomerNumber": "e-conomic kundnr {number}",
-            "economicCustomerNumberNone": "Inget e-conomic kundnr"
+            "economicCustomerNumberNone": "Inget e-conomic kundnr",
+            "licenseDates": {
+                "title": "Datum och faktura",
+                "startsAt": "Startdatum",
+                "endsAt": "Slutdatum",
+                "endsAtHint": "Endast registrering: ändrade datum fakturerar, krediterar eller ändrar inte åtkomst.",
+                "paidViaInvoice": "Betald via faktura",
+                "appliesToAllSeats": "Gäller alla {count} platser för den här appen för företaget.",
+                "action": "Datum",
+                "updated": "Datum sparade",
+                "failed": "Kunde inte spara datumen",
+                "endBeforeStart": "Slutdatumet kan inte vara före startdatumet",
+                "noEnd": "Inget slutdatum",
+                "paidBadge": "Faktura",
+                "columnPeriod": "Period"
+            }
         },
         "coupons": {
             "active": "Aktiv",

@@ -366,7 +366,23 @@
                                                                     {{ license?.licensed_user?.lastname }}
                                                                 </span>
                                                             </td>
+                                                            <td width="20%" data-testid="license-period">
+                                                                <span class="text-sm">
+                                                                    {{ license?.starts_at ? formatDate(license.starts_at) : '–' }}
+                                                                    →
+                                                                    {{ license?.ends_at ? formatDate(license.ends_at) : $t('superadmin.companies.licenseDates.noEnd') }}
+                                                                </span>
+                                                                <span v-if="license?.paid_via_invoice"
+                                                                    class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">
+                                                                    {{ $t('superadmin.companies.licenseDates.paidBadge') }}
+                                                                </span>
+                                                            </td>
                                                             <td width="20%" class="text-right space-x-2">
+                                                                <button v-if="canManageLicenses && license?.type !== 'free'"
+                                                                    class="co-action-btn" data-testid="license-dates-btn"
+                                                                    @click="openDatesModal(license)">
+                                                                    {{ $t('superadmin.companies.licenseDates.action') }}
+                                                                </button>
                                                                 <button v-if="canManageLicenses && license?.type === 'custom_yearly'"
                                                                     class="co-action-btn"
                                                                     @click="openEditTermModal(license)">
@@ -757,6 +773,10 @@
                 </template>
             </Modal>
 
+            <ModulesSuperadminCompanyModalLicenseDates :open="state.dates.isOpen"
+                :companyUuid="(companyUuid as string)" :target="state.dates.target"
+                @close="state.dates.isOpen = false" @saved="onDatesSaved" />
+
             <Modal size="sm" :title="$t('superadmin.companies.licenseOverview.editTerm.title')"
                 :show="state.editTerm.isOpen" @close="state.editTerm.isOpen = false">
                 <template #modal-body>
@@ -971,8 +991,13 @@ const state = reactive({
     columnHeaders: [
         { name: 'superadmin.companies.licenseOverview.table.license', isTranslateName: true, sorter: true, key: 'license' },
         { name: 'superadmin.companies.licenseOverview.table.user', isTranslateName: true, },
+        { name: 'superadmin.companies.licenseDates.columnPeriod', isTranslateName: true, },
         { name: '', isTranslateName: false, },
     ],
+    dates: {
+        isOpen: false,
+        target: null as any,
+    },
     cancellation: {
         isOpen: false,
         cancelledAt: '',
@@ -1455,6 +1480,15 @@ async function submitEditSubscription() {
         errorAlert(t('alert.warning'), key ? t(key) : (error?.message ?? t('superadmin.companies.licenseOverview.editSubscription.failed')))
     }
     state.editSubscription.isSaving = false
+}
+
+function openDatesModal(license: any) {
+    state.dates.target = license
+    state.dates.isOpen = true
+}
+
+function onDatesSaved() {
+    fetchLicenses()
 }
 
 function openEditTermModal(license: any) {
