@@ -1098,3 +1098,17 @@ nurse Nanna without a department.
 ```
 CO_TOKEN='<token>' node tests/e2e/open-shift-recipient-count.mjs
 ```
+
+### `medicine-open-in-app` — Roadmap #280, needs no data or token
+
+A medicine QR code that opens in a phone's browser while logged out. On an
+iPhone and on Android, `/citizens/<uuid>/medicine-journals` goes straight to
+the "open in the app" page (before the medicine page asks the API for
+anything), with the `citizenone://` link to the same card, both store links
+(the phone's own store first) and Safari's app banner; "Continue in the
+browser" goes to the login that returns to the card. A desktop browser, a
+phone with a session and a link without a citizen uuid keep today's flow.
+
+```
+node tests/e2e/medicine-open-in-app.mjs
+```

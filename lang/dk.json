@@ -16112,7 +16112,22 @@
                 "unknown": "Ukendt"
             },
             "economicCustomerNumber": "e-conomic kundenr. {number}",
-            "economicCustomerNumberNone": "Intet e-conomic kundenr."
+            "economicCustomerNumberNone": "Intet e-conomic kundenr.",
+            "licenseDates": {
+                "title": "Datoer og faktura",
+                "startsAt": "Startdato",
+                "endsAt": "Slutdato",
+                "endsAtHint": "Kun registrering: ændring af datoerne fakturerer, krediterer eller ændrer ikke adgang.",
+                "paidViaInvoice": "Betalt via faktura",
+                "appliesToAllSeats": "Gælder alle {count} pladser af denne app for virksomheden.",
+                "action": "Datoer",
+                "updated": "Datoer gemt",
+                "failed": "Datoerne kunne ikke gemmes",
+                "endBeforeStart": "Slutdatoen kan ikke ligge før startdatoen",
+                "noEnd": "Ingen slutdato",
+                "paidBadge": "Faktura",
+                "columnPeriod": "Periode"
+            }
         },
         "coupons": {
             "active": "Aktiv",
@@ -26004,5 +26019,12 @@
         "placeMissing": "Vælg et sted, ellers vises der ikke noget vejr.",
         "departmentPlace": "Sted for vejret (valgfrit)",
         "departmentPlaceHint": "Tom = virksomhedens sted bruges."
+    },
+    "openInApp": {
+        "title": "Åbn i CitizenOne-appen",
+        "body": "Denne QR-kode åbner borgerens medicinkort i CitizenOne-appen.",
+        "openButton": "Åbn i CitizenOne-appen",
+        "notInstalled": "Har du ikke appen? Hent den her:",
+        "continueInBrowser": "Fortsæt i browseren"
     }
 }

@@ -91,12 +91,33 @@
                                         </button>
                                     </div>
                                 </td>
+                                <td class="co-td text-[13px] text-ink" data-testid="app-period">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span>
+                                            {{ companyApp?.starts_at ? formatDate(companyApp.starts_at) : '–' }}
+                                            →
+                                            {{ companyApp?.ends_at ? formatDate(companyApp.ends_at) : $t('superadmin.companies.licenseDates.noEnd') }}
+                                        </span>
+                                        <span v-if="companyApp?.paid_via_invoice" class="co-badge co-badge-gray">
+                                            {{ $t('superadmin.companies.licenseDates.paidBadge') }}
+                                        </span>
+                                        <button v-if="canManageLicenses && !onTrial(companyApp)" class="co-action-btn"
+                                            data-testid="app-dates-btn" @click="openDatesModal(companyApp)">
+                                            {{ $t('superadmin.companies.licenseDates.action') }}
+                                        </button>
+                                    </div>
+                                </td>
                             </tr>
                         </template>
                     </SuperadminTable>
                     <Pagination :data="state.companyApps" @previous="previous" @next="next" />
                 </div>
             </div>
+
+            <ModulesSuperadminCompanyModalLicenseDates :open="state.dates.isOpen"
+                :companyUuid="companyUuid as string" :target="state.dates.target"
+                :seatCount="state.dates.target?.quantity" @close="state.dates.isOpen = false"
+                @saved="fetchCompanyApps" />
 
             <ModulesSuperadminCompanyModalGrantApplicationLicense :open="state.grantModalOpen"
                 :companyUuid="companyUuid as string" @close="state.grantModalOpen = false"
@@ -215,6 +236,8 @@ import type { Error } from '@/types'
 const runtimeConfig = useRuntimeConfig()
 const { t } = useI18n()
 const { successAlert } = useAlert()
+const { formatDateToReadable } = useDatetimeFormatter()
+const formatDate = (value?: string | null): string => (value ? formatDateToReadable(value) : '—')
 const { formatAmount } = useAmountFormatter()
 const { can } = usePermissions()
 const router = useRouter()
@@ -241,6 +264,7 @@ const state = reactive({
         { key: 'name', name: t('superadmin.companies.companyApps.table.name'), sorter: true },
         { key: 'quantity', name: t('superadmin.companies.companyApps.table.quantity'), sorter: true },
         { key: 'status', name: t('superadmin.companies.companyApps.table.status') },
+        { key: 'period', name: t('superadmin.companies.licenseDates.columnPeriod') },
     ]),
     companyApps: {} as any,
     dataFilter: {
@@ -275,6 +299,10 @@ const state = reactive({
     // Bulk-edits every active seat this company has for one Application at
     // once - see the identical action on the license table for individual
     // AddOnDeal seats and the Deal subscription card.
+    dates: {
+        isOpen: false,
+        target: null as any,
+    },
     editTerm: {
         isOpen: false,
         isSaving: false,
@@ -463,6 +491,11 @@ async function toggleStatus() {
         state.error = error
     }
     state.isAdjusting = false
+}
+
+function openDatesModal(companyApp: any) {
+    state.dates.target = companyApp
+    state.dates.isOpen = true
 }
 
 function openEditTermModal(companyApp: any) {

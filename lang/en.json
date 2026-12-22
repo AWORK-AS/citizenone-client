@@ -16112,7 +16112,22 @@
                 "unknown": "Unknown"
             },
             "economicCustomerNumber": "e-conomic customer no. {number}",
-            "economicCustomerNumberNone": "No e-conomic customer no."
+            "economicCustomerNumberNone": "No e-conomic customer no.",
+            "licenseDates": {
+                "title": "Dates and invoice",
+                "startsAt": "Start date",
+                "endsAt": "End date",
+                "endsAtHint": "Record only: changing the dates does not invoice, credit or change access.",
+                "paidViaInvoice": "Paid via invoice",
+                "appliesToAllSeats": "Applies to all {count} seat(s) of this app for this company.",
+                "action": "Dates",
+                "updated": "Dates saved",
+                "failed": "Could not save the dates",
+                "endBeforeStart": "The end date cannot be before the start date",
+                "noEnd": "No end date",
+                "paidBadge": "Invoice",
+                "columnPeriod": "Period"
+            }
         },
         "coupons": {
             "active": "Active",
@@ -26004,5 +26019,12 @@
         "placeMissing": "Pick a place, otherwise no weather is shown.",
         "departmentPlace": "Place for the weather (optional)",
         "departmentPlaceHint": "Empty = the company's place is used."
+    },
+    "openInApp": {
+        "title": "Open in the CitizenOne app",
+        "body": "This QR code opens the citizen's medicine card in the CitizenOne app.",
+        "openButton": "Open in the CitizenOne app",
+        "notInstalled": "Don't have the app? Get it here:",
+        "continueInBrowser": "Continue in the browser"
     }
 }

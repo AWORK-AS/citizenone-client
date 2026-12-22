@@ -1388,6 +1388,11 @@
 <script setup lang="ts">
 import moment from 'moment'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
+
+// Roadmap #280: a medicine QR opened in a phone's browser while logged out gets the
+// "open in the app" page before any of this page's API calls go out.
+definePageMeta({ middleware: ['medicine-open-in-app'] })
+
 import { medicineJournalService } from '@/components/api/user/MedicineJournalService'
 import { medicineHistoryService } from '@/components/api/user/MedicineHistoryService'
 import { formFieldConfigService } from '@/components/api/user/FormFieldConfigService'
