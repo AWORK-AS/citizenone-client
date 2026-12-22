@@ -125,6 +125,14 @@
                             </span>
                         </div>
                     </Tooltip>
+                    <!-- Roadmap #490: my reminders in the calendar; each person can hide them here. -->
+                    <div class="flex items-center gap-x-2" data-testid="calendar-reminders-toggle">
+                        <FormSwitch :value="showReminders" @toggleSwitch="toggleReminders" />
+                        <span class="inline-flex items-center gap-x-1 text-sm text-gray-700">
+                            <Icon name="ph:bell" class="h-4 w-4 text-amber-600" aria-hidden="true" />
+                            {{ $t('calendar.reminders.filter') }}
+                        </span>
+                    </div>
                     <!-- Roadmap #307: the company shows birthdays; each person can hide them here. -->
                     <div v-if="birthdaysEnabled" class="flex items-center gap-x-2" data-testid="calendar-birthdays-toggle">
                         <FormSwitch :value="showBirthdays" @toggleSwitch="toggleBirthdays" />
@@ -215,6 +223,19 @@
                     :refreshKey="state.hoursPanelRefresh" @plan="planForCitizen" />
                 <Alert type="danger" :text="state?.error?.message"
                     v-if="state.error?.message && state.error.message.length > 0" />
+                <!-- Roadmap #490: reminders from earlier days I have not ticked off, at the top of today. -->
+                <section v-if="showReminders && overdueReminders.length && !state.eventsLoadFailed" data-testid="calendar-overdue-reminders"
+                    class="rounded-xl border border-red-200 bg-red-50/60 px-4 py-3">
+                    <h3 class="flex items-center gap-x-1.5 text-sm font-semibold text-red-800">
+                        <Icon name="ph:bell-ringing" class="h-4 w-4" aria-hidden="true" />
+                        {{ $t('calendar.reminders.overdueTitle', { count: overdueReminders.length }) }}
+                    </h3>
+                    <ul class="mt-2 flex flex-wrap gap-2">
+                        <li v-for="item in overdueReminders" :key="item.reminder_uuid + item.due_date_time" class="max-w-xs">
+                            <ModulesUserMyCalendarReminderChip :item="item" showDate />
+                        </li>
+                    </ul>
+                </section>
                 <!-- A failed load says so, in place of the grid: an empty
                      calendar with no explanation reads as "everything is gone". -->
                 <div v-if="state.eventsLoadFailed && !state.isEventsLoading" role="alert"
@@ -257,6 +278,32 @@
 
             <ModulesUserCitizenCalendarModalFilter :isModalOpen="state.modal.isFilterCalendarOpen"
                 @close="state.modal.isFilterCalendarOpen = false" @setFilter="setFilter" />
+            <!-- Roadmap #490: an empty day makes an event or a reminder. -->
+            <Modal size="sm" :title="$t('calendar.reminders.createTitle')" :show="state.modal.isCreateChoiceOpen"
+                @close="state.modal.isCreateChoiceOpen = false">
+                <template #modal-body>
+                    <div class="grid grid-cols-2 gap-3" data-testid="calendar-create-choice">
+                        <button type="button" data-testid="calendar-create-event"
+                            class="flex flex-col items-center gap-y-2 rounded-xl border border-gray-200 px-4 py-5 text-sm font-semibold text-gray-800 transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                            @click="chooseCreate('event')">
+                            <Icon name="ph:calendar-plus" class="h-7 w-7 text-primary" aria-hidden="true" />
+                            {{ $t('calendar.reminders.createEvent') }}
+                        </button>
+                        <button type="button" data-testid="calendar-create-reminder"
+                            class="flex flex-col items-center gap-y-2 rounded-xl border border-gray-200 px-4 py-5 text-sm font-semibold text-gray-800 transition hover:border-amber-500 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+                            @click="chooseCreate('reminder')">
+                            <Icon name="ph:bell-simple-ringing" class="h-7 w-7 text-amber-600" aria-hidden="true" />
+                            {{ $t('calendar.reminders.createReminder') }}
+                        </button>
+                    </div>
+                </template>
+            </Modal>
+            <ModulesUserRemindersModalNew :isModalOpen="state.modal.isNewReminderOpen" :presetDateTime="state.newReminderPreset"
+                @close="state.modal.isNewReminderOpen = false" @refreshReminders="fetchMyCalendarEvents" />
+            <!-- Always mounted: it loads the reminder when it opens. -->
+            <ModulesUserRemindersModalView :isModalOpen="state.modal.isReminderViewOpen"
+                :selectedReminder="state.selectedReminder || {}"
+                @close="state.modal.isReminderViewOpen = false" @refreshReminders="fetchMyCalendarEvents" />
             <ModulesUserMyCalendarMyselfModalNew :isModalOpen="state.modal.isAddEventForMyselfOpen"
                 :selectedDate="state.newEventPresetDate" :duplicateOf="state.duplicateOf"
                 @close="state.modal.isAddEventForMyselfOpen = false" @refreshSchedules="fetchMyCalendarEvents" />
@@ -318,6 +365,8 @@ import { unitService } from '@/components/api/user/UnitService'
 import { duplicateFields } from '@/composables/calendarEventPresentation'
 import { defaultExportPeriod, isAllDepartments } from '@/utils/calendarExport'
 import { readShowBirthdays, withBirthdays, writeShowBirthdays } from '@/utils/calendarBirthdays'
+import { CALENDAR_REMINDER_ACTIONS, occurrenceKey, overdueBefore, presetReminderTime, readShowReminders, reminderCalendarQuery, toggleBody, withToggled, writeShowReminders, type CalendarReminder } from '@/utils/calendarReminders'
+import { reminderService } from '@/components/api/user/ReminderService'
 import { panelSpan, panelWeekDate } from '@/composables/citizenWeeklyHours'
 import { isCalendarNoteRequiredOn, isNoteRequiredError, needsNoteBeforeDone } from '@/composables/calendarNoteRequired'
 // import { saveAs } from 'file-saver'
@@ -328,7 +377,7 @@ const departmentStore = useDepartmentStore()
 const calendarStore = useCalendarStore()
 const language = useI18n()
 const userStore = useUserStore() as any
-const { successAlert } = useAlert()
+const { successAlert, errorAlert } = useAlert()
 const { t } = useI18n()
 const employeeUuid = router?.currentRoute?.value?.query?.employee_uuid
 const breadcrumbLinks = [
@@ -370,6 +419,10 @@ const state = reactive({
         isCreateEventJournalOpen: false,
         isCompletionStatisticsOpen: false,
         isExportOpen: false,
+        // Roadmap #490
+        isCreateChoiceOpen: false,
+        isNewReminderOpen: false,
+        isReminderViewOpen: false,
     },
     // The note form was opened by "done" and its save marks the booking done.
     completeJournalOnSave: false,
@@ -381,6 +434,10 @@ const state = reactive({
     // The event "Duplicate" was clicked on; the new-event modals start from it.
     duplicateOf: null as any,
     myCalendarEvents: [] as any,
+    // Roadmap #490: the reminder opened from the calendar, and the time a new one starts at.
+    selectedReminder: null as any,
+    newReminderPreset: '',
+    reminderBusy: [] as string[],
     selectedDate: {
         end_date: '',
         start_date: '',
@@ -481,7 +538,55 @@ function toggleBirthdays() {
     showBirthdays.value = !showBirthdays.value
     writeShowBirthdays(window.localStorage, userStore.getUser?.uuid, showBirthdays.value)
 }
-const calendarEventsForView = computed(() => withBirthdays(state.myCalendarEvents, showBirthdays.value))
+const calendarEventsForView = computed(() => {
+    const response = withBirthdays(state.myCalendarEvents, showBirthdays.value)
+    return showReminders.value || !response ? response : { ...response, reminders: [], overdue_reminders: [] }
+})
+
+// Roadmap #490: my reminders in the calendar, with a personal switch like the birthdays.
+const showReminders = ref(true)
+onMounted(() => { showReminders.value = readShowReminders(window.localStorage, userStore.getUser?.uuid) })
+function toggleReminders() {
+    showReminders.value = !showReminders.value
+    writeShowReminders(window.localStorage, userStore.getUser?.uuid, showReminders.value)
+    if (showReminders.value) fetchMyCalendarEvents()
+}
+const overdueReminders = computed(() => overdueBefore(calendarEventsForView.value, moment().format('YYYY-MM-DD')))
+
+async function fetchCalendarReminders(range: any) {
+    const query = showReminders.value ? reminderCalendarQuery(range, moment().format('YYYY-MM-DD')) : null
+    if (!query) return null
+    // The calendar still opens when the reminders cannot be fetched.
+    return reminderService.getCalendarOccurrences(query).catch(() => null)
+}
+
+// Ticked straight away on screen, then saved; put back if saving fails.
+async function toggleCalendarReminder(item: CalendarReminder) {
+    const key = occurrenceKey(item)
+    if (state.reminderBusy.includes(key)) return
+    state.reminderBusy.push(key)
+    const now = moment().format('YYYY-MM-DD HH:mm:ss')
+    state.myCalendarEvents = withToggled(state.myCalendarEvents, item, !item.is_done, now)
+    try {
+        await reminderService.toggleReminderCompleteIncomplete(toggleBody(item))
+    } catch (error: any) {
+        state.myCalendarEvents = withToggled(state.myCalendarEvents, item, item.is_done, now)
+        errorAlert(`${language.t('alert.error')}!`, error?.message || language.t('calendar.reminders.toggleFailed'))
+    } finally {
+        state.reminderBusy = state.reminderBusy.filter((other) => other !== key)
+    }
+}
+
+function openCalendarReminder(item: CalendarReminder) {
+    state.selectedReminder = { uuid: item.reminder_uuid }
+    state.modal.isReminderViewOpen = true
+}
+
+provide(CALENDAR_REMINDER_ACTIONS, {
+    toggle: toggleCalendarReminder,
+    open: openCalendarReminder,
+    isBusy: (item: CalendarReminder) => state.reminderBusy.includes(occurrenceKey(item)),
+})
 
 // "Only my events": the employee filter set to me alone, nothing else.
 // It is the same filter the participants menu sets, so its chip shows too.
@@ -740,9 +845,10 @@ async function fetchMyCalendarEvents() {
             })
         }
 
-        const [response, shiftsResponse] = await Promise.all([
+        const [response, shiftsResponse, remindersResponse] = await Promise.all([
             myCalendarService.getSchedules(params),
             state.showShifts ? myCalendarService.getCalendarShifts(params) : Promise.resolve(null),
+            fetchCalendarReminders(JSON.parse(params.date)),
         ])
         if (requestId !== eventsRequestId) return
 
@@ -750,6 +856,8 @@ async function fetchMyCalendarEvents() {
         state.myCalendarEvents = {
             ...response,
             data: [...(response?.data ?? []), ...shifts],
+            reminders: remindersResponse?.data ?? [],
+            overdue_reminders: remindersResponse?.overdue ?? [],
         }
         state.eventsLoadFailed = false
     } catch (error: any) {
@@ -861,6 +969,17 @@ function changeMonthYear(year: any, month: any) {
 
 function openCreateEventModal(date: string) {
     state.newEventPresetDate = date
+    // Roadmap #490: an event or a reminder.
+    state.modal.isCreateChoiceOpen = true
+}
+
+function chooseCreate(kind: 'event' | 'reminder') {
+    state.modal.isCreateChoiceOpen = false
+    if (kind === 'reminder') {
+        state.newReminderPreset = presetReminderTime(state.newEventPresetDate)
+        state.modal.isNewReminderOpen = true
+        return
+    }
     state.modal.isAddEventForMyselfOpen = true
 }
 

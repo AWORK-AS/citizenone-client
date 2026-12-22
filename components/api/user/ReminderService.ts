@@ -21,6 +21,11 @@ class ReminderService extends BaseAPIService {
         return await this.request(`/user/reminders/${reminderUuid}`, 'DELETE')
     }
 
+    // Roadmap #490: my reminders as calendar items for a period, repeats expanded.
+    async getCalendarOccurrences(params: object, signal?: AbortSignal): Promise<any> {
+        return await this.request(`/user/reminders/calendar/occurrences`, 'GET', params, signal)
+    }
+
     async toggleReminderCompleteIncomplete(params: object): Promise<any> {
         return await this.request(`/user/reminders/toggle/status`, 'POST', params)
     }

@@ -165,6 +165,12 @@
                                     <ModulesUserMyCalendarBirthdayChip :birthday="birthday" compact />
                                 </li>
                             </ol>
+                            <!-- Roadmap #490: my reminders that day. -->
+                            <ol v-if="monthReminders[day.date]?.length" class="space-y-1">
+                                <li v-for="item in monthReminders[day.date]" :key="item.reminder_uuid + item.due_date_time">
+                                    <ModulesUserMyCalendarReminderChip :item="item" compact />
+                                </li>
+                            </ol>
                             <ol v-if="day.events.length > 0" class="space-y-1">
                                 <li v-for="(myCalendarEvent, index) in visibleEvents(day)" :key="index">
                                     <div v-if="myCalendarEvent?.is_shift"
@@ -328,6 +334,10 @@
                 </div>
             </div>
             <ol class="lg:hidden mt-4 space-y-2 text-sm leading-6 lg:col-span-7 xl:col-span-8" v-if=state.selectedDay>
+                <li v-for="item in monthReminders[state.selectedDay?.date] || []" :key="'reminder-' + item.reminder_uuid + item.due_date_time"
+                    class="border-amber-300 pl-4 border-l-4 py-2">
+                    <ModulesUserMyCalendarReminderChip :item="item" class="w-fit max-w-full" />
+                </li>
                 <li v-for="birthday in monthBirthdays[state.selectedDay?.date] || []" :key="'birthday-' + birthday.type + birthday.uuid"
                     class="border-rose-300 pl-4 border-l-4 py-2">
                     <ModulesUserMyCalendarBirthdayChip :birthday="birthday" class="w-fit" />
@@ -609,11 +619,14 @@ import { useDatetimeFormatter } from '@/composables/datetimeFormatter'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { canManageEvent } from '@/composables/calendarOwnership'
 import { birthdaysByDay, birthdaysOf } from '@/utils/calendarBirthdays'
+import { remindersByDay, remindersOf } from '@/utils/calendarReminders'
 import { useDailyWeather } from '@/composables/useWeather'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
 // Roadmap #307: the birthdays by day ('YYYY-MM-DD'), like day.holidays.
 const monthBirthdays = computed(() => birthdaysByDay(birthdaysOf(props.myCalendarEvents)))
+// Roadmap #490: my reminders by day ('YYYY-MM-DD').
+const monthReminders = computed(() => remindersByDay(remindersOf(props.myCalendarEvents)))
 const props = defineProps({
     myCalendarEvents: {
         type: Object,

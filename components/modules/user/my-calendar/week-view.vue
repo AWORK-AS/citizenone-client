@@ -89,6 +89,11 @@
 
             <!-- Mobile: agenda list -->
             <ol class="mt-4 space-y-2 text-sm leading-6 lg:hidden" v-if="selectedDay">
+                <!-- Roadmap #490: the selected day's reminders. -->
+                <li v-for="item in remindersOn(remindersOf(props.myCalendarEvents), selectedDay)" :key="'reminder-' + item.reminder_uuid + item.due_date_time"
+                    class="border-amber-300 pl-4 border-l-4 py-1">
+                    <ModulesUserMyCalendarReminderChip :item="item" class="w-fit max-w-full" />
+                </li>
                 <!-- Roadmap #307: the week's birthdays, listed like the holidays above the events. -->
                 <li v-for="birthday in birthdaysOf(props.myCalendarEvents)" :key="'birthday-' + birthday.type + birthday.uuid + birthday.date"
                     class="border-rose-300 pl-4 border-l-4 py-1 space-y-0.5">
@@ -287,6 +292,7 @@ import { useUserStore } from '@/store/user'
 import { useI18n } from 'vue-i18n'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
 import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
+import { remindersOf, remindersOn } from '@/utils/calendarReminders'
 import { useDailyWeather } from '@/composables/useWeather'
 
 const { t } = useI18n()
@@ -435,6 +441,7 @@ const timeGridDays = computed(() => weekDays.value.map((d: any, i: number) => ({
     dayNumber: d.date,
     events: (eventsByDay.value[i] || []).filter((e: any) => !e.is_shift),
     birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), d.fullDate),
+    reminders: remindersOn(remindersOf(props.myCalendarEvents), d.fullDate),
     weather: weatherByDate.value[moment(d.fullDate).format('YYYY-MM-DD')] ?? null,
 })))
 
