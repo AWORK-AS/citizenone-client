@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Standalone browser E2E tests (Playwright + system Chrome). Isolated from the app's dependencies.",
   "scripts": {
+    "test:new-chat-search-all-departments": "node new-chat-search-all-departments.mjs",
     "test:email-templates": "node email-templates.mjs",
     "test:secure-mail-compose": "node secure-mail-compose.mjs",
     "test:mileage-log": "node mileage-log.mjs",
@@ -56,6 +57,7 @@
     "test:roadmap-working-hidden-when-released": "node roadmap-working-hidden-when-released.mjs",
     "test:roadmap-wishes-bulk": "node roadmap-wishes-bulk.mjs",
     "test:roadmap-wish-badge": "node roadmap-wish-badge.mjs",
+    "test:inquiry-weeks-per-month-decimals": "node inquiry-weeks-per-month-decimals.mjs",
     "test:records-export": "node records-export.mjs",
     "test:journal-list": "node journal-list.mjs",
     "test:linked-chat": "node linked-chat.mjs",
