@@ -166,7 +166,6 @@ import { useUserStore } from '@/store/user'
 import { useChatCprWarning } from '@/composables/chatCprWarning'
 import type { Error } from '@/types'
 import { userService } from '@/components/api/user/UserService'
-import { useDepartmentStore } from '@/store/department'
 import { employeeGroupService } from '@/components/api/user/EmployeeGroupService'
 import { citizenRecipientOptions, employeeRecipientOptions, recipientTypeOf, type RecipientType } from '@/composables/chatRecipients'
 import { useChatDraftStore } from '@/store/chat-draft'
@@ -214,7 +213,6 @@ const InlinePane = defineComponent({
 const emit = defineEmits(['close', 'chatCreated'])
 const { t } = useI18n()
 const { confirmChatText } = useChatCprWarning()
-const departmentStore = useDepartmentStore()
 const userStore = useUserStore() as any
 const router = useRouter()
 const userUuid = router?.currentRoute?.value?.query?.user_uuid
@@ -400,10 +398,10 @@ async function fetchAllAvailableChatUsers() {
     state.error = {}
     state.isPageLoading = true
     try {
-        const params = {
-            department: departmentStore.getSelectedDepartmentName
-        }
-        const [response, citizens] = await Promise.all([userService.getAllUsers(params), fetchCitizens()])
+        // No department: colleagues in every department the user has, not only the one picked in the top
+        // bar. A coordinator with Sjælland selected could not find a consultant who is only in Jylland & Fyn,
+        // although she has access to both. The backend still keeps out departments the user doesn't have.
+        const [response, citizens] = await Promise.all([userService.getAllUsers({}), fetchCitizens()])
         state.options.employees = employeeRecipientOptions(response?.data)
         state.options.citizens = citizens
         preselectFromQuery()

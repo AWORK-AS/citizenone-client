@@ -60,7 +60,7 @@
             <p class="mb-1 text-xs font-bold text-slate-500">{{ $t('inquiryOffer.result.assumptions') }}</p>
             <ul class="space-y-0.5 text-[12px] text-slate-600">
                 <li v-for="assumption in props.result?.assumptions ?? []" :key="assumption.key">
-                    {{ assumption.label }}: <span class="font-semibold text-slate-800">{{ display(assumption.value) }}</span>
+                    {{ assumption.label }}: <span class="font-semibold text-slate-800">{{ display(assumption.value, assumption.key) }}</span>
                     <span class="text-slate-400"
                         :class="assumption.source === 'manual' && 'font-semibold text-[#8a6208]'">
                         ({{ assumption.source_label }}<template v-if="assumption.detail">, {{ assumption.detail }}</template>)
@@ -89,10 +89,14 @@ function number(value: any) {
     return Number(value).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-function display(value: any) {
+function display(value: any, key = '') {
     if (value === true) return t('inquiryOffer.yes')
     if (value === false) return t('inquiryOffer.no')
     if (value === null || value === undefined || value === '') return '-'
+    // Weeks per month is a factor, not an amount: shown as calculated, e.g. 4,333333 (52 / 12).
+    if (key === 'weeks_per_month' && typeof value === 'number') {
+        return value.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 6 })
+    }
     if (typeof value === 'number') return number(value)
 
     return String(value)

@@ -7095,7 +7095,11 @@
                 "numberOfShifts": "Antal pass",
                 "shiftType": "Passtyp",
                 "status": "Status",
-                "workingHours": "Arbejdstimer"
+                "workingHours": "Arbejdstimer",
+                "notifyEmployees": "Avisering skickas till {count} medarbetare",
+                "notifyOneEmployee": "Avisering skickas till 1 medarbetare",
+                "notifyNobody": "Ingen får besked: ingen medarbetare kan ta detta pass",
+                "notifyWhenPublished": "(när schemat publiceras)"
             },
             "numberOfShifts": "Antal pass",
             "offerNewTime": "Udbyd nya pass",
@@ -16100,7 +16104,22 @@
                 "unknown": "Okänd"
             },
             "economicCustomerNumber": "e-conomic kundnr {number}",
-            "economicCustomerNumberNone": "Inget e-conomic kundnr"
+            "economicCustomerNumberNone": "Inget e-conomic kundnr",
+            "licenseDates": {
+                "title": "Datum och faktura",
+                "startsAt": "Startdatum",
+                "endsAt": "Slutdatum",
+                "endsAtHint": "Endast registrering: ändrade datum fakturerar, krediterar eller ändrar inte åtkomst.",
+                "paidViaInvoice": "Betald via faktura",
+                "appliesToAllSeats": "Gäller alla {count} platser för den här appen för företaget.",
+                "action": "Datum",
+                "updated": "Datum sparade",
+                "failed": "Kunde inte spara datumen",
+                "endBeforeStart": "Slutdatumet kan inte vara före startdatumet",
+                "noEnd": "Inget slutdatum",
+                "paidBadge": "Faktura",
+                "columnPeriod": "Period"
+            }
         },
         "coupons": {
             "active": "Aktiv",
@@ -25915,5 +25934,12 @@
         "placeMissing": "Välj en plats, annars visas inget väder.",
         "departmentPlace": "Plats för vädret (valfritt)",
         "departmentPlaceHint": "Tomt = företagets plats används."
+    },
+    "openInApp": {
+        "title": "Öppna i CitizenOne-appen",
+        "body": "Den här QR-koden öppnar invånarens läkemedelskort i CitizenOne-appen.",
+        "openButton": "Öppna i CitizenOne-appen",
+        "notInstalled": "Har du inte appen? Hämta den här:",
+        "continueInBrowser": "Fortsätt i webbläsaren"
     }
 }
