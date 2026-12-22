@@ -25915,5 +25915,12 @@
         "placeMissing": "Välj en plats, annars visas inget väder.",
         "departmentPlace": "Plats för vädret (valfritt)",
         "departmentPlaceHint": "Tomt = företagets plats används."
+    },
+    "openInApp": {
+        "title": "Öppna i CitizenOne-appen",
+        "body": "Den här QR-koden öppnar invånarens läkemedelskort i CitizenOne-appen.",
+        "openButton": "Öppna i CitizenOne-appen",
+        "notInstalled": "Har du inte appen? Hämta den här:",
+        "continueInBrowser": "Fortsätt i webbläsaren"
     }
 }
