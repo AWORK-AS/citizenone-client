@@ -5,6 +5,11 @@ class ScheduleSlotService extends BaseAPIService {
         return await this.request(`/user/schedule-slots`, 'GET', params)
     }
 
+    /** Roadmap #251: how many employees the open shift being filled in would notify. */
+    async getRecipientCount(params: object, signal?: AbortSignal): Promise<any> {
+        return await this.request(`/user/schedule-slots/recipient-count`, 'GET', params, signal)
+    }
+
     async getScheduleSlot(scheduleSlotUuid: any): Promise<any> {
         return await this.request(`/user/schedule-slots/${scheduleSlotUuid}`, 'GET')
     }

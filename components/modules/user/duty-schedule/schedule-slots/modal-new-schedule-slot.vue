@@ -4,7 +4,7 @@
             @close="closeModal">
             <template #modal-body>
                 <LoadingSpinner :isActive="state.isPageLoading">
-                    <ModulesUserDutyScheduleScheduleSlotsForm formType="create" :selectedDay="props.selectedDay"
+                    <ModulesUserDutyScheduleScheduleSlotsForm formType="create" notifyWhen="save" :selectedDay="props.selectedDay"
                         :selectedScheduleSlot="state.formScheduleSlot" :error="state.error"
                         :isModalLoading="state.isModalLoading"
                         @isPageLoading="(value: boolean) => state.isPageLoading = value" @closeModal="closeModal"
