@@ -8983,7 +8983,30 @@
         },
         "exportOverview": "Employee overview",
         "exportOverviewHint": "Every employee, archived too, with what is missing on the profile and why someone is not in the consultant search.",
-        "exportOverviewFileName": "Employee overview"
+        "exportOverviewFileName": "Employee overview",
+        "mailingList": {
+            "button": "Mailing list",
+            "buttonHint": "The e-mail addresses of the employees in the list, for Outlook",
+            "title": "Mailing list",
+            "count": "{count} recipients.",
+            "followsFilters": "The list follows your filters and search.",
+            "leftOutIntro": "{count} are left out:",
+            "leftOut": {
+                "terminated": "{count} terminated",
+                "doNotContact": "{count} must not be contacted",
+                "noEmail": "{count} without a valid e-mail",
+                "duplicate": "{count} duplicates"
+            },
+            "addresses": "E-mail addresses",
+            "outlookHint": "Paste the addresses into the Bcc field in Outlook, or under Add members in a contact group.",
+            "copy": "Copy e-mails",
+            "copied": "Copied",
+            "copyFailed": "Could not copy. Select the text and copy it yourself.",
+            "downloadCsv": "Download CSV",
+            "csvName": "Name",
+            "csvEmail": "E-mail",
+            "fileName": "Mailing list"
+        }
     },
     "entriesPerPage": "Entries per page",
     "error": {

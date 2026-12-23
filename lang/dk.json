@@ -8983,7 +8983,30 @@
         },
         "exportOverview": "Medarbejderoversigt",
         "exportOverviewHint": "Alle medarbejdere, også arkiverede, med hvad der mangler på profilen, og hvorfor nogen ikke er med i konsulentsøgningen.",
-        "exportOverviewFileName": "Medarbejderoversigt"
+        "exportOverviewFileName": "Medarbejderoversigt",
+        "mailingList": {
+            "button": "Mailingliste",
+            "buttonHint": "E-mailadresserne på medarbejderne i listen, til Outlook",
+            "title": "Mailingliste",
+            "count": "{count} modtagere.",
+            "followsFilters": "Listen følger dine filtre og din søgning.",
+            "leftOutIntro": "{count} er ikke med:",
+            "leftOut": {
+                "terminated": "{count} fratrådte",
+                "doNotContact": "{count} må ikke kontaktes",
+                "noEmail": "{count} uden gyldig e-mail",
+                "duplicate": "{count} dubletter"
+            },
+            "addresses": "E-mailadresser",
+            "outlookHint": "Indsæt adresserne i Bcc-feltet i Outlook, eller under Tilføj medlemmer i en kontaktgruppe.",
+            "copy": "Kopiér e-mails",
+            "copied": "Kopieret",
+            "copyFailed": "Kunne ikke kopiere. Markér teksten og kopiér den selv.",
+            "downloadCsv": "Download CSV",
+            "csvName": "Navn",
+            "csvEmail": "E-mail",
+            "fileName": "Mailingliste"
+        }
     },
     "entriesPerPage": "Indlæg pr. side",
     "error": {
