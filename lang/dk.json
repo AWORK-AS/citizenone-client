@@ -25930,6 +25930,13 @@
         }
     },
     "danmark": {
+        "consent": {
+            "label": "Send regninger til Sygeforsikringen \"danmark\"",
+            "help": "Slå kun til, når patienten har sagt ja. \"danmark\" får patientens CPR-nummer, behandlinger og priser.",
+            "given": "Samtykke registreret {date} af {name}.",
+            "refused": "Samtykke trukket tilbage {date}, registreret af {name}.",
+            "goTo": "Gå til samtykke"
+        },
         "settings": {
             "help": "Send regningen til Sygeforsikringen \"danmark\", når patienten har betalt. Så får patienten sit tilskud uden selv at indsende noget.",
             "notConnected": "CitizenOne er ikke forbundet til \"danmark\" endnu. I kan gøre indstillingerne klar, men der sendes ikke noget, før forbindelsen er åben.",

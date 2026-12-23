@@ -25845,6 +25845,13 @@
         }
     },
     "danmark": {
+        "consent": {
+            "label": "Skicka räkningar till Sygeforsikringen \"danmark\"",
+            "help": "Slå bara på när patienten har sagt ja. \"danmark\" får patientens CPR-nummer, behandlingar och priser.",
+            "given": "Samtycke registrerat {date} av {name}.",
+            "refused": "Samtycke återkallat {date}, registrerat av {name}.",
+            "goTo": "Gå till samtycke"
+        },
         "settings": {
             "help": "Skicka räkningen till Sygeforsikringen \"danmark\" när patienten har betalat, så får patienten sitt bidrag utan att själv skicka in något.",
             "notConnected": "CitizenOne är inte anslutet till \"danmark\" ännu. Ni kan förbereda inställningarna, men inget skickas förrän anslutningen är öppen.",

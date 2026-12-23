@@ -43,7 +43,12 @@
             </ul>
 
             <ul v-if="!isSent && state.data.problems.length" class="space-y-1 text-[13px] text-amber-900">
-                <li v-for="problem in state.data.problems" :key="problem.key">{{ problem.message }}</li>
+                <li v-for="problem in state.data.problems" :key="problem.key">
+                    {{ problem.message }}
+                    <button v-if="problem.key === 'danmark_missing_consent'" type="button" class="font-semibold text-primary hover:underline" @click="goToConsent">
+                        {{ $t('danmark.consent.goTo') }}
+                    </button>
+                </li>
             </ul>
 
             <p v-if="!isSent && !state.data.connected" class="text-[13px] text-gray-500">{{ $t('danmark.panel.notConnected') }}</p>
@@ -77,7 +82,7 @@
                     <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
                         <label class="space-y-1 text-xs text-gray-600">
                             <span>{{ $t('danmark.panel.startDate') }}</span>
-                            <input type="date" v-model="line.start_date" :max="today" :class="inputClass" @change="followStart(line)" />
+                            <input type="date" v-model="line.start_date" :min="earliest" :max="today" :class="inputClass" @change="followStart(line)" />
                         </label>
                         <label class="space-y-1 text-xs text-gray-600">
                             <span>{{ $t('danmark.panel.endDate') }}</span>
@@ -118,7 +123,7 @@
                             <input type="text" v-model="state.form.fi_code" maxlength="60" placeholder="+71<000000000000000+00000000<" :class="inputClass" />
                         </label>
                     </div>
-                    <div v-if="state.form.use_grant && state.data.connected">
+                    <div v-if="state.form.use_grant && state.data.connected && hasConsent">
                         <button type="button" class="text-[13px] font-semibold text-primary hover:underline" :disabled="state.isBusy" @click="findGrants">
                             {{ $t('danmark.panel.findGrants') }}
                         </button>
@@ -168,12 +173,15 @@ const state = reactive({
 
 const inputClass = 'block w-full rounded-md border border-gray-300 py-1 px-2 text-[13px] text-gray-900 focus:border-primary focus:ring-primary disabled:bg-gray-50'
 const today = moment().format('YYYY-MM-DD')
+const earliest = moment().subtract(3, 'years').format('YYYY-MM-DD')
 
 const latest = computed(() => state.data?.submissions?.[0] || null)
 const isSent = computed(() => latest.value?.status === 'sent')
 const isDirty = computed(() => JSON.stringify(state.form) !== state.saved)
 // Unsaved changes may be what is missing, so they are saved and checked first.
-const canSend = computed(() => state.data?.connected && (state.data.can_submit || (state.data.can_edit && isDirty.value)))
+const hasConsent = computed(() => !state.data?.problems?.some((problem: any) => problem.key === 'danmark_missing_consent'))
+const canSend = computed(() => state.data?.connected && hasConsent.value
+    && (state.data.can_submit || (state.data.can_edit && isDirty.value)))
 
 function apply(data: any) {
     state.data = data
@@ -187,6 +195,12 @@ function apply(data: any) {
         lines: lines.map((line: any) => ({ ...line })),
     }
     state.saved = JSON.stringify(state.form)
+}
+
+function goToConsent() {
+    const consent = document.getElementById('danmark-consent')
+    consent?.scrollIntoView({ block: 'center' })
+    consent?.querySelector('button')?.focus()
 }
 
 function followStart(line: any) {

@@ -25930,6 +25930,13 @@
         }
     },
     "danmark": {
+        "consent": {
+            "label": "Send bills to Sygeforsikringen \"danmark\"",
+            "help": "Only switch on when the patient has said yes. \"danmark\" gets the patient's CPR number, treatments and prices.",
+            "given": "Consent recorded {date} by {name}.",
+            "refused": "Consent withdrawn {date}, recorded by {name}.",
+            "goTo": "Go to consent"
+        },
         "settings": {
             "help": "Send the bill to Sygeforsikringen \"danmark\" once the patient has paid, so the patient gets their subsidy without sending anything in.",
             "notConnected": "CitizenOne is not connected to \"danmark\" yet. You can prepare the settings, but nothing is sent until the connection is open.",

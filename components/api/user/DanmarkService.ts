@@ -32,6 +32,15 @@ class DanmarkService extends BaseAPIService {
         return await this.request(`/user/danmark/treatment-types`, 'GET')
     }
 
+    /** Whether the patient wants bills sent to danmark, who took the answer and when. */
+    async getConsent(citizenUuid: string): Promise<any> {
+        return await this.request(`/user/citizens/${citizenUuid}/danmark-consent`, 'GET')
+    }
+
+    async updateConsent(citizenUuid: string, given: boolean): Promise<any> {
+        return await this.request(`/user/citizens/${citizenUuid}/danmark-consent`, 'PUT', { given })
+    }
+
     /** What would be sent for the invoice, what stops it, and what was sent before. */
     async getInvoice(invoiceUuid: string): Promise<any> {
         return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'GET')
