@@ -142,6 +142,7 @@ import { canManageEvent } from '@/composables/calendarOwnership'
 import { useUserStore } from '@/store/user'
 import TimeGrid from '@/components/modules/user/calendar/time-grid.vue'
 import { birthdaysOf, birthdaysOn } from '@/utils/calendarBirthdays'
+import { remindersOf, remindersOn } from '@/utils/calendarReminders'
 import { useDailyWeather, useHourlyWeather } from '@/composables/useWeather'
 
 const { formatDateToReadable, formatDateTimeToReadable } = useDatetimeFormatter()
@@ -153,6 +154,7 @@ const dayGridDays = computed(() => [{
     dayNumber: moment(state.selectedDate).date(),
     events: (state.filteredCalendarEvents || []).filter((e: any) => !e.is_shift),
     birthdays: birthdaysOn(birthdaysOf(props.myCalendarEvents), state.selectedDate),
+    reminders: remindersOn(remindersOf(props.myCalendarEvents), state.selectedDate),
 }])
 const props = defineProps({
     myCalendarEvents: {

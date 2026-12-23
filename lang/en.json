@@ -2505,6 +2505,19 @@
             "tooLongPdf": "A PDF can cover at most {days} days. Choose a shorter period, or choose Excel.",
             "error": "The file could not be downloaded. Please try again.",
             "tooManyRequests": "You have downloaded many files in a short time. Try again in a minute."
+        },
+        "reminders": {
+            "filter": "Reminders",
+            "markDone": "Mark as done",
+            "markUndone": "Mark as not done",
+            "hourlyHelp": "{count} times this day",
+            "overdue": "Overdue",
+            "overdueTitle": "Overdue reminders ({count})",
+            "createTitle": "What do you want to create?",
+            "createEvent": "Event",
+            "createReminder": "Reminder",
+            "toggleFailed": "The reminder could not be updated. Try again.",
+            "missedCount": "{count} days"
         }
     },
     "calendarTags": {

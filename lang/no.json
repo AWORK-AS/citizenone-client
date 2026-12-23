@@ -2505,6 +2505,19 @@
             "tooLongPdf": "En PDF kan dekke høyst {days} dager. Velg en kortere periode, eller velg Excel.",
             "error": "Filen kunne ikke lastes ned. Prøv igjen.",
             "tooManyRequests": "Du har lastet ned mange filer på kort tid. Prøv igjen om et minutt."
+        },
+        "reminders": {
+            "filter": "Vis påminnelser",
+            "markDone": "Merk som utført",
+            "markUndone": "Merk som ikke utført",
+            "hourlyHelp": "{count} ganger denne dagen",
+            "overdue": "Forfalt",
+            "overdueTitle": "Forfalte påminnelser ({count})",
+            "createTitle": "Hva vil du opprette?",
+            "createEvent": "Hendelse",
+            "createReminder": "Påminnelse",
+            "toggleFailed": "Påminnelsen kunne ikke oppdateres. Prøv igjen.",
+            "missedCount": "{count} dager"
         }
     },
     "calendarTags": {

@@ -20,6 +20,17 @@
             </div>
         </div>
 
+        <!-- Roadmap #490: my reminders, a row above the hours (they are points in time, not blocks). -->
+        <div v-if="hasReminders" class="flex border-b border-gray-200 bg-amber-50/30" data-testid="calendar-reminder-row">
+            <div class="w-14 flex-none" />
+            <div class="grid flex-1" :style="{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }">
+                <div v-for="(day, di) in days" :key="di" class="min-w-0 space-y-1 border-l border-gray-100 p-1">
+                    <ModulesUserMyCalendarReminderChip v-for="item in (day.reminders || [])" :key="item.reminder_uuid + item.due_date_time"
+                        :item="item" compact />
+                </div>
+            </div>
+        </div>
+
         <!-- Roadmap #307: birthdays, an all-day row above the hours. -->
         <div v-if="hasBirthdays" class="flex border-b border-gray-200 bg-rose-50/30" data-testid="calendar-birthday-row">
             <div class="w-14 flex-none" />
@@ -141,7 +152,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import moment from 'moment'
 
 const props = defineProps({
-    // Each day: { date:'YYYY-MM-DD', fullDate, isToday, weekdayLabel, dayNumber, events:[raw...], birthdays?:[...], weather?:DailyWeather }
+    // Each day: { date:'YYYY-MM-DD', fullDate, isToday, weekdayLabel, dayNumber, events:[raw...], birthdays?:[...], reminders?:[...], weather?:DailyWeather }
     days: { type: Array as any, required: true },
     showHeader: { type: Boolean, default: true },
     // Show the "note missing" badge on citizen bookings (my calendar only).
@@ -154,6 +165,8 @@ defineEmits(['eventClick', 'dayClick', 'slotDblClick', 'createJournal', 'markSta
 
 // Roadmap #307: the birthday row only when a day in view has one.
 const hasBirthdays = computed(() => (props.days as any[]).some((day: any) => day?.birthdays?.length))
+// Roadmap #490: the reminder row only when a day in view has one.
+const hasReminders = computed(() => (props.days as any[]).some((day: any) => day?.reminders?.length))
 
 const hourHeight = 48
 const hours = Array.from({ length: 24 }, (_, i) => i)
