@@ -25976,6 +25976,9 @@
             "confirmDelete": "Remove provider number {number}? Bills already sent are not affected."
         },
         "panel": {
+            "sendAnyway": "Send anyway",
+            "identical": "Check before you send. The same treatment, date and price has already been sent for this patient. The bill is not sent automatically.",
+            "identicalLine": "Treatment {number} on {date} on invoice {invoice}",
             "settleArrived": "It arrived",
             "settleNotArrived": "It did not arrive",
             "startDate": "Treated from",

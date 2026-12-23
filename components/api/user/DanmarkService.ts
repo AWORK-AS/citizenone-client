@@ -58,8 +58,11 @@ class DanmarkService extends BaseAPIService {
         return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark/grants${query}`, 'GET')
     }
 
-    async submit(invoiceUuid: string, providerUuid: string | null = null): Promise<any> {
-        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'POST', providerUuid ? { provider_uuid: providerUuid } : {})
+    async submit(invoiceUuid: string, providerUuid: string | null = null, confirmIdentical = false): Promise<any> {
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'POST', {
+            ...(providerUuid ? { provider_uuid: providerUuid } : {}),
+            ...(confirmIdentical ? { confirm_identical: true } : {}),
+        })
     }
 
     /** For a bill that got no answer: did it reach danmark? */

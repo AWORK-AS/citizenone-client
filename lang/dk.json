@@ -25976,6 +25976,9 @@
             "confirmDelete": "Vil du fjerne ydernummer {number}? Regninger, der allerede er sendt, bliver ikke berørt."
         },
         "panel": {
+            "sendAnyway": "Send alligevel",
+            "identical": "Tjek før du sender. Samme behandling, dato og pris er allerede sendt for patienten. Regningen sendes ikke automatisk.",
+            "identicalLine": "Ydelse {number} den {date} på faktura {invoice}",
             "settleArrived": "Den er kommet frem",
             "settleNotArrived": "Den er ikke kommet frem",
             "startDate": "Behandlet fra",

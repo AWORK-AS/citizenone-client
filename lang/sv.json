@@ -25891,6 +25891,9 @@
             "confirmDelete": "Ta bort ydernummer {number}? Räkningar som redan skickats påverkas inte."
         },
         "panel": {
+            "sendAnyway": "Skicka ändå",
+            "identical": "Kontrollera innan du skickar. Samma behandling, datum och pris har redan skickats för patienten. Räkningen skickas inte automatiskt.",
+            "identicalLine": "Behandling {number} den {date} på faktura {invoice}",
             "settleArrived": "Den har kommit fram",
             "settleNotArrived": "Den har inte kommit fram",
             "startDate": "Behandlad från",

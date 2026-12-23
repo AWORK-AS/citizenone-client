@@ -16,7 +16,7 @@
                 <FormButton buttonStyle="primary" buttonSize="xs" @click="submit" :disabled="state.isBusy"
                     v-if="canSend">
                     <Icon name="ph:paper-plane-tilt" class="size-4" aria-hidden="true" />
-                    {{ latest ? $t('danmark.panel.sendAgain') : $t('danmark.panel.send') }}
+                    {{ $t(`danmark.panel.${identical.length ? 'sendAnyway' : latest ? 'sendAgain' : 'send'}`) }}
                 </FormButton>
             </div>
         </div>
@@ -50,6 +50,16 @@
                     </button>
                 </li>
             </ul>
+
+            <!-- Probably the same treatment billed twice. -->
+            <div v-if="identical.length" role="status" class="rounded-md bg-amber-50 p-3 text-[13px] text-amber-900">
+                <p class="font-medium">{{ $t('danmark.panel.identical') }}</p>
+                <ul class="mt-1 list-disc pl-5">
+                    <li v-for="item in identical" :key="`${item.invoice_number}-${item.treatment_type_number}-${item.start_date}`">
+                        {{ $t('danmark.panel.identicalLine', { number: item.treatment_type_number, date: moment(item.start_date).format('DD.MM.YYYY'), invoice: item.invoice_number }) }}
+                    </li>
+                </ul>
+            </div>
 
             <p v-if="!isSent && !state.data.connected" class="text-[13px] text-gray-500">{{ $t('danmark.panel.notConnected') }}</p>
 
@@ -177,6 +187,7 @@ const earliest = moment().subtract(3, 'years').format('YYYY-MM-DD')
 
 const latest = computed(() => state.data?.submissions?.[0] || null)
 const isSent = computed(() => latest.value?.status === 'sent')
+const identical = computed(() => state.data?.identical || [])
 const isDirty = computed(() => JSON.stringify(state.form) !== state.saved)
 // Unsaved changes may be what is missing, so they are saved and checked first.
 const hasConsent = computed(() => !state.data?.problems?.some((problem: any) => problem.key === 'danmark_missing_consent'))
@@ -262,10 +273,14 @@ const save = () => run(() => danmarkService.updateInvoice(props.invoiceUuid, for
 const submit = () => run(async () => {
     if (state.data?.can_edit && isDirty.value) {
         const saved = await danmarkService.updateInvoice(props.invoiceUuid, formPayload())
-        if (!saved?.data?.can_submit) return saved
+        // A copy found by the new dates is shown before it can go.
+        if (!saved?.data?.can_submit || saved.data.identical?.length) return saved
+
+        return await danmarkService.submit(props.invoiceUuid, state.providerUuid)
     }
 
-    return await danmarkService.submit(props.invoiceUuid, state.providerUuid)
+    // The warning is on screen, so this click is the answer to it.
+    return await danmarkService.submit(props.invoiceUuid, state.providerUuid, identical.value.length > 0)
 })
 
 async function findGrants() {
