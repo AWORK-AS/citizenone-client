@@ -452,6 +452,12 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    // Completed items are left out unless asked for: the journal-note pop-up
+    // shares this panel and must only offer goals still in progress.
+    includeCompleted: {
+        type: Boolean,
+        default: false,
+    },
 })
 const { successAlert } = useAlert()
 const { t } = useI18n()
@@ -566,6 +572,7 @@ async function fetchGoals() {
     try {
         const params = {
             plan_uuid: state.selectedPlan.uuid,
+            include_completed: props.includeCompleted,
         }
         const response = await goalService.getGoals(params)
         if (response) {
