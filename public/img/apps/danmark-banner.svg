@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="danmarkBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f4c75"/>
+      <stop offset="1" stop-color="#1b6d8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#danmarkBg)"/>
+  <circle cx="560" cy="40" r="120" fill="#ffffff" opacity="0.05"/>
+  <circle cx="80" cy="330" r="90" fill="#2dbab2" opacity="0.12"/>
+
+  <!-- the paid invoice -->
+  <path d="M110 80h180v190l-22.5-15-22.5 15-22.5-15-22.5 15-22.5-15-22.5 15-22.5-15-22.5 15z" fill="#ffffff"/>
+  <rect x="136" y="110" width="96" height="11" rx="5.5" fill="#0f4c75"/>
+  <rect x="136" y="136" width="62" height="8" rx="4" fill="#c8d6e5"/>
+  <rect x="136" y="166" width="128" height="8" rx="4" fill="#dfe6ee"/>
+  <rect x="136" y="188" width="128" height="8" rx="4" fill="#dfe6ee"/>
+  <rect x="136" y="218" width="58" height="13" rx="6.5" fill="#2dbab2"/>
+
+  <!-- on its way -->
+  <path d="M316 175h62M360 155l20 20-20 20" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- received -->
+  <rect x="406" y="112" width="138" height="126" rx="16" fill="#ffffff"/>
+  <circle cx="475" cy="162" r="28" fill="#2dbab2"/>
+  <path d="M463 162l8.5 8.5 16-17" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="434" y="206" width="82" height="9" rx="4.5" fill="#c8d6e5"/>
+</svg>
