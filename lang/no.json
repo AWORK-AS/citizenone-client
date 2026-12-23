@@ -25884,6 +25884,8 @@
             "confirmDelete": "Fjerne ydernummer {number}? Regninger som allerede er sendt, berøres ikke."
         },
         "panel": {
+            "settleArrived": "Den har kommet frem",
+            "settleNotArrived": "Den har ikke kommet frem",
             "startDate": "Behandlet fra",
             "endDate": "Behandlet til",
             "otherPayer": "Annen betaler",
@@ -25899,6 +25901,7 @@
             "sendAgain": "Send igjen",
             "refresh": "Oppdater status",
             "status": {
+                "unknown": "Sendt {date}, men vi fikk ikke svar. Spør \"danmark\" om regningen har kommet frem før den sendes igjen.",
                 "processed": "Behandlet av \"danmark\" {date}.",
                 "sent": "Mottatt av \"danmark\" {date}.",
                 "rejected": "Avvist av \"danmark\" {date}.",

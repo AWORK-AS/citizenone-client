@@ -9,7 +9,7 @@
             </p>
             <div class="flex items-center gap-2">
                 <FormButton buttonStyle="action" buttonSize="xs" @click="refresh" :disabled="state.isBusy"
-                    v-if="latest?.status === 'sent'">
+                    v-if="latest?.status === 'sent' && latest.remote_uuid">
                     <Icon name="ph:arrows-clockwise" class="size-4" aria-hidden="true" />
                     {{ $t('danmark.panel.refresh') }}
                 </FormButton>
@@ -28,6 +28,14 @@
                 {{ $t(`danmark.panel.status.${latest.is_processed ? 'processed' : latest.status}`, { date: formatDate(latest.checked_at || latest.submitted_at) }) }}
                 <span v-if="latest.credit_note" class="text-gray-500">&middot; {{ $t('danmark.panel.creditNote') }}</span>
             </p>
+            <div v-if="latest?.status === 'unknown'" class="flex flex-wrap gap-2">
+                <FormButton buttonStyle="action" buttonSize="xs" @click="settle(true)" :disabled="state.isBusy">
+                    {{ $t('danmark.panel.settleArrived') }}
+                </FormButton>
+                <FormButton buttonStyle="action" buttonSize="xs" @click="settle(false)" :disabled="state.isBusy">
+                    {{ $t('danmark.panel.settleNotArrived') }}
+                </FormButton>
+            </div>
             <ul v-if="latest?.errors?.length" class="list-disc pl-5 text-[13px] text-red-700">
                 <li v-for="error in latest.errors" :key="`${error.code}-${error.field}`">
                     {{ error.message }} <span class="text-red-400 tabular-nums">({{ error.code }})</span>
@@ -202,6 +210,7 @@ function formPayload() {
 
 function tone(status: string): string {
     if (status === 'sent') return 'text-green-700'
+    if (status === 'unknown') return 'text-amber-900'
     if (status === 'rejected' || status === 'failed') return 'text-red-700'
 
     return 'text-gray-600'
@@ -256,6 +265,7 @@ async function findGrants() {
         state.isBusy = false
     }
 }
+const settle = (received: boolean) => run(() => danmarkService.settle(props.invoiceUuid, received))
 const refresh = () => run(() => danmarkService.refresh(props.invoiceUuid))
 
 watch(() => props.invoiceUuid, load)

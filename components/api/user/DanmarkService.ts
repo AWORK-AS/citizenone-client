@@ -53,6 +53,11 @@ class DanmarkService extends BaseAPIService {
         return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'POST', providerUuid ? { provider_uuid: providerUuid } : {})
     }
 
+    /** For a bill that got no answer: did it reach danmark? */
+    async settle(invoiceUuid: string, received: boolean): Promise<any> {
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark/settle`, 'POST', { received })
+    }
+
     async refresh(invoiceUuid: string): Promise<any> {
         return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark/refresh`, 'POST')
     }

@@ -25969,6 +25969,8 @@
             "confirmDelete": "Remove provider number {number}? Bills already sent are not affected."
         },
         "panel": {
+            "settleArrived": "It arrived",
+            "settleNotArrived": "It did not arrive",
             "startDate": "Treated from",
             "endDate": "Treated to",
             "otherPayer": "Other payer",
@@ -25984,6 +25986,7 @@
             "sendAgain": "Send again",
             "refresh": "Update status",
             "status": {
+                "unknown": "Sent {date}, but we got no answer. Ask \"danmark\" if the bill arrived before it is sent again.",
                 "processed": "Processed by \"danmark\" {date}.",
                 "sent": "Received by \"danmark\" {date}.",
                 "rejected": "Rejected by \"danmark\" {date}.",
