@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted, reactive, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fMKService } from '@/components/api/user/FMKService'
 
 /**
  * Who may use FMK: one licence per staff member, from the seats the company
  * bought. Taking a licence away also ends that staff member's FMK login.
+ * Staff without an authorisation of their own (e.g. pedagogues) are set up
+ * as assistant for an authorised colleague, whose authorisation ID FMK gets.
  */
-interface StaffRow { uuid: string, name: string, email: string | null, has_licence: boolean }
+interface Assistant { requested_role: string, on_behalf_of_authorisation: string, on_behalf_of_name: string | null }
+interface StaffRow { uuid: string, name: string, email: string | null, has_licence: boolean, assistant?: Assistant | null }
+
+const props = withDefaults(defineProps<{ assistantRoles?: string[] }>(), { assistantRoles: () => [] })
 interface LicenceState { total: number, used: number, staff: StaffRow[] }
 
 const { t } = useI18n()
@@ -45,6 +50,46 @@ async function toggle(row: StaffRow) {
     }
 }
 
+// FMK's AuthorisationIdentifierType: five digits or consonants.
+const AUTHORISATION_ID = /^[0-9BCDFGHJKLMNPQRSTVWXYZ]{5}$/
+const editing = shallowRef<string | null>(null)
+const roleForm = reactive({ requested_role: '', on_behalf_of_authorisation: '', on_behalf_of_name: '' })
+const idValid = computed(() => AUTHORISATION_ID.test(roleForm.on_behalf_of_authorisation.trim().toUpperCase()))
+const canSaveRole = computed(() => roleForm.requested_role === '' || idValid.value)
+
+function roleText(row: StaffRow): string {
+    const a = row.assistant
+    if (!a) return t('settings.fmk.licences.role.own')
+    return a.on_behalf_of_name
+        ? t('settings.fmk.licences.role.assistant', { role: a.requested_role, name: a.on_behalf_of_name, id: a.on_behalf_of_authorisation })
+        : t('settings.fmk.licences.role.assistantNoName', { role: a.requested_role, id: a.on_behalf_of_authorisation })
+}
+
+function editRole(row: StaffRow) {
+    editing.value = row.uuid
+    roleForm.requested_role = row.assistant?.requested_role ?? ''
+    roleForm.on_behalf_of_authorisation = row.assistant?.on_behalf_of_authorisation ?? ''
+    roleForm.on_behalf_of_name = row.assistant?.on_behalf_of_name ?? ''
+}
+
+async function saveRole(row: StaffRow) {
+    if (!canSaveRole.value) return
+    busy.value = row.uuid
+    error.value = null
+    try {
+        const payload = roleForm.requested_role
+            ? { requested_role: roleForm.requested_role, on_behalf_of_authorisation: roleForm.on_behalf_of_authorisation.trim().toUpperCase(), on_behalf_of_name: roleForm.on_behalf_of_name.trim() }
+            : { requested_role: null }
+        const response = await fMKService.setStaffRole(row.uuid, payload)
+        state.value = (response?.data ?? response) as LicenceState
+        editing.value = null
+    } catch (cause: any) {
+        error.value = cause?.message ?? String(cause)
+    } finally {
+        busy.value = null
+    }
+}
+
 onMounted(load)
 </script>
 
@@ -71,10 +116,44 @@ onMounted(load)
         </label>
 
         <ul class="divide-y divide-[#e2e8f0]">
-            <li v-for="row in rows" :key="row.uuid" class="flex items-center justify-between gap-3 py-2.5">
-                <div class="min-w-0">
+            <li v-for="row in rows" :key="row.uuid" class="flex items-start justify-between gap-3 py-2.5">
+                <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-semibold text-[#1a2332]">{{ row.name }}</p>
                     <p v-if="row.email" class="truncate text-xs text-[#64748b]">{{ row.email }}</p>
+                    <p v-if="row.has_licence && props.assistantRoles.length" class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#64748b]" data-testid="fmk-staff-role">
+                        <span>{{ roleText(row) }}</span>
+                        <button v-if="editing !== row.uuid" type="button" class="font-semibold text-[#0f4c75] hover:text-[#1b6d8a]"
+                            :aria-label="t('settings.fmk.licences.role.edit', { name: row.name })" @click="editRole(row)">{{ $t('settings.fmk.licences.role.change') }}</button>
+                    </p>
+                    <form v-if="editing === row.uuid" class="mt-2 space-y-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3" data-testid="fmk-staff-role-form" @submit.prevent="saveRole(row)">
+                        <p class="text-xs text-[#64748b]">{{ $t('settings.fmk.licences.role.help') }}</p>
+                        <label class="block text-xs font-semibold text-[#1a2332]">
+                            {{ $t('settings.fmk.licences.role.label') }}
+                            <select v-model="roleForm.requested_role" class="mt-1 h-9 w-full rounded-lg border border-[#e2e8f0] bg-white px-2 text-sm font-normal">
+                                <option value="">{{ $t('settings.fmk.licences.role.ownOption') }}</option>
+                                <option v-for="r in props.assistantRoles" :key="r" :value="r">{{ r }}</option>
+                            </select>
+                        </label>
+                        <template v-if="roleForm.requested_role">
+                            <label class="block text-xs font-semibold text-[#1a2332]">
+                                {{ $t('settings.fmk.licences.role.id') }}
+                                <input v-model="roleForm.on_behalf_of_authorisation" maxlength="5" autocomplete="off" spellcheck="false"
+                                    class="mt-1 h-9 w-full rounded-lg border bg-white px-2 font-mono text-sm uppercase"
+                                    :class="roleForm.on_behalf_of_authorisation && !idValid ? 'border-[#fecaca]' : 'border-[#e2e8f0]'"
+                                    :aria-invalid="!!roleForm.on_behalf_of_authorisation && !idValid" />
+                                <span class="mt-1 block font-normal text-[#64748b]">{{ $t('settings.fmk.licences.role.idHint') }}</span>
+                            </label>
+                            <label class="block text-xs font-semibold text-[#1a2332]">
+                                {{ $t('settings.fmk.licences.role.name') }}
+                                <input v-model="roleForm.on_behalf_of_name" maxlength="191" class="mt-1 h-9 w-full rounded-lg border border-[#e2e8f0] bg-white px-2 text-sm font-normal" />
+                            </label>
+                        </template>
+                        <div class="flex gap-2">
+                            <button type="submit" :disabled="!canSaveRole || busy === row.uuid"
+                                class="rounded-lg bg-[#0f4c75] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{{ $t('settings.fmk.licences.role.save') }}</button>
+                            <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0f4c75]" @click="editing = null">{{ $t('settings.fmk.licences.role.cancel') }}</button>
+                        </div>
+                    </form>
                 </div>
                 <button type="button" role="switch" :aria-checked="row.has_licence" :disabled="busy === row.uuid || (!row.has_licence && free === 0)"
                     :aria-label="t('settings.fmk.licences.toggle', { name: row.name })"

@@ -14577,12 +14577,28 @@
                 "noneFree": "Alla licenser används. Köp fler eller ta bort åtkomsten från en medarbetare som inte använder FMK.",
                 "search": "Sök efter medarbetare",
                 "toggle": "Åtkomst till FMK för {name}",
-                "noStaff": "Inga medarbetare hittades."
+                "noStaff": "Inga medarbetare hittades.",
+                "role": {
+                    "own": "Egen legitimation",
+                    "assistant": "{role}: {name} ({id})",
+                    "assistantNoName": "{role} ({id})",
+                    "change": "Byt roll",
+                    "cancel": "Avbryt",
+                    "save": "Spara roll",
+                    "label": "Roll i FMK",
+                    "ownOption": "Egen legitimation (t.ex. sjuksköterska, SSA)",
+                    "id": "Kollegans autorisations-ID",
+                    "idHint": "Fem tecken, t.ex. 1BC2D. Finns i det danska Autorisationsregistret.",
+                    "name": "Kollegans namn (valfritt)",
+                    "help": "Personal utan egen legitimation, t.ex. en pedagog, använder FMK som assistent för en legitimerad kollega. Kollegan måste registrera dem på FMK-online.dk under Bemyndigelser.",
+                    "edit": "Byt FMK-roll för {name}"
+                }
             },
             "idPlaceholder": "t.ex. 8 siffror",
             "phonePlaceholder": "t.ex. 70 20 30 40",
             "emailPlaceholder": "t.ex. lakemedel{'@'}verksamheten.dk",
-            "idMissing": "Det saknas ett CVR-nummer, en SOR-kod eller ett ydernummer. Utan det kan FMK inte användas."
+            "idMissing": "Det saknas ett CVR-nummer, en SOR-kod eller ett ydernummer. Utan det kan FMK inte användas.",
+            "guideLink": "Det ni behöver göra så att personalen kan använda FMK."
         },
         "fmkSetup": {
             "title": "Kom i gång med FMK",

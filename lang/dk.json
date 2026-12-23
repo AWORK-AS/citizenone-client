@@ -14582,12 +14582,28 @@
                 "noneFree": "Alle licenser er i brug. Køb flere, eller fjern adgangen fra en medarbejder, der ikke bruger FMK.",
                 "search": "Søg efter medarbejder",
                 "toggle": "Adgang til FMK for {name}",
-                "noStaff": "Ingen medarbejdere fundet."
+                "noStaff": "Ingen medarbejdere fundet.",
+                "role": {
+                    "own": "Egen autorisation",
+                    "assistant": "{role}: {name} ({id})",
+                    "assistantNoName": "{role} ({id})",
+                    "change": "Skift rolle",
+                    "cancel": "Annullér",
+                    "save": "Gem rolle",
+                    "label": "Rolle i FMK",
+                    "ownOption": "Egen autorisation (fx sygeplejerske, SSA)",
+                    "id": "Kollegaens autorisations-ID",
+                    "idHint": "Fem tegn, fx 1BC2D. Findes i Autorisationsregistret.",
+                    "name": "Kollegaens navn (valgfrit)",
+                    "help": "Har medarbejderen ikke selv en autorisation, fx en pædagog, bruger de FMK som assistent for en autoriseret kollega. Kollegaen skal registrere medarbejderen på FMK-online.dk under Bemyndigelser.",
+                    "edit": "Skift FMK-rolle for {name}"
+                }
             },
             "idPlaceholder": "fx 8 cifre",
             "phonePlaceholder": "fx 70 20 30 40",
             "emailPlaceholder": "fx medicin{'@'}jeres-tilbud.dk",
-            "idMissing": "Der mangler et CVR-nummer, en SOR-kode eller et ydernummer. Uden det kan FMK ikke bruges."
+            "idMissing": "Der mangler et CVR-nummer, en SOR-kode eller et ydernummer. Uden det kan FMK ikke bruges.",
+            "guideLink": "Det, I skal gøre, så medarbejderne kan bruge FMK."
         },
         "fmkSetup": {
             "title": "Kom i gang med FMK",

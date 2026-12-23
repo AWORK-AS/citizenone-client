@@ -138,6 +138,11 @@ class FMKService extends BaseAPIService {
         return await this.request(`/user/fmk-settings/licences/${userUuid}`, 'DELETE')
     }
 
+    /** Assistant on behalf of an authorised colleague; requested_role null = own authorisation. */
+    async setStaffRole(userUuid: string, payload: { requested_role: string | null, on_behalf_of_authorisation?: string, on_behalf_of_name?: string }): Promise<any> {
+        return await this.request(`/user/fmk-settings/staff/${userUuid}/role`, 'PUT', payload)
+    }
+
     async logout(): Promise<any> {
         return await this.request(`/user/fmk-login/session`, 'DELETE')
     }

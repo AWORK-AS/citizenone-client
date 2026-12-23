@@ -14582,12 +14582,28 @@
                 "noneFree": "All licences are in use. Buy more, or remove access from a staff member who does not use FMK.",
                 "search": "Search for a staff member",
                 "toggle": "FMK access for {name}",
-                "noStaff": "No staff found."
+                "noStaff": "No staff found.",
+                "role": {
+                    "own": "Own authorisation",
+                    "assistant": "{role}: {name} ({id})",
+                    "assistantNoName": "{role} ({id})",
+                    "change": "Change role",
+                    "cancel": "Cancel",
+                    "save": "Save role",
+                    "label": "Role in FMK",
+                    "ownOption": "Own authorisation (e.g. nurse, SSA)",
+                    "id": "Colleague's authorisation ID",
+                    "idHint": "Five characters, e.g. 1BC2D. Found in the Danish Register of Authorised Healthcare Professionals.",
+                    "name": "Colleague's name (optional)",
+                    "help": "Staff without an authorisation of their own, e.g. a pedagogue, use FMK as assistant for an authorised colleague. The colleague must register them on FMK-online.dk under Bemyndigelser.",
+                    "edit": "Change FMK role for {name}"
+                }
             },
             "idPlaceholder": "e.g. 8 digits",
             "phonePlaceholder": "e.g. 70 20 30 40",
             "emailPlaceholder": "e.g. medicine{'@'}your-provider.dk",
-            "idMissing": "A CVR number, SOR code or yder number is missing. FMK cannot be used without it."
+            "idMissing": "A CVR number, SOR code or yder number is missing. FMK cannot be used without it.",
+            "guideLink": "What you need to do so staff can use FMK."
         },
         "fmkSetup": {
             "title": "Get started with FMK",
