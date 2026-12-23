@@ -22,6 +22,7 @@ export type DunningTabCounts = Record<DunningTab, number>
 
 export type DunningAction =
     | 'retry'
+    | 'mark_paid'
     | 'send_card_link'
     | 'charge_security_card'
     | 'close'
@@ -267,6 +268,7 @@ export function invoiceChip(invoice: any): InvoiceChip {
 
 const ACTION_ORDER: DunningAction[] = [
     'retry',
+    'mark_paid',
     'send_card_link',
     'charge_security_card',
     'retry_unknown_charge',

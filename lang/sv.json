@@ -24707,6 +24707,7 @@
             "action": {
                 "retry": "Försök igen nu",
                 "send_card_link": "Skicka länk till nytt kort",
+                "mark_paid": "Markera som betald",
                 "charge_security_card": "Dra säkerhetskortet nu",
                 "close": "Stäng nu",
                 "reopen": "Återöppna",
@@ -24719,6 +24720,7 @@
             "help": {
                 "retry": "Försöker dra det utestående beloppet från kundens kort nu.",
                 "send_card_link": "Skickar administratörerna en länk där de kan koppla ett nytt kort.",
+                "mark_paid": "Avslutar betalningsproblemet. Använd det när inget är skyldigt längre. Ingen faktura ändras.",
                 "charge_security_card": "Debiterar den obetalda fakturan på kundens säkerhetskort. Kan inte ångras.",
                 "charge_security_card_disabled": "Kräver kort som säkerhet påslaget, ett aktivt säkerhetskort och en förfallen faktura.",
                 "close": "Stänger företaget så att användarna ser sidan om saknad betalning. Inte möjligt för företag med ett löpande avtal.",
@@ -24733,6 +24735,7 @@
                 "title": {
                     "retry": "Försök dra beloppet igen",
                     "send_card_link": "Skicka länk till nytt kort",
+                    "mark_paid": "Markera företaget som betalt",
                     "charge_security_card": "Dra säkerhetskortet",
                     "close": "Stäng företaget",
                     "reopen": "Återöppna företaget",
@@ -24763,6 +24766,7 @@
             "done": {
                 "retry": "Försöket har startats",
                 "send_card_link": "Länken har skickats",
+                "mark_paid": "Betalningsproblemet är avslutat",
                 "charge_security_card": "Säkerhetskortet har försökt dras",
                 "close": "Företaget är stängt",
                 "reopen": "Företaget är återöppnat",

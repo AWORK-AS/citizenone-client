@@ -24707,6 +24707,7 @@
             "action": {
                 "retry": "Prøv igjen nå",
                 "send_card_link": "Send lenke til nytt kort",
+                "mark_paid": "Marker som betalt",
                 "charge_security_card": "Trekk sikkerhetskort nå",
                 "close": "Steng nå",
                 "reopen": "Gjenåpne",
@@ -24719,6 +24720,7 @@
             "help": {
                 "retry": "Forsøker å trekke det utestående beløpet på kundens kort nå.",
                 "send_card_link": "Sender administratorene en lenke der de kan knytte til et nytt kort.",
+                "mark_paid": "Avslutter betalingsproblemet. Bruk det når ingenting skyldes lenger. Ingen faktura endres.",
                 "charge_security_card": "Trekker den ubetalte fakturaen på kundens sikkerhetskort. Kan ikke angres.",
                 "charge_security_card_disabled": "Krever kort som sikkerhet slått på, et aktivt sikkerhetskort og en forfalt faktura.",
                 "close": "Stenger virksomheten, slik at brukerne ser siden om manglende betaling. Ikke mulig for virksomheter med en løpende avtale.",
@@ -24733,6 +24735,7 @@
                 "title": {
                     "retry": "Prøv å trekke beløpet igjen",
                     "send_card_link": "Send lenke til nytt kort",
+                    "mark_paid": "Marker virksomheten som betalt",
                     "charge_security_card": "Trekk sikkerhetskortet",
                     "close": "Steng virksomheten",
                     "reopen": "Gjenåpne virksomheten",
@@ -24763,6 +24766,7 @@
             "done": {
                 "retry": "Forsøket er satt i gang",
                 "send_card_link": "Lenken er sendt",
+                "mark_paid": "Betalingsproblemet er avsluttet",
                 "charge_security_card": "Sikkerhetskortet er forsøkt trukket",
                 "close": "Virksomheten er stengt",
                 "reopen": "Virksomheten er gjenåpnet",
