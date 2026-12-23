@@ -93,8 +93,6 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: 'require-page', requiredPage: 'Citizens' })
-
 import { registrationRuleService } from '@/components/api/user/RegistrationRuleService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'
