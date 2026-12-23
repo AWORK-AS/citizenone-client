@@ -92,6 +92,7 @@ const state = reactive({
 
 watch(() => props.isModalOpen, (isModalOpen: boolean) => {
     if (isModalOpen) {
+        state.formFilter.is_completed = citizenPlansAndGoalsStore.getFilterIsCompleted
         state.formFilter.selectedViewFilter = state.options.viewFilterLists.find((item: any) => item.title === citizenPlansAndGoalsStore.getFilterView)
     }
 })
