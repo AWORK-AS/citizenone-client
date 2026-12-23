@@ -25884,11 +25884,22 @@
             "confirmDelete": "Ta bort ydernummer {number}? Räkningar som redan skickats påverkas inte."
         },
         "panel": {
+            "startDate": "Behandlad från",
+            "endDate": "Behandlad till",
+            "otherPayer": "Annan betalare",
+            "otherAmount": "Betalt av annan (DKK)",
+            "caseReference": "Ärendereferens från beviljningen",
+            "fiCode": "FI-kod (valfritt)",
+            "findGrants": "Hitta patientens beviljningar",
+            "noGrants": "Patienten har inga beviljningar ni kan använda.",
+            "grantLeft": "{count} st.",
+            "payers": {"none": "Ingen", "2": "Försäkringsbolag", "3": "Kommun", "4": "Företag"},
             "title": "Sygeforsikringen \"danmark\"",
             "send": "Skicka till \"danmark\"",
             "sendAgain": "Skicka igen",
             "refresh": "Uppdatera status",
             "status": {
+                "processed": "Behandlad av \"danmark\" {date}.",
                 "sent": "Mottagen av \"danmark\" {date}.",
                 "rejected": "Avvisad av \"danmark\" {date}.",
                 "failed": "Kunde inte skickas {date}. Försök igen."

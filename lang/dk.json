@@ -25969,11 +25969,22 @@
             "confirmDelete": "Vil du fjerne ydernummer {number}? Regninger, der allerede er sendt, bliver ikke berørt."
         },
         "panel": {
+            "startDate": "Behandlet fra",
+            "endDate": "Behandlet til",
+            "otherPayer": "Anden betaler",
+            "otherAmount": "Betalt af anden (kr.)",
+            "caseReference": "Sagsreference fra bevillingen",
+            "fiCode": "FI-kode (valgfrit)",
+            "findGrants": "Find patientens bevillinger",
+            "noGrants": "Patienten har ingen bevillinger, I kan bruge.",
+            "grantLeft": "{count} stk.",
+            "payers": {"none": "Ingen", "2": "Forsikringsselskab", "3": "Kommune", "4": "Firma"},
             "title": "Sygeforsikringen \"danmark\"",
             "send": "Send til \"danmark\"",
             "sendAgain": "Send igen",
             "refresh": "Opdater status",
             "status": {
+                "processed": "Behandlet af \"danmark\" {date}.",
                 "sent": "Modtaget af \"danmark\" {date}.",
                 "rejected": "Afvist af \"danmark\" {date}.",
                 "failed": "Kunne ikke sendes {date}. Prøv igen."

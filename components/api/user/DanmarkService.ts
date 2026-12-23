@@ -37,6 +37,18 @@ class DanmarkService extends BaseAPIService {
         return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'GET')
     }
 
+    /** Treatment dates, other payer and grant for this one bill. */
+    async updateInvoice(invoiceUuid: string, params: object): Promise<any> {
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'PUT', params)
+    }
+
+    /** The grants the patient has that the clinic may bill against. */
+    async getGrants(invoiceUuid: string, providerUuid: string | null = null): Promise<any> {
+        const query = providerUuid ? `?provider_uuid=${providerUuid}` : ''
+
+        return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark/grants${query}`, 'GET')
+    }
+
     async submit(invoiceUuid: string, providerUuid: string | null = null): Promise<any> {
         return await this.request(`/user/citizen-invoices/${invoiceUuid}/danmark`, 'POST', providerUuid ? { provider_uuid: providerUuid } : {})
     }

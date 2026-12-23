@@ -25969,11 +25969,22 @@
             "confirmDelete": "Remove provider number {number}? Bills already sent are not affected."
         },
         "panel": {
+            "startDate": "Treated from",
+            "endDate": "Treated to",
+            "otherPayer": "Other payer",
+            "otherAmount": "Paid by other (DKK)",
+            "caseReference": "Case reference from the grant",
+            "fiCode": "FI code (optional)",
+            "findGrants": "Find the patient's grants",
+            "noGrants": "The patient has no grants you can use.",
+            "grantLeft": "{count} in total",
+            "payers": {"none": "None", "2": "Insurance company", "3": "Municipality", "4": "Company"},
             "title": "Sygeforsikringen \"danmark\"",
             "send": "Send to \"danmark\"",
             "sendAgain": "Send again",
             "refresh": "Update status",
             "status": {
+                "processed": "Processed by \"danmark\" {date}.",
                 "sent": "Received by \"danmark\" {date}.",
                 "rejected": "Rejected by \"danmark\" {date}.",
                 "failed": "Could not be sent {date}. Please try again."
