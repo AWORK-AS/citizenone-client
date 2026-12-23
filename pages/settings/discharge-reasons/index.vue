@@ -101,8 +101,6 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: 'require-page', requiredPage: 'Citizens' })
-
 import { dischargeReasonService } from '@/components/api/user/DischargeReasonService'
 import { useAlert } from '@/composables/alert'
 import { useI18n } from 'vue-i18n'

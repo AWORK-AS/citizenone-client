@@ -238,9 +238,9 @@
             <DialogConfirmation :isModalOpen="state.modal.isDeleteSingleGoalOpen"
                 :message="`${$t('plansandgoals.confirmation.deleteGoalConfirmation')}?`"
                 @close="state.modal.isDeleteSingleGoalOpen = false" @confirm="deleteGoal" />
-            <ModulesUserCitizenPlanGoalSlideOver :isOpen="state.slideOver.isGoalOpen" :selectedPlan="state.selectedPlan"
+            <ModulesUserCitizenPlanGoalSlideOver includeCompleted :isOpen="state.slideOver.isGoalOpen" :selectedPlan="state.selectedPlan"
                 @close="state.slideOver.isGoalOpen = false" />
-            <ModulesUserCitizenPlanSingleGoalSlideOver :isOpen="state.slideOver.isSubgoalOpen"
+            <ModulesUserCitizenPlanSingleGoalSlideOver includeCompleted :isOpen="state.slideOver.isSubgoalOpen"
                 :selectedGoal="state.selectedGoal" @close="state.slideOver.isSubgoalOpen = false" />
         </NuxtLayout>
     </div>
@@ -271,6 +271,7 @@ const { isAtLeast, can } = usePermissions()
 const router = useRouter()
 const citizenUuid = router?.currentRoute?.value?.params?.uuid
 let currentTablePage = 1
+citizenPlansAndGoalsStore.useForCitizen(citizenUuid)
 const breadcrumbLinks = [
     {
         name: 'citizens.tabs.plansAndGoals',
@@ -349,6 +350,7 @@ function hasCreatePlanAccess() {
 
 
 function setFilterView(formFilter: any) {
+    currentTablePage = 1
     citizenPlansAndGoalsStore.setFilterIsCompleted(formFilter?.is_completed)
     citizenPlansAndGoalsStore.setFilterView(formFilter?.selectedViewFilter?.title)
     fetchPlans()
@@ -365,6 +367,7 @@ async function fetchPlans() {
             sortField: state.sortData.sortField,
             sortOrder: state.sortData.sortOrder,
             is_completed: citizenPlansAndGoalsStore.getFilterIsCompleted,
+            include_completed: true,
             view_filter: citizenPlansAndGoalsStore.getFilterView,
             ...state.dataFilter
         }

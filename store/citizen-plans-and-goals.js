@@ -6,8 +6,17 @@ export const useCitizenPlansAndGoalsStore = defineStore('citizenPlansAndGoalsSto
         state: () => ({
             filterIsCompleted: false,
             filterView: 'Plans and goals',
+            filterCitizenUuid: null,
         }),
         actions: {
+            // The filter is remembered between tabs and visits, but only for the
+            // same citizen: carried over, it hides the next citizen's active plans.
+            useForCitizen(citizenUuid) {
+                if (this.filterCitizenUuid === citizenUuid) return
+                this.filterCitizenUuid = citizenUuid
+                this.resetFilterIsCompleted()
+                this.resetFilterView()
+            },
             setFilterIsCompleted(status) {
                 this.filterIsCompleted = status
             },

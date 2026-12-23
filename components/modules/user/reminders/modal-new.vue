@@ -27,6 +27,11 @@ const props = defineProps({
         type: Boolean,
         required: true,
     },
+    // Roadmap #490: 'YYYY-MM-DD HH:mm' when made from an empty day in the calendar.
+    presetDateTime: {
+        type: String,
+        default: '',
+    },
 })
 
 const emit = defineEmits(['close', 'refreshReminders'])
@@ -42,6 +47,11 @@ const state = reactive({
         notes: '',
     },
 })
+
+// The form reads its values when it opens (the modal renders it anew each time).
+watch(() => props.isModalOpen, (open) => {
+    if (open) state.formReminder.date_time = props.presetDateTime || ''
+}, { immediate: true })
 
 function closeModal() {
     emit('close')

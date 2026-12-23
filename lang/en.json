@@ -2505,6 +2505,19 @@
             "tooLongPdf": "A PDF can cover at most {days} days. Choose a shorter period, or choose Excel.",
             "error": "The file could not be downloaded. Please try again.",
             "tooManyRequests": "You have downloaded many files in a short time. Try again in a minute."
+        },
+        "reminders": {
+            "filter": "Reminders",
+            "markDone": "Mark as done",
+            "markUndone": "Mark as not done",
+            "hourlyHelp": "{count} times this day",
+            "overdue": "Overdue",
+            "overdueTitle": "Overdue reminders ({count})",
+            "createTitle": "What do you want to create?",
+            "createEvent": "Event",
+            "createReminder": "Reminder",
+            "toggleFailed": "The reminder could not be updated. Try again.",
+            "missedCount": "{count} days"
         }
     },
     "calendarTags": {
@@ -25946,6 +25959,13 @@
         }
     },
     "danmark": {
+        "consent": {
+            "label": "Send bills to Sygeforsikringen \"danmark\"",
+            "help": "Only switch on when the patient has said yes. \"danmark\" gets the patient's CPR number, treatments and prices.",
+            "given": "Consent recorded {date} by {name}.",
+            "refused": "Consent withdrawn {date}, recorded by {name}.",
+            "goTo": "Go to consent"
+        },
         "settings": {
             "help": "Send the bill to Sygeforsikringen \"danmark\" once the patient has paid, so the patient gets their subsidy without sending anything in.",
             "notConnected": "CitizenOne is not connected to \"danmark\" yet. You can prepare the settings, but nothing is sent until the connection is open.",
@@ -25985,11 +26005,28 @@
             "confirmDelete": "Remove provider number {number}? Bills already sent are not affected."
         },
         "panel": {
+            "sendAnyway": "Send anyway",
+            "identical": "Check before you send. The same treatment, date and price has already been sent for this patient. The bill is not sent automatically.",
+            "identicalLine": "Treatment {number} on {date} on invoice {invoice}",
+            "settleArrived": "It arrived",
+            "settleNotArrived": "It did not arrive",
+            "startDate": "Treated from",
+            "endDate": "Treated to",
+            "otherPayer": "Other payer",
+            "otherAmount": "Paid by other (DKK)",
+            "caseReference": "Case reference from the grant",
+            "fiCode": "FI code (optional)",
+            "findGrants": "Find the patient's grants",
+            "noGrants": "The patient has no grants you can use.",
+            "grantLeft": "{count} in total",
+            "payers": {"none": "None", "2": "Insurance company", "3": "Municipality", "4": "Company"},
             "title": "Sygeforsikringen \"danmark\"",
             "send": "Send to \"danmark\"",
             "sendAgain": "Send again",
             "refresh": "Update status",
             "status": {
+                "unknown": "Sent {date}, but we got no answer. Ask \"danmark\" if the bill arrived before it is sent again.",
+                "processed": "Processed by \"danmark\" {date}.",
                 "sent": "Received by \"danmark\" {date}.",
                 "rejected": "Rejected by \"danmark\" {date}.",
                 "failed": "Could not be sent {date}. Please try again."

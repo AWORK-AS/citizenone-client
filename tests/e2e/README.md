@@ -1112,3 +1112,20 @@ phone with a session and a link without a citizen uuid keep today's flow.
 ```
 node tests/e2e/medicine-open-in-app.mjs
 ```
+
+### `calendar-reminders` — Roadmap #490, needs the #490 fixture (an admin with reminders dated from today)
+
+My reminders in the calendar: the week view's reminder row (a daily one on each
+day, an hourly one once a day without a tick box, a shared one, never a
+colleague's own), "Forfaldne påmindelser" with one line per reminder and the
+number of days missed, ticking today's occurrence off (sent with
+`silent: true`, so no "completed" email; kept after a reload; unticked again),
+the "Vis påmindelser" switch (remembered, and nothing is fetched while off),
+the month view's day cells, a double click on a day asking "Begivenhed /
+Påmindelse" and the reminder form opening on that day at 09:00, and a click on
+a reminder opening it. `CO_FIXTURE` is JSON with `token` and `today`. Saves one
+reminder for real; the fixture's cleanup removes it with the company.
+
+```
+CO_FIXTURE='<json>' node tests/e2e/calendar-reminders.mjs
+```

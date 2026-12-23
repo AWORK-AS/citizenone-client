@@ -260,6 +260,12 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    // Completed items are left out unless asked for: the journal-note pop-up
+    // shares this panel and must only offer goals still in progress.
+    includeCompleted: {
+        type: Boolean,
+        default: false,
+    },
     // Most callers live under /citizens/[uuid]/... and don't need to pass
     // this - it's read from the route. The daily-overview widget lists goals
     // across every citizen at once, so its route carries no citizen uuid;
@@ -393,6 +399,7 @@ async function fetchSubgoals() {
     try {
         const params = {
             goal_uuid: state.selectedGoal.uuid,
+            include_completed: props.includeCompleted,
         }
         const response = await subgoalService.getSubgoals(params)
         if (response) {

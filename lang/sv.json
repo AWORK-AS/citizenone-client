@@ -2505,6 +2505,19 @@
             "tooLongPdf": "En PDF kan omfatta högst {days} dagar. Välj en kortare period, eller välj Excel.",
             "error": "Filen kunde inte laddas ner. Försök igen.",
             "tooManyRequests": "Du har laddat ner många filer på kort tid. Försök igen om en minut."
+        },
+        "reminders": {
+            "filter": "Visa påminnelser",
+            "markDone": "Markera som klar",
+            "markUndone": "Markera som inte klar",
+            "hourlyHelp": "{count} gånger denna dag",
+            "overdue": "Försenad",
+            "overdueTitle": "Försenade påminnelser ({count})",
+            "createTitle": "Vad vill du skapa?",
+            "createEvent": "Händelse",
+            "createReminder": "Påminnelse",
+            "toggleFailed": "Påminnelsen kunde inte uppdateras. Försök igen.",
+            "missedCount": "{count} dagar"
         }
     },
     "calendarTags": {
@@ -25861,6 +25874,13 @@
         }
     },
     "danmark": {
+        "consent": {
+            "label": "Skicka räkningar till Sygeforsikringen \"danmark\"",
+            "help": "Slå bara på när patienten har sagt ja. \"danmark\" får patientens CPR-nummer, behandlingar och priser.",
+            "given": "Samtycke registrerat {date} av {name}.",
+            "refused": "Samtycke återkallat {date}, registrerat av {name}.",
+            "goTo": "Gå till samtycke"
+        },
         "settings": {
             "help": "Skicka räkningen till Sygeforsikringen \"danmark\" när patienten har betalat, så får patienten sitt bidrag utan att själv skicka in något.",
             "notConnected": "CitizenOne är inte anslutet till \"danmark\" ännu. Ni kan förbereda inställningarna, men inget skickas förrän anslutningen är öppen.",
@@ -25900,11 +25920,28 @@
             "confirmDelete": "Ta bort ydernummer {number}? Räkningar som redan skickats påverkas inte."
         },
         "panel": {
+            "sendAnyway": "Skicka ändå",
+            "identical": "Kontrollera innan du skickar. Samma behandling, datum och pris har redan skickats för patienten. Räkningen skickas inte automatiskt.",
+            "identicalLine": "Behandling {number} den {date} på faktura {invoice}",
+            "settleArrived": "Den har kommit fram",
+            "settleNotArrived": "Den har inte kommit fram",
+            "startDate": "Behandlad från",
+            "endDate": "Behandlad till",
+            "otherPayer": "Annan betalare",
+            "otherAmount": "Betalt av annan (DKK)",
+            "caseReference": "Ärendereferens från beviljningen",
+            "fiCode": "FI-kod (valfritt)",
+            "findGrants": "Hitta patientens beviljningar",
+            "noGrants": "Patienten har inga beviljningar ni kan använda.",
+            "grantLeft": "{count} st.",
+            "payers": {"none": "Ingen", "2": "Försäkringsbolag", "3": "Kommun", "4": "Företag"},
             "title": "Sygeforsikringen \"danmark\"",
             "send": "Skicka till \"danmark\"",
             "sendAgain": "Skicka igen",
             "refresh": "Uppdatera status",
             "status": {
+                "unknown": "Skickad {date}, men vi fick inget svar. Fråga \"danmark\" om räkningen har kommit fram innan den skickas igen.",
+                "processed": "Behandlad av \"danmark\" {date}.",
                 "sent": "Mottagen av \"danmark\" {date}.",
                 "rejected": "Avvisad av \"danmark\" {date}.",
                 "failed": "Kunde inte skickas {date}. Försök igen."

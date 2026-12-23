@@ -61,8 +61,6 @@
 
 <script setup lang="ts">
 import { localDateString } from '@/composables/localDate'
-definePageMeta({ middleware: 'require-page', requiredPage: 'Citizens' })
-
 import { dischargeReasonService } from '@/components/api/user/DischargeReasonService'
 
 const runtimeConfig = useRuntimeConfig()
