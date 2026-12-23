@@ -24720,6 +24720,7 @@
             "action": {
                 "retry": "Prøv igjen nå",
                 "send_card_link": "Send lenke til nytt kort",
+                "mark_paid": "Marker som betalt",
                 "charge_security_card": "Trekk sikkerhetskort nå",
                 "close": "Steng nå",
                 "reopen": "Gjenåpne",
@@ -24732,6 +24733,7 @@
             "help": {
                 "retry": "Forsøker å trekke det utestående beløpet på kundens kort nå.",
                 "send_card_link": "Sender administratorene en lenke der de kan knytte til et nytt kort.",
+                "mark_paid": "Avslutter betalingsproblemet. Bruk det når ingenting skyldes lenger. Ingen faktura endres.",
                 "charge_security_card": "Trekker den ubetalte fakturaen på kundens sikkerhetskort. Kan ikke angres.",
                 "charge_security_card_disabled": "Krever kort som sikkerhet slått på, et aktivt sikkerhetskort og en forfalt faktura.",
                 "close": "Stenger virksomheten, slik at brukerne ser siden om manglende betaling. Ikke mulig for virksomheter med en løpende avtale.",
@@ -24746,6 +24748,7 @@
                 "title": {
                     "retry": "Prøv å trekke beløpet igjen",
                     "send_card_link": "Send lenke til nytt kort",
+                    "mark_paid": "Marker virksomheten som betalt",
                     "charge_security_card": "Trekk sikkerhetskortet",
                     "close": "Steng virksomheten",
                     "reopen": "Gjenåpne virksomheten",
@@ -24776,6 +24779,7 @@
             "done": {
                 "retry": "Forsøket er satt i gang",
                 "send_card_link": "Lenken er sendt",
+                "mark_paid": "Betalingsproblemet er avsluttet",
                 "charge_security_card": "Sikkerhetskortet er forsøkt trukket",
                 "close": "Virksomheten er stengt",
                 "reopen": "Virksomheten er gjenåpnet",
@@ -25854,6 +25858,13 @@
         }
     },
     "danmark": {
+        "consent": {
+            "label": "Send regninger til Sygeforsikringen \"danmark\"",
+            "help": "Slå bare på når pasienten har sagt ja. \"danmark\" får pasientens CPR-nummer, behandlinger og priser.",
+            "given": "Samtykke registrert {date} av {name}.",
+            "refused": "Samtykke trukket tilbake {date}, registrert av {name}.",
+            "goTo": "Gå til samtykke"
+        },
         "settings": {
             "help": "Send regningen til Sygeforsikringen \"danmark\" når pasienten har betalt, så får pasienten tilskuddet sitt uten å sende inn noe selv.",
             "notConnected": "CitizenOne er ikke koblet til \"danmark\" ennå. Dere kan gjøre innstillingene klare, men ingenting sendes før forbindelsen er åpen.",
@@ -25893,11 +25904,28 @@
             "confirmDelete": "Fjerne ydernummer {number}? Regninger som allerede er sendt, berøres ikke."
         },
         "panel": {
+            "sendAnyway": "Send likevel",
+            "identical": "Sjekk før du sender. Samme behandling, dato og pris er allerede sendt for pasienten. Regningen sendes ikke automatisk.",
+            "identicalLine": "Ytelse {number} den {date} på faktura {invoice}",
+            "settleArrived": "Den har kommet frem",
+            "settleNotArrived": "Den har ikke kommet frem",
+            "startDate": "Behandlet fra",
+            "endDate": "Behandlet til",
+            "otherPayer": "Annen betaler",
+            "otherAmount": "Betalt av annen (DKK)",
+            "caseReference": "Saksreferanse fra bevillingen",
+            "fiCode": "FI-kode (valgfritt)",
+            "findGrants": "Finn pasientens bevillinger",
+            "noGrants": "Pasienten har ingen bevillinger dere kan bruke.",
+            "grantLeft": "{count} stk.",
+            "payers": {"none": "Ingen", "2": "Forsikringsselskap", "3": "Kommune", "4": "Firma"},
             "title": "Sygeforsikringen \"danmark\"",
             "send": "Send til \"danmark\"",
             "sendAgain": "Send igjen",
             "refresh": "Oppdater status",
             "status": {
+                "unknown": "Sendt {date}, men vi fikk ikke svar. Spør \"danmark\" om regningen har kommet frem før den sendes igjen.",
+                "processed": "Behandlet av \"danmark\" {date}.",
                 "sent": "Mottatt av \"danmark\" {date}.",
                 "rejected": "Avvist av \"danmark\" {date}.",
                 "failed": "Kunne ikke sendes {date}. Prøv igjen."

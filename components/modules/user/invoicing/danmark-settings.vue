@@ -190,7 +190,7 @@ const staffOptions = computed(() => state.staff.map((staff: any) => ({ value: st
 // Three answers per number: not asked yet, approved, or not approved in d-service.
 function permissionText(number: any): string {
     if (number.permission_ok === true) {
-        return t('danmark.settings.permissionOk', { date: moment(number.permission_checked_at).format('DD.MM.YYYY HH:mm') })
+        return t('danmark.settings.permissionOk', { date: moment.utc(number.permission_checked_at).local().format('DD.MM.YYYY HH:mm') })
     }
     if (number.permission_ok === false) return t('danmark.settings.permissionMissing')
 

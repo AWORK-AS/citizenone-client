@@ -33,6 +33,9 @@
                     </FormButton>
                 </div>
 
+                <ModulesUserInvoicingDanmarkConsent v-if="userStore.getUser?.has_danmark_app" :citizenUuid="citizenUuid"
+                    @changed="state.consentChanges++" />
+
                 <LoadingSpinner :isActive="state.isPageLoading">
                     <div v-if="state.invoices.length === 0"
                         class="px-6 py-14 bg-white shadow-sm ring-1 ring-gray-900/5 rounded-lg text-center">
@@ -158,9 +161,9 @@
                                 </dl>
                             </div>
 
-                            <!-- Re-read when a payment or credit changes what can be sent. -->
+                            <!-- Re-read when a payment, a credit or the consent changes what can be sent. -->
                             <ModulesUserInvoicingDanmarkPanel v-if="userStore.getUser?.has_danmark_app && invoice.booked_at"
-                                :key="`${invoice.uuid}-${invoice.status}-${invoice.paid_amount}`" :invoiceUuid="invoice.uuid" />
+                                :key="`${invoice.uuid}-${invoice.status}-${invoice.paid_amount}-${state.consentChanges}`" :invoiceUuid="invoice.uuid" />
 
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <FormButton buttonStyle="action" buttonSize="xs" @click="downloadPdf(invoice)">
@@ -299,6 +302,7 @@ const citizenUuid = route?.params?.uuid as string
 const breadcrumbLinks = [{ name: 'citizens.tabs.invoices', translate: true, href: `/citizens/${citizenUuid}/invoices` }]
 
 const state = reactive({
+    consentChanges: 0,
     invoices: [] as any[],
     services: [] as any[],
     settings: { default_vat_rate: 0, prices_include_vat: false } as any,
