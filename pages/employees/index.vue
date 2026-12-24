@@ -59,10 +59,10 @@
                             <Icon name="ph:list-checks" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('employees.exportOverview') }}
                         </FormButton>
-                        <!-- "Mailingliste" app: the e-mail addresses of the employees the list shows,
+                        <!-- Mailingliste (free, HR data only): the e-mail addresses of the employees the list shows,
                              for Outlook. HR data, like the export. -->
                         <FormButton buttonStyle="action" data-test="mailing-list-open"
-                            v-if="seesHrData() && userStore.getUser?.has_mailing_list_app"
+                            v-if="seesHrData()"
                             :title="$t('employees.mailingList.buttonHint')"
                             @click="state.modal.isMailingListOpen = true">
                             <Icon name="ph:at" class="h-4 w-4" aria-hidden="true" />

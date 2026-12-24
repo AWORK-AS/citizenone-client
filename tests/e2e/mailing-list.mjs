@@ -1,8 +1,8 @@
 /**
- * Browser E2E for the "Mailingliste" app (Memox, Rita Hansen): the e-mail
+ * Browser E2E for the "Mailingliste" button (Memox, Rita Hansen): the e-mail
  * addresses of the employees the list shows, for a newsletter in Outlook.
  *
- * On Medarbejdere (/employees), for a company that has the app:
+ * On Medarbejdere (/employees), for a user who may see HR data (free, no app):
  *   M1 the "Mailingliste" button is there and opens the pop-up
  *   M2 the pop-up shows the same addresses as the API, separated by "; "
  *   M3 "Kopiér e-mails" puts exactly those addresses on the clipboard
@@ -11,8 +11,7 @@
  * Who is left out (archived, terminated, do-not-contact, no address) is
  * covered by the backend test tests/Feature/MailingListTest.php.
  *
- * The company must have the app (grant it in the superadmin, or with tinker,
- * before running). Nothing is created or changed by this test.
+ * Nothing is created or changed by this test.
  *
  * Run:  see tests/e2e/README.md
  * Env:  CO_TOKEN (required, an Admin)
@@ -60,7 +59,7 @@ let currentPage
 
 try {
   const listRes = await api('GET', '/employees/export/mailing-list')
-  if (listRes.status !== 200) throw new Error(`mailing list API: ${listRes.status} ${JSON.stringify(listRes.json)?.slice(0, 200)} (does the company have the app?)`)
+  if (listRes.status !== 200) throw new Error(`mailing list API: ${listRes.status} ${JSON.stringify(listRes.json)?.slice(0, 200)} (does the user see HR data?)`)
   const recipients = listRes.json?.recipients ?? []
   const expected = recipients.map((r) => r.email).join('; ')
   note(`API: ${recipients.length} recipients, left out ${JSON.stringify(listRes.json?.left_out)}`)
