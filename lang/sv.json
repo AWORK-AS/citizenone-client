@@ -13903,6 +13903,7 @@
             "paymentTerms": "Betalningsvillkor",
             "contractFields": "Avtalsfält",
             "infoScreen": "Infoskärm",
+            "protocolKiosks": "Incheckningsplattor",
             "publicApi": "CitizenOne API",
             "fmk": "FMK",
             "webreq": "WebReq"
@@ -25065,6 +25066,43 @@
             "deleted": "Milstolpen har tagits bort",
             "saveFailed": "Milstolpen kunde inte sparas",
             "deleteFailed": "Milstolpen kunde inte tas bort"
+        }
+    },
+    "protocolKiosk": {
+        "timeFrom": "Från",
+        "timeTo": "Till",
+        "title": "Incheckningsplattor",
+        "subtitle": "Koppla en surfplatta till en sjukförsäkringskortsläsare så att brukare själva kan checka in och ut från dagens protokoll. Surfplattan öppnar kiosksidan och loggar in med en token härifrån.",
+        "name": "Surfplattans namn",
+        "namePlaceholder": "T.ex. Entré",
+        "add": "Lägg till surfplatta",
+        "empty": "Inga surfplattor än.",
+        "lastSeen": "Senast sedd {time}",
+        "neverSeen": "Aldrig ansluten",
+        "renew": "Ny token",
+        "delete": "Ta bort",
+        "confirmRenew": "Skapa en ny token för {name}? Surfplattan slutar fungera tills den får den nya.",
+        "confirmDelete": "Ta bort {name}? Surfplattan slutar fungera direkt.",
+        "tokenTitle": "Token för {name}",
+        "tokenHint": "Öppna {url} på surfplattan och ange den här token. Den visas bara nu.",
+        "copy": "Kopiera",
+        "copied": "Kopierad",
+        "done": "Klar",
+        "kiosk": {
+            "pairTitle": "Anslut den här surfplattan",
+            "pairHint": "Ange token från Inställningar → Incheckningsplattor.",
+            "tokenPlaceholder": "Token",
+            "connect": "Anslut",
+            "invalidToken": "Token godkändes inte.",
+            "scanTitle": "Skanna ditt kort",
+            "scanHint": "Håll kortet mot läsaren för att checka in eller ut.",
+            "manualLabel": "Personnummer",
+            "welcomeIn": "Välkommen, {name}!",
+            "goodbye": "Hej då, {name}!",
+            "checkedInAt": "Incheckad kl. {time}",
+            "checkedOutAt": "Utcheckad kl. {time}",
+            "offline": "Ingen anslutning. Försök igen.",
+            "unpair": "Koppla bort den här surfplattan"
         }
     },
     "infoScreenDisplay": {

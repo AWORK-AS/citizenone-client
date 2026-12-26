@@ -85,6 +85,9 @@
                                 <p class="text-[12px] mt-0.5">
                                     <span v-if="participant.status === 'attended'" class="text-[#2E9E33] font-medium">
                                         ✓ {{ $t('protocols.table.status.attended') }}
+                                        <span v-if="state.protocol?.recording_mode === 'day' && participant.start_time" class="tabular-nums">
+                                            {{ protocolTimeLabel(participant) }}
+                                        </span>
                                     </span>
                                     <span v-else-if="participant.status === 'absent'"
                                         class="text-[#CC3B2D] font-medium">
@@ -182,9 +185,12 @@ const slotGroups = computed(() => {
     const groups = new Map<string, { key: string, label: string, participants: any[], attended: number }>()
 
     for (const participant of [...state.participants].sort(compareProtocolEntries)) {
-        const key = participant.start_time ?? 'day'
+        // Only an hour slot is a group of its own: a per-day entry may carry the time
+        // somebody checked in at (Roadmap #397), which is not a slot.
+        const isSlot = state.protocol?.recording_mode === 'hour'
+        const key = isSlot ? (participant.start_time ?? 'day') : 'day'
         if (!groups.has(key)) {
-            groups.set(key, { key, label: protocolTimeLabel(participant), participants: [], attended: 0 })
+            groups.set(key, { key, label: isSlot ? protocolTimeLabel(participant) : '', participants: [], attended: 0 })
         }
         const group = groups.get(key)!
         group.participants.push(participant)
