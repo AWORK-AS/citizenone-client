@@ -8983,7 +8983,30 @@
         },
         "exportOverview": "Medarbetaröversikt",
         "exportOverviewHint": "Alla medarbetare, även arkiverade, med vad som saknas på profilen och varför någon inte är med i konsultsökningen.",
-        "exportOverviewFileName": "Medarbetaröversikt"
+        "exportOverviewFileName": "Medarbetaröversikt",
+        "mailingList": {
+            "button": "Mejllista",
+            "buttonHint": "E-postadresserna till de anställda i listan, för Outlook",
+            "title": "Mejllista",
+            "count": "{count} mottagare.",
+            "followsFilters": "Listan följer dina filter och din sökning.",
+            "leftOutIntro": "{count} är inte med:",
+            "leftOut": {
+                "terminated": "{count} avslutade",
+                "doNotContact": "{count} får inte kontaktas",
+                "noEmail": "{count} utan giltig e-post",
+                "duplicate": "{count} dubbletter"
+            },
+            "addresses": "E-postadresser",
+            "outlookHint": "Klistra in adresserna i Bcc-fältet i Outlook, eller under Lägg till medlemmar i en kontaktgrupp.",
+            "copy": "Kopiera e-post",
+            "copied": "Kopierat",
+            "copyFailed": "Kunde inte kopiera. Markera texten och kopiera den själv.",
+            "downloadCsv": "Ladda ner CSV",
+            "csvName": "Namn",
+            "csvEmail": "E-post",
+            "fileName": "Mejllista"
+        }
     },
     "entriesPerPage": "Indläg pr. sida",
     "error": {
