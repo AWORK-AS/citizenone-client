@@ -23827,6 +23827,10 @@
         "failed": "{count} dokument kunde inte hämtas. Försök igen. | {count} dokument kunde inte hämtas. Försök igen."
     },
     "invoicePayment": {
+        "subtotal": "Delsumma exkl. moms",
+        "vat": "Moms",
+        "total": "Totalt",
+        "economicNumber": "e-conomic nr",
         "paid": "Den här fakturan är betald.",
         "paidOn": "Betald {date}",
         "failed": "Betalningen av den här fakturan avvisades.",

@@ -23827,6 +23827,10 @@
         "failed": "{count} dokument kunne ikke hentes. Prøv igjen. | {count} dokumenter kunne ikke hentes. Prøv igjen."
     },
     "invoicePayment": {
+        "subtotal": "Delsum ekskl. mva",
+        "vat": "Mva",
+        "total": "Totalt",
+        "economicNumber": "e-conomic nr.",
         "paid": "Denne fakturaen er betalt.",
         "paidOn": "Betalt {date}",
         "failed": "Betalingen av denne fakturaen ble avvist.",
