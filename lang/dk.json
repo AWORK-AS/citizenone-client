@@ -23912,6 +23912,10 @@
         "failed": "{count} dokument kunne ikke hentes. Prøv igen. | {count} dokumenter kunne ikke hentes. Prøv igen."
     },
     "invoicePayment": {
+        "subtotal": "Subtotal ekskl. moms",
+        "vat": "Moms",
+        "total": "Total",
+        "economicNumber": "e-conomic nr.",
         "paid": "Denne faktura er betalt.",
         "paidOn": "Betalt d. {date}",
         "failed": "Betalingen af denne faktura blev afvist.",

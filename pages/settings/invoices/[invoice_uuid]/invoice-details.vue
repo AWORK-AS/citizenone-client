@@ -100,6 +100,7 @@
                             </Table>
                         </div>
                     </div>
+                    <ModulesSuperadminAgreementInvoiceTotals :invoice="state.invoice?.data" />
                     <ModulesSuperadminAgreementInvoicePaymentNotice :invoice="state.invoice?.data"
                         paidViaMethodKey="invoiceDetails.thisInvoiceHasAlreadyBeenPaid" />
                 </LoadingSpinner>
