@@ -113,6 +113,7 @@ export function useSettingsNav() {
                     item('portalAccess.title', '/settings/portal-access', ['settings-portal-access']),
                     item('settings.tabs.powerBi', '/settings/power-bi', ['settings-power-bi']),
                     item('settings.tabs.infoScreen', '/settings/info-screen', ['settings-info-screen']),
+                    item('settings.tabs.protocolKiosks', '/settings/protocol-kiosks', ['settings-protocol-kiosks']),
                     item('settings.tabs.fmk', '/settings/fmk', ['settings-fmk', 'settings-fmk-setup']),
                     item('settings.tabs.webreq', '/settings/webreq', ['settings-webreq']),
                     item('settings.tabs.zapier', '/settings/zapier', ['settings-zapier']),

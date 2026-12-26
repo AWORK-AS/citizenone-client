@@ -95,6 +95,20 @@
                                         </p>
                                     </Badge>
                                     <span v-else>-</span>
+                                    <!-- Roadmap #397: when a per-day entry was attended. Filled in by the check-in
+                                         tablet, or entered here. An hour slot keeps its own hours. -->
+                                    <div v-if="citizenProtocol?.status === 'attended' && isDayProtocol"
+                                        class="mt-1 flex items-center gap-1 text-xs text-gray-500" data-testid="attended-time">
+                                        <input type="time" :value="citizenProtocol.start_time ?? ''"
+                                            :aria-label="$t('protocolKiosk.timeFrom')" data-testid="attended-start"
+                                            class="h-7 rounded border border-gray-200 px-1 text-xs text-gray-900 focus:border-primary-700 focus:outline-none"
+                                            @change="saveAttendedTime(citizenProtocol, 'start_time', ($event.target as HTMLInputElement).value)" />
+                                        <span>–</span>
+                                        <input type="time" :value="citizenProtocol.end_time ?? ''"
+                                            :aria-label="$t('protocolKiosk.timeTo')" data-testid="attended-end"
+                                            class="h-7 rounded border border-gray-200 px-1 text-xs text-gray-900 focus:border-primary-700 focus:outline-none"
+                                            @change="saveAttendedTime(citizenProtocol, 'end_time', ($event.target as HTMLInputElement).value)" />
+                                    </div>
                                 </td>
                                 <td width="25%">
                                     <div class="flex items-center justify-end gap-2">
@@ -201,6 +215,7 @@ const state = reactive({
 })
 
 const isClipCard = computed(() => state.selectedProtocol?.data?.recording_mode === 'clip')
+const isDayProtocol = computed(() => state.selectedProtocol?.data?.recording_mode === 'day')
 
 onMounted(() => {
     fetchProtocol()
@@ -412,6 +427,26 @@ async function deleteCitizenProtocol() {
 // Attendance can be recorded once the entry has begun - its hour for a
 // per-hour protocol, its day otherwise.
 function disableIfFutureDate(citizenProtocol: any) {
-    return moment() >= protocolEntryStart(citizenProtocol)
+    // A per-day entry may carry the time somebody checked in; that does not postpone its day.
+    return moment() >= protocolEntryStart(isDayProtocol.value ? { date: citizenProtocol?.date } : citizenProtocol)
+}
+
+// Roadmap #397: save the time entered for an attended per-day entry.
+async function saveAttendedTime(citizenProtocol: any, field: 'start_time' | 'end_time', value: string) {
+    state.error = {}
+    // Keep the row current first, so a second edit made before the list reloads
+    // sends this one's value too instead of undoing it.
+    citizenProtocol[field] = value || null
+    const params: Record<string, string | null> = {
+        status: 'attended',
+        start_time: citizenProtocol.start_time ?? null,
+        end_time: citizenProtocol.end_time ?? null,
+    }
+    try {
+        await citizenProtocolService.updateCitizenProtocol(citizenProtocol.uuid, params)
+    } catch (error: any) {
+        state.error = error
+    }
+    fetchCitizenProtocols()
 }
 </script>

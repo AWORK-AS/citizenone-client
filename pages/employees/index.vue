@@ -59,6 +59,15 @@
                             <Icon name="ph:list-checks" class="h-4 w-4" aria-hidden="true" />
                             {{ $t('employees.exportOverview') }}
                         </FormButton>
+                        <!-- Mailingliste (free, HR data only): the e-mail addresses of the employees the list shows,
+                             for Outlook. HR data, like the export. -->
+                        <FormButton buttonStyle="action" data-test="mailing-list-open"
+                            v-if="seesHrData()"
+                            :title="$t('employees.mailingList.buttonHint')"
+                            @click="state.modal.isMailingListOpen = true">
+                            <Icon name="ph:at" class="h-4 w-4" aria-hidden="true" />
+                            {{ $t('employees.mailingList.button') }}
+                        </FormButton>
                         <FormButton buttonStyle="action" @click="navigateTo('/employees/certificates')"
                             v-if="seesHrData()">
                             <Icon name="ph:seal-check" class="h-4 w-4" aria-hidden="true" />
@@ -274,6 +283,9 @@
                 @close="state.modal.isInviteEmployeeOpen = false" @refreshEmployees="fetchEmployees" />
             <ModulesUserEmployeeModalImport :isModalOpen="state.modal.isImportEmployeesOpen"
                 @close="state.modal.isImportEmployeesOpen = false" />
+            <ModulesUserEmployeeModalMailingList :isModalOpen="state.modal.isMailingListOpen"
+                :filters="mailingListFilters" :hasFilters="activeFilterCount > 0 || !!state.dataFilter.search?.length"
+                @close="state.modal.isMailingListOpen = false" />
 
         </NuxtLayout>
     </div>
@@ -335,6 +347,7 @@ const state = reactive({
         isGiveAIAccessOpen: false,
         isGiveBookingAccessOpen: false,
         isBulkEditOpen: false,
+        isMailingListOpen: false,
     },
     selectedEmployee: {} as any,
     // Bulk edit: the rows ticked on this page. Re-keying the table clears its
@@ -457,6 +470,13 @@ const activeFilterParams = computed(() => {
 })
 
 const activeFilterCount = computed(() => Object.keys(activeFilterParams.value).length)
+
+// The mailing list follows the list: same department, search and filters, every page.
+const mailingListFilters = computed(() => ({
+    department: departmentStore.getSelectedDepartmentName,
+    ...state.dataFilter,
+    ...activeFilterParams.value,
+}))
 
 const activeFilterChips = computed(() => {
     const labels: Record<string, string> = {
