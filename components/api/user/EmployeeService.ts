@@ -99,6 +99,11 @@ class EmployeeService extends BaseAPIService {
         return await this.requestBlob(`/user/employees/export/overview`, 'GET')
     }
 
+    // "Mailingliste" app: e-mail addresses of the employees the list shows with these filters.
+    async getMailingList(params: object): Promise<any> {
+        return await this.request(`/user/employees/export/mailing-list`, 'GET', params)
+    }
+
     async downloadImportEmployeesTemplate(): Promise<any> {
         return await this.request(`/user/employees/imports/download/template`, 'GET')
     }

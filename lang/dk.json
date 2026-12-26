@@ -8983,7 +8983,30 @@
         },
         "exportOverview": "Medarbejderoversigt",
         "exportOverviewHint": "Alle medarbejdere, også arkiverede, med hvad der mangler på profilen, og hvorfor nogen ikke er med i konsulentsøgningen.",
-        "exportOverviewFileName": "Medarbejderoversigt"
+        "exportOverviewFileName": "Medarbejderoversigt",
+        "mailingList": {
+            "button": "Mailingliste",
+            "buttonHint": "E-mailadresserne på medarbejderne i listen, til Outlook",
+            "title": "Mailingliste",
+            "count": "{count} modtagere.",
+            "followsFilters": "Listen følger dine filtre og din søgning.",
+            "leftOutIntro": "{count} er ikke med:",
+            "leftOut": {
+                "terminated": "{count} fratrådte",
+                "doNotContact": "{count} må ikke kontaktes",
+                "noEmail": "{count} uden gyldig e-mail",
+                "duplicate": "{count} dubletter"
+            },
+            "addresses": "E-mailadresser",
+            "outlookHint": "Indsæt adresserne i Bcc-feltet i Outlook, eller under Tilføj medlemmer i en kontaktgruppe.",
+            "copy": "Kopiér e-mails",
+            "copied": "Kopieret",
+            "copyFailed": "Kunne ikke kopiere. Markér teksten og kopiér den selv.",
+            "downloadCsv": "Download CSV",
+            "csvName": "Navn",
+            "csvEmail": "E-mail",
+            "fileName": "Mailingliste"
+        }
     },
     "entriesPerPage": "Indlæg pr. side",
     "error": {
@@ -13908,6 +13931,7 @@
             "paymentTerms": "Betalingsbetingelser",
             "contractFields": "Kontraktfelter",
             "infoScreen": "Infoskærm",
+            "protocolKiosks": "Check-in tablets",
             "publicApi": "CitizenOne API",
             "fmk": "FMK",
             "webreq": "WebReq"
@@ -25150,6 +25174,43 @@
             "deleted": "Milepælen er slettet",
             "saveFailed": "Milepælen kunne ikke gemmes",
             "deleteFailed": "Milepælen kunne ikke slettes"
+        }
+    },
+    "protocolKiosk": {
+        "timeFrom": "Fra",
+        "timeTo": "Til",
+        "title": "Check-in tablets",
+        "subtitle": "Par en tablet med en sundhedskort-scanner, så borgere selv kan tjekke ind og ud af dagens protokol. Tabletten åbner kiosksiden og logger ind med et token herfra.",
+        "name": "Tablettens navn",
+        "namePlaceholder": "F.eks. Indgang",
+        "add": "Tilføj tablet",
+        "empty": "Ingen tablets endnu.",
+        "lastSeen": "Sidst set {time}",
+        "neverSeen": "Aldrig forbundet",
+        "renew": "Nyt token",
+        "delete": "Slet",
+        "confirmRenew": "Lav et nyt token til {name}? Tabletten holder op med at virke, indtil den får det nye.",
+        "confirmDelete": "Slet {name}? Tabletten holder straks op med at virke.",
+        "tokenTitle": "Token til {name}",
+        "tokenHint": "Åbn {url} på tabletten og indtast dette token. Det vises kun nu.",
+        "copy": "Kopiér",
+        "copied": "Kopieret",
+        "done": "Færdig",
+        "kiosk": {
+            "pairTitle": "Forbind denne tablet",
+            "pairHint": "Indtast token fra Indstillinger → Check-in tablets.",
+            "tokenPlaceholder": "Token",
+            "connect": "Forbind",
+            "invalidToken": "Tokenet blev ikke godkendt.",
+            "scanTitle": "Scan dit sundhedskort",
+            "scanHint": "Hold kortet til scanneren for at tjekke ind eller ud.",
+            "manualLabel": "CPR-nummer",
+            "welcomeIn": "Velkommen, {name}!",
+            "goodbye": "På gensyn, {name}!",
+            "checkedInAt": "Tjekket ind kl. {time}",
+            "checkedOutAt": "Tjekket ud kl. {time}",
+            "offline": "Ingen forbindelse. Prøv igen.",
+            "unpair": "Afbryd denne tablet"
         }
     },
     "infoScreenDisplay": {

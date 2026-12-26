@@ -8983,7 +8983,30 @@
         },
         "exportOverview": "Employee overview",
         "exportOverviewHint": "Every employee, archived too, with what is missing on the profile and why someone is not in the consultant search.",
-        "exportOverviewFileName": "Employee overview"
+        "exportOverviewFileName": "Employee overview",
+        "mailingList": {
+            "button": "Mailing list",
+            "buttonHint": "The e-mail addresses of the employees in the list, for Outlook",
+            "title": "Mailing list",
+            "count": "{count} recipients.",
+            "followsFilters": "The list follows your filters and search.",
+            "leftOutIntro": "{count} are left out:",
+            "leftOut": {
+                "terminated": "{count} terminated",
+                "doNotContact": "{count} must not be contacted",
+                "noEmail": "{count} without a valid e-mail",
+                "duplicate": "{count} duplicates"
+            },
+            "addresses": "E-mail addresses",
+            "outlookHint": "Paste the addresses into the Bcc field in Outlook, or under Add members in a contact group.",
+            "copy": "Copy e-mails",
+            "copied": "Copied",
+            "copyFailed": "Could not copy. Select the text and copy it yourself.",
+            "downloadCsv": "Download CSV",
+            "csvName": "Name",
+            "csvEmail": "E-mail",
+            "fileName": "Mailing list"
+        }
     },
     "entriesPerPage": "Entries per page",
     "error": {
@@ -13908,6 +13931,7 @@
             "paymentTerms": "Payment terms",
             "contractFields": "Contract fields",
             "infoScreen": "Info screen",
+            "protocolKiosks": "Check-in tablets",
             "publicApi": "CitizenOne API",
             "fmk": "FMK",
             "webreq": "WebReq"
@@ -25150,6 +25174,43 @@
             "deleted": "Milestone deleted",
             "saveFailed": "The milestone could not be saved",
             "deleteFailed": "The milestone could not be deleted"
+        }
+    },
+    "protocolKiosk": {
+        "timeFrom": "From",
+        "timeTo": "To",
+        "title": "Check-in tablets",
+        "subtitle": "Pair a tablet with a health insurance card scanner, so citizens can check themselves in and out of today's protocol. The tablet opens the kiosk page and signs in with a token from here.",
+        "name": "Name of the tablet",
+        "namePlaceholder": "E.g. Entrance",
+        "add": "Add tablet",
+        "empty": "No tablets yet.",
+        "lastSeen": "Last seen {time}",
+        "neverSeen": "Never connected",
+        "renew": "New token",
+        "delete": "Delete",
+        "confirmRenew": "Make a new token for {name}? The tablet stops working until it is given the new one.",
+        "confirmDelete": "Delete {name}? The tablet stops working at once.",
+        "tokenTitle": "Token for {name}",
+        "tokenHint": "Open {url} on the tablet and enter this token. It is shown only now.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "done": "Done",
+        "kiosk": {
+            "pairTitle": "Connect this tablet",
+            "pairHint": "Enter the token from Settings → Check-in tablets.",
+            "tokenPlaceholder": "Token",
+            "connect": "Connect",
+            "invalidToken": "The token was not accepted.",
+            "scanTitle": "Scan your health insurance card",
+            "scanHint": "Hold the card to the scanner to check in or out.",
+            "manualLabel": "CPR number",
+            "welcomeIn": "Welcome, {name}!",
+            "goodbye": "See you, {name}!",
+            "checkedInAt": "Checked in at {time}",
+            "checkedOutAt": "Checked out at {time}",
+            "offline": "No connection. Try again.",
+            "unpair": "Disconnect this tablet"
         }
     },
     "infoScreenDisplay": {
