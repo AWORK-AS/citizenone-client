@@ -23912,6 +23912,10 @@
         "failed": "{count} document could not be fetched. Try again. | {count} documents could not be fetched. Try again."
     },
     "invoicePayment": {
+        "subtotal": "Subtotal excl. VAT",
+        "vat": "VAT",
+        "total": "Total",
+        "economicNumber": "e-conomic no.",
         "paid": "This invoice has been paid.",
         "paidOn": "Paid on {date}",
         "failed": "Payment of this invoice was rejected.",

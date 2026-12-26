@@ -49,6 +49,10 @@
                             {{ $t('superadmin.invoiceDetails.invoiceNumber') }}:
                             {{ state.invoice?.data?.invoice_number }}
                         </p>
+                        <p v-if="state.invoice?.data?.economic_mirrored && state.invoice.data.economic_invoice_number">
+                            {{ $t('invoicePayment.economicNumber') }}:
+                            {{ state.invoice.data.economic_invoice_number }}
+                        </p>
                         <p>
                             {{ $t('superadmin.invoiceDetails.date') }}:
                             {{ formatDateToReadable(state.invoice?.data?.created_at) }}
@@ -110,6 +114,7 @@
                         </Table>
                     </div>
                 </div>
+                <ModulesSuperadminAgreementInvoiceTotals :invoice="state.invoice?.data" />
                 <ModulesSuperadminAgreementInvoicePaymentNotice :invoice="state.invoice?.data"
                     paidViaMethodKey="superadmin.invoiceDetails.thisInvoiceHasAlreadyBeenPaid"
                     coveredKey="superadmin.agreements.covered.footer" />
