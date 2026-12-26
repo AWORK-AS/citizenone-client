@@ -42,7 +42,7 @@ const documentLanguage = computed<string>(() => {
 // our cookie banner must not pop up inside it. Nor on the info screen in a
 // common room: nobody there can answer it, and it would cover the screen.
 const currentPath = useRoute().path
-const hideCookieBanner = currentPath.startsWith('/embed/duty-schedules/') || currentPath === '/screen'
+const hideCookieBanner = currentPath.startsWith('/embed/duty-schedules/') || currentPath === '/screen' || currentPath === '/kiosk'
 
 useHead({
 	htmlAttrs: {

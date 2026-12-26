@@ -89,6 +89,7 @@ const ADMIN_ONLY_ROUTES = [
     'settings-whistleblower',
     'settings-power-bi',
     'settings-info-screen',
+    'settings-protocol-kiosks',
     'settings-zapier',
     'settings-economic',
     'settings-dinero',
